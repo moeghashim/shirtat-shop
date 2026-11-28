@@ -107,7 +107,16 @@ export function useCheckout() {
           if (attempt.current !== currentAttempt) return;
         }
         if (attempt.current !== currentAttempt) return;
-        window.location.href = checkoutUrl;
+        let destination = checkoutUrl;
+        try {
+          const analytics = await import("@/lib/analytics/client");
+          if (attempt.current !== currentAttempt) return;
+          destination = analytics.decorateCheckoutUrlFromBrowser(checkoutUrl);
+        } catch {
+          destination = checkoutUrl;
+        }
+        if (attempt.current !== currentAttempt) return;
+        window.location.href = destination;
         return;
       }
     } catch {

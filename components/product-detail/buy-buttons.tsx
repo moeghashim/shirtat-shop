@@ -8,7 +8,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useCartDrawer } from "@/components/cart/context";
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
-import { checkoutUrlWithGaAttributes, readGaCheckoutIds } from "@/lib/analytics";
 import { useT } from "@/lib/i18n/client";
 import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
@@ -177,25 +176,25 @@ export function BuyButtons({
               event.preventDefault();
               return;
             }
-            const privacyControl =
-              (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ===
-              true;
-            const withGa = (url: string) =>
-              checkoutUrlWithGaAttributes(url, readGaCheckoutIds(document.cookie));
-            if (!process.env.NEXT_PUBLIC_META_PIXEL_ID && !privacyControl) {
-              const destination = withGa(buyNowUrl);
-              if (destination !== buyNowUrl) {
-                event.preventDefault();
-                setIsBuyingNow(true);
-                window.location.href = destination;
-                return;
-              }
-              setIsBuyingNow(true);
-              return;
-            }
             event.preventDefault();
             setIsBuyingNow(true);
             const checkoutUrl = buyNowUrl;
+            const privacyControl =
+              (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ===
+              true;
+            const finish = (url: string) => {
+              void import("@/lib/analytics/client")
+                .then((analytics) => {
+                  window.location.href = analytics.decorateCheckoutUrlFromBrowser(url);
+                })
+                .catch(() => {
+                  window.location.href = url;
+                });
+            };
+            if (!process.env.NEXT_PUBLIC_META_PIXEL_ID && !privacyControl) {
+              finish(checkoutUrl);
+              return;
+            }
             void import("@/lib/meta/client")
               .then(async (mod) => {
                 try {
@@ -217,14 +216,12 @@ export function BuyButtons({
                 } catch {
                   // The permalink still has to carry consent when InitiateCheckout fails.
                 }
-                window.location.href = mod.checkoutUrlWithMetaConsent(
-                  checkoutUrl,
-                  mod.readStorefrontMetaConsent(),
-                  readGaCheckoutIds(document.cookie),
+                finish(
+                  mod.checkoutUrlWithMetaConsent(checkoutUrl, mod.readStorefrontMetaConsent()),
                 );
               })
               .catch(() => {
-                window.location.href = withGa(checkoutUrl);
+                finish(checkoutUrl);
               });
           }}
           rel="nofollow"
