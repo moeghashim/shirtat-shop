@@ -294,8 +294,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Ads", ar: "الإعلانات" },
     status: "in-progress",
     summary: {
-      en: "Paid ads toward the end-of-year sales goal, tracked daily and weekly and adjusted based on results. Meta ad measurement is live on the site and at checkout, respecting cookie and opt-out choices, and the first Meta campaign, for Ya Kulla in the US and Canada, is running.",
-      ar: "إعلانات مدفوعة نحو هدف مبيعات نهاية العام، تُتابَع يوميًا وأسبوعيًا وتُعدَّل وفق النتائج. صار قياس إعلانات Meta يعمل على الموقع وعند الدفع مع احترام خيارات ملفات تعريف الارتباط وطلبات عدم المشاركة، وتعمل أول حملة على Meta لتصميم «يا كلّ كلّي» في الولايات المتحدة وكندا.",
+      en: "Paid ads toward the end-of-year sales goal, tracked daily and weekly and adjusted based on results. Meta ad measurement is live on the site and at checkout, respecting cookie and opt-out choices, and the first Meta campaign, for Ya Kulla in the US and Canada, is running. Google Ads clicks are now carried through to checkout, so sales can be matched to the ads that brought them.",
+      ar: "إعلانات مدفوعة نحو هدف مبيعات نهاية العام، تُتابَع يوميًا وأسبوعيًا وتُعدَّل وفق النتائج. صار قياس إعلانات Meta يعمل على الموقع وعند الدفع مع احترام خيارات ملفات تعريف الارتباط وطلبات عدم المشاركة، وتعمل أول حملة على Meta لتصميم «يا كلّ كلّي» في الولايات المتحدة وكندا. وصارت نقرات إعلانات Google تُنقل حتى صفحة الدفع، فتُطابَق المبيعات مع الإعلانات التي جاءت بها.",
     },
   },
   {

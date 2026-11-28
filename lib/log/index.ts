@@ -13,6 +13,15 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-11-28",
+    entries: [
+      {
+        en: "Google Ads clicks now follow shoppers all the way to checkout. When someone arrives from one of our Google ads, the site keeps that click with their visit and carries it to Shopify's checkout, so a purchase can be credited to the ad that brought it. Google's measurement loads straight away only for visitors who came from an ad; everyone else's pages still load it later, so the site stays fast.",
+        ar: "صارت نقرات إعلانات Google ترافق المتسوقين حتى صفحة الدفع. فعندما يصل أحدهم من أحد إعلاناتنا على Google، يحتفظ الموقع بتلك النقرة طوال زيارته وينقلها إلى صفحة الدفع في Shopify، فتُنسب عملية الشراء إلى الإعلان الذي جاء به. ولا يُحمَّل قياس Google فورًا إلا للزوار القادمين من إعلان، أما بقية الزوار فيُحمَّل لهم لاحقًا، فيبقى الموقع سريعًا.",
+      },
+    ],
+  },
+  {
     date: "2026-11-27",
     entries: [
       {
