@@ -8,6 +8,7 @@ import { Suspense } from "react";
 import { ActionBar } from "@/components/action-bar";
 import { AgentButton } from "@/components/agent/agent-button";
 import { AnalyticsComponents } from "@/components/analytics";
+import { AdClickCapture } from "@/components/analytics/ad-click-capture";
 import { GoogleTag } from "@/components/analytics/google-tag";
 import {
   GoogleTagManager,
@@ -61,6 +62,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   return (
     <html lang={locale} dir={localeDir(locale)}>
       <head>
+        <AdClickCapture />
         <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="" />
         {shopConfig.botid.isEnabled && <BotIdClient protect={botIdProtectedRoutes} />}
         <CartStandardActionsScript />
