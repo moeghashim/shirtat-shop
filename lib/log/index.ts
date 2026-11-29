@@ -13,6 +13,24 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-11-28",
+    entries: [
+      {
+        en: "Google Ads clicks now follow shoppers all the way to checkout. When someone arrives from one of our Google ads, the site keeps that click with their visit and carries it to Shopify's checkout, so a purchase can be credited to the ad that brought it. Google's measurement loads straight away only for visitors who came from an ad; everyone else's pages still load it later, so the site stays fast.",
+        ar: "صارت نقرات إعلانات Google ترافق المتسوقين حتى صفحة الدفع. فعندما يصل أحدهم من أحد إعلاناتنا على Google، يحتفظ الموقع بتلك النقرة طوال زيارته وينقلها إلى صفحة الدفع في Shopify، فتُنسب عملية الشراء إلى الإعلان الذي جاء به. ولا يُحمَّل قياس Google فورًا إلا للزوار القادمين من إعلان، أما بقية الزوار فيُحمَّل لهم لاحقًا، فيبقى الموقع سريعًا.",
+      },
+    ],
+  },
+  {
+    date: "2026-11-27",
+    entries: [
+      {
+        en: "Our store is now set up to sell in local currencies: UAE dirhams (AED) for the United Arab Emirates, Saudi riyals (SAR) for Saudi Arabia, and euros (EUR) across 20 eurozone countries, using automatic exchange rates. US and other shoppers stay on US dollars. Next, the site will pick each shopper's currency from their country and add a currency switch beside the language switch, in English and Arabic; that change is being tested now.",
+        ar: "صار متجرنا مُعدًّا للبيع بالعملات المحلية: الدرهم الإماراتي (AED) لدولة الإمارات العربية المتحدة، والريال السعودي (SAR) للمملكة العربية السعودية، واليورو (EUR) في 20 دولة من منطقة اليورو، بأسعار صرف تلقائية. ويبقى المتسوقون في الولايات المتحدة وسائر الدول على الدولار الأمريكي. والخطوة التالية أن يختار الموقع عملة كل متسوق بحسب بلده، وأن يضيف زرًّا لتبديل العملة بجانب زر تبديل اللغة، بالإنجليزية والعربية؛ ويجري اختبار هذا التغيير حاليًا.",
+      },
+    ],
+  },
+  {
     date: "2026-11-23",
     entries: [
       {

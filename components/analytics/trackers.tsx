@@ -6,18 +6,28 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { use, useEffect, useRef } from "react";
 
 import { AnalyticsEvent, getAnalytics } from "@/lib/analytics/client";
+import { ga4EcommerceParams, ga4EventOnce, ga4ParamsForCart } from "@/lib/analytics/ga4-events";
 import { useCart } from "@/lib/cart/client";
 import type { ProductDetails, ProductVariant } from "@/lib/product/types";
 
 export function CartViewedTracker() {
   const cartState = useCart((state) => state);
+  const ga4SentRef = useRef(false);
   const trackedRef = useRef(false);
 
   useEffect(() => {
-    if (cartState.loading || trackedRef.current) return;
-    const cart = isAnalyticsCart(cartState.data) ? cartState.data : null;
-    getAnalytics()?.publish(AnalyticsEvent.CART_VIEWED, { cart });
-    trackedRef.current = true;
+    if (cartState.loading) return;
+    if (!trackedRef.current) {
+      const cart = isAnalyticsCart(cartState.data) ? cartState.data : null;
+      getAnalytics()?.publish(AnalyticsEvent.CART_VIEWED, { cart });
+      trackedRef.current = true;
+    }
+    if (ga4SentRef.current) return;
+    const params = ga4ParamsForCart(cartState.data);
+    if (!params) return;
+    return ga4EventOnce("view_cart", params, () => {
+      ga4SentRef.current = true;
+    });
   }, [cartState.data, cartState.loading]);
   return null;
 }
@@ -55,21 +65,43 @@ export function ProductViewedTracker({
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
   const variant = use(variantPromise);
+  const ga4HandleRef = useRef<string | null>(null);
   const trackedHandleRef = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!variant || trackedHandleRef.current === product.handle) return;
-    const payload: ProductPayload = {
-      id: product.id,
-      price: variant.price as MoneyV2,
-      quantity: 1,
-      title: product.title,
-      variantId: variant.id,
-      variantTitle: variant.title,
-      vendor: product.vendor ?? "",
-    };
-    getAnalytics()?.publish(AnalyticsEvent.PRODUCT_VIEWED, { products: [payload] });
-    trackedHandleRef.current = product.handle;
+    if (!variant) return;
+    if (trackedHandleRef.current !== product.handle) {
+      const payload: ProductPayload = {
+        id: product.id,
+        price: variant.price as MoneyV2,
+        quantity: 1,
+        title: product.title,
+        variantId: variant.id,
+        variantTitle: variant.title,
+        vendor: product.vendor ?? "",
+      };
+      getAnalytics()?.publish(AnalyticsEvent.PRODUCT_VIEWED, { products: [payload] });
+      trackedHandleRef.current = product.handle;
+    }
+    if (ga4HandleRef.current === product.handle) return;
+    const params = ga4EcommerceParams({
+      currency: variant.price.currencyCode,
+      items: [
+        {
+          id: variant.id,
+          name: variant.productTitle,
+          price: variant.price.amount,
+          productId: variant.productId,
+          quantity: 1,
+          variant: variant.title,
+        },
+      ],
+    });
+    if (!params) return;
+    const handle = product.handle;
+    return ga4EventOnce("view_item", params, () => {
+      ga4HandleRef.current = handle;
+    });
   }, [product, variant]);
   return null;
 }

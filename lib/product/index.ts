@@ -82,7 +82,7 @@ function toProductFormVariant(variant: ProductVariant): ProductFormVariant {
     id: variant.id,
     image: variant.image,
     price: variant.price,
-    product: { handle: variant.productHandle, title: variant.productTitle },
+    product: { handle: variant.productHandle, id: variant.productId, title: variant.productTitle },
     requiresBundleConfiguration: requiresBundleConfiguration(variant),
     requiresSellingPlan: variant.requiresSellingPlan,
     selectedOptions: variant.selectedOptions,

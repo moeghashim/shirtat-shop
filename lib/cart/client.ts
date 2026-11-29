@@ -4,7 +4,9 @@ import { createCartComponents } from "@shopify/hydrogen/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { useAgentCartPending } from "@/lib/agent/cart/client";
+import { checkoutUrlForLocale } from "@/lib/cart";
 import { prepareCheckoutAction } from "@/lib/cart/action";
+import { useLocale } from "@/lib/i18n/client";
 
 import type { cartHandlers } from "./request";
 
@@ -12,6 +14,7 @@ export const { CartProvider, useCart, useCartActions, useCartForm, useSuspenseCa
   createCartComponents<typeof cartHandlers>();
 
 export function useCheckout() {
+  const locale = useLocale();
   const agentPending = useAgentCartPending();
   const cartState = useCart((state) => state);
   const { data: cart, loading, pending, revalidating } = cartState;
@@ -66,7 +69,7 @@ export function useCheckout() {
     try {
       const checkoutPromise = prepareCheckoutAction();
       void checkoutPromise.catch(() => undefined);
-      let trackCheckout: (() => void) | null = null;
+      let trackMeta: (() => void) | null = null;
       try {
         const [meta, analytics] = await Promise.all([
           import("@/lib/meta/client"),
@@ -86,7 +89,7 @@ export function useCheckout() {
           }));
           const currency = cart.cost.totalAmount.currencyCode;
           const value = cart.cost.totalAmount.amount;
-          trackCheckout = () => {
+          trackMeta = () => {
             meta.trackInitiateCheckout({ currency, lines, value });
           };
         }
@@ -101,13 +104,18 @@ export function useCheckout() {
       } else if (!checkoutUrl) {
         setCheckoutError("Checkout is unavailable. Refresh your cart and try again.");
       } else {
+        let destination = checkoutUrl;
         try {
-          trackCheckout?.();
-        } catch {
+          const analytics = await import("@/lib/analytics/client");
           if (attempt.current !== currentAttempt) return;
+          destination = analytics.decorateCheckoutUrlFromBrowser(checkoutUrl);
+        } catch {
+          destination = checkoutUrl;
         }
         if (attempt.current !== currentAttempt) return;
-        window.location.href = checkoutUrl;
+        destination = checkoutUrlForLocale(destination, locale);
+        trackMeta?.();
+        window.location.href = destination;
         return;
       }
     } catch {

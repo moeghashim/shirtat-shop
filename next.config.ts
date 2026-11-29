@@ -5,49 +5,27 @@ import type { NextConfig } from "next";
 import { adminRedirects } from "./lib/admin-api/urls";
 import { shopConfig } from "./lib/config";
 import { withShopConfig } from "./lib/config/server";
+import { shirtatRedirects } from "./lib/shirtat/redirects";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  // shirtat: root not-found, and custom-order uploads above the default body limit
   experimental: {
     globalNotFound: true,
     serverActions: { bodySizeLimit: "4.5mb" },
   },
+  // end shirtat
   async redirects() {
-    return [
-      { destination: "/making-of", permanent: true, source: "/log" },
-      {
-        destination: "/collections/posters-prints",
-        permanent: true,
-        source: "/collections/prints",
-      },
-      {
-        destination: "/collections/posters-prints",
-        permanent: true,
-        source: "/collections/prints/",
-      },
-      {
-        destination: "/ar/collections/posters-prints",
-        permanent: true,
-        source: "/ar/collections/prints",
-      },
-      {
-        destination: "/ar/collections/posters-prints",
-        permanent: true,
-        source: "/ar/collections/prints/",
-      },
-      {
-        destination: "/collections/posters-prints",
-        permanent: true,
-        source: "/en/collections/prints",
-      },
-      ...adminRedirects(),
-    ];
+    // shirtat: retired print URLs and the owner admin
+    return [...shirtatRedirects(), ...adminRedirects()];
+    // end shirtat
   },
   images: {
-    // Small widths so phones don't download 1320px+ images (Lighthouse LCP).
+    // shirtat: phone-sized sources so a phone does not download a 1320px LCP image
     deviceSizes: [640, 750, 828, 1080, 1320, 1920],
     imageSizes: [128, 256, 384],
     formats: ["image/avif", "image/webp"],
+    // end shirtat
     minimumCacheTTL: 31536000,
     remotePatterns: [
       {

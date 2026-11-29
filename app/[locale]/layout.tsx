@@ -8,11 +8,13 @@ import { Suspense } from "react";
 import { ActionBar } from "@/components/action-bar";
 import { AgentButton } from "@/components/agent/agent-button";
 import { AnalyticsComponents } from "@/components/analytics";
+import { AdClickCapture } from "@/components/analytics/ad-click-capture";
 import { GoogleTag } from "@/components/analytics/google-tag";
 import {
   GoogleTagManager,
   GoogleTagManagerNoScript,
 } from "@/components/analytics/google-tag-manager";
+import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { CartUI } from "@/components/cart/cart-ui";
 import { CartProviderWrapper } from "@/components/cart/context";
 import { CartStandardActionsScript } from "@/components/cart/standard-actions";
@@ -62,6 +64,8 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   return (
     <html lang={locale} dir={localeDir(locale)} data-country={country}>
       <head>
+        <GoogleTag />
+        <AdClickCapture />
         <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="" />
         {shopConfig.botid.isEnabled && <BotIdClient protect={botIdProtectedRoutes} />}
         <CartStandardActionsScript />
@@ -91,11 +95,13 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
             </Suspense>
             <Suspense>
               <AnalyticsComponents />
+              {/* shirtat: Meta pixel, mounted inside the cart provider */}
+              {process.env.NEXT_PUBLIC_META_PIXEL_ID ? <MetaPixel /> : null}
+              {/* end shirtat */}
             </Suspense>
             {shopConfig.shopify.webmcp.isEnabled && !isShopifyScriptsEnabled ? <WebMcp /> : null}
           </CartProviderWrapper>
         </LocaleProvider>
-        <GoogleTag />
         <GoogleTagManager />
       </body>
     </html>

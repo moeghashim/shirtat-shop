@@ -161,6 +161,8 @@ Default to none. A comment is one line stating a hidden constraint, an upstream 
 
 <!-- END:vercel-shop-style -->
 
+<!-- shirtat: Lighthouse floors for shirtat.co, /ar, a collection, and the tafakkar product -->
+
 ## Lighthouse rule (mandatory)
 
 Every change to website code must keep Lighthouse scores **>= 99 in all four categories** (performance, accessibility, best-practices, SEO), on **both mobile and desktop**, for `/`, `/ar`, a collection page, `/products/tafakkar-t-shirt` and `/ar/products/tafakkar-t-shirt`.
@@ -168,3 +170,5 @@ Every change to website code must keep Lighthouse scores **>= 99 in all four cat
 - Before merging, run against the Vercel preview: `npx @lhci/cli autorun --collect.url=<preview>/ ...` (config in `lighthouserc.json`; add `--collect.settings.preset=desktop` for desktop).
 - CI enforces it: `.github/workflows/lighthouse.yml` runs on every successful Vercel deployment (PR previews and production).
 - Never lower the thresholds in `lighthouserc.json`, remove URLs, or disable the workflow to get a change through. Fix the regression instead.
+
+<!-- end shirtat -->

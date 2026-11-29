@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { CartGa4Snapshot } from "@/lib/analytics/ga4-cart";
 import { CartProvider, useCart, useCartActions } from "@/lib/cart/client";
 import { isSupportedCountry } from "@/lib/commerce";
 
@@ -48,6 +49,7 @@ export function CartProviderWrapper({ cartData, children }: CartProviderWrapperP
   return (
     <CartProvider initialData={cartData}>
       <CartCountrySync />
+      <CartGa4Snapshot />
       <CartDrawerProvider>{children}</CartDrawerProvider>
     </CartProvider>
   );

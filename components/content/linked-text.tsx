@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
 import { Link } from "@/components/ui/link";
-import { linkProductMentions } from "@/lib/content";
+import { linkProductMentions } from "@/lib/shirtat/mentions";
 
 export function LinkedText({ text }: { text: string }) {
   const segments = linkProductMentions(text);

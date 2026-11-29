@@ -1,13 +1,9 @@
 import { getSearchResultUrl } from "@shopify/hydrogen";
 
 import { type Locale, localizePath } from "@/lib/i18n";
-import {
-  absoluteStoreUrl,
-  aiReferralOffer,
-  escapeRequestText,
-  markdownFrontmatter,
-} from "@/lib/markdown";
+import { escapeRequestText, markdownFrontmatter } from "@/lib/markdown";
 import { SEARCH_TERM_MAX_LENGTH } from "@/lib/search";
+import { absoluteStoreUrl, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 function normalizeSearchTerm(query: string | undefined): string {
   const term = query?.replace(/[\s\p{Cc}]+/gu, " ").trim() ?? "";

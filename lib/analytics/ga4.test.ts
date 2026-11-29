@@ -24,9 +24,11 @@ function shopPayOrder(overrides: Record<string, unknown> = {}) {
       {
         name: "Tafakkar Tee - M",
         price: "33.99",
+        product_id: 9389786923230,
         quantity: 2,
         sku: "TAF-M",
         title: "Tafakkar Tee",
+        variant_id: 49263074410718,
       },
     ],
     name: "#A-1009",
@@ -93,7 +95,7 @@ test("shop.app landing gate", () => {
   assert.equal(isShopAppLanding(null), false);
 });
 
-test("purchase payload uses the order name, totals, and sku", () => {
+test("purchase payload uses the order name, totals, and Shopify item id", () => {
   assert.deepEqual(ga4PurchasePayload(shopPayOrder()), {
     client_id: "1234567890.1690000000",
     events: [
@@ -103,7 +105,7 @@ test("purchase payload uses the order name, totals, and sku", () => {
           currency: "USD",
           items: [
             {
-              item_id: "TAF-M",
+              item_id: "shopify_ZZ_9389786923230_49263074410718",
               item_name: "Tafakkar Tee - M",
               price: 33.99,
               quantity: 2,
@@ -118,6 +120,20 @@ test("purchase payload uses the order name, totals, and sku", () => {
       },
     ],
   });
+  const skuOnly = ga4PurchasePayload(
+    shopPayOrder({
+      line_items: [
+        {
+          name: "Tafakkar Tee - M",
+          price: "33.99",
+          quantity: 2,
+          sku: "TAF-M",
+          title: "Tafakkar Tee",
+        },
+      ],
+    }),
+  );
+  assert.equal(skuOnly?.events[0]?.params.items[0]?.item_id, "TAF-M");
   const prefixed = ga4PurchasePayload(
     shopPayOrder({ note_attributes: [{ name: "_ga_cid", value: "GA1.1.9.8" }] }),
   );
