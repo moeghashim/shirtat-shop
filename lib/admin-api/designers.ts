@@ -1,6 +1,6 @@
 import { suggestCategory } from "@/lib/catalog/categorize";
 import { SUPPLIER, SUPPLIER_CATALOG, baseCost, retailPrice } from "@/lib/catalog/pricing";
-import { variantImageWarningForProduct } from "@/lib/catalog/shopify-media";
+import { ensureVariantImages } from "@/lib/catalog/shopify-media";
 import { CATEGORIES, getCategory } from "@/lib/collections/categories";
 import { discountAdminUrl, needsDesignerDiscount } from "@/lib/creators/discount-code";
 import {
@@ -294,7 +294,7 @@ async function designOp(form: FormData): Promise<AdminActionResult> {
       design.error = blocked || undefined;
       if (blocked) result = "images";
     } else if (op === "publish" && design.shopifyProductId) {
-      const warning = await variantImageWarningForProduct(design.shopifyProductId);
+      const warning = await ensureVariantImages(design.shopifyProductId);
       if (warning) {
         design.error = warning;
         result = "images";
@@ -332,7 +332,7 @@ async function publishDrafts(
   const blocked: string[] = [];
   for (const item of applied) {
     if (!item.shopifyProductId || item.status !== "draft") continue;
-    const warning = await variantImageWarningForProduct(item.shopifyProductId);
+    const warning = await ensureVariantImages(item.shopifyProductId);
     if (warning) {
       item.imageWarning = warning;
       blocked.push(`${item.typeId}: ${warning}`);

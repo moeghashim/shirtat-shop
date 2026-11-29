@@ -155,7 +155,8 @@ async function reorderFeatured(productId: string, media: MediaNode[]): Promise<v
 
 /**
  * External images stay PROCESSING after productSet. Variant media can be appended only once
- * each colour's front mockup is READY.
+ * each colour's front mockup is READY. Publish calls this again, so a mockup that was still
+ * processing when the draft was saved is attached before the product can go live.
  */
 export async function ensureVariantImages(productId: string): Promise<string | undefined> {
   const started = Date.now();
@@ -189,11 +190,4 @@ export async function ensureVariantImages(productId: string): Promise<string | u
   if (!snapshot) return extra ?? "Shopify image check failed";
   await reorderFeatured(productId, snapshot.media).catch(() => undefined);
   return warningFor(snapshot, extra);
-}
-
-/** Colours that still have no variant image, for the owner publish step. */
-export async function variantImageWarningForProduct(
-  productId: string,
-): Promise<string | undefined> {
-  return warningFor(await readProductImages(productId));
 }
