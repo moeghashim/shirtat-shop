@@ -6,16 +6,16 @@ A template file is modified when its contents differ from the pin at the same pa
 
 The shopping assistant (`agent/`, `components/agent/`, `lib/agent/`) is a Shirtat-owned fork. `agent/agent.ts` keeps `experimental.workflow.retention` at `default`. Template 2026.11.3 removes that override, and chat restore breaks without it. Do not replace that tree from the template.
 
-`proxy.ts` and `lib/collections/server.ts` also carry local-currency work that is still open. A template sync should not rewrite them beyond the template change itself.
+Country and presentment currency live in `lib/commerce`. `proxy.ts` rewrites a non-US market onto an internal segment, and `lib/collections/server.ts` loads that market. A template sync should not rewrite those files beyond the template change itself.
 
 The column `11.4` is `yes` when `template@2026.11.4` also changes that path. Those are the files the next sync has to merge by hand.
 
 ## Counts
 
-- Modified template files: 123
+- Modified template files: 141
 - Renamed template files: 23
 - Removed template files: 10
-- Shirtat-only files: 1057
+- Shirtat-only files: 1072
 
 ## Back on the pin
 
@@ -40,6 +40,7 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `.env.example`                                          | yes  | Shirtat environment variables, marked with `# shirtat:`.                                                               | in this file                                            |
 | `.oxfmtrc.json`                                         |      | Ignore apps/ so the owner admin is not formatted with the storefront.                                                  | in this file                                            |
 | `.oxlintrc.json`                                        | yes  | Ignore apps/ so the owner admin is not linted with the storefront.                                                     | in this file                                            |
+| `.vercel-shop/template.json`                            | yes  | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `agent/agent.ts`                                        | yes  | Shopping assistant fork. Retention stays default so anonymous chats restore. Template 2026.11.3 removes that override. | `agent/`                                                |
 | `agent/channels/eve.ts`                                 | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/connections/shopify.ts`                          | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
@@ -49,12 +50,17 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `agent/lib/profile.ts`                                  | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/tools/add-cart-note.ts`                          | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/tools/add-to-cart.ts`                            | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
+| `agent/tools/browse-collection.ts`                      |      | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/tools/change-cart-item-options.ts`               | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/tools/get-cart.ts`                               | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/tools/get-product-details.ts`                    | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
+| `agent/tools/get-recommendations.ts`                    |      | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
+| `agent/tools/list-collections.ts`                       | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
+| `agent/tools/present-products.ts`                       | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/tools/update-cart-item.ts`                       | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `agent/tools/update-discount-code.ts`                   | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `AGENTS.md`                                             | yes  | Shirtat assistant, voice, and Lighthouse rules. Marked sections stay.                                                  | in this file                                            |
+| `app/api/agent/session/route.ts`                        |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `app/api/webhooks/shopify/route.ts`                     | yes  | Print-on-demand routing and the paid-order webhook.                                                                    | `app/api/webhooks/shopify/`                             |
 | `app/global-error.tsx`                                  |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `app/globals.css`                                       |      | Imports app/shirtat.css for Arabic type, the marquee, and pop.                                                         | `app/shirtat.css`                                       |
@@ -72,9 +78,11 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `components/agent/composer.tsx`                         | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `components/agent/shopping-results.tsx`                 | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `components/agent/thinking.tsx`                         | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
+| `components/analytics/trackers.tsx`                     |      | view_item and view_cart use the shown currency and the English catalog title.                                          | `lib/analytics/ga4-events.ts`                           |
 | `components/blog/blog-index.tsx`                        |      | Arabic copy or locale-prefixed links.                                                                                  | `components/blog/blog-index.tsx`                        |
 | `components/cart/cart-page.tsx`                         |      | Arabic copy or locale-prefixed links.                                                                                  | `components/cart/cart-page.tsx`                         |
 | `components/cart/cart-ui.tsx`                           |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
+| `components/cart/context.tsx`                           |      | Reprices an open cart when its country differs from the page, and snapshots the cart for GA4.                          | `lib/commerce`                                          |
 | `components/cart/discount-form.tsx`                     |      | Arabic copy or locale-prefixed links.                                                                                  | `components/cart/discount-form.tsx`                     |
 | `components/cart/line-item.tsx`                         |      | Arabic copy or locale-prefixed links.                                                                                  | `components/cart/line-item.tsx`                         |
 | `components/cart/notifications.tsx`                     |      | Arabic copy or locale-prefixed links.                                                                                  | `components/cart/notifications.tsx`                     |
@@ -113,6 +121,7 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `components/product-detail/product-media.tsx`           | yes  | Product gallery.                                                                                                       | in this file                                            |
 | `components/product-detail/product-price.tsx`           |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `components/product-detail/schema.tsx`                  | yes  | Brand, SKU, and the return policy in product JSON-LD.                                                                  | in this file                                            |
+| `components/product/price.tsx`                          |      | Formats the amount and currency Shopify returned for the market.                                                       | `lib/money/index.ts`                                    |
 | `components/product/products-grid.tsx`                  |      | Arabic copy or locale-prefixed links.                                                                                  | `components/product/products-grid.tsx`                  |
 | `components/product/related-products-section.tsx`       |      | Arabic copy or locale-prefixed links.                                                                                  | `components/product/related-products-section.tsx`       |
 | `components/schema/breadcrumb-schema.tsx`               | yes  | Locale-aware breadcrumbs.                                                                                              | in this file                                            |
@@ -129,8 +138,13 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `components/ui/swatch.tsx`                              |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/agent/products/types.ts`                           | yes  | Shopping assistant fork. Merge Eve upgrades by hand. Do not replace this tree from the template.                       | `agent/, components/agent/, lib/agent/`                 |
 | `lib/analytics/client.ts`                               |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
+| `lib/auth/request.ts`                                   | yes  | Shirtat edit on a template file.                                                                                       | in this file                                            |
+| `lib/auth/server.ts`                                    |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/botid/index.ts`                                    |      | BotID also covers POST /api/agent/voice.                                                                               | in this file                                            |
 | `lib/cart/client.ts`                                    |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
+| `lib/cart/request.ts`                                   |      | Sets buyerIdentity.countryCode before any other cart action.                                                           | `lib/cart/buyer.ts`                                     |
+| `lib/cart/server.ts`                                    |      | A new cart takes the request country. Reads stay out of the public cache.                                              | `lib/commerce/server.ts`                                |
+| `lib/collections/action.ts`                             |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/collections/server.ts`                             | yes  | Collection loading. Local-currency work also edits this file.                                                          | in this file                                            |
 | `lib/config/index.ts`                                   |      | Store name, the assistant, WebMCP, and the AI checkout code.                                                           | in this file                                            |
 | `lib/markdown/collection/index.ts`                      |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
@@ -139,12 +153,16 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `lib/markdown/representation/index.ts`                  |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/markdown/search/index.ts`                          |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/money/index.ts`                                    | yes  | Prices render as Shopify returns them. Marked in formatCurrencySymbol.                                                 | in this file                                            |
+| `lib/product/action.ts`                                 | yes  | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/product/client.ts`                                 |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/product/index.ts`                                  | yes  | Colour and size resolve on the page that is already open.                                                              | in this file                                            |
 | `lib/product/server.ts`                                 | yes  | Product cache, including a short life for a missing handle.                                                            | in this file                                            |
 | `lib/product/types.ts`                                  | yes  | Card gallery order and the variant list used by the colour picker.                                                     | in this file                                            |
+| `lib/search/server.ts`                                  |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/seo/index.ts`                                      | yes  | Locale sitemap paths and Open Graph images.                                                                            | in this file                                            |
+| `lib/shopify/fragments/cart.ts`                         | yes  | Cart reads include buyerIdentity.countryCode.                                                                          | in this file                                            |
 | `lib/shopify/fragments/product/index.ts`                | yes  | Product fields the storefront reads beyond the template fragment.                                                      | in this file                                            |
+| `lib/shopify/fragments/variant/index.ts`                |      | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/shopify/html/server.ts`                            | yes  | Sanitizer keeps dir and lang so Arabic HTML stays RTL.                                                                 | in this file                                            |
 | `lib/shopify/operations/policies/server.ts`             | yes  | Shirtat edit on a template file.                                                                                       | in this file                                            |
 | `lib/shopify/operations/products/server.ts`             | yes  | Storefront product queries, including the variant list for the colour picker.                                          | in this file                                            |
@@ -218,6 +236,7 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `components/home`              | 8     |
 | `lib/product`                  | 8     |
 | `lib/admin-api`                | 7     |
+| `lib/analytics`                | 7     |
 | `lib/catalog`                  | 7     |
 | `lib/chat-review`              | 6     |
 | `lib/markdown`                 | 6     |
@@ -226,23 +245,26 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `components/analytics`         | 5     |
 | `lib/meta`                     | 5     |
 | `lib/seo-plan`                 | 5     |
+| `scripts`                      | 5     |
+| `agent`                        | 4     |
 | `components/product-detail`    | 4     |
-| `lib/analytics`                | 4     |
 | `lib/designers`                | 4     |
 | `lib/print-methods`            | 4     |
 | `lib/seo`                      | 4     |
 | `lib/shirtat`                  | 4     |
-| `scripts`                      | 4     |
 | `app/api/creators`             | 3     |
 | `app/api/webhooks`             | 3     |
 | `components/custom`            | 3     |
 | `components/print-methods`     | 3     |
+| `docs`                         | 3     |
+| `lib/cart`                     | 3     |
 | `lib/search-console`           | 3     |
-| `agent`                        | 2     |
+| `.github`                      | 2     |
 | `components/designers`         | 2     |
 | `components/guides`            | 2     |
+| `components/nav`               | 2     |
+| `lib/commerce`                 | 2     |
 | `lib/home`                     | 2     |
-| `.github`                      | 1     |
 | `app/api/agent`                | 1     |
 | `app/api/custom`               | 1     |
 | `app/api/designers`            | 1     |
@@ -251,11 +273,9 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `components/creators`          | 1     |
 | `components/i18n`              | 1     |
 | `components/legal`             | 1     |
-| `components/nav`               | 1     |
 | `components/product-card`      | 1     |
 | `components/sales-figures.tsx` | 1     |
 | `components/shopify`           | 1     |
-| `docs`                         | 1     |
 | `lib/banner.ts`                | 1     |
 | `lib/collections`              | 1     |
 | `lib/config`                   | 1     |

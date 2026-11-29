@@ -143,6 +143,30 @@ const NOTES = {
     "in this file",
   ],
   "lib/botid/index.ts": ["BotID also covers POST /api/agent/voice.", "in this file"],
+  "components/analytics/trackers.tsx": [
+    "view_item and view_cart use the shown currency and the English catalog title.",
+    "lib/analytics/ga4-events.ts",
+  ],
+  "components/cart/context.tsx": [
+    "Reprices an open cart when its country differs from the page, and snapshots the cart for GA4.",
+    "lib/commerce",
+  ],
+  "components/product/price.tsx": [
+    "Formats the amount and currency Shopify returned for the market.",
+    "lib/money/index.ts",
+  ],
+  "lib/cart/request.ts": [
+    "Sets buyerIdentity.countryCode before any other cart action.",
+    "lib/cart/buyer.ts",
+  ],
+  "lib/cart/server.ts": [
+    "A new cart takes the request country. Reads stay out of the public cache.",
+    "lib/commerce/server.ts",
+  ],
+  "lib/shopify/fragments/cart.ts": [
+    "Cart reads include buyerIdentity.countryCode.",
+    "in this file",
+  ],
   "next.config.ts": [
     "Image sizes, upload limit, and redirects. Redirects live in lib/shirtat/redirects.ts.",
     "lib/shirtat/redirects.ts",
@@ -362,7 +386,7 @@ function main() {
     "",
     "The shopping assistant (`agent/`, `components/agent/`, `lib/agent/`) is a Shirtat-owned fork. `agent/agent.ts` keeps `experimental.workflow.retention` at `default`. Template 2026.11.3 removes that override, and chat restore breaks without it. Do not replace that tree from the template.",
     "",
-    "`proxy.ts` and `lib/collections/server.ts` also carry local-currency work that is still open. A template sync should not rewrite them beyond the template change itself.",
+    "Country and presentment currency live in `lib/commerce`. `proxy.ts` rewrites a non-US market onto an internal segment, and `lib/collections/server.ts` loads that market. A template sync should not rewrite those files beyond the template change itself.",
     "",
     "The column `11.4` is `yes` when `template@2026.11.4` also changes that path. Those are the files the next sync has to merge by hand.",
     "",
