@@ -1,5 +1,6 @@
 import { getAdminToken } from "@/lib/sales/server";
 
+import { referralFromLines } from "./discount-code";
 import { CREATOR_TERMS } from "./terms";
 import type { CreatorRecord } from "./types";
 
@@ -12,6 +13,9 @@ export interface ProductEarnings {
 }
 
 export interface CreatorEarnings {
+  /** Orders that used this designer's follower code. Not included in earnings. */
+  codeNetSales: number;
+  codeUses: number;
   /** True when some figures were converted from the shop currency at the order-date rate. */
   converted: boolean;
   currency: "USD";
@@ -114,6 +118,8 @@ const ORDERS_QUERY = `query CreatorOrders($cursor: String) {
     pageInfo { hasNextPage endCursor }
     nodes {
       createdAt
+      discountCodes
+      id
       lineItems(first: 100) {
         nodes {
           id
@@ -146,6 +152,8 @@ interface OrdersJson {
     orders: {
       nodes: {
         createdAt: string;
+        discountCodes: string[];
+        id: string;
         lineItems: {
           nodes: {
             discountAllocations: { allocatedAmountSet: MoneyBag }[];
@@ -172,7 +180,9 @@ interface OrdersJson {
 export interface OrderLine {
   converted: boolean;
   createdAt: number;
+  discountCodes: string[];
   netUsd: number;
+  orderId: string;
   productId: string;
   quantity: number;
   refundedQty: number;
@@ -267,7 +277,9 @@ export async function getOrderLines(): Promise<OrderLine[] | null> {
         out.push({
           converted: net.converted || refunded.converted,
           createdAt: new Date(order.createdAt).getTime(),
+          discountCodes: order.discountCodes ?? [],
           netUsd: net.usd,
+          orderId: order.id,
           productId: line.product.id,
           quantity: line.quantity,
           refundedQty: Math.min(r?.qty ?? 0, line.quantity),
@@ -335,6 +347,7 @@ export async function getCreatorEarnings(
     perProduct.set(product.id, entry);
   }
   const netSales = grossSales - refunds;
+  const referral = referralFromLines(lines, creator.discountCode);
   const tier =
     creator.tierOverride === "top" ||
     (creator.tierOverride === "auto" && quarterUnits >= CREATOR_TERMS.topUnitsPerQuarter)
@@ -357,6 +370,8 @@ export async function getCreatorEarnings(
       });
   }
   return {
+    codeNetSales: referral.codeNetSales,
+    codeUses: referral.codeUses,
     converted,
     currency: "USD",
     earnings,

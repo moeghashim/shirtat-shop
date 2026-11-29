@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { DashboardCard, SectionHeader } from "@/components/blocks";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -115,6 +117,7 @@ export function CreatorCard({
             ))}
           </ul>
         </details>
+        {c.status === "approved" ? <FollowerCode creator={c} notify={notify} /> : null}
         {c.status === "approved" ? <DesignerDetails creator={c} notify={notify} /> : null}
         {c.designs.length ? (
           <div className="grid gap-2">
@@ -171,6 +174,68 @@ export function CreatorCard({
         </form>
       </CardContent>
     </DashboardCard>
+  );
+}
+
+function codeActionLabel(pending: boolean, hasCode: boolean): string {
+  if (pending) return "Saving";
+  if (hasCode) return "Retry code";
+  return "Create code";
+}
+
+function FollowerCode({ creator: c, notify }: { creator: AdminCreator; notify: Notify }) {
+  const { pending, submit } = useDesignerAction(notify);
+  const [copied, setCopied] = useState(false);
+  const usd = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
+  return (
+    <div className="grid gap-2 rounded-lg border p-3">
+      <p>
+        <strong>Follower code:</strong>{" "}
+        {c.discountCode ? (
+          <span className="font-mono" dir="ltr">
+            {c.discountCode}
+          </span>
+        ) : (
+          "not created yet"
+        )}
+      </p>
+      {c.discountCode ? (
+        <p className="text-muted-foreground">
+          Shopify uses: {c.discountUsageCount ?? "—"}. Last 60 days: {c.codeUses60} orders, {usd.format(c.codeNet60)}.
+          Commission is still based on the designer's products, not on this count.
+        </p>
+      ) : null}
+      {c.discountError ? <p className="text-destructive">{c.discountError}</p> : null}
+      <div className="flex flex-wrap gap-2">
+        {c.discountCode ? (
+          <Button
+            onClick={() => {
+              const code = c.discountCode;
+              if (!code) return;
+              void navigator.clipboard.writeText(code).then(
+                () => setCopied(true),
+                () => setCopied(false),
+              );
+            }}
+            size="sm"
+            type="button"
+            variant="outline"
+          >
+            {copied ? "Copied" : "Copy code"}
+          </Button>
+        ) : null}
+        {c.discountAdminUrl ? (
+          <a className="self-center underline" href={c.discountAdminUrl} rel="noopener noreferrer" target="_blank">
+            Open discount in Shopify
+          </a>
+        ) : null}
+        <form onSubmit={submit("code", { id: c.id })}>
+          <Button disabled={pending} size="sm" type="submit" variant="outline">
+            {codeActionLabel(pending, Boolean(c.discountCode))}
+          </Button>
+        </form>
+      </div>
+    </div>
   );
 }
 

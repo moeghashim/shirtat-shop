@@ -3,6 +3,10 @@ import { createCartServerHandlers, getCartId, type StorefrontClient } from "@sho
 import type { getHydrogenCustomerSession } from "@/lib/auth/request";
 import { cartBuyerCountry, updateCartBuyerCountry } from "@/lib/cart/buyer";
 import { isSupportedCountry } from "@/lib/commerce";
+import {
+  codesWithDesignerShipping,
+  DESIGNER_FREE_SHIPPING_CODE,
+} from "@/lib/creators/discount-code";
 import { CART_FRAGMENT } from "@/lib/shopify/fragments/cart";
 
 // Hydrogen's cart actions have no buyer-country intent. `{ buyerCountry: true }` updates the cart to the request's country before any other action.
@@ -39,6 +43,55 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
+function cartDiscountCodes(result: unknown): { applicable: boolean; code: string }[] | null {
+  if (!result || typeof result !== "object" || !("data" in result)) return null;
+  const data = result.data;
+  if (!data || typeof data !== "object" || !("cart" in data)) return null;
+  const cart = data.cart;
+  if (!cart || typeof cart !== "object" || !("discountCodes" in cart)) return null;
+  if (!Array.isArray(cart.discountCodes)) return null;
+  return cart.discountCodes.flatMap((entry) => {
+    if (!entry || typeof entry !== "object" || !("code" in entry)) return [];
+    if (typeof entry.code !== "string" || !entry.code) return [];
+    return [{ applicable: "applicable" in entry && entry.applicable === true, code: entry.code }];
+  });
+}
+
+/** FREESHIP is added only when Shopify has applied the designer code. */
+async function addDesignerFreeShipping(
+  context: CartRouteContext,
+  post: CartRoute["post"],
+  result: unknown,
+): Promise<unknown> {
+  const codes = cartDiscountCodes(result);
+  if (!codes?.length) return result;
+  const next = codesWithDesignerShipping(codes);
+  if (next.length === codes.length) return result;
+  try {
+    const updated = await post({
+      request: new Request(context.request.url, {
+        body: JSON.stringify({ discountCodes: next }),
+        headers: {
+          "content-type": "application/json",
+          cookie: context.request.headers.get("cookie") ?? "",
+        },
+        method: "POST",
+      }),
+      storefrontClient: context.storefrontClient,
+    });
+    const updatedCodes = cartDiscountCodes(updated);
+    if (
+      updatedCodes?.some(
+        (entry) => entry.applicable && entry.code.toUpperCase() === DESIGNER_FREE_SHIPPING_CODE,
+      )
+    )
+      return updated;
+  } catch {
+    // The designer code is already on the cart.
+  }
+  return result;
+}
+
 function withBuyerCountry<T extends { post: { method: string; pathname: string } }>(
   handlers: T,
 ): T {
@@ -58,7 +111,8 @@ function withBuyerCountry<T extends { post: { method: string; pathname: string }
       }
     }
     if (buyerCountryRequest) return route.get(context);
-    return post(context);
+    const result = await post(context);
+    return addDesignerFreeShipping(context, post, result);
   };
   Object.defineProperties(wrapped, {
     method: { value: post.method },

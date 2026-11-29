@@ -95,6 +95,13 @@ export interface CreatorRecord {
   detailsLink?: string;
   lastSignInAt?: string;
   detailsToken?: { expiresAt: string; hash: string };
+  /** Shopify basic discount shared with followers. Missing until approval creates or links it. */
+  discountCode?: string;
+  discountError?: string;
+  /** gid://shopify/DiscountCodeNode/... */
+  discountId?: string;
+  /** gid://shopify/DiscountRedeemCode/... */
+  discountRedeemCodeId?: string;
   agreedToTermsAt: string;
   bio: string;
   country: string;

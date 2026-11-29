@@ -9,6 +9,9 @@ import type { DesignersView, PerformanceRow } from "../../../../../../../../lib/
 const COLUMNS: { key: keyof PerformanceRow; label: string; money?: boolean }[] = [
   { key: "name", label: "Designer" },
   { key: "status", label: "Status" },
+  { key: "code", label: "Code" },
+  { key: "codeUses", label: "Code uses" },
+  { key: "codeNet", label: "Code net", money: true },
   { key: "rate", label: "Tier / rate" },
   { key: "units60", label: "Units 60d" },
   { key: "net60", label: "Net 60d", money: true },
@@ -41,6 +44,9 @@ function arrow(sort: Sort, key: keyof PerformanceRow): string {
 
 function cellText(row: PerformanceRow, column: (typeof COLUMNS)[number]): string {
   if (column.key === "name") return `${row.name}${row.handle ? ` (@${row.handle})` : ""}`;
+  if (column.key === "code") return row.code || "—";
+  if (column.key === "codeUses") return row.code ? String(row.codeUses) : "—";
+  if (column.key === "codeNet") return row.code ? usd.format(row.codeNet) : "—";
   if (column.key === "rate") return row.status === "approved" ? `${row.tier} ${Math.round(row.rate * 100)}%` : "—";
   const value = row[column.key];
   if (column.money) return usd.format(Number(value));
@@ -78,6 +84,8 @@ export function Performance({ view }: { view: DesignersView }) {
       <p className="text-muted-foreground text-xs">
         USD. Orders from the last 60 days (Shopify window); QTD is quarter-to-date within that window. Non-USD orders
         are converted at the order-date rate. Refunds are deducted. Pending = within the 30-day hold; payable = past it.
+        Code uses count orders that applied the designer's code, including other products. They are not added to owed
+        commission.
       </p>
     </section>
   );

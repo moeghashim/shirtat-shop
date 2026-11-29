@@ -25,21 +25,33 @@ export async function sendApprovalEmail(
 ): Promise<EmailResult> {
   const name = esc(creator.name);
   const safeLink = esc(link);
+  const code = creator.discountCode ? esc(creator.discountCode) : "";
+  const codeHtml = code
+    ? `<p>Your follower code is <strong dir="ltr">${code}</strong>. It takes 15% off, and free shipping is added when a shopper uses it.</p>`
+    : "";
+  const codeHtmlAr = code
+    ? `<p>رمزك للمتابعين هو <strong dir="ltr">${code}</strong>. يخصم 15٪، ويُضاف الشحن المجاني عندما يستخدمه المتسوق.</p>`
+    : "";
   const html = `<div style="font-family:system-ui,sans-serif;max-width:560px;margin:auto;line-height:1.6">
 <h2>Welcome to Shirtat Designers</h2>
 <p>Hi ${name},</p>
 <p>Your designer application has been approved. Please complete your designer details (payout and tax information) using this secure link. It expires in 14 days.</p>
+${codeHtml}
 <p><a href="${safeLink}" style="background:#000;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">Complete my details</a></p>
 <hr style="margin:28px 0;border:none;border-top:1px solid #ddd">
 <div dir="rtl" lang="ar" style="text-align:right">
 <h2>مرحبًا بك في برنامج مصممي شيرتات</h2>
 <p>مرحبًا ${name}،</p>
 <p>تمت الموافقة على طلبك. يُرجى إكمال بياناتك (معلومات الدفع والضرائب) عبر هذا الرابط الآمن، وتنتهي صلاحيته خلال 14 يومًا.</p>
+${codeHtmlAr}
 <p><a href="${safeLink}" style="background:#000;color:#fff;padding:10px 18px;border-radius:999px;text-decoration:none">إكمال بياناتي</a></p>
 </div>
 <p style="color:#888;font-size:12px">Shirtat · shirtat.co · Questions? / للاستفسار: <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a></p></div>`;
   const subject = "You're approved: complete your Shirtat designer details · تمت الموافقة على طلبك";
-  const text = `Hi ${creator.name}, your Shirtat designer application is approved. Complete your details (link expires in 14 days): ${link}\n\nمرحبًا ${creator.name}، تمت الموافقة على طلبك. أكمل بياناتك (تنتهي صلاحية الرابط خلال 14 يومًا): ${link}\n\nQuestions? / للاستفسار: ${CONTACT_EMAIL}\nShirtat · shirtat.co`;
+  const codeText = creator.discountCode
+    ? `Your follower code is ${creator.discountCode}. It takes 15% off, and free shipping is added when a shopper uses it.\nرمزك للمتابعين: ${creator.discountCode}. يخصم 15٪، ويُضاف الشحن المجاني عندما يستخدمه المتسوق.\n\n`
+    : "";
+  const text = `Hi ${creator.name}, your Shirtat designer application is approved. Complete your details (link expires in 14 days): ${link}\n\n${codeText}مرحبًا ${creator.name}، تمت الموافقة على طلبك. أكمل بياناتك (تنتهي صلاحية الرابط خلال 14 يومًا): ${link}\n\nQuestions? / للاستفسار: ${CONTACT_EMAIL}\nShirtat · shirtat.co`;
   return deliver({ creatorId: creator.id, html, subject, text, to: creator.email });
 }
 
