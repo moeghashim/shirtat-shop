@@ -17,13 +17,16 @@ interface ProductPayload {
  * Returns the tags added (empty when nothing changed).
  */
 export async function autoCategorizeProduct(payload: ProductPayload): Promise<string[]> {
-  const id = payload.admin_graphql_api_id ?? (payload.id ? `gid://shopify/Product/${payload.id}` : null);
+  const id =
+    payload.admin_graphql_api_id ?? (payload.id ? `gid://shopify/Product/${payload.id}` : null);
   if (!id) return [];
   const tags = (Array.isArray(payload.tags) ? payload.tags : (payload.tags ?? "").split(","))
     .map((t) => t.trim())
     .filter(Boolean);
   if (tags.includes("example") || tags.includes("no-auto-category")) return [];
-  const text = [payload.title, (payload.body_html ?? "").replace(/<[^>]+>/g, " "), ...tags].join(" ");
+  const text = [payload.title, (payload.body_html ?? "").replace(/<[^>]+>/g, " "), ...tags].join(
+    " ",
+  );
   const wanted = suggestCategories(text).categoryIds.map((c) => `category:${c}`);
   const missing = wanted.filter((t) => !tags.map((x) => x.toLowerCase()).includes(t));
   if (!missing.length) return [];

@@ -1,6 +1,4 @@
 "use client";
-import { useT } from "@/lib/i18n/client";
-
 import { getSortByValue } from "@shopify/hydrogen";
 import { useCollection, useCollectionActions } from "@shopify/hydrogen/react";
 
@@ -8,6 +6,7 @@ import { T } from "@/components/i18n/t";
 import { Select, SelectContent, SelectItem, SelectTrigger } from "@/components/ui/select";
 import { SORT_VALUES } from "@/lib/collections";
 import type { SortValue } from "@/lib/collections/types";
+import { useT } from "@/lib/i18n/client";
 
 const SORT_LABELS: Record<SortValue, string> = {
   "best-selling": "Best Selling",

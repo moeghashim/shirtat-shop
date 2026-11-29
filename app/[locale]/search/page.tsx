@@ -45,7 +45,8 @@ export async function generateMetadata({
       pathname: "/search",
       searchParams: resolvedSearchParams,
     }),
-    openGraph: buildOpenGraph({ locale: await getLocale(),
+    openGraph: buildOpenGraph({
+      locale: await getLocale(),
       title,
       description,
       url: "/search",

@@ -7,7 +7,17 @@ import { fetchProductsByIds } from "@/lib/shopify/operations/products/server";
 const API_VERSION = "2025-01";
 
 /** Product-type suffixes every Shirtat design can be printed on; the handle is `${design}-${suffix}`. */
-const TYPE_SUFFIXES = ["kids-t-shirt", "baby-bodysuit", "t-shirt", "hoodie", "sweatshirt", "cap", "beanie", "tote-bag", "print"] as const;
+const TYPE_SUFFIXES = [
+  "kids-t-shirt",
+  "baby-bodysuit",
+  "t-shirt",
+  "hoodie",
+  "sweatshirt",
+  "cap",
+  "beanie",
+  "tote-bag",
+  "print",
+] as const;
 
 export interface DesignStory {
   meaning?: string;
@@ -29,7 +39,10 @@ export function designFromHandle(handle: string): string | undefined {
   return undefined;
 }
 
-async function storefrontFetch<T>(query: string, variables: Record<string, unknown>): Promise<T | null> {
+async function storefrontFetch<T>(
+  query: string,
+  variables: Record<string, unknown>,
+): Promise<T | null> {
   const domain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
   const token = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
   if (!domain || !token) return null;
