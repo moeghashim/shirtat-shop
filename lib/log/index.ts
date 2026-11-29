@@ -13,6 +13,35 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-11-29",
+    entries: [
+      {
+        en: "Every colour on a newly published product now has its own photo. When we publish a product, each colour gets its own front mockup plus a close-up of the design for the hover view, and a product cannot go live until every colour has its image. An automatic check now clicks every colour on our test products in English and Arabic before each change goes live; we ran it on the live shop and every colour passed.",
+        ar: "صار لكل لون في المنتجات المنشورة حديثًا صورته الخاصة. فعند نشر منتج، يحصل كل لون على صورة أمامية خاصة به وعلى صورة مقرّبة للتصميم تظهر عند التمرير، ولا يُنشر المنتج حتى تكتمل صور ألوانه كلها. وصار فحص تلقائي ينقر على كل لون في منتجات الاختبار بالإنجليزية والعربية قبل اعتماد أي تغيير؛ وشغّلناه على المتجر المباشر فنجحت الألوان كلها.",
+      },
+      {
+        en: "Every approved designer now gets their own 15% code to share with followers. It is created automatically when they are approved and shown on their dashboard in English and Arabic. Shoppers who use a designer's code also get free shipping, and orders that use it are counted separately from the designer's commission.",
+        ar: "صار كل مصمم مقبول يحصل على رمز خصم خاص به بنسبة 15% ليشاركه مع متابعيه. يُنشأ الرمز تلقائيًا عند قبوله ويظهر في لوحته بالإنجليزية والعربية. ويحصل المتسوقون الذين يستخدمون رمز المصمم على شحن مجاني أيضًا، وتُحسب الطلبات التي تستخدمه منفصلةً عن عمولة المصمم.",
+      },
+      {
+        en: "Prices now show in each shopper's local currency. The site picks the currency from the shopper's country, UAE dirhams, Saudi riyals, euros or US dollars, and a country selector in the menu lets shoppers change it, in English and Arabic. The cart and the shopping assistant use the same currency.",
+        ar: "صارت الأسعار تظهر بالعملة المحلية لكل متسوق. فالموقع يختار العملة بحسب بلد المتسوق، الدرهم الإماراتي أو الريال السعودي أو اليورو أو الدولار الأمريكي، ويتيح منتقي البلد في القائمة تغييرها، بالإنجليزية والعربية. وتستخدم السلة ومساعد التسوق العملة نفسها.",
+      },
+      {
+        en: "Google Analytics now receives shopping events from the storefront, with product details that match what Shopify's checkout reports. The Google tag, including Google Ads, loads on every page, and shoppers browsing in Arabic now get the checkout in Arabic.",
+        ar: "صار Google Analytics يتلقى أحداث التسوق من واجهة المتجر، بتفاصيل منتجات تطابق ما تُرسله صفحة الدفع في Shopify. وصار وسم Google، ومعه Google Ads، يُحمَّل في كل الصفحات، كما صار المتسوقون الذين يتصفحون بالعربية يرون صفحة الدفع بالعربية.",
+      },
+      {
+        en: "Every product page now has its own search description, and Arabic pages tell search engines they are in Arabic. Filtered designer page addresses are kept out of search crawling, so search engines focus on the main pages.",
+        ar: "صار لكل صفحة منتج وصفها الخاص في نتائج البحث، وصارت الصفحات العربية تُعلم محركات البحث بأنها بالعربية. واستُبعدت روابط صفحات المصممين المُصفّاة من الزحف، لتركّز محركات البحث على الصفحات الأساسية.",
+      },
+      {
+        en: "Behind the scenes, the shop got safer and steadier. Designer uploads are checked and kept apart from the rest of the site, and changing a password signs out older sessions. A repeated payment notice no longer sends a second Printify order, email or analytics event. The language switch keeps shoppers on the page they were on, and the homepage and design pages load lighter. The storefront is also updated to the latest Vercel Shop template, with a weekly check for newer releases.",
+        ar: "ومن وراء الكواليس، صار المتجر أكثر أمانًا وثباتًا. فملفات المصممين المرفوعة تُفحص وتُعزل عن بقية الموقع، وتغيير كلمة المرور يُنهي الجلسات الأقدم. ولم يعد تكرار إشعار الدفع يُرسل طلبًا ثانيًا إلى Printify أو رسالة بريد أو حدث تحليلات مكررًا. ويُبقي زر تبديل اللغة المتسوق في الصفحة نفسها، وصارت الصفحة الرئيسية وصفحات التصميم أخف تحميلًا. كما حُدّثت واجهة المتجر إلى أحدث إصدار من قالب Vercel Shop، مع فحص أسبوعي للإصدارات الأحدث.",
+      },
+    ],
+  },
+  {
     date: "2026-11-28",
     entries: [
       {

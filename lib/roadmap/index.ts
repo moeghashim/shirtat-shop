@@ -38,8 +38,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Products", ar: "المنتجات" },
     status: "done",
     summary: {
-      en: "Arabic calligraphy and poetry shirts, hoodies, sweatshirts, tote bags, prints and mugs are live, with redesigned product pages where colour and size switch instantly, solid fabric-colour swatches and new designs like Ana Ibn Jala.",
-      ar: "تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية ولوحات وأكواب بالخط العربي والشعر متاحة الآن، مع صفحات منتجات مُعاد تصميمها يتبدّل فيها اللون والمقاس فورًا، وعيّنات ألوان مصمتة بلون القماش الحقيقي وتصاميم جديدة مثل «أنا ابن جلا».",
+      en: "Arabic calligraphy and poetry shirts, hoodies, sweatshirts, tote bags, prints and mugs are live, with redesigned product pages where colour and size switch instantly, solid fabric-colour swatches and new designs like Ana Ibn Jala. Every colour of a new product has its own photo, checked automatically in English and Arabic.",
+      ar: "تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية ولوحات وأكواب بالخط العربي والشعر متاحة الآن، مع صفحات منتجات مُعاد تصميمها يتبدّل فيها اللون والمقاس فورًا، وعيّنات ألوان مصمتة بلون القماش الحقيقي وتصاميم جديدة مثل «أنا ابن جلا». ولكل لون في المنتجات الجديدة صورته الخاصة، ويُفحص ذلك تلقائيًا بالإنجليزية والعربية.",
     },
   },
   {
@@ -166,8 +166,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Analytics", ar: "التحليلات" },
     status: "done",
     summary: {
-      en: "Google Tag Manager and Ahrefs Web Analytics on every page, loaded on first interaction so speed scores hold, plus the Meta pixel and Conversions API with shared event ids so each action counts once. Google Analytics counts every purchase, including Buy with Shop Pay.",
-      ar: "Google Tag Manager وAhrefs Web Analytics على كل صفحة، يُحمَّلان عند أول تفاعل لتبقى درجات السرعة، إضافة إلى بكسل Meta وواجهة Conversions API بمعرّفات أحداث مشتركة ليُحتسب كل إجراء مرة واحدة. ويحتسب Google Analytics كل عملية شراء، بما فيها الشراء عبر Buy with Shop Pay.",
+      en: "Google Tag Manager and Ahrefs Web Analytics on every page, loaded on first interaction so speed scores hold, plus the Meta pixel and Conversions API with shared event ids so each action counts once. Google Analytics counts every purchase, including Buy with Shop Pay. Storefront shopping events reach Google Analytics with the same product details as checkout, and the Google tag, including Ads, is on every page.",
+      ar: "Google Tag Manager وAhrefs Web Analytics على كل صفحة، يُحمَّلان عند أول تفاعل لتبقى درجات السرعة، إضافة إلى بكسل Meta وواجهة Conversions API بمعرّفات أحداث مشتركة ليُحتسب كل إجراء مرة واحدة. ويحتسب Google Analytics كل عملية شراء، بما فيها الشراء عبر Buy with Shop Pay. وتصل أحداث التسوق من واجهة المتجر إلى Google Analytics بتفاصيل المنتجات نفسها التي تظهر عند الدفع، ووسم Google، ومعه الإعلانات، موجود في كل الصفحات.",
     },
   },
   {
@@ -222,8 +222,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Designer discount codes", ar: "رموز خصم المصممين" },
     status: "done",
     summary: {
-      en: "Every approved designer gets a 15% follower code, such as FADI15, created when they are approved. The code is on their dashboard in English and Arabic. A shopper who uses it also gets free shipping. Commission still comes from the designer's own products, and orders that use the code are counted on their own.",
-      ar: "يحصل كل مصمم مقبول على رمز خصم 15٪ لمتابعيه، مثل FADI15، ويُنشأ الرمز عند القبول. يظهر الرمز في لوحة المصمم بالإنجليزية والعربية. ويحصل المتسوق الذي يستخدمه على شحن مجاني أيضًا. وتُحسب العمولة من منتجات المصمم نفسه، وتُحسب الطلبات التي استخدمت الرمز على حدة.",
+      en: "Every approved designer gets a 15% follower code, created when they are approved and shown on their dashboard in English and Arabic. A shopper who uses it also gets free shipping. Commission still comes from the designer's own products, and orders that use the code are counted on their own.",
+      ar: "يحصل كل مصمم مقبول على رمز خصم 15٪ لمتابعيه، يُنشأ عند القبول ويظهر في لوحة المصمم بالإنجليزية والعربية. ويحصل المتسوق الذي يستخدمه على شحن مجاني أيضًا. وتُحسب العمولة من منتجات المصمم نفسه، وتُحسب الطلبات التي استخدمت الرمز على حدة.",
     },
   },
   {
@@ -238,8 +238,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Search visibility", ar: "الظهور في البحث" },
     status: "in-progress",
     summary: {
-      en: "Google Search Console is connected, the sitemap lists every real page in English and Arabic with one clean address per product, and product photos have bilingual descriptions. Product pages carry clear design, script and garment titles, name Shirtat as the brand with each variant's product code and the return rules, and shopper guides, Arabic collection pages and Markdown versions for AI shopping agents are live. Google Merchant Center now uses shirtat.co as the website, with shipping rates and a returns policy set for Google Shopping; next is watching search results and growing search traffic.",
-      ar: "ربطنا Google Search Console، وتُدرج خريطة الموقع كل صفحة حقيقية بالإنجليزية والعربية بعنوان واحد واضح لكل منتج، وصارت لصور المنتجات أوصاف بلغتين. وتحمل صفحات المنتجات عناوين واضحة بالتصميم ونوع الخط والقطعة، وتذكر Shirtat علامةً تجارية مع رمز كل نوع وقواعد الإرجاع، وصارت أدلة المتسوقين وصفحات المجموعات العربية ونسخ Markdown لوكلاء التسوق الذكية حيّة. وصار Google Merchant Center يعتمد shirtat.co موقعًا للمتجر، مع ضبط أسعار الشحن وسياسة الإرجاع في Google Shopping؛ والخطوة التالية متابعة نتائج البحث وزيادة الزيارات منه.",
+      en: "Google Search Console is connected, the sitemap lists every real page in English and Arabic with one clean address per product, and product photos have bilingual descriptions. Product pages carry clear design, script and garment titles, name Shirtat as the brand with each variant's product code and the return rules, and shopper guides, Arabic collection pages and Markdown versions for AI shopping agents are live. Google Merchant Center now uses shirtat.co as the website, with shipping rates and a returns policy set for Google Shopping; next is watching search results and growing search traffic. Each product page has its own search description, and Arabic pages declare their language to search engines.",
+      ar: "ربطنا Google Search Console، وتُدرج خريطة الموقع كل صفحة حقيقية بالإنجليزية والعربية بعنوان واحد واضح لكل منتج، وصارت لصور المنتجات أوصاف بلغتين. وتحمل صفحات المنتجات عناوين واضحة بالتصميم ونوع الخط والقطعة، وتذكر Shirtat علامةً تجارية مع رمز كل نوع وقواعد الإرجاع، وصارت أدلة المتسوقين وصفحات المجموعات العربية ونسخ Markdown لوكلاء التسوق الذكية حيّة. وصار Google Merchant Center يعتمد shirtat.co موقعًا للمتجر، مع ضبط أسعار الشحن وسياسة الإرجاع في Google Shopping؛ والخطوة التالية متابعة نتائج البحث وزيادة الزيارات منه. ولكل صفحة منتج وصفها الخاص في البحث، وتُعلن الصفحات العربية لغتها لمحركات البحث.",
     },
   },
   {
@@ -300,10 +300,10 @@ export const roadmapPhases: RoadmapPhase[] = [
   },
   {
     title: { en: "Local currencies", ar: "العملات المحلية" },
-    status: "in-progress",
+    status: "done",
     summary: {
-      en: "Prices in UAE dirhams, Saudi riyals and euros for shoppers in those countries, with everyone else on US dollars. The store side is set up; next is showing each shopper their currency on the site, with a currency switch in English and Arabic.",
-      ar: "أسعار بالدرهم الإماراتي والريال السعودي واليورو للمتسوقين في تلك الدول، مع بقاء الآخرين على الدولار الأمريكي. اكتمل الإعداد في المتجر، والخطوة التالية عرض عملة كل متسوق على الموقع مع زر لتبديل العملة بالإنجليزية والعربية.",
+      en: "Prices in UAE dirhams, Saudi riyals and euros for shoppers in those countries, with everyone else on US dollars. The site picks each shopper's currency from their country, with a country selector in English and Arabic, and the cart and shopping assistant use the same currency.",
+      ar: "أسعار بالدرهم الإماراتي والريال السعودي واليورو للمتسوقين في تلك الدول، وبالدولار الأمريكي لغيرهم. يختار الموقع عملة كل متسوق بحسب بلده، مع منتقٍ للبلد بالإنجليزية والعربية، وتستخدم السلة ومساعد التسوق العملة نفسها.",
     },
   },
   {
