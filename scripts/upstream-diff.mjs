@@ -295,10 +295,14 @@ function holdPin(item) {
 
 function attemptClean(entry, pinRev, targetRev) {
   if (entry.code === "A") {
+    const buffer = fileText(targetRev, entry.newPath);
+    if (!buffer) return { ok: false };
     return {
-      ok: true,
+      binary: isBinary(buffer),
+      buffer,
       deletePath: null,
       mode: modeOf(targetRev, entry.newPath),
+      ok: true,
       writePath: entry.newPath,
     };
   }
@@ -335,8 +339,10 @@ function writeResult(result, targetRev) {
     fs.mkdirSync(path.dirname(full), { recursive: true });
     if (result.binary) {
       run("git", ["checkout", targetRev, "--", result.writePath]);
-    } else {
+    } else if (result.buffer) {
       fs.writeFileSync(full, result.buffer);
+    } else {
+      throw new Error(`No merged content for ${result.writePath}.`);
     }
     if (result.mode === "100755") fs.chmodSync(full, 0o755);
   }
