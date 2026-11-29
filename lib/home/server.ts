@@ -57,41 +57,44 @@ export interface HomeProduct {
   title: string;
 }
 
+function storefrontConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN &&
+    process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+  );
+}
+
 /** Active products visible to the storefront, newest first (used for homepage tiles and spotlight). */
 export async function getHomeProducts(
   locale: CommerceLocale = shopConfig.localization,
 ): Promise<HomeProduct[]> {
+  if (!storefrontConfigured()) return [];
+  return readHomeProducts(locale);
+}
+
+async function readHomeProducts(locale: CommerceLocale): Promise<HomeProduct[]> {
   "use cache: remote";
   cacheLife("hours");
   cacheTag("products", "products-index");
 
-  if (
-    !process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN ||
-    !process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN
-  ) {
-    return [];
-  }
-  try {
-    const { data } = await storefront.request(HOME_PRODUCTS_QUERY, { locale });
-    return (data?.products.nodes ?? [])
-      .filter((product) => !product.tags.includes("example"))
-      .map((product) => ({
-        gallery: homeGallery(
-          product.featuredImage,
-          product.media.nodes.flatMap((node) =>
-            "image" in node && node.image ? [{ image: node.image }] : [],
-          ),
+  const { data } = await storefront.request(HOME_PRODUCTS_QUERY, { locale });
+  if (!data?.products) throw new Error("Home products are unavailable");
+  return data.products.nodes
+    .filter((product) => !product.tags.includes("example"))
+    .map((product) => ({
+      gallery: homeGallery(
+        product.featuredImage,
+        product.media.nodes.flatMap((node) =>
+          "image" in node && node.image ? [{ image: node.image }] : [],
         ),
-        handle: product.handle,
-        image: product.featuredImage,
-        price: product.priceRange.minVariantPrice,
-        productType: product.productType,
-        tags: product.tags,
-        title: product.title,
-      }));
-  } catch {
-    return [];
-  }
+      ),
+      handle: product.handle,
+      image: product.featuredImage,
+      price: product.priceRange.minVariantPrice,
+      productType: product.productType,
+      tags: product.tags,
+      title: product.title,
+    }));
 }
 
 const DESIGN_ALT = /\b(design|artwork|calligraphy)\b/i;

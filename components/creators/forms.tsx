@@ -8,14 +8,14 @@ import {
   applyAction,
   avatarAction,
   changePasswordAction,
+  detailsAction,
   forgotPasswordAction,
   resetPasswordAction,
-  detailsAction,
-  type FormState,
   signInAction,
   uploadDesignAction,
-} from "@/lib/creators/actions";
+} from "@/lib/creators/action";
 import { PRODUCT_TYPES } from "@/lib/creators/product-types";
+import type { FormState } from "@/lib/creators/types";
 import { useLocale, useT } from "@/lib/i18n/client";
 
 const input =

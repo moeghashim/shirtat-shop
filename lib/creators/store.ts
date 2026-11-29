@@ -172,11 +172,31 @@ export async function peekResetToken(raw: string): Promise<ResetToken | null> {
   return token && new Date(token.expiresAt).getTime() > Date.now() ? token : null;
 }
 
+interface AdminPasswordFile {
+  hash: string;
+  passwordChangedAt?: string;
+  updatedAt?: string;
+}
+
+async function readAdminPassword(): Promise<AdminPasswordFile | null> {
+  return readJson<AdminPasswordFile>("admin/password.json").catch(() => null);
+}
+
 /** Admin password set through reset/change; overrides ADMIN_PASSWORD_HASH when present. */
 export async function getAdminPasswordHash(): Promise<string | null> {
-  return (await readJson<{ hash: string }>("admin/password.json").catch(() => null))?.hash ?? null;
+  return (await readAdminPassword())?.hash ?? null;
+}
+
+/** Absent until the next password change, so sessions issued before that stay valid. */
+export async function getAdminPasswordChangedAt(): Promise<string | null> {
+  return (await readAdminPassword())?.passwordChangedAt ?? null;
 }
 
 export async function setAdminPasswordHash(hash: string): Promise<void> {
-  await writeJson("admin/password.json", { hash, updatedAt: new Date().toISOString() });
+  const passwordChangedAt = new Date().toISOString();
+  await writeJson("admin/password.json", {
+    hash,
+    passwordChangedAt,
+    updatedAt: passwordChangedAt,
+  });
 }

@@ -2,11 +2,18 @@ export type CreatorStatus = "pending" | "approved" | "rejected";
 export type PayoutMethod = "paypal" | "wise";
 export type TierOverride = "auto" | "standard" | "top";
 
+export interface FormState {
+  error?: string;
+  ok?: string;
+}
+
 export interface UserRecord {
   createdAt: string;
   email: string;
   id: string;
   name: string;
+  /** Set when the password changes. Older session cookies fail closed against this stamp. */
+  passwordChangedAt?: string;
   passwordHash: string;
 }
 

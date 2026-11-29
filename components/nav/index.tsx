@@ -12,7 +12,7 @@ import type { MenuItem } from "@/lib/menu/types";
 import { NavAccount, NavAccountFallback } from "./account";
 import { CartIcon, CartIconFallback } from "./cart";
 import { CountrySwitcher } from "./country-switcher";
-import { LanguageSwitcher } from "./language-switcher";
+import { LanguageSwitcher, LanguageSwitcherFallback } from "./language-switcher";
 import { MobileMenu } from "./mobile-menu";
 import { QuickLinks } from "./quick-links";
 import { SearchModal } from "./search-modal";
@@ -55,7 +55,9 @@ export async function Nav() {
 
         <div className="flex items-center gap-0 sm:gap-2 md:gap-5 justify-self-end -me-2.5 md:me-0">
           <CountrySwitcher country={country} />
-          <LanguageSwitcher />
+          <Suspense fallback={<LanguageSwitcherFallback />}>
+            <LanguageSwitcher />
+          </Suspense>
           {shopConfig.search.isEnabled && (
             <PredictiveSearchProvider
               debounceInMs={300}
