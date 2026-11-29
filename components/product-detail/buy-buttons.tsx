@@ -8,6 +8,13 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useCartDrawer } from "@/components/cart/context";
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
+import { cartSnapshotVersion, readCartSnapshot, watchGa4Add } from "@/lib/analytics/ga4-cart";
+import {
+  ga4EcommerceParams,
+  ga4Event,
+  variantQuantity,
+  whenGoogleTagReady,
+} from "@/lib/analytics/ga4-events";
 import { useT } from "@/lib/i18n/client";
 import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
@@ -96,6 +103,16 @@ export function BuyButtons({
           }
           onAddToCart?.();
           openOverlay();
+          const price = selectedPlan?.price ?? selectedVariant.price;
+          watchGa4Add({
+            baselineVersion: cartSnapshotVersion(),
+            currency: price.currencyCode,
+            previousQuantity: variantQuantity(readCartSnapshot(), selectedVariant.id),
+            productName: selectedVariant.product.title,
+            unitPrice: price.amount,
+            variantId: selectedVariant.id,
+            variantTitle: selectedVariant.title,
+          });
         },
       })}
       className="grid gap-2.5"
@@ -179,17 +196,32 @@ export function BuyButtons({
             event.preventDefault();
             setIsBuyingNow(true);
             const checkoutUrl = buyNowUrl;
+            const checkoutParams = ga4EcommerceParams({
+              currency: selectedVariant.price.currencyCode,
+              items: [
+                {
+                  id: selectedVariant.id,
+                  name: selectedVariant.product.title,
+                  price: selectedVariant.price.amount,
+                  quantity,
+                  variant: selectedVariant.title,
+                },
+              ],
+            });
             const privacyControl =
               (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ===
               true;
             const finish = (url: string) => {
-              void import("@/lib/analytics/client")
-                .then((analytics) => {
-                  window.location.href = analytics.decorateCheckoutUrlFromBrowser(url);
-                })
-                .catch(() => {
-                  window.location.href = url;
-                });
+              void whenGoogleTagReady(800).then(() => {
+                if (checkoutParams) ga4Event("begin_checkout", checkoutParams);
+                void import("@/lib/analytics/client")
+                  .then((analytics) => {
+                    window.location.href = analytics.decorateCheckoutUrlFromBrowser(url);
+                  })
+                  .catch(() => {
+                    window.location.href = url;
+                  });
+              });
             };
             if (!process.env.NEXT_PUBLIC_META_PIXEL_ID && !privacyControl) {
               finish(checkoutUrl);
