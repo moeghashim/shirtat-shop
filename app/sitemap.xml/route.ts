@@ -1,5 +1,6 @@
 import { shopConfig } from "@/lib/config";
-import { getShopifySitemapPagesCount, sitemapShardIsListed } from "@/lib/seo/server";
+import { getShopifySitemapPagesCount } from "@/lib/seo/server";
+import { sitemapShardIsListed } from "@/lib/shirtat/sitemap";
 import type { ShopifySitemapType } from "@/lib/shopify/operations/sitemap/types";
 
 function escapeXml(value: string): string {

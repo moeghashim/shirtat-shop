@@ -1,15 +1,10 @@
 import { describeCollection } from "@/lib/collections";
 import type { Collection } from "@/lib/collections/types";
 import { type Locale, localizePath } from "@/lib/i18n";
-import {
-  absoluteStoreUrl,
-  agentContactLine,
-  aiReferralOffer,
-  escapeMarkdown,
-  markdownFrontmatter,
-} from "@/lib/markdown";
+import { escapeMarkdown, markdownFrontmatter } from "@/lib/markdown";
 import { productLinkLine } from "@/lib/markdown/catalog";
 import type { ProductCard } from "@/lib/product/types";
+import { absoluteStoreUrl, agentContactLine, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 function label(locale: Locale, en: string, ar: string): string {
   return locale === "ar" ? ar : en;

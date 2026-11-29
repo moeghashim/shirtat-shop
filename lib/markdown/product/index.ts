@@ -1,18 +1,13 @@
 import { formatLocale, type Locale, localizePath } from "@/lib/i18n";
 import { describeProductImage, localizeOptionName, localizeOptionValue } from "@/lib/i18n/product";
-import {
-  absoluteStoreUrl,
-  agentContactLine,
-  aiReferralOffer,
-  escapeMarkdown,
-  markdownFrontmatter,
-} from "@/lib/markdown";
+import { escapeMarkdown, markdownFrontmatter } from "@/lib/markdown";
 import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
 import { imageColorNames, isMarkedDown } from "@/lib/product";
 import type { PrintMethod, ProductSpecs } from "@/lib/product/specs";
 import type { ProductDetails } from "@/lib/product/types";
 import { offerPolicyFacts } from "@/lib/seo/product";
+import { absoluteStoreUrl, agentContactLine, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 const SUMMARY_MAX_LENGTH = 200;
 

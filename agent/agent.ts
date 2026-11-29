@@ -12,8 +12,9 @@ function directOpenAI(modelId: string): Exclude<LanguageModel, string> {
 
 export default defineAgent({
   defaultTools: false,
-  // Anonymous sessions have the unknown audience, whose derived retention deletes run data and breaks chat restore.
+  // shirtat: anonymous sessions use the unknown audience, whose derived retention deletes run data and breaks chat restore
   experimental: { workflow: { retention: "default" } },
+  // end shirtat
   model: wrapLanguageModel({
     middleware: catalogMiddleware,
     // openai() calls OpenAI Responses with the server OPENAI_API_KEY. gpt-6-luna-fast is not a served model id.

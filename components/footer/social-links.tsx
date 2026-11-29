@@ -25,6 +25,7 @@ const PLATFORM_LABELS: Record<string, string> = {
 };
 
 export function SocialLinks({ links }: { links: readonly SocialLink[] }) {
+  // shirtat: 44px hit targets and a tighter gap
   return (
     <div className="flex items-center gap-1 leading-5">
       {links.map((link) => (
@@ -41,6 +42,7 @@ export function SocialLinks({ links }: { links: readonly SocialLink[] }) {
       ))}
     </div>
   );
+  // end shirtat
 }
 
 function SocialIcon({ platform }: { platform: string }) {

@@ -3,15 +3,11 @@ import type { Collection } from "@/lib/collections/types";
 import { shopConfig } from "@/lib/config";
 import { GUIDES } from "@/lib/guides/copy";
 import { localizePath } from "@/lib/i18n";
-import {
-  absoluteStoreUrl,
-  AGENT_CONTACT_EMAIL,
-  aiReferralOffer,
-  escapeMarkdown,
-} from "@/lib/markdown";
+import { escapeMarkdown } from "@/lib/markdown";
 import { productLinkLine, productPriceAmount } from "@/lib/markdown/catalog";
 import type { ShopPolicy } from "@/lib/policies/types";
 import type { ProductCard } from "@/lib/product/types";
+import { absoluteStoreUrl, AGENT_CONTACT_EMAIL, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 export interface LlmsCatalog {
   collections: Collection[];

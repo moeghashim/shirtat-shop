@@ -4,7 +4,9 @@ const EMBED_DOMAINS = ["vimeo.com", "youtube-nocookie.com", "youtube.com"];
 
 const SHOPIFY_HTML_OPTIONS: sanitizeHtml.IOptions = {
   allowedAttributes: {
+    // shirtat: dir and lang survive so Arabic product HTML keeps its direction
     "*": ["dir", "lang", "style"],
+    // end shirtat
     a: ["href", "name", "rel", "target", "title"],
     iframe: [
       "allow",

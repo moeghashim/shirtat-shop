@@ -1,13 +1,8 @@
 import type { Collection } from "@/lib/collections/types";
 import { type Locale, localizePath } from "@/lib/i18n";
-import {
-  absoluteStoreUrl,
-  agentContactLine,
-  aiReferralOffer,
-  escapeMarkdown,
-  markdownFrontmatter,
-} from "@/lib/markdown";
+import { escapeMarkdown, markdownFrontmatter } from "@/lib/markdown";
 import type { ProductCard } from "@/lib/product/types";
+import { absoluteStoreUrl, agentContactLine, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 export function productPriceAmount(product: ProductCard): string {
   const { currencyCode } = product.price;

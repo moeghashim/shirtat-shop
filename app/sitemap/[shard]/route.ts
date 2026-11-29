@@ -13,11 +13,8 @@ import {
   sitemapResourcePaths,
 } from "@/lib/seo";
 import { GUIDE_LASTMOD } from "@/lib/seo/paths";
-import {
-  getShopifySitemapPage,
-  getShopifySitemapPagesCount,
-  isIndexableSitemapResource,
-} from "@/lib/seo/server";
+import { getShopifySitemapPage, getShopifySitemapPagesCount } from "@/lib/seo/server";
+import { isIndexableSitemapResource } from "@/lib/shirtat/sitemap";
 import { type ShopifySitemapType } from "@/lib/shopify/operations/sitemap/types";
 
 function escapeXml(value: string): string {
