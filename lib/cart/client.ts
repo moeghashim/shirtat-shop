@@ -4,7 +4,7 @@ import { createCartComponents } from "@shopify/hydrogen/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { useAgentCartPending } from "@/lib/agent/cart/client";
-import { ga4Event, ga4ParamsForCart, whenGoogleTagReady } from "@/lib/analytics/ga4-events";
+import { ga4EventThen, ga4ParamsForCart, whenGoogleTagReady } from "@/lib/analytics/ga4-events";
 import { prepareCheckoutAction } from "@/lib/cart/action";
 
 import type { cartHandlers } from "./request";
@@ -115,7 +115,7 @@ export function useCheckout() {
         await whenGoogleTagReady(800);
         if (attempt.current !== currentAttempt) return;
         try {
-          if (checkoutParams) ga4Event("begin_checkout", checkoutParams);
+          if (checkoutParams) await ga4EventThen("begin_checkout", checkoutParams);
           trackMeta?.();
         } catch {
           if (attempt.current !== currentAttempt) return;

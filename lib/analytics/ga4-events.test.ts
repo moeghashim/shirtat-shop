@@ -7,6 +7,7 @@ import {
   confirmedAddDelta,
   ga4EcommerceParams,
   ga4Event,
+  ga4EventThen,
   ga4ParamsForCart,
   variantQuantity,
   type Ga4TrackedCart,
@@ -111,7 +112,7 @@ test("cart params use the cart currency, total, and line sku", () => {
   assert.equal(ga4EcommerceParams({ currency: "US", items: [], value: "10" }), null);
 });
 
-test("ga4Event sends only to the measurement id and does nothing without gtag", () => {
+test("ga4Event sends only to the measurement id and does nothing without gtag", async () => {
   const host = globalThis as { window?: { gtag?: (...args: unknown[]) => void } };
   const previous = host.window;
   const calls: unknown[][] = [];
@@ -155,6 +156,34 @@ test("ga4Event sends only to the measurement id and does nothing without gtag", 
     assert.equal(payload.send_to, GA_MEASUREMENT_ID);
     assert.equal(JSON.stringify(payload).includes("AW-"), false);
     assert.equal(payload.send_to, "G-6DT5S4QRGT");
+    let finished = false;
+    host.window = {
+      clearTimeout: globalThis.clearTimeout.bind(globalThis),
+      gtag: (...args: unknown[]) => {
+        calls.push(args);
+        const sent = args[2] as { event_callback?: () => void };
+        sent.event_callback?.();
+      },
+      setTimeout: globalThis.setTimeout.bind(globalThis),
+    } as { gtag?: (...args: unknown[]) => void };
+    await ga4EventThen("begin_checkout", {
+      currency: "USD",
+      items: [],
+      value: 21.99,
+    });
+    finished = true;
+    const checkout = calls[1]?.[2] as {
+      event_callback?: () => void;
+      event_timeout?: number;
+      send_to?: string;
+      transport_type?: string;
+    };
+    assert.equal(finished, true);
+    assert.equal(checkout.send_to, GA_MEASUREMENT_ID);
+    assert.equal(checkout.transport_type, "beacon");
+    assert.equal(checkout.event_timeout, 1200);
+    assert.equal(typeof checkout.event_callback, "function");
+    assert.equal(JSON.stringify({ ...checkout, event_callback: "fn" }).includes("AW-"), false);
   } finally {
     host.window = previous;
   }

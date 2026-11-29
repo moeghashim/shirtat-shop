@@ -132,12 +132,47 @@ export function lineSku(cart: Ga4TrackedCart, variantId: string): string | null 
   return null;
 }
 
-export function ga4Event(name: Ga4EcommerceEvent, params: Ga4EcommerceParams): boolean {
+export function ga4Event(
+  name: Ga4EcommerceEvent,
+  params: Ga4EcommerceParams,
+  hooks?: { eventCallback?: () => void; eventTimeout?: number },
+): boolean {
   if (typeof window === "undefined") return false;
   const gtag = window.gtag;
   if (typeof gtag !== "function") return false;
-  gtag("event", name, { ...params, send_to: GA_MEASUREMENT_ID });
+  const payload: Record<string, unknown> = { ...params, send_to: GA_MEASUREMENT_ID };
+  if (hooks?.eventCallback) {
+    payload.event_callback = hooks.eventCallback;
+    payload.event_timeout = hooks.eventTimeout ?? 1200;
+    // Beacon survives the checkout navigation that follows this event.
+    payload.transport_type = "beacon";
+  }
+  gtag("event", name, payload);
   return true;
+}
+
+// Resolves after gtag has sent the hit, or after the timeout, so checkout can navigate.
+export function ga4EventThen(
+  name: Ga4EcommerceEvent,
+  params: Ga4EcommerceParams,
+  timeoutMs = 1200,
+): Promise<void> {
+  if (typeof window === "undefined") return Promise.resolve();
+  return new Promise((resolve) => {
+    let settled = false;
+    const done = () => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      resolve();
+    };
+    const timer = window.setTimeout(done, timeoutMs + 400);
+    try {
+      if (!ga4Event(name, params, { eventCallback: done, eventTimeout: timeoutMs })) done();
+    } catch {
+      done();
+    }
+  });
 }
 
 // The head stub queues the event until gtag.js runs. One send, including a short wait for that stub.

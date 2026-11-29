@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { cartSnapshotVersion, readCartSnapshot, watchGa4Add } from "@/lib/analytics/ga4-cart";
 import {
   ga4EcommerceParams,
-  ga4Event,
+  ga4EventThen,
   variantQuantity,
   whenGoogleTagReady,
 } from "@/lib/analytics/ga4-events";
@@ -212,16 +212,17 @@ export function BuyButtons({
               (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl ===
               true;
             const finish = (url: string) => {
-              void whenGoogleTagReady(800).then(() => {
-                if (checkoutParams) ga4Event("begin_checkout", checkoutParams);
-                void import("@/lib/analytics/client")
-                  .then((analytics) => {
-                    window.location.href = analytics.decorateCheckoutUrlFromBrowser(url);
-                  })
-                  .catch(() => {
-                    window.location.href = url;
-                  });
-              });
+              void whenGoogleTagReady(800)
+                .then(() =>
+                  checkoutParams ? ga4EventThen("begin_checkout", checkoutParams) : undefined,
+                )
+                .then(() => import("@/lib/analytics/client"))
+                .then((analytics) => {
+                  window.location.href = analytics.decorateCheckoutUrlFromBrowser(url);
+                })
+                .catch(() => {
+                  window.location.href = url;
+                });
             };
             if (!process.env.NEXT_PUBLIC_META_PIXEL_ID && !privacyControl) {
               finish(checkoutUrl);
