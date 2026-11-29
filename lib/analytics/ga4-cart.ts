@@ -39,6 +39,7 @@ export function watchGa4Add(input: {
   baselineVersion: number;
   currency: string;
   previousQuantity: number;
+  productId: string;
   productName: string;
   unitPrice: string;
   variantId: string;
@@ -66,6 +67,7 @@ export function watchGa4Add(input: {
           id: input.variantId,
           name: input.productName,
           price: input.unitPrice,
+          productId: input.productId,
           quantity: delta,
           sku: lineSku(cart, input.variantId),
           variant: input.variantTitle,

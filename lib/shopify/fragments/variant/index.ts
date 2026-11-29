@@ -30,6 +30,7 @@ export const PRODUCT_VARIANT_FRAGMENT = gql(
     }
     product {
       handle
+      id
       requiresSellingPlan
       title
     }
