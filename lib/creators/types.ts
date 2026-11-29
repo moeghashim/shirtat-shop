@@ -36,6 +36,8 @@ export type DesignStatus = "submitted" | "draft" | "published" | "rejected";
 export interface AppliedProduct {
   colors: string[];
   error?: string;
+  /** Set when a colour has no variant image or the design close-up is missing. */
+  imageWarning?: string;
   price: string;
   printifyProductId?: string;
   shopifyProductHandle?: string;

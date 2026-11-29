@@ -53,7 +53,7 @@ function escapeHtml(s: string): string {
 export async function createDraftProduct(
   creator: CreatorRecord,
   design: DesignRecord,
-): Promise<{ handle: string; id: string }> {
+): Promise<{ handle: string; id: string; imageWarning?: string }> {
   const type = getProductType(design.productTypeId);
   if (!type) throw new ShopifyWriteError("Unknown product type");
   if (!creator.handle) throw new ShopifyWriteError("Designer has no handle");

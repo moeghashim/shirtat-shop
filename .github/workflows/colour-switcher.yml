@@ -1,0 +1,84 @@
+name: Colour switcher
+
+# Clicks every colour on the fixture products, in English and Arabic.
+# Pull requests read the shirtat-shop Vercel commit status (this repo has no
+# GitHub deployments). A protected preview without the bypass secret is checked
+# on https://shirtat.co instead. Production deploys use the storefront URL.
+on:
+  deployment_status:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Storefront base URL
+        default: https://shirtat.co
+      handles:
+        description: Comma-separated handles, or "all"
+        default: khayn-yalli-bshaghghel-mokho-t-shirt,qassir-al-amal-ibn-al-wardi-t-shirt,sa-ateer-yawman-t-shirt
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: read
+
+jobs:
+  colour-switcher:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'pull_request' ||
+      (
+        github.event_name == 'deployment_status' &&
+        github.event.deployment_status.state == 'success' &&
+        !contains(github.event.deployment_status.environment_url, 'shirtat-admin') &&
+        (
+          contains(github.event.deployment_status.environment_url, 'shirtat-shop') ||
+          github.event.deployment_status.environment == 'Production'
+        )
+      )
+    # Playwright 1.56.1 has no Chromium build for the Ubuntu 26.04 runner image.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Resolve storefront URL
+        id: url
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_HANDLES: ${{ inputs.handles }}
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node scripts/resolve-storefront-preview.mjs
+      - name: Install Playwright
+        run: |
+          set -euo pipefail
+          npm install --prefix "$RUNNER_TEMP/pw" playwright@1.56.1
+          (cd "$RUNNER_TEMP/pw" && npx playwright install --with-deps chromium)
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/pw/node_modules/playwright/index.js" >> "$GITHUB_ENV"
+      - name: Colour switcher
+        env:
+          SHOPIFY_STORE_DOMAIN: ${{ secrets.SHOPIFY_STORE_DOMAIN }}
+          SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN }}
+          NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN: ${{ secrets.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -euo pipefail
+          HANDLES="${{ steps.url.outputs.handles }}"
+          ARGS=(--origin "${{ steps.url.outputs.base }}" --locales en,ar --out "$RUNNER_TEMP/colour-switcher")
+          if [ "$HANDLES" = "all" ]; then ARGS+=(--all); else ARGS+=(--handles "$HANDLES"); fi
+          node scripts/colour-switcher-check.mjs "${ARGS[@]}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: colour-switcher
+          if-no-files-found: ignore
+          path: ${{ runner.temp }}/colour-switcher/
