@@ -1,7 +1,9 @@
 name: Colour switcher
 
-# Clicks every colour on the fixture products, in English and Arabic, against the
-# preview for pull requests and against production after a production deploy.
+# Clicks every colour on the fixture products, in English and Arabic.
+# Pull requests read the shirtat-shop Vercel commit status (this repo has no
+# GitHub deployments). A protected preview without the bypass secret is checked
+# on https://shirtat.co instead. Production deploys use the storefront URL.
 on:
   deployment_status:
   pull_request:
@@ -16,14 +18,23 @@ on:
 
 permissions:
   contents: read
-  deployments: read
+  pull-requests: read
+  statuses: read
 
 jobs:
   colour-switcher:
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event_name == 'pull_request' ||
-      (github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success' && github.event.deployment_status.environment == 'Production')
+      (
+        github.event_name == 'deployment_status' &&
+        github.event.deployment_status.state == 'success' &&
+        !contains(github.event.deployment_status.environment_url, 'shirtat-admin') &&
+        (
+          contains(github.event.deployment_status.environment_url, 'shirtat-shop') ||
+          github.event.deployment_status.environment == 'Production'
+        )
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -35,35 +46,16 @@ jobs:
         id: url
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "base=${{ inputs.url }}" >> "$GITHUB_OUTPUT"
-            echo "handles=${{ inputs.handles }}" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ "${{ github.event_name }}" = "deployment_status" ]; then
-            BASE="${{ github.event.deployment_status.environment_url }}"
-            echo "base=${BASE%/}" >> "$GITHUB_OUTPUT"
-            echo "handles=khayn-yalli-bshaghghel-mokho-t-shirt,qassir-al-amal-ibn-al-wardi-t-shirt,sa-ateer-yawman-t-shirt" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          SHA="${{ github.event.pull_request.head.sha }}"
-          REPO="${{ github.repository }}"
-          echo "handles=khayn-yalli-bshaghghel-mokho-t-shirt,qassir-al-amal-ibn-al-wardi-t-shirt,sa-ateer-yawman-t-shirt" >> "$GITHUB_OUTPUT"
-          for _ in $(seq 1 40); do
-            IDS=$(gh api "repos/${REPO}/deployments?sha=${SHA}&per_page=20" --jq '.[].id')
-            for ID in $IDS; do
-              URL=$(gh api "repos/${REPO}/deployments/${ID}/statuses" --jq '[.[] | select(.state == "success" and .environment_url != null) | .environment_url][0] // empty')
-              if [ -n "$URL" ]; then
-                echo "base=${URL%/}" >> "$GITHUB_OUTPUT"
-                exit 0
-              fi
-            done
-            sleep 15
-          done
-          echo "No successful preview deployment for ${SHA}" >&2
-          exit 1
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_HANDLES: ${{ inputs.handles }}
+          DEPLOYMENT_URL: ${{ github.event.deployment_status.environment_url }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: node scripts/resolve-storefront-preview.mjs
       - name: Install Playwright
         run: |
           set -euo pipefail
