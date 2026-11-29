@@ -19,7 +19,7 @@ export type ProductFormVariant = Pick<
   | "sellingPlanAllocations"
   | "title"
 > & {
-  product: { handle: string; title: string };
+  product: { handle: string; id: string; title: string };
   requiresBundleConfiguration: boolean;
 };
 
@@ -134,6 +134,7 @@ export interface ProductVariant {
   price: Money;
   /** Differs from the page's handle for combined-listing option values. */
   productHandle: string;
+  productId: string;
   productTitle: string;
   requiresComponents: boolean;
   requiresSellingPlan: boolean;

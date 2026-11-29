@@ -1,4 +1,5 @@
 import { GA_MEASUREMENT_ID, gaClientId, gaSessionId } from "@/lib/analytics";
+import { shopifyGaItemId } from "@/lib/analytics/ga4-events";
 
 const COLLECT_URL = "https://www.google-analytics.com/mp/collect";
 
@@ -150,10 +151,12 @@ function purchaseItems(order: Record<string, unknown>): Ga4PurchaseItem[] {
     if (!quantity) continue;
     const sku = typeof item.sku === "string" ? item.sku.trim() : "";
     const name = firstString(item.name, item.title);
-    if (!sku && !name) continue;
+    const itemId = shopifyGaItemId(idValue(item.product_id), idValue(item.variant_id));
+    if (!itemId && !sku && !name) continue;
     const price = money(item.price);
     const entry: Ga4PurchaseItem = { quantity };
-    if (sku) entry.item_id = sku.slice(0, 100);
+    if (itemId) entry.item_id = itemId;
+    else if (sku) entry.item_id = sku.slice(0, 100);
     if (name) entry.item_name = name.slice(0, 100);
     if (price !== undefined) entry.price = price;
     items.push(entry);
@@ -221,6 +224,10 @@ function noteAttribute(order: Record<string, unknown>, name: string): string | n
     return typeof attribute.value === "string" ? attribute.value : null;
   }
   return null;
+}
+
+function idValue(value: unknown): string | number | null {
+  return typeof value === "number" || typeof value === "string" ? value : null;
 }
 
 function firstString(...values: unknown[]): string | undefined {

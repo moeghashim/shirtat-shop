@@ -110,6 +110,7 @@ export function transformVariant(variant: ShopifyVariant): ProductVariant {
     price: variant.price,
     compareAtPrice: variant.compareAtPrice ?? undefined,
     productHandle: variant.product.handle,
+    productId: variant.product.id,
     productTitle: variant.product.title,
     selectedOptions: variant.selectedOptions,
     image: transformImage(variant.image),

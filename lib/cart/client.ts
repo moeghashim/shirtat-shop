@@ -4,8 +4,9 @@ import { createCartComponents } from "@shopify/hydrogen/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { useAgentCartPending } from "@/lib/agent/cart/client";
-import { ga4EventThen, ga4ParamsForCart, whenGoogleTagReady } from "@/lib/analytics/ga4-events";
+import { checkoutUrlForLocale } from "@/lib/cart";
 import { prepareCheckoutAction } from "@/lib/cart/action";
+import { useLocale } from "@/lib/i18n/client";
 
 import type { cartHandlers } from "./request";
 
@@ -13,6 +14,7 @@ export const { CartProvider, useCart, useCartActions, useCartForm, useSuspenseCa
   createCartComponents<typeof cartHandlers>();
 
 export function useCheckout() {
+  const locale = useLocale();
   const agentPending = useAgentCartPending();
   const cartState = useCart((state) => state);
   const { data: cart, loading, pending, revalidating } = cartState;
@@ -67,7 +69,6 @@ export function useCheckout() {
     try {
       const checkoutPromise = prepareCheckoutAction();
       void checkoutPromise.catch(() => undefined);
-      const checkoutParams = ga4ParamsForCart(cart);
       let trackMeta: (() => void) | null = null;
       try {
         const [meta, analytics] = await Promise.all([
@@ -112,15 +113,8 @@ export function useCheckout() {
           destination = checkoutUrl;
         }
         if (attempt.current !== currentAttempt) return;
-        await whenGoogleTagReady(800);
-        if (attempt.current !== currentAttempt) return;
-        try {
-          if (checkoutParams) await ga4EventThen("begin_checkout", checkoutParams);
-          trackMeta?.();
-        } catch {
-          if (attempt.current !== currentAttempt) return;
-        }
-        if (attempt.current !== currentAttempt) return;
+        destination = checkoutUrlForLocale(destination, locale);
+        trackMeta?.();
         window.location.href = destination;
         return;
       }

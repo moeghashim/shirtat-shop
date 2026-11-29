@@ -3,8 +3,9 @@ import { GA_MEASUREMENT_ID } from "@/lib/analytics";
 export const GA4_ITEM_BRAND = "Shirtat";
 
 const OPTIMISTIC_LINE_ID = "optimistic:";
+const SHOPIFY_GA_COUNTRY = "ZZ";
 
-export type Ga4EcommerceEvent = "add_to_cart" | "begin_checkout" | "view_cart" | "view_item";
+export type Ga4EcommerceEvent = "add_to_cart" | "view_cart" | "view_item";
 
 export interface Ga4Item {
   item_brand: typeof GA4_ITEM_BRAND;
@@ -13,6 +14,7 @@ export interface Ga4Item {
   item_variant?: string;
   price: number;
   quantity: number;
+  sku?: string;
 }
 
 export interface Ga4EcommerceParams {
@@ -22,9 +24,10 @@ export interface Ga4EcommerceParams {
 }
 
 export interface Ga4ItemInput {
-  id?: string | null;
+  id?: string | number | null;
   name?: string | null;
   price?: string | number | null;
+  productId?: string | number | null;
   quantity?: number | null;
   sku?: string | null;
   variant?: string | null;
@@ -34,7 +37,7 @@ export interface Ga4CartLineLike {
   cost?: { amountPerQuantity?: { amount?: string | null } | null } | null;
   merchandise?: {
     id?: string | null;
-    product?: { title?: string | null } | null;
+    product?: { id?: string | null; title?: string | null } | null;
     sku?: unknown;
     title?: string | null;
   } | null;
@@ -59,9 +62,19 @@ export interface Ga4TrackedCart {
 
 declare global {
   interface Window {
-    google_tag_manager?: Record<string, unknown>;
     gtag?: (...args: unknown[]) => void;
   }
+}
+
+// Google & YouTube checkout items use shopify_ZZ_<productNumericId>_<variantNumericId>.
+export function shopifyGaItemId(
+  productId: string | number | null | undefined,
+  variantId: string | number | null | undefined,
+): string | null {
+  const product = numericShopifyId(productId, "Product");
+  const variant = numericShopifyId(variantId, "ProductVariant");
+  if (!product || !variant) return null;
+  return `shopify_${SHOPIFY_GA_COUNTRY}_${product}_${variant}`;
 }
 
 export function ga4EcommerceParams(input: {
@@ -89,6 +102,7 @@ export function ga4ParamsForCart(cart: Ga4CartLike): Ga4EcommerceParams | null {
       id: line.merchandise?.id,
       name: line.merchandise?.product?.title,
       price: line.cost?.amountPerQuantity?.amount,
+      productId: line.merchandise?.product?.id,
       quantity: line.quantity,
       sku: typeof line.merchandise?.sku === "string" ? line.merchandise.sku : null,
       variant: line.merchandise?.title,
@@ -132,47 +146,19 @@ export function lineSku(cart: Ga4TrackedCart, variantId: string): string | null 
   return null;
 }
 
-export function ga4Event(
-  name: Ga4EcommerceEvent,
-  params: Ga4EcommerceParams,
-  hooks?: { eventCallback?: () => void; eventTimeout?: number },
-): boolean {
+export function ga4Event(name: Ga4EcommerceEvent, params: Ga4EcommerceParams): boolean {
   if (typeof window === "undefined") return false;
   const gtag = window.gtag;
   if (typeof gtag !== "function") return false;
-  const payload: Record<string, unknown> = { ...params, send_to: GA_MEASUREMENT_ID };
-  if (hooks?.eventCallback) {
-    payload.event_callback = hooks.eventCallback;
-    payload.event_timeout = hooks.eventTimeout ?? 1200;
-    // Beacon survives the checkout navigation that follows this event.
-    payload.transport_type = "beacon";
-  }
+  // send_now is set for the measurement id. This gtag build ignores it and flushes its 5s queue on pagehide.
+  const payload: Record<string, unknown> = {
+    ...params,
+    send_now: true,
+    send_to: GA_MEASUREMENT_ID,
+  };
   gtag("event", name, payload);
+  flushGa4Queue();
   return true;
-}
-
-// Resolves after gtag has sent the hit, or after the timeout, so checkout can navigate.
-export function ga4EventThen(
-  name: Ga4EcommerceEvent,
-  params: Ga4EcommerceParams,
-  timeoutMs = 1200,
-): Promise<void> {
-  if (typeof window === "undefined") return Promise.resolve();
-  return new Promise((resolve) => {
-    let settled = false;
-    const done = () => {
-      if (settled) return;
-      settled = true;
-      window.clearTimeout(timer);
-      resolve();
-    };
-    const timer = window.setTimeout(done, timeoutMs + 400);
-    try {
-      if (!ga4Event(name, params, { eventCallback: done, eventTimeout: timeoutMs })) done();
-    } catch {
-      done();
-    }
-  });
 }
 
 // The head stub queues the event until gtag.js runs. One send, including a short wait for that stub.
@@ -206,34 +192,27 @@ export function ga4EventOnce(
   };
 }
 
-export function whenGoogleTagReady(timeoutMs: number): Promise<void> {
-  if (typeof window === "undefined" || googleTagReady()) return Promise.resolve();
-  return new Promise((resolve) => {
-    const timer = window.setInterval(() => {
-      if (!googleTagReady()) return;
-      window.clearInterval(timer);
-      window.clearTimeout(stop);
-      resolve();
-    }, 50);
-    const stop = window.setTimeout(() => {
-      window.clearInterval(timer);
-      resolve();
-    }, timeoutMs);
-  });
-}
-
-function googleTagReady(): boolean {
-  const manager = window.google_tag_manager;
-  return typeof manager === "object" && manager !== null && GA_MEASUREMENT_ID in manager;
+function flushGa4Queue(): void {
+  if (typeof window.dispatchEvent !== "function") return;
+  try {
+    const event =
+      typeof PageTransitionEvent === "function"
+        ? new PageTransitionEvent("pagehide", { persisted: false })
+        : new Event("pagehide");
+    window.dispatchEvent(event);
+  } catch {
+    // The hit stays queued until the next real page hide.
+  }
 }
 
 function ga4Item(input: Ga4ItemInput): Ga4Item | null {
-  const itemId = clean(input.sku) ?? clean(input.id);
+  const itemId = shopifyGaItemId(input.productId, input.id);
   const itemName = clean(input.name);
   const price = money(input.price);
   const quantity = quantityOf(input.quantity);
   if (!itemId || !itemName || price == null || quantity == null) return null;
   const variant = clean(input.variant);
+  const sku = clean(input.sku);
   const item: Ga4Item = {
     item_brand: GA4_ITEM_BRAND,
     item_id: itemId,
@@ -241,6 +220,7 @@ function ga4Item(input: Ga4ItemInput): Ga4Item | null {
     price,
     quantity,
   };
+  if (sku) item.sku = sku;
   if (variant && variant.toLowerCase() !== "default title") item.item_variant = variant;
   return item;
 }
@@ -274,6 +254,20 @@ function clean(value: string | null | undefined): string | null {
   if (!value) return null;
   const trimmed = value.trim();
   return trimmed ? trimmed.slice(0, 100) : null;
+}
+
+function numericShopifyId(
+  value: string | number | null | undefined,
+  type: "Product" | "ProductVariant",
+): string | null {
+  if (typeof value === "number") {
+    return Number.isSafeInteger(value) && value > 0 ? String(value) : null;
+  }
+  if (typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (/^\d+$/.test(trimmed)) return trimmed;
+  const match = new RegExp(`^gid://shopify/${type}/(\\d+)$`).exec(trimmed);
+  return match?.[1] ?? null;
 }
 
 function isOptimisticLine(id: string): boolean {

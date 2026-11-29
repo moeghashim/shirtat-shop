@@ -89,8 +89,9 @@ export function ProductViewedTracker({
       items: [
         {
           id: variant.id,
-          name: product.title,
+          name: variant.productTitle,
           price: variant.price.amount,
+          productId: variant.productId,
           quantity: 1,
           variant: variant.title,
         },

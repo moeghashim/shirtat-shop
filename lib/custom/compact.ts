@@ -12,6 +12,7 @@ export interface CompactForm {
   firstSelectable: number[][];
   handle: string;
   options: Array<{ name: string; values: string[] }>;
+  productId: string;
   selected: number;
   title: string;
   /** [id tail, 1 if available, price, ...index of each option's value]. */
@@ -46,6 +47,7 @@ export function compactForm(form: ProductFormInput): CompactForm {
     ),
     handle: variants[0]?.product.handle ?? form.handle,
     options,
+    productId: variants[0]?.product.id ?? form.id,
     selected: indexOf(selectedOrFirstAvailableVariant ?? null),
     title: variants[0]?.product.title ?? form.title,
     variants: rows,
@@ -64,7 +66,7 @@ export function expandForm(compact: CompactForm): ProductFormInput {
       id: ID_PREFIX + row[0],
       image: null,
       price: { amount: row[2], currencyCode: compact.currency },
-      product: { handle: compact.handle, title: compact.title },
+      product: { handle: compact.handle, id: compact.productId, title: compact.title },
       requiresBundleConfiguration: false,
       requiresSellingPlan: false,
       selectedOptions,

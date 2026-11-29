@@ -25,6 +25,7 @@ function variant(id: string, color: string, size: string): ProductVariant {
     image: image(`https://cdn.example/${id}.jpg`, `${color} ${size}`),
     price: { amount: size === "XL" ? "58.99" : "51.99", currencyCode: "USD" },
     productHandle: "rise-up-hoodie",
+    productId: "gid://shopify/Product/1",
     productTitle: "Rise Up",
     requiresComponents: false,
     requiresSellingPlan: false,
@@ -149,7 +150,7 @@ test("every loaded variant is available to the product form, including a colour 
       maxVariantPrice: { amount: "58.99", currencyCode: "USD" },
       minVariantPrice: { amount: "51.99", currencyCode: "USD" },
     },
-    title: "Rise Up",
+    title: "Rise Up (تفكّر) Kufic Hoodie",
     variants: [whiteM, sandXl],
     vendor: "Shirtat",
   } as unknown as ProductDetails;
@@ -158,6 +159,8 @@ test("every loaded variant is available to the product form, including a colour 
   assert.deepEqual(ids, ["sand-xl", "white-m"]);
   const sand = form.adjacentVariants.find((item) => item.id === "sand-xl");
   assert.equal(sand?.price.amount, "58.99");
+  assert.equal(sand?.product.id, "gid://shopify/Product/1");
+  assert.equal(sand?.product.title, "Rise Up");
   assert.deepEqual(sand?.selectedOptions, [
     { name: "Color", value: "Sand" },
     { name: "Size", value: "XL" },
