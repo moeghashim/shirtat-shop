@@ -98,7 +98,11 @@ export async function ProductOfferFacts({ locale, product }: OfferFactsProps) {
         locale={locale}
         lowPrice={low.amount}
         name={product.title}
-        offerCount={product.variantsCount}
+        offerCount={
+          product.variantsComplete && product.variants
+            ? product.variants.length
+            : product.variantsCount
+        }
         printMethod={print?.method?.en}
         properties={properties}
         sku={product.defaultVariantSku}

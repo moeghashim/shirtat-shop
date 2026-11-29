@@ -1,6 +1,7 @@
 import type { ProductRecommendationIntent } from "@shopify/hydrogen/storefront-api-types";
 import { cacheLife, cacheTag } from "next/cache";
 
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import type { CommerceLocale } from "@/lib/config/types";
 import { isCustomDesignHandle } from "@/lib/custom/products";
 import type { PageInfo } from "@/lib/pagination/types";
@@ -24,7 +25,7 @@ export function productDetailsCacheLife(found: boolean): "max" | "minutes" {
 export function tagProducts(products: Array<{ id: string }>): void {
   for (const product of products) {
     const numericId = getNumericShopifyId(product.id);
-    if (numericId) cacheTag(`product-${numericId}`);
+    if (numericId) cacheTag(CACHE_TAGS.product(numericId));
   }
 }
 
@@ -33,7 +34,7 @@ export async function getProduct(params: {
   locale?: CommerceLocale;
 }): Promise<ProductDetails | undefined> {
   "use cache: remote";
-  cacheTag("products", `product-${params.handle}`);
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.product(params.handle));
 
   const product = await fetchProduct(params);
   // cacheLife accepts one profile literal per call, not a union of profile names.
@@ -68,7 +69,7 @@ export async function getProductIndex(
 ): Promise<ProductCard[]> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("products", "products-index");
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.productsIndex);
 
   const products = await collectCatalogProducts((cursor) =>
     fetchSearchIndexProducts({
@@ -87,7 +88,7 @@ export async function getSearchIndexProducts(
 ): Promise<ProductPage> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("products", "products-index");
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.productsIndex);
 
   const result = await fetchSearchIndexProducts(params);
   tagProducts(result.products);
@@ -101,7 +102,7 @@ export async function getProductRecommendations(params: {
 }): Promise<ProductCard[]> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("products", `recommendations-${params.handle}`);
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.recommendations(params.handle));
 
   const products = await fetchProductRecommendations(params);
   tagProducts(products);

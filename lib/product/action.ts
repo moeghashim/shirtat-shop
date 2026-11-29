@@ -3,7 +3,7 @@
 import { z } from "zod";
 
 import { commerceLocaleFromHeaders } from "@/lib/commerce/server";
-import { toProductFormInput } from "@/lib/product";
+import { findListedVariant, toProductFormInput } from "@/lib/product";
 import { getProduct } from "@/lib/product/server";
 import type { QuickShopProduct, SelectedOption } from "@/lib/product/types";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
@@ -43,11 +43,16 @@ export async function loadQuickShopProductAction(
       if (!matchedValue) return null;
       canonicalOptions.push({ name: option.name, value: matchedValue.name });
     }
-    const resolvedVariant = await fetchProductVariant({
-      handle: input.handle,
-      locale,
-      selectedOptions: canonicalOptions,
-    });
+    const resolvedVariant =
+      findListedVariant(
+        product,
+        Object.fromEntries(canonicalOptions.map(({ name, value }) => [name, value])),
+      ) ??
+      (await fetchProductVariant({
+        handle: input.handle,
+        locale,
+        selectedOptions: canonicalOptions,
+      }));
     if (
       !resolvedVariant ||
       canonicalOptions.some(

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { getNumericShopifyId } from "@/lib/shopify/id/server";
 
 const PUBLISH_WINDOW_MS = 2 * 60 * 1000;
@@ -33,17 +34,17 @@ function productTags(topic: string, payload: unknown): string[] {
     topic === "products/delete" ||
     (topic === "products/update" && justPublished(record))
   ) {
-    tags.push("products-index");
+    tags.push(CACHE_TAGS.productsIndex);
   }
 
   const handle = record ? stringField(record, "handle") : null;
   if (handle) {
-    tags.push(`product-${handle}`);
-    tags.push(`recommendations-${handle}`);
+    tags.push(CACHE_TAGS.product(handle));
+    tags.push(CACHE_TAGS.recommendations(handle));
   }
 
   const numericId = record ? entityNumericId(record) : null;
-  if (numericId) tags.push(`product-${numericId}`);
+  if (numericId) tags.push(CACHE_TAGS.product(numericId));
 
   return tags;
 }
@@ -53,24 +54,24 @@ function collectionTags(topic: string, payload: unknown): string[] {
   const record = asRecord(payload);
 
   if (topic === "collections/create" || topic === "collections/delete") {
-    tags.push("collections-index");
+    tags.push(CACHE_TAGS.collectionsIndex);
   }
 
   const handle = record ? stringField(record, "handle") : null;
-  if (handle) tags.push(`collection-${handle}`);
+  if (handle) tags.push(CACHE_TAGS.collection(handle));
 
   const numericId = record ? entityNumericId(record) : null;
-  if (numericId) tags.push(`collection-${numericId}`);
+  if (numericId) tags.push(CACHE_TAGS.collection(numericId));
 
   return tags;
 }
 
 function metaobjectTags(payload: unknown): string[] {
   // Low-cardinality, so the broad tag refreshes aggregate reads.
-  const tags = ["metaobjects"];
+  const tags: string[] = [CACHE_TAGS.metaobjects];
   const record = asRecord(payload);
   const handle = record ? stringField(record, "handle") : null;
-  if (handle) tags.push(`metaobject-${handle}`);
+  if (handle) tags.push(CACHE_TAGS.metaobject(handle));
   return tags;
 }
 

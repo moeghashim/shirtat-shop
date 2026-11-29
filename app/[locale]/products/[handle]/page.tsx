@@ -19,7 +19,12 @@ import { localizePath } from "@/lib/i18n";
 import { describeProductImage, productDocumentTitle } from "@/lib/i18n/product";
 import { getCommerceLocale, getLocale } from "@/lib/i18n/server";
 import {
+  buildProductUrl,
   defaultSelectedOptions,
+  findListedVariant,
+  findLoadedVariant,
+  getSelectedColor,
+  hasColorImagePartitioning,
   imageColorNames,
   parseSelectedOptions,
   toSelectedOptionList,
@@ -32,22 +37,29 @@ import { buildAlternates, buildOpenGraph, siteOgImages } from "@/lib/seo";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
 import { PLACEHOLDER_HANDLE } from "@/lib/static-params";
 
-async function buildProductMetadata(handle: string, canonicalPath: string): Promise<Metadata> {
+async function buildProductMetadata(
+  handle: string,
+  searchParams: Record<string, string | string[] | undefined>,
+): Promise<Metadata> {
   const locale = await getLocale();
   const product = await getProduct({
     handle,
     locale: await getCommerceLocale(),
   });
   if (!product) notFound();
-  const images = product.featuredImage
+  const canonicalPath = `/products/${handle}`;
+  const color = getSelectedColor(product, parseSelectedOptions(product.options, searchParams));
+  const image = color?.image ?? product.featuredImage;
+  const images = image
     ? [
         {
-          url: product.featuredImage.url,
-          width: product.featuredImage.width,
-          height: product.featuredImage.height,
+          url: image.url,
+          ...(image.width > 0 && image.height > 0
+            ? { height: image.height, width: image.width }
+            : {}),
           alt: describeProductImage({
-            altText: product.featuredImage.altText,
-            color: imageColorNames(product.options)[product.featuredImage.url],
+            altText: image.altText,
+            color: color?.option.value ?? imageColorNames(product.options)[image.url],
             locale,
             title: product.title,
           }),
@@ -67,7 +79,7 @@ async function buildProductMetadata(handle: string, canonicalPath: string): Prom
       locale: await getLocale(),
       title: documentTitle,
       description: product.seo.description,
-      url: canonicalPath,
+      url: color ? buildProductUrl(handle, [color.option]) : canonicalPath,
       images,
     }),
     twitter: {
@@ -91,10 +103,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
+  searchParams,
 }: PageProps<"/[locale]/products/[handle]">): Promise<Metadata> {
   const { handle } = await params;
   if (handle === PLACEHOLDER_HANDLE) return {};
-  return buildProductMetadata(handle, `/products/${handle}`);
+  return buildProductMetadata(handle, (await searchParams) ?? {});
 }
 
 export default function ProductPage({
@@ -145,19 +158,22 @@ async function ProductPageContent({
   );
   const variantPromise: Promise<ProductVariant | undefined> = searchParams.then(
     async (resolvedSearchParams) => {
-      if (
-        Object.keys(parseSelectedOptions(product.options, resolvedSearchParams ?? {})).length === 0
-      ) {
-        return product.defaultVariant;
+      const urlOptions = parseSelectedOptions(product.options, resolvedSearchParams ?? {});
+      if (Object.keys(urlOptions).length === 0) return product.defaultVariant;
+      const selectedOptions = { ...defaultSelectedOptions(product), ...urlOptions };
+      // A complete variant list answers any combination the product has, as fresh as the cached product.
+      const listedVariant = findListedVariant(product, selectedOptions);
+      if (listedVariant) return listedVariant;
+      // With no variant for sale and one gallery for every variant, the cached product answers the selection; a restock shows once that cache refreshes.
+      if (!product.availableForSale && !hasColorImagePartitioning(product.options)) {
+        const loadedVariant = findLoadedVariant(product, selectedOptions);
+        if (loadedVariant) return loadedVariant;
       }
-      // Uncached: the selected variant's price and stock are read live per request, and caching per option combination multiplies entries by variant count.
+      // Uncached: past 250 variants the list is partial, and Shopify picks the variant for a combination the product lacks.
       return fetchProductVariant({
         handle,
         locale: commerce,
-        selectedOptions: toSelectedOptionList({
-          ...defaultSelectedOptions(product),
-          ...parseSelectedOptions(product.options, resolvedSearchParams ?? {}),
-        }),
+        selectedOptions: toSelectedOptionList(selectedOptions),
       });
     },
   );
