@@ -175,5 +175,7 @@ export async function sendOpsEmail({
     if (!err) return { status: "sent" };
     if (err !== "not_configured") errors.push(err);
   }
-  return errors.length ? { error: errors.join("; "), status: "failed" } : { status: "not_configured" };
+  return errors.length
+    ? { error: errors.join("; "), status: "failed" }
+    : { status: "not_configured" };
 }

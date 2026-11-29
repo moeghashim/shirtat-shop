@@ -269,6 +269,9 @@ export function transformShopifyProductDetails(product: ShopifyProduct): Product
     tags: product.tags ?? [],
     category: transformCategory(product.category),
     updatedAt: product.updatedAt,
+    variantsComplete: Boolean(
+      variants?.length && product.variants?.pageInfo?.hasNextPage === false,
+    ),
     priceRange: product.priceRange,
     compareAtPriceRange: product.compareAtPriceRange,
     currencyCode: product.priceRange.minVariantPrice.currencyCode,

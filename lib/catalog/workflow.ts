@@ -5,8 +5,8 @@ import { signedAssetUrl } from "@/lib/creators/tokens";
 import type { AppliedProduct, StoredFile } from "@/lib/creators/types";
 
 import { suggestCategories } from "./categorize";
-import { priceForType, variantPrice } from "./pricing";
 import { podMetafields } from "./pod";
+import { priceForType, variantPrice } from "./pricing";
 import { createPrintifyProduct, deletePrintifyProduct, skuFor } from "./printify";
 
 /** The Shirtat studio's own designs use this designer handle. */
@@ -74,7 +74,11 @@ export async function createDraftForType(
 
   const isImage = file.contentType === "image/png" || file.contentType === "image/jpeg";
   const media = [
-    ...(printify?.mockups ?? []).map((src) => ({ alt: title, contentType: "IMAGE", originalSource: src })),
+    ...(printify?.mockups ?? []).map((src) => ({
+      alt: title,
+      contentType: "IMAGE",
+      originalSource: src,
+    })),
     ...(printify?.mockups.length || !isImage
       ? []
       : [{ alt: input.title, contentType: "IMAGE", originalSource: imageUrl }]),
@@ -174,7 +178,15 @@ async function designFileUrl(file: StoredFile): Promise<string> {
   try {
     const created = await adminGraphql<{ fileCreate: { files: { id: string }[] } }>(
       `mutation F($files: [FileCreateInput!]!) { fileCreate(files: $files) { files { id } userErrors { message } } }`,
-      { files: [{ alt: `Design file: ${file.name}`, contentType: "IMAGE", originalSource: signedAssetUrl(file.pathname, 3600) }] },
+      {
+        files: [
+          {
+            alt: `Design file: ${file.name}`,
+            contentType: "IMAGE",
+            originalSource: signedAssetUrl(file.pathname, 3600),
+          },
+        ],
+      },
     );
     const id = created.fileCreate.files[0]?.id;
     for (let i = 0; id && i < 8; i++) {

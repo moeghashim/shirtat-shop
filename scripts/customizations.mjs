@@ -388,7 +388,7 @@ function main() {
     "",
     "Country and presentment currency live in `lib/commerce`. `proxy.ts` rewrites a non-US market onto an internal segment, and `lib/collections/server.ts` loads that market. A template sync should not rewrite those files beyond the template change itself.",
     "",
-    "The column `11.4` is `yes` when `template@2026.11.4` also changes that path. Those are the files the next sync has to merge by hand.",
+    "The column `11.4` is `yes` when `template@2026.11.4` changes that path relative to the pin. It is blank when the pin is that release.",
     "",
     "## Counts",
     "",

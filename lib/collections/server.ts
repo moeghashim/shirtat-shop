@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { cacheLife, cacheTag } from "next/cache";
 
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { describeCollection, PRODUCTS_PER_PAGE, resolveBrowseParams } from "@/lib/collections";
 import {
   categoryCollection,
@@ -39,9 +40,9 @@ export const ALL_PRODUCTS_HANDLE = "all";
 // Delete payloads carry only the ID and renames only the new handle, so cached reads carry both tags.
 function tagCollections(collections: Array<{ handle: string; id?: string }>): void {
   for (const collection of collections) {
-    cacheTag(`collection-${collection.handle}`);
+    cacheTag(CACHE_TAGS.collection(collection.handle));
     const numericId = collection.id ? getNumericShopifyId(collection.id) : null;
-    if (numericId) cacheTag(`collection-${numericId}`);
+    if (numericId) cacheTag(CACHE_TAGS.collection(numericId));
   }
 }
 
@@ -64,7 +65,7 @@ async function getCollectionsCached({
 }): Promise<Collection[]> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("collections", "collections-index");
+  cacheTag(CACHE_TAGS.collections, CACHE_TAGS.collectionsIndex);
 
   const collections = (await fetchCollections(params)).map((c) =>
     localizeCategory(c, params.locale?.language),
@@ -90,7 +91,7 @@ async function getCollectionCached({
 }): Promise<Collection | undefined> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("collections", `collection-${params.handle}`);
+  cacheTag(CACHE_TAGS.collections, CACHE_TAGS.collection(params.handle));
 
   const collection = await fetchCollection(params);
   if (collection) tagCollections([collection]);
@@ -113,7 +114,7 @@ async function getCollectionsListingCached({
 }): Promise<CollectionWithThumbnail[]> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("collections", "collections-index");
+  cacheTag(CACHE_TAGS.collections, CACHE_TAGS.collectionsIndex);
 
   const collections = (await fetchCollectionsListing(params)).map((c) =>
     localizeCategory(c, params.locale?.language),
@@ -155,7 +156,7 @@ export async function getCollectionResults(params: {
 }): Promise<BrowseResults> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("collections", `collection-${params.handle}`, "products-index");
+  cacheTag(CACHE_TAGS.collections, CACHE_TAGS.collection(params.handle), CACHE_TAGS.productsIndex);
 
   const { facets, pageInfo, products } = await fetchCollectionProducts({
     collection: params.handle,
@@ -177,7 +178,7 @@ export async function getAllProductsResults(
 ): Promise<BrowseResults> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("products-index");
+  cacheTag(CACHE_TAGS.productsIndex);
 
   const [{ pageInfo, products }, { facets, total }] = await Promise.all([
     fetchSearchIndexProducts({ limit: PRODUCTS_PER_PAGE, locale: params.locale }),
@@ -223,7 +224,7 @@ export async function getCollectionCatalog(params: {
 }): Promise<ProductCard[]> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("collections", `collection-${params.handle}`, "products-index");
+  cacheTag(CACHE_TAGS.collections, CACHE_TAGS.collection(params.handle), CACHE_TAGS.productsIndex);
 
   const products = await collectCatalogProducts((cursor) =>
     fetchCollectionProducts({

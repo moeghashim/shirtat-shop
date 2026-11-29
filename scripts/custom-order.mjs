@@ -112,7 +112,10 @@ async function loadOrder(ref) {
 
 const GARMENT_CATALOGS = {
   HOODIE: [["hoodie", "Unisex"]],
-  TEE: [["t-shirt", "Men's"], ["t-shirt-women", "Women's"]],
+  TEE: [
+    ["t-shirt", "Men's"],
+    ["t-shirt-women", "Women's"],
+  ],
 };
 
 function targetFor(sku, country) {
@@ -123,7 +126,14 @@ function targetFor(sku, country) {
       for (const sizes of Object.values(cat.variants))
         for (const v of Object.values(sizes))
           if (v.id === Number(garment[2]))
-            return { blueprintId: cat.blueprintId, providerId: cat.providerId, variantId: v.id, cost: v.cost, fit, label: `${garment[1].toLowerCase()} ${fit}` };
+            return {
+              blueprintId: cat.blueprintId,
+              providerId: cat.providerId,
+              variantId: v.id,
+              cost: v.cost,
+              fit,
+              label: `${garment[1].toLowerCase()} ${fit}`,
+            };
     }
     throw new Error(`Unknown variant in ${sku}`);
   }
@@ -254,8 +264,12 @@ async function preview(flags) {
     hoodie: `CUS-HOODIE-${first("hoodie")}`,
   };
   const mugKey = product.match(/^mug-(us|eu)-(11|15)$/);
-  const sku = PREVIEW_SKUS[product] ?? (mugKey ? `CUS-MUG-${mugKey[1].toUpperCase()}-${mugKey[2]}` : null);
-  if (!sku) throw new Error(`Unknown --product "${product}". Use tee, tee-women, hoodie, mug-us-11, mug-us-15, mug-eu-11 or mug-eu-15.`);
+  const sku =
+    PREVIEW_SKUS[product] ?? (mugKey ? `CUS-MUG-${mugKey[1].toUpperCase()}-${mugKey[2]}` : null);
+  if (!sku)
+    throw new Error(
+      `Unknown --product "${product}". Use tee, tee-women, hoodie, mug-us-11, mug-us-15, mug-eu-11 or mug-eu-15.`,
+    );
   const target = targetFor(sku, product.startsWith("mug-eu") ? "DE" : "US");
   const area = await printArea(target);
   const { png, box } = rasterise(
@@ -326,8 +340,13 @@ async function main() {
     const file = path.join(outDir, `${order.name.replace("#", "")}-L${n}.png`);
     fs.writeFileSync(file, png);
     const transparent = pngHasTransparency(png);
-    console.log(`line ${n}: ${line.title} · text "${attrs.Text ?? ""}" · ${attrs.Style ?? ""}${target.fit ? ` · fit ${attrs.Fit ?? target.fit}` : ""}`);
-    if (target.fit && attrs.Fit && !attrs.Fit.startsWith(target.fit.slice(0, 3))) console.warn(`! Fit property "${attrs.Fit}" does not match the SKU (${target.fit}); the SKU decides what is printed.`);
+    console.log(
+      `line ${n}: ${line.title} · text "${attrs.Text ?? ""}" · ${attrs.Style ?? ""}${target.fit ? ` · fit ${attrs.Fit ?? target.fit}` : ""}`,
+    );
+    if (target.fit && attrs.Fit && !attrs.Fit.startsWith(target.fit.slice(0, 3)))
+      console.warn(
+        `! Fit property "${attrs.Fit}" does not match the SKU (${target.fit}); the SKU decides what is printed.`,
+      );
     console.log(
       `  ${target.label}: blueprint ${target.blueprintId} provider ${target.providerId} variant ${target.variantId} · Printify cost $${target.cost}`,
     );

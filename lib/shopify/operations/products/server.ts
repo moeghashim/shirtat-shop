@@ -74,8 +74,11 @@ const GET_PRODUCT_BY_HANDLE_QUERY = gql(
   query getProductByHandle($handle: String!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
     product(handle: $handle) {
       ...ProductFields
-      # The product form resolves every colour and size from this list.
+      # 250 is the Storefront API's page-size maximum; variantsComplete reports a longer list.
       variants(first: 250) {
+        pageInfo {
+          hasNextPage
+        }
         edges {
           node {
             ...ProductVariantFields
@@ -107,8 +110,11 @@ const GET_PRODUCT_BY_HANDLE_WITH_BUNDLES_QUERY = gql(
           }
         }
       }
-      # The product form resolves every colour and size from this list.
+      # 250 is the Storefront API's page-size maximum; variantsComplete reports a longer list.
       variants(first: 250) {
+        pageInfo {
+          hasNextPage
+        }
         edges {
           node {
             ...ProductVariantFields
@@ -139,10 +145,13 @@ export async function fetchProduct({
   const { data } = response;
 
   if (!data.product) return undefined;
+  const product = transformShopifyProductDetails(data.product);
   return localizeDetails(
     {
-      ...transformShopifyProductDetails(data.product),
+      ...product,
       descriptionHtml: sanitizeShopifyHtml(data.product.descriptionHtml),
+      // Partial errors can drop variants, so that list never counts as complete.
+      variantsComplete: product.variantsComplete && !response.errors?.length,
     },
     locale,
   );
@@ -318,10 +327,12 @@ export async function fetchProductWithVariants({
   const { data } = response;
 
   if (!data.product) return undefined;
+  const product = transformShopifyProductDetails(data.product);
   return localizeDetails(
     {
-      ...transformShopifyProductDetails(data.product),
+      ...product,
       descriptionHtml: sanitizeShopifyHtml(data.product.descriptionHtml),
+      variantsComplete: product.variantsComplete && !response.errors?.length,
     },
     locale,
   );

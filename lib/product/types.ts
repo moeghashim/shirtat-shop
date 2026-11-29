@@ -118,8 +118,9 @@ export interface ProductDetails extends ProductCard {
   seo: SEO;
   tags: string[];
   updatedAt: string;
-  /** Every variant loaded with the product, so a colour or size click can resolve price, stock, and the cart id without another request. */
+  /** At most the first 250. A colour or size click resolves from this list when `variantsComplete` is true. */
   variants?: ProductVariant[];
+  variantsComplete: boolean;
   variantsCount: number;
   videos: Video[];
 }

@@ -11,18 +11,21 @@ Shirtat's storefront starts from the [Vercel Shop template](https://github.com/v
 | `version` | Latest `template@` release whose changes were all decided. Not a claim that the tree matches that release. |
 | `commit`  | Full commit the `template@<version>` tag points at in `vercel/shop`.                                       |
 
-The pin is `template@2026.10.2` (`fc84f085c123449615ed235c0f0db57e6d38e1a9`). The storefront was created from `template@2026.10.0` (`5ce6fb457ba7bf2419984d5882635aea53ec57c2`) and brought through `2026.10.2` in `1c114f9fc3abf04a7674989e08dbdb1a4f93fdbe`. Bump `version` and `commit` together, and only after every item in that release is applied, already present, not applicable, or explicitly skipped.
+The pin is `template@2026.11.4` (`ed8afb2135789f21b77d01b24747c02405e50d3e`). The storefront was created from `template@2026.10.0` (`5ce6fb457ba7bf2419984d5882635aea53ec57c2`) and brought through `2026.10.2` in `1c114f9fc3abf04a7674989e08dbdb1a4f93fdbe`, then through `2026.11.4`. Bump `version` and `commit` together, and only after every item in that release is applied, already present, not applicable, or explicitly skipped.
 
 ## What stays Shirtat's
 
 These do not get replaced by a template file:
 
 - English URLs stay unprefixed. Arabic is `/ar` and `dir="rtl"`. Route files live under `app/[locale]`.
+- `package.json` stays on Node.js 24. Template `2026.11.0` moves the storefront to Node.js 26.
 - `agent/agent.ts` keeps `experimental.workflow.retention` at `"default"`. Template `2026.11.3` removes that override. Anonymous sessions then drop run data and chat restore breaks.
+- The shopping assistant stays on eve 0.83 and its current panel. Template `2026.11.0` and `2026.11.3` replace the session API and the chat UI. Do not take that upgrade unless the current panel still opens, answers, and restores.
+- Collection refine routes stay under `app/[locale]/collections`, and `proxy.ts` still rewrites a filtered or sorted collection onto them. Template `2026.11.4` deletes those routes.
 - Checkout stays on `checkout.shirtat.co`.
 - GA4 events and the Google tag stay as they are.
 - Print-on-demand order webhooks stay on `POST /api/webhooks/shopify`.
-- `proxy.ts` and `lib/collections/server.ts` also carry the in-progress local-currency work. A template sync should touch them only for the template change itself.
+- `proxy.ts` and `lib/collections/server.ts` also carry the local-currency work. A template sync should touch them only for the template change itself.
 
 `docs/CUSTOMIZATIONS.md` lists every template file this repo has edited.
 
