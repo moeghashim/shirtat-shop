@@ -180,6 +180,7 @@ function plain(html: string): string {
     .trim();
 }
 
+// oxlint-disable-next-line eslint/no-misleading-character-class -- these code points are the diacritics arabicKey strips
 const ARABIC_MARKS = /[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]/g;
 
 function arabicKey(value: string): string {

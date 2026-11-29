@@ -39,7 +39,7 @@ function collectionLink(collection: Collection): string {
     : `- ${link} ${arabicLink}`;
 }
 
-function guide(catalog: LlmsCatalog): string[] {
+function llmsBody(catalog: LlmsCatalog): string[] {
   const { description, name, url } = shopConfig.site;
   const productIndex = absoluteStoreUrl("/products.md");
   const productIndexAr = absoluteStoreUrl("/ar/products.md");
@@ -154,12 +154,12 @@ function guide(catalog: LlmsCatalog): string[] {
 }
 
 export function renderLlmsTxt(catalog: LlmsCatalog): string {
-  return guide(catalog).join("\n");
+  return llmsBody(catalog).join("\n");
 }
 
 export function renderLlmsFull(catalog: LlmsCatalog): string {
   const lines = [
-    ...guide(catalog),
+    ...llmsBody(catalog),
     "## Catalog",
     "",
     "Sizes, materials, print method and the full description are on each product's Markdown page. The lines below are the price, currency, availability and image from the same catalog as the shop.",

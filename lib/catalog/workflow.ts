@@ -189,7 +189,8 @@ async function designFileUrl(file: StoredFile): Promise<string> {
       },
     );
     const id = created.fileCreate.files[0]?.id;
-    for (let i = 0; id && i < 8; i++) {
+    if (!id) return fallback;
+    for (let i = 0; i < 8; i++) {
       await new Promise((r) => setTimeout(r, 1000));
       const d = await adminGraphql<{ node: { image?: { url: string } | null } | null }>(
         `query N($id: ID!) { node(id: $id) { ... on MediaImage { image { url } } } }`,

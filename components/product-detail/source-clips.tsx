@@ -1,5 +1,7 @@
 "use client";
 
+/* oxlint-disable react/iframe-missing-sandbox -- embedded players do not start unless scripts and their own origin are both allowed */
+
 import { useState } from "react";
 
 import type { SourceClip } from "@/lib/product/source-clips";
@@ -11,12 +13,13 @@ function LiteYouTube({ clip, label }: { clip: SourceClip; label: string }) {
     <div className={`relative overflow-hidden rounded-xl bg-black ${ratio}`}>
       {on ? (
         <iframe
-          className="absolute inset-0 h-full w-full"
-          src={`https://www.youtube-nocookie.com/embed/${clip.id}?autoplay=1&rel=0&playsinline=1`}
-          title={label}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
+          className="absolute inset-0 h-full w-full"
           loading="lazy"
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+          src={`https://www.youtube-nocookie.com/embed/${clip.id}?autoplay=1&rel=0&playsinline=1`}
+          title={label}
         />
       ) : (
         <button
@@ -25,7 +28,7 @@ function LiteYouTube({ clip, label }: { clip: SourceClip; label: string }) {
           aria-label={label}
           className="group absolute inset-0 h-full w-full cursor-pointer"
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
+          {/* oxlint-disable-next-line next/no-img-element -- YouTube poster hosts are not in the image remote patterns */}
           <img
             src={`https://i.ytimg.com/vi/${clip.id}/hqdefault.jpg`}
             alt=""
@@ -51,12 +54,13 @@ function LiteFacebook({ clip, label }: { clip: SourceClip; label: string }) {
     <div className={`relative overflow-hidden rounded-xl bg-[#0b1220] ${ratio}`}>
       {on ? (
         <iframe
-          className="absolute inset-0 h-full w-full"
-          src={src}
-          title={label}
           allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
           allowFullScreen
+          className="absolute inset-0 h-full w-full"
           loading="lazy"
+          sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+          src={src}
+          title={label}
         />
       ) : (
         <button

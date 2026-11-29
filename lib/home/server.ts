@@ -1,4 +1,3 @@
-import { gql } from "@shopify/hydrogen";
 import { cacheLife, cacheTag } from "next/cache";
 
 import { shopConfig } from "@/lib/config";
@@ -7,67 +6,8 @@ import { senatorSlots } from "@/lib/home/senator";
 import type { SenatorSlot } from "@/lib/home/senator";
 import { localizeProductTitle } from "@/lib/i18n/product";
 import { tagProducts } from "@/lib/product/server";
+import { fetchHomeProducts, fetchHomeTypeSamples } from "@/lib/shopify/operations/home/server";
 import { fetchSenatorCampaignProducts } from "@/lib/shopify/operations/products/server";
-import { storefront } from "@/lib/shopify/storefront/server";
-
-const TYPE_SAMPLE = `{
-  featuredImage { altText url }
-  handle
-  productType
-  tags
-  title
-}`;
-
-const HOME_TYPE_SAMPLES_QUERY = gql(/* GraphQL */ `
-  query homeTypeSamples($country: CountryCode, $language: LanguageCode)
-  @inContext(country: $country, language: $language) {
-    babies: products(first: 5, query: "product_type:Baby") { nodes ${TYPE_SAMPLE} }
-    caps: products(first: 5, query: "product_type:Cap OR product_type:Beanie") { nodes ${TYPE_SAMPLE} }
-    hoodies: products(first: 1, query: "product_type:Hoodie") { nodes ${TYPE_SAMPLE} }
-    kids: products(first: 5, query: "product_type:Kid OR product_type:Kids") { nodes ${TYPE_SAMPLE} }
-    mugs: products(first: 1, query: "product_type:Mug") { nodes ${TYPE_SAMPLE} }
-    prints: products(first: 1, query: "product_type:Poster") { nodes ${TYPE_SAMPLE} }
-    shirts: products(first: 1, query: "product_type:T-Shirt") { nodes ${TYPE_SAMPLE} }
-    sweatshirts: products(first: 1, query: "product_type:Sweatshirt") { nodes ${TYPE_SAMPLE} }
-    totes: products(first: 1, query: "product_type:\\"Tote Bag\\"") { nodes ${TYPE_SAMPLE} }
-  }
-`);
-
-const HOME_PRODUCTS_QUERY = gql(/* GraphQL */ `
-  query homeProducts($country: CountryCode, $language: LanguageCode)
-  @inContext(country: $country, language: $language) {
-    products(first: 100, sortKey: CREATED_AT, reverse: true) {
-      nodes {
-        featuredImage {
-          altText
-          url
-        }
-        handle
-        media(first: 3) {
-          nodes {
-            ... on MediaImage {
-              image {
-                altText
-                height
-                url
-                width
-              }
-            }
-          }
-        }
-        priceRange {
-          minVariantPrice {
-            amount
-            currencyCode
-          }
-        }
-        productType
-        tags
-        title
-      }
-    }
-  }
-`);
 
 export interface HomeTypeSample {
   handle: string;
@@ -108,9 +48,7 @@ async function readHomeProducts(locale: CommerceLocale): Promise<HomeProduct[]> 
   cacheLife("hours");
   cacheTag("products", "products-index");
 
-  const { data } = await storefront.request(HOME_PRODUCTS_QUERY, { locale });
-  if (!data?.products) throw new Error("Home products are unavailable");
-  return data.products.nodes
+  return (await fetchHomeProducts(locale))
     .filter((product) => !product.tags.includes("example"))
     .map((product) => ({
       gallery: homeGallery(
@@ -141,32 +79,13 @@ async function readHomeTypeSamples(locale: CommerceLocale): Promise<HomeTypeSamp
   cacheLife("hours");
   cacheTag("products", "products-index");
 
-  const { data } = await storefront.request(HOME_TYPE_SAMPLES_QUERY, { locale });
-  if (!data) throw new Error("Home product types are unavailable");
-  const seen = new Set<string>();
-  const samples: HomeTypeSample[] = [];
-  for (const group of Object.values(data as Record<string, { nodes: TypeSampleNode[] }>)) {
-    for (const node of group?.nodes ?? []) {
-      if (!node?.handle || seen.has(node.handle) || node.tags?.includes("example")) continue;
-      seen.add(node.handle);
-      samples.push({
-        handle: node.handle,
-        image: node.featuredImage,
-        productType: node.productType,
-        tags: node.tags,
-        title: node.title,
-      });
-    }
-  }
-  return samples;
-}
-
-interface TypeSampleNode {
-  featuredImage: { altText: string | null; url: string } | null;
-  handle: string;
-  productType: string;
-  tags: string[];
-  title: string;
+  return (await fetchHomeTypeSamples(locale)).map((node) => ({
+    handle: node.handle,
+    image: node.featuredImage,
+    productType: node.productType,
+    tags: node.tags,
+    title: node.title,
+  }));
 }
 
 const DESIGN_ALT = /\b(design|artwork|calligraphy)\b/i;
