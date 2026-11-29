@@ -1,5 +1,5 @@
 import type { Locale } from "@/lib/i18n";
-import { absoluteStoreUrl, aiReferralOffer } from "@/lib/markdown";
+import { absoluteStoreUrl, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 export function notFoundMarkdown({
   kind,

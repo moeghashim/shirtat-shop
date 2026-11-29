@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { linkProductMentions } from "./index";
+import { linkProductMentions } from "@/lib/shirtat/mentions";
 
 test("making-of and roadmap names link only to products that exist", () => {
   const english = linkProductMentions(

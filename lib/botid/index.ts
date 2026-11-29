@@ -13,11 +13,13 @@ export const botIdProtectedRoutes = [
           method: "*",
           path: "/eve/v1/session/*",
         },
+        // shirtat: voice mints a session token; BotID covers that POST
         {
           advancedOptions: { checkLevel: shopConfig.botid.checkLevel },
           method: "POST",
           path: "/api/agent/voice",
         },
+        // end shirtat
       ]
     : []),
 ];

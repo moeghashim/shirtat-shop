@@ -14,6 +14,7 @@ import {
   GoogleTagManager,
   GoogleTagManagerNoScript,
 } from "@/components/analytics/google-tag-manager";
+import { MetaPixel } from "@/components/analytics/meta-pixel";
 import { CartUI } from "@/components/cart/cart-ui";
 import { CartProviderWrapper } from "@/components/cart/context";
 import { CartStandardActionsScript } from "@/components/cart/standard-actions";
@@ -93,6 +94,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
             </Suspense>
             <Suspense>
               <AnalyticsComponents />
+              {/* shirtat: Meta pixel, mounted inside the cart provider */}
+              {process.env.NEXT_PUBLIC_META_PIXEL_ID ? <MetaPixel /> : null}
+              {/* end shirtat */}
             </Suspense>
             {shopConfig.shopify.webmcp.isEnabled && !isShopifyScriptsEnabled ? <WebMcp /> : null}
           </CartProviderWrapper>

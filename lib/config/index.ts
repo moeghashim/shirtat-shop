@@ -4,12 +4,15 @@ const defaultUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
   ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
   : "http://localhost:3000";
 
-/** Checkout code for shoppers who arrive from an AI assistant. Created in Shopify admin, not in this app. */
+// shirtat: checkout code for shoppers who arrive from an AI assistant. Created in Shopify admin, not in this app.
 export const AI_ASSISTANT_DISCOUNT_CODE = "SHIRTAT-AI";
+// end shirtat
 
 export const shopConfig = {
   agent: {
+    // shirtat: the shopping assistant is on
     isEnabled: true,
+    // end shirtat
   },
   analytics: {
     shopify: {
@@ -65,18 +68,23 @@ export const shopConfig = {
   },
   shopify: {
     webmcp: {
+      // shirtat: on by itself. Folding this into isShopifyScriptsEnabled would also load the privacy banner.
       isEnabled: true,
+      // end shirtat
     },
   },
+  // shirtat: public name and description
   site: {
     description:
       "Arabic calligraphy apparel: T-shirts, hoodies, sweatshirts, totes and prints with Arabic poetry, humor and culture.",
     name: "Shirtat",
     url: defaultUrl,
   },
+  // end shirtat
 } satisfies ShopConfig;
 
-// WebMCP loads on its own, and only in browsers that expose the model-context API.
+// shirtat: WebMCP loads on its own, and only in browsers that expose the model-context API.
 // Folding it into this flag would also load Shopify's privacy banner and analytics bus.
+// end shirtat
 export const isShopifyScriptsEnabled =
   shopConfig.analytics.shopify.isEnabled || shopConfig.analytics.shopify.consent.isEnabled;

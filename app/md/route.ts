@@ -1,13 +1,8 @@
 import { shopConfig } from "@/lib/config";
 import { type Locale, localizePath } from "@/lib/i18n";
-import {
-  absoluteStoreUrl,
-  agentContactLine,
-  aiReferralOffer,
-  escapeMarkdown,
-  markdownFrontmatter,
-} from "@/lib/markdown";
+import { escapeMarkdown, markdownFrontmatter } from "@/lib/markdown";
 import { markdownHeaders, markdownLocale } from "@/lib/markdown/representation";
+import { absoluteStoreUrl, agentContactLine, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 function homeMarkdown(locale: Locale): string {
   const { description, name } = shopConfig.site;

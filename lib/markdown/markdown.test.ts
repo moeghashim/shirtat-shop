@@ -4,7 +4,6 @@ import test from "node:test";
 
 import robots from "@/app/robots";
 import { AI_ASSISTANT_DISCOUNT_CODE, shopConfig } from "@/lib/config";
-import { AGENT_CONTACT_EMAIL, absoluteStoreUrl, aiReferralOffer } from "@/lib/markdown";
 import { collectionToMarkdown } from "@/lib/markdown/collection";
 import { renderLlmsFull, renderLlmsTxt } from "@/lib/markdown/llms";
 import { productToMarkdown } from "@/lib/markdown/product";
@@ -12,6 +11,7 @@ import { markdownHeaders, resolveMarkdownRequest } from "@/lib/markdown/represen
 import type { PrintMethod, ProductSpecs } from "@/lib/product/specs";
 import type { ProductCard, ProductDetails } from "@/lib/product/types";
 import { buildAlternates, sitemapResourcePaths } from "@/lib/seo";
+import { AGENT_CONTACT_EMAIL, absoluteStoreUrl, aiReferralOffer } from "@/lib/shirtat/markdown";
 
 process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN ??= "shirtatco.myshopify.com";
 process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN ??= "test-storefront-token";
