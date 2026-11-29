@@ -2,12 +2,11 @@
 
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { HeroRack } from "@/components/home/hero-rack";
+import { Link } from "@/components/ui/link";
 import { bannerItems } from "@/lib/banner";
-import { localizeHref } from "@/lib/i18n";
 import { useLocale } from "@/lib/i18n/client";
 
 const PEGBOARD =
@@ -82,7 +81,7 @@ export function HeroRail() {
         className="flex justify-center pt-3 pb-8 sm:pt-4 sm:pb-10 transition-opacity duration-500 motion-reduce:transition-none"
         style={{ ...fade, pointerEvents: isOpen ? "none" : "auto" }}
       >
-        <Link href={localizeHref(locale, "/collections/all")} className={PILL}>
+        <Link href="/collections/all" className={PILL}>
           {ar ? "تسوّق الآن" : "Shop now"}
         </Link>
       </div>
@@ -160,7 +159,7 @@ export function HeroRail() {
           <p className={`text-2xl md:text-3xl ${ar ? "font-semibold" : "font-serif italic"}`}>
             {name(open)}
           </p>
-          <Link href={localizeHref(locale, bannerItems[open].href)} className={`mt-3 ${PILL}`}>
+          <Link href={bannerItems[open].href} className={`mt-3 ${PILL}`}>
             {ar ? "تسوّق الآن" : "Shop now"}
           </Link>
         </div>

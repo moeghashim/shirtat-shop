@@ -50,15 +50,27 @@ export async function saveCreator(creator: CreatorRecord): Promise<void> {
   });
 }
 
+async function mapInBatches<T, R>(
+  items: readonly T[],
+  size: number,
+  read: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const out: R[] = [];
+  for (let index = 0; index < items.length; index += size) {
+    out.push(...(await Promise.all(items.slice(index, index + size).map((item) => read(item)))));
+  }
+  return out;
+}
+
 export async function listCreators(): Promise<CreatorRecord[]> {
   const out: CreatorRecord[] = [];
   let cursor: string | undefined;
   do {
     const page = await list({ prefix: "creators/", cursor, limit: 1000 });
-    for (const blob of page.blobs) {
-      const record = await readJson<CreatorRecord>(blob.pathname);
-      if (record) out.push(record);
-    }
+    const records = await mapInBatches(page.blobs, 8, (blob) =>
+      readJson<CreatorRecord>(blob.pathname),
+    );
+    for (const record of records) if (record) out.push(record);
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
   return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
