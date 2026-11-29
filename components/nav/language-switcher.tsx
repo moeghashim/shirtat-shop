@@ -1,22 +1,41 @@
 "use client";
 
 import { cn } from "cn";
-import { useEffect, useState } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 
-import { localizePath } from "@/lib/i18n";
+import { localizePath, type Locale } from "@/lib/i18n";
 import { useLocale } from "@/lib/i18n/client";
 
-/** EN / العربية switch. Keeps the current page and query when the page has an Arabic version. */
+/** EN / العربية switch. The href follows the current path, including after client navigations. */
 export function LanguageSwitcher({ className }: { className?: string }) {
   const locale = useLocale();
+  const pathname = usePathname() || "/";
+  const search = useSearchParams().toString();
+  const href = `${targetPath(locale, pathname)}${search ? `?${search}` : ""}`;
+  return <SwitchLink className={className} href={href} locale={locale} />;
+}
+
+/** Path-only link for the static shell while search params resolve. */
+export function LanguageSwitcherFallback({ className }: { className?: string }) {
+  const locale = useLocale();
+  const pathname = usePathname() || "/";
+  return <SwitchLink className={className} href={targetPath(locale, pathname)} locale={locale} />;
+}
+
+function targetPath(locale: Locale, pathname: string): string {
+  return localizePath(locale === "ar" ? "en" : "ar", pathname);
+}
+
+function SwitchLink({
+  className,
+  href,
+  locale,
+}: {
+  className?: string;
+  href: string;
+  locale: Locale;
+}) {
   const target = locale === "ar" ? "en" : "ar";
-  const [href, setHref] = useState(target === "ar" ? "/ar" : "/");
-
-  useEffect(() => {
-    const { hash, pathname, search } = window.location;
-    setHref(`${localizePath(target, pathname)}${search}${hash}`);
-  }, [target]);
-
   return (
     <a
       className={cn(
@@ -26,6 +45,8 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       href={href}
       hrefLang={target}
       lang={target}
+      onFocus={keepLocationHash}
+      onPointerDown={keepLocationHash}
     >
       {target === "ar" ? (
         <span className="font-arabic">العربية</span>
@@ -34,4 +55,9 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       )}
     </a>
   );
+}
+
+function keepLocationHash(event: { currentTarget: HTMLAnchorElement }) {
+  const hash = window.location.hash;
+  if (hash) event.currentTarget.hash = hash;
 }
