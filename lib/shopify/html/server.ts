@@ -152,7 +152,10 @@ function normalizeUrl(url: string): string {
 
 function hasAllowedScheme(tag: string, url: string): boolean {
   const scheme = /^([a-z][a-z\d+.-]*):/i.exec(normalizeUrl(url))?.[1];
-  return !scheme || (SCHEMES_BY_TAG[tag] ?? DEFAULT_SCHEMES).includes(scheme.toLowerCase());
+  if (!scheme) return true;
+  // Own keys only. constructor and __proto__ are inherited and are not allow-list entries.
+  const schemes = Object.hasOwn(SCHEMES_BY_TAG, tag) ? SCHEMES_BY_TAG[tag] : DEFAULT_SCHEMES;
+  return schemes.includes(scheme.toLowerCase());
 }
 
 function iframeSrcAllowed(url: string): boolean {
@@ -174,8 +177,8 @@ function sanitizeStyle(value: string): string | undefined {
     if (index === -1) continue;
     const property = declaration.slice(0, index).trim().toLowerCase();
     const raw = declaration.slice(index + 1).trim();
-    const rule = STYLE_RULES[property];
-    if (!rule || !rule.test(raw)) continue;
+    const rule = Object.hasOwn(STYLE_RULES, property) ? STYLE_RULES[property] : undefined;
+    if (!rule?.test(raw)) continue;
     kept.push(`${property}: ${raw}`);
   }
   return kept.length > 0 ? kept.join("; ") : undefined;
@@ -211,7 +214,7 @@ function sanitizeSrcset(tag: string, srcset: string): string {
 function attributeAllowed(tag: string, name: string): boolean {
   if (name.startsWith("on")) return false;
   if (GLOBAL_ATTRIBUTES.has(name)) return true;
-  return TAG_ATTRIBUTES[tag]?.has(name) ?? false;
+  return Object.hasOwn(TAG_ATTRIBUTES, tag) ? TAG_ATTRIBUTES[tag].has(name) : false;
 }
 
 function sanitizeAttribute(tag: string, name: string, value: string): string | undefined {
