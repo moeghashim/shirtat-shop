@@ -220,10 +220,10 @@ export const roadmapPhases: RoadmapPhase[] = [
   },
   {
     title: { en: "Designer discount codes", ar: "رموز خصم المصممين" },
-    status: "next",
+    status: "done",
     summary: {
-      en: "Every new designer gets their own 15% discount code when their account is created, to share with their followers.",
-      ar: "يحصل كل مصمم جديد على رمز خصم خاص به بنسبة 15% عند إنشاء حسابه، ليشاركه مع متابعيه.",
+      en: "Every approved designer gets a 15% follower code, such as FADI15, created when they are approved. The code is on their dashboard in English and Arabic. A shopper who uses it also gets free shipping. Commission still comes from the designer's own products, and orders that use the code are counted on their own.",
+      ar: "يحصل كل مصمم مقبول على رمز خصم 15٪ لمتابعيه، مثل FADI15، ويُنشأ الرمز عند القبول. يظهر الرمز في لوحة المصمم بالإنجليزية والعربية. ويحصل المتسوق الذي يستخدمه على شحن مجاني أيضًا. وتُحسب العمولة من منتجات المصمم نفسه، وتُحسب الطلبات التي استخدمت الرمز على حدة.",
     },
   },
   {

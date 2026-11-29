@@ -1,6 +1,12 @@
 import { suggestCategory } from "@/lib/catalog/categorize";
 import { SUPPLIER, SUPPLIER_CATALOG, baseCost, retailPrice } from "@/lib/catalog/pricing";
 import { CATEGORIES, getCategory } from "@/lib/collections/categories";
+import { discountAdminUrl, needsDesignerDiscount } from "@/lib/creators/discount-code";
+import {
+  attachCreatorDiscount,
+  readDiscountUsage,
+  shopHandleFromDomain,
+} from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
 import { PRODUCT_TYPES, getProductType } from "@/lib/creators/product-types";
@@ -63,6 +69,9 @@ async function performance(
           : null;
       const designs = c.designs ?? [];
       return {
+        code: c.discountCode ?? "",
+        codeNet: e?.codeNetSales ?? 0,
+        codeUses: e?.codeUses ?? 0,
         designsLive: designs.filter((d) => d.status === "published").length,
         designsRejected: designs.filter((d) => d.status === "rejected").length,
         designsSubmitted: designs.length,
@@ -93,18 +102,30 @@ async function performance(
   return { rows, salesUnavailable: lines === null };
 }
 
-/** Everything the Designers page renders, in one read. No writes. */
+/** Designers, sales and the email queue. Missing follower codes are created or linked first. */
 export async function readDesignersView(): Promise<DesignersView> {
   const [creators, queue] = await Promise.all([listCreators(), listQueuedEmails()]);
+  await linkMissingDiscountCodes(creators);
+  const [sales, usage] = await Promise.all([
+    performance(creators),
+    readDiscountUsage(
+      creators.flatMap((creator) => (creator.discountId ? [creator.discountId] : [])),
+    ).catch(() => new Map<string, number>()),
+  ]);
+  const salesById = new Map(sales.rows.map((row) => [row.id, row]));
+  const shop = shopHandleFromDomain();
   const latestEmail = new Map(
     queue.filter((e) => e.status !== "cancelled").map((e) => [e.creatorId, e]),
   );
   const view: AdminCreator[] = creators.map(({ designs, detailsToken, ...c }) => {
     const latest = latestEmail.get(c.id);
     const avatar = avatarOf({ ...c, designs, detailsToken });
+    const row = salesById.get(c.id);
     return {
       ...c,
       avatarPath: avatar?.pathname ?? null,
+      codeNet60: row?.codeNet ?? 0,
+      codeUses60: row?.codeUses ?? 0,
       designs: (designs ?? []).map((d) => {
         const guess = suggestCategory(
           [d.title, d.descriptionEn, d.descriptionAr, ...d.tags].join(" "),
@@ -117,6 +138,8 @@ export async function readDesignersView(): Promise<DesignersView> {
         };
       }),
       detailsTokenExpiresAt: detailsToken?.expiresAt ?? null,
+      discountAdminUrl: c.discountId ? discountAdminUrl(c.discountId, shop) : null,
+      discountUsageCount: c.discountId ? (usage.get(c.discountId) ?? null) : null,
       initials: initialsOf(c.details?.displayName || c.name),
       latestEmail: latest
         ? {
@@ -150,9 +173,21 @@ export async function readDesignersView(): Promise<DesignersView> {
       total: creators.length,
     },
     creators: view,
-    performance: await performance(creators),
+    performance: sales,
     storefrontUrl: siteUrl(),
   };
+}
+
+async function linkMissingDiscountCodes(creators: CreatorRecord[]): Promise<void> {
+  await Promise.all(
+    creators.filter(needsDesignerDiscount).map(async (creator) => {
+      try {
+        if (await attachCreatorDiscount(creator)) await saveCreator(creator);
+      } catch {
+        creator.discountError ??= "Could not save the follower code";
+      }
+    }),
+  );
 }
 
 /** Issues a fresh details link, emails it (when a provider is configured) and records the result. */
@@ -184,12 +219,24 @@ async function update(form: FormData): Promise<AdminActionResult> {
   if (tier === "auto" || tier === "standard" || tier === "top") creator.tierOverride = tier;
   if (handle) creator.handle = handle;
   creator.hiddenFromDirectory = form.get("hidden") === "on";
+  // A Shopify failure stays on the creator. Approval still saves.
+  await attachCreatorDiscount(creator);
   const newlyApproved = creator.status === "approved" && !creator.detailsEmail && !creator.details;
   if (newlyApproved) await sendDetailsLink(creator);
   await saveCreator(creator);
   return newlyApproved
     ? ok("saved", `email ${creator.detailsEmail?.status ?? "failed"}`)
     : ok("saved");
+}
+
+async function retryCode(form: FormData): Promise<AdminActionResult> {
+  const creator = await getCreator(str(form, "id", 80));
+  if (!creator) return fail("notfound");
+  if (creator.status !== "approved" || !creator.handle) return fail("needhandle");
+  await attachCreatorDiscount(creator, { force: true });
+  await saveCreator(creator);
+  if (creator.discountCode && !creator.discountError) return ok("code", creator.discountCode);
+  return fail("code", creator.discountError ?? "Could not create the follower code");
 }
 
 async function remove(form: FormData): Promise<AdminActionResult> {
@@ -394,6 +441,7 @@ async function create(form: FormData): Promise<AdminActionResult> {
 
 const OPS: Record<DesignerOp, (form: FormData) => Promise<AdminActionResult>> = {
   apply,
+  code: retryCode,
   create,
   delete: remove,
   design: designOp,

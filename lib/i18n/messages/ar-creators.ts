@@ -151,6 +151,17 @@ export const arCreators = {
   "Note (optional)": "ملاحظة (اختياري)",
   "Submit design": "أرسل التصميم",
   "Designer dashboard": "لوحة المصمم",
+  "Your follower code": "رمزك للمتابعين",
+  "Copy code": "انسخ الرمز",
+  Copied: "تم النسخ",
+  "Copy share text": "انسخ النص",
+  "Get 15% off at Shirtat with my code {code} — {url}":
+    "احصل على خصم 15٪ في شيرتات باستخدام رمزي {code} — {url}",
+  "15% off the order. Free shipping is added when someone uses this code. The code can be used more than once.":
+    "خصم 15٪ على الطلب. يُضاف الشحن المجاني عند استخدام هذا الرمز، ويمكن استخدامه أكثر من مرة.",
+  "Used on {count} orders in the last {days} days.": "استُخدم في {count} طلبات خلال آخر {days} يومًا.",
+  "Your follower code is not ready yet. It will show here once it is created.":
+    "رمزك للمتابعين غير جاهز بعد. سيظهر هنا بعد إنشائه.",
   "Loading…": "جارٍ التحميل…",
   "Sign out": "تسجيل الخروج",
   "Hello, {name}.": "مرحبًا، {name}.",

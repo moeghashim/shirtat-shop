@@ -15,14 +15,23 @@ export interface AdminDesign extends DesignRecord {
 
 export interface AdminCreator extends Omit<CreatorRecord, "designs" | "detailsToken"> {
   avatarPath: string | null;
+  /** Net merchandise on orders that used the follower code, last 60 days. Not part of commission. */
+  codeNet60: number;
+  codeUses60: number;
   designs: AdminDesign[];
   /** Only the expiry leaves the storefront; the token hash stays private. */
   detailsTokenExpiresAt: string | null;
+  discountAdminUrl: string | null;
+  /** Lifetime redemptions reported by Shopify. Null when that read failed. */
+  discountUsageCount: number | null;
   initials: string;
   latestEmail: { sentAt: string | null; sentFrom: string | null; status: string } | null;
 }
 
 export interface PerformanceRow {
+  code: string;
+  codeNet: number;
+  codeUses: number;
   designsLive: number;
   designsRejected: number;
   designsSubmitted: number;
@@ -65,7 +74,7 @@ export interface DesignersView {
   storefrontUrl: string;
 }
 
-export type DesignerOp = "apply" | "create" | "delete" | "design" | "resend" | "update";
+export type DesignerOp = "apply" | "code" | "create" | "delete" | "design" | "resend" | "update";
 
 /** Outcome codes mirror the old /admin/creators?flag=… messages. */
 export interface AdminActionResult {

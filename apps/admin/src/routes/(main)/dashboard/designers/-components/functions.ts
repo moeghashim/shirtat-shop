@@ -2,11 +2,11 @@ import { createServerFn } from "@tanstack/react-start";
 
 import type { AdminActionResult, DesignerOp, DesignersView } from "../../../../../../../../lib/admin-api/types.ts";
 
-const OPS: readonly DesignerOp[] = ["apply", "create", "delete", "design", "resend", "update"];
+const OPS: readonly DesignerOp[] = ["apply", "code", "create", "delete", "design", "resend", "update"];
 
 export type DesignersLoad = { data: DesignersView; error: null } | { data: null; error: string };
 
-/** Owner-only read of designers, sign-ups, sales and the email queue from the storefront. No writes. */
+/** Owner-only read of designers. The storefront links a missing follower code while building this view. */
 export const loadDesigners = createServerFn({ method: "GET" }).handler(async (): Promise<DesignersLoad> => {
   const { storefrontJson } = await import("@/server/shirtat/storefront.server");
   try {

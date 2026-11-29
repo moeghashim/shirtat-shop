@@ -34,7 +34,7 @@ export async function adminGraphql<T>(
     );
     throw new ShopifyWriteError(
       denied
-        ? `Shopify app is missing a required Admin API scope (write_orders/read_orders for order records; write_products/read_products/write_publications for catalog): ${json.errors[0]!.message}`
+        ? `Shopify app is missing a required Admin API scope (write_orders/read_orders for order records; write_products/read_products/write_publications for catalog; read_discounts/write_discounts for designer codes): ${json.errors[0]!.message}`
         : json.errors[0]!.message,
     );
   }

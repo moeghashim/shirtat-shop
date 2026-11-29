@@ -23,6 +23,11 @@ const MESSAGES: Record<string, string> = {
 };
 
 export function actionMessage(result: AdminActionResult): string {
+  if (result.code === "code") {
+    return result.ok
+      ? `Follower code ${result.detail ?? ""} is ready.`.replace(/\s{2,}/g, " ")
+      : (result.detail ?? "Could not create the follower code.");
+  }
   const base = MESSAGES[result.code] ?? result.code;
   if (result.code === "created" && result.detail) return `${base} (${result.detail} products)`;
   return result.detail ? `${base} (${result.detail})` : base;

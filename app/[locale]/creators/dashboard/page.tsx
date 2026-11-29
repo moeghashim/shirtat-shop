@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { FollowerCodeCard } from "@/components/creators/follower-code";
 import { ChangePasswordForm, AvatarForm, SubmitDesignForm } from "@/components/creators/forms";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
@@ -9,10 +10,13 @@ import { Page } from "@/components/ui/page";
 import { adminDesignersUrl } from "@/lib/admin-api/urls";
 import { signOutAction } from "@/lib/creators/action";
 import { getSession } from "@/lib/creators/auth";
+import { needsDesignerDiscount } from "@/lib/creators/discount-code";
+import { attachCreatorDiscount } from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings } from "@/lib/creators/earnings";
 import { getProductType } from "@/lib/creators/product-types";
-import { getCreator } from "@/lib/creators/store";
+import { getCreator, saveCreator } from "@/lib/creators/store";
 import { CREATOR_TERMS } from "@/lib/creators/terms";
+import { siteUrl } from "@/lib/creators/tokens";
 import { formatLocale, localizePath, type Locale, type Translate } from "@/lib/i18n";
 import { getLocale, getT } from "@/lib/i18n/server";
 
@@ -73,6 +77,13 @@ async function DashboardContent() {
   if (session.isAdmin) redirect(adminDesignersUrl());
   const creator = await getCreator(session.uid);
   if (!creator) redirect(localizePath(locale, "/creators/apply"));
+  if (needsDesignerDiscount(creator)) {
+    try {
+      if (await attachCreatorDiscount(creator)) await saveCreator(creator);
+    } catch {
+      creator.discountError ??= "Could not save the follower code";
+    }
+  }
 
   if (creator.status !== "approved") {
     return (
@@ -109,6 +120,12 @@ async function DashboardContent() {
   const progress = data
     ? Math.min(100, Math.round((data.quarterUnits / CREATOR_TERMS.topUnitsPerQuarter) * 100))
     : 0;
+  const share = creator.discountCode
+    ? t("Get 15% off at Shirtat with my code {code} — {url}", {
+        code: locale === "ar" ? `\u2066${creator.discountCode}\u2069` : creator.discountCode,
+        url: locale === "ar" ? `\u2066${siteUrl()}\u2069` : siteUrl(),
+      })
+    : "";
 
   return (
     <div className="mt-8 flex flex-col gap-10">
@@ -121,6 +138,12 @@ async function DashboardContent() {
         </p>
         <SignOut locale={locale} t={t} />
       </div>
+      <FollowerCodeCard
+        code={creator.discountCode ?? ""}
+        share={share}
+        uses={data ? data.codeUses : null}
+        windowDays={data?.windowDays ?? CREATOR_TERMS.ordersWindowDays}
+      />
       {!creator.avatar && !creator.details?.avatar && (
         <section className="flex flex-col gap-3 rounded-2xl border-2 border-foreground p-6">
           <h2 className="text-xl font-semibold">{t("Add your logo or profile picture")}</h2>
