@@ -27,24 +27,27 @@ const check = async (path, shot, fn) => {
   catch (e) { ok(`${path} journey`, false, e.message.split('\n')[0]); }
 };
 
-// Home EN: analytics lazy-loaded
+// Home EN: Google tag on page load. GTM and Ahrefs wait for interaction.
 await check('/', 'home-en', async ({ page, reqs }) => {
   const html = await page.content();
   ok('GTM-TDX7NTW3 referenced in page', html.includes('GTM-TDX7NTW3'));
+  ok('Google tag in HTML', html.includes('gtag/js?id=G-6DT5S4QRGT') && html.includes('AW-18587183573'));
   ok('Tag Manager not fetched before interaction', !reqs.some(u => u.includes('googletagmanager.com/gtm.js')));
   ok('Ahrefs not fetched before interaction', !reqs.some(u => u.includes('analytics.ahrefs.com')));
+  ok('GA G-6DT5S4QRGT loads on page load', reqs.some(u => u.includes('gtag/js') && u.includes('G-6DT5S4QRGT')));
   await page.mouse.wheel(0, 600); await page.mouse.click(5, 300); await page.waitForTimeout(5000);
   ok('Tag Manager loads after interaction', reqs.some(u => u.includes('gtm.js?id=GTM-TDX7NTW3')));
   ok('Ahrefs loads after interaction', reqs.some(u => u.includes('analytics.ahrefs.com/analytics.js')));
-  ok('GA G-6DT5S4QRGT loads', reqs.some(u => u.includes('G-6DT5S4QRGT')));
   const na = page.getByText(/new arrivals/i).first(); ok('New Arrivals section on home', await na.count() > 0);
   ok('home links to products', await page.locator('a[href*="/products/"]').count() > 0);
 });
 // Home AR: RTL
-await check('/ar', 'home-ar', async ({ page }) => {
+await check('/ar', 'home-ar', async ({ page, reqs }) => {
   const dir = await page.evaluate(() => document.documentElement.dir); const lang = await page.evaluate(() => document.documentElement.lang);
   ok('/ar html dir=rtl', dir === 'rtl', `dir=${dir} lang=${lang}`);
   ok('/ar has Arabic text', /[\u0600-\u06FF]/.test(await page.locator('body').innerText()));
+  const html = await page.content();
+  ok('/ar Google tag on page load', html.includes('AW-18587183573') && reqs.some(u => u.includes('gtag/js?id=G-6DT5S4QRGT')));
 });
 for (const c of ['kids', 'baby']) await check(`/collections/${c}`, `collection-${c}`, async ({ page }) => {
   const n = await page.locator('[data-slot="product-card"]').count(); ok(`/collections/${c} has products`, n > 0, `${n} cards`);

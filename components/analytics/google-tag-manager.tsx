@@ -6,8 +6,7 @@ export const GTM_ID = "GTM-TDX7NTW3";
 const AHREFS_KEY = "VYwSB5EaIOlVzu23N5ZNWg";
 const EVENTS = ["keydown", "pointerdown", "scroll", "touchstart"] as const;
 
-// Standard GTM loader, plus Ahrefs Web Analytics, deferred to the first user interaction
-// so it never competes with LCP. GA4 still loads via components/analytics/google-tag.tsx.
+// GTM and Ahrefs wait for the first interaction so they do not compete with LCP. The Google tag loads from the head.
 declare global {
   interface Window {
     dataLayer?: unknown[];
