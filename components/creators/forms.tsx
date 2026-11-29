@@ -71,7 +71,7 @@ function AvatarField() {
       <div className="flex items-center gap-4">
         <span className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-muted text-xs text-muted-foreground">
           {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element
+            // oxlint-disable-next-line next/no-img-element -- the preview is a local object URL
             <img alt="" className="h-full w-full object-cover" src={preview} />
           ) : (
             t("Preview")

@@ -18,8 +18,8 @@ export function DesignerAvatar({
   const frame =
     shape === "tile" ? "rounded-2xl bg-muted object-contain" : "rounded-full object-cover";
   if (url) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // oxlint-disable-next-line next/no-img-element -- designer uploads are same-origin signed URLs, not a next/image remote pattern
       <img
         alt={decorative ? "" : name}
         aria-hidden={decorative ? true : undefined}

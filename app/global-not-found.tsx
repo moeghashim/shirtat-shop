@@ -20,6 +20,7 @@ export default function GlobalNotFound() {
             <p className="text-sm text-muted-foreground md:text-base">
               The link may be incorrect, or the page has been removed.
             </p>
+            {/* oxlint-disable-next-line next/no-html-link-for-pages -- this document has no router, so home is a full navigation */}
             <a
               href="/"
               className={`${link} mt-2 bg-primary text-primary-foreground hover:bg-primary/90`}
@@ -32,6 +33,7 @@ export default function GlobalNotFound() {
             <p className="text-sm text-muted-foreground md:text-base">
               ربما يكون الرابط غير صحيح، أو أن الصفحة أُزيلت.
             </p>
+            {/* oxlint-disable-next-line next/no-html-link-for-pages -- this document has no router, so the Arabic home is a full navigation */}
             <a href="/ar" className={`${link} mt-2 border hover:bg-muted`}>
               متابعة التسوّق
             </a>

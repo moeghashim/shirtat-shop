@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cacheLife, cacheTag } from "next/cache";
 import Image from "next/image";
 
 import { DesignBuilder } from "@/components/custom/design-builder";
@@ -7,7 +6,6 @@ import { DESIGN_FONT_VARIABLES } from "@/components/custom/fonts";
 import { DesignSchema } from "@/components/custom/schema";
 import { Container } from "@/components/ui/container";
 import { Page } from "@/components/ui/page";
-import type { CommerceLocale } from "@/lib/config/types";
 import { compactForm } from "@/lib/custom/compact";
 import {
   DESIGN_EXAMPLES,
@@ -20,13 +18,13 @@ import {
   type PriceSpan,
 } from "@/lib/custom/copy";
 import { CUSTOM_HOODIE_HANDLE, CUSTOM_MUG_HANDLE, CUSTOM_TEE_HANDLE } from "@/lib/custom/products";
+import { loadCustomProduct } from "@/lib/custom/server";
 import { presetImage, styleImage } from "@/lib/custom/styles";
 import type { Locale } from "@/lib/i18n";
 import { getCommerceLocale, getLocale } from "@/lib/i18n/server";
 import { toProductFormInput } from "@/lib/product";
 import type { ProductDetails } from "@/lib/product/types";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
-import { fetchProductWithVariants } from "@/lib/shopify/operations/products/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
@@ -189,25 +187,6 @@ function priceSpan(product: ProductDetails | undefined): PriceSpan | undefined {
   const high = product?.priceRange.maxVariantPrice;
   if (!low?.amount || !high?.amount || !low.currencyCode) return undefined;
   return { currency: low.currencyCode, high: high.amount, low: low.amount };
-}
-
-function storefrontConfigured(): boolean {
-  return Boolean(
-    process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN &&
-    process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN,
-  );
-}
-
-async function loadCustomProduct(handle: string, locale: CommerceLocale) {
-  if (!storefrontConfigured()) return undefined;
-  return readCustomProduct(handle, locale);
-}
-
-async function readCustomProduct(handle: string, locale: CommerceLocale) {
-  "use cache: remote";
-  cacheLife("hours");
-  cacheTag("products", `product-${handle}`);
-  return fetchProductWithVariants({ handle, locale });
 }
 
 /** The form store resolves a selection from the variants it holds, so it gets every variant up front. */
