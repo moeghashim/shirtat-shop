@@ -106,11 +106,15 @@ export function referralFromLines(
   return { codeNetSales, codeUses: orders.size };
 }
 
-/** Append FREESHIP when the cart has a designer-shaped code and does not already have it. */
-export function codesWithDesignerShipping(codes: readonly string[]): string[] {
-  const hasShipping = codes.some((code) => code.toUpperCase() === DESIGNER_FREE_SHIPPING_CODE);
-  if (hasShipping || !codes.some((code) => mightBeDesignerCode(code))) return [...codes];
-  return [...codes, DESIGNER_FREE_SHIPPING_CODE];
+/** Append FREESHIP only when Shopify has applied a designer-shaped code and FREESHIP is not already on the cart. */
+export function codesWithDesignerShipping(
+  codes: readonly { applicable: boolean; code: string }[],
+): string[] {
+  const values = codes.map((entry) => entry.code);
+  const hasShipping = values.some((code) => code.toUpperCase() === DESIGNER_FREE_SHIPPING_CODE);
+  const applied = codes.some((entry) => entry.applicable && mightBeDesignerCode(entry.code));
+  if (hasShipping || !applied) return values;
+  return [...values, DESIGNER_FREE_SHIPPING_CODE];
 }
 
 function assignDiscount(creator: CreatorRecord, discount: DesignerDiscount): void {

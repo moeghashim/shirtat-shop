@@ -43,7 +43,7 @@ async function readJson(request: Request): Promise<unknown> {
   }
 }
 
-function cartDiscountCodes(result: unknown): string[] | null {
+function cartDiscountCodes(result: unknown): { applicable: boolean; code: string }[] | null {
   if (!result || typeof result !== "object" || !("data" in result)) return null;
   const data = result.data;
   if (!data || typeof data !== "object" || !("cart" in data)) return null;
@@ -52,11 +52,12 @@ function cartDiscountCodes(result: unknown): string[] | null {
   if (!Array.isArray(cart.discountCodes)) return null;
   return cart.discountCodes.flatMap((entry) => {
     if (!entry || typeof entry !== "object" || !("code" in entry)) return [];
-    return typeof entry.code === "string" && entry.code ? [entry.code] : [];
+    if (typeof entry.code !== "string" || !entry.code) return [];
+    return [{ applicable: "applicable" in entry && entry.applicable === true, code: entry.code }];
   });
 }
 
-/** Designer codes cannot include free shipping themselves, so FREESHIP is added beside one. */
+/** FREESHIP is added only when Shopify has applied the designer code. */
 async function addDesignerFreeShipping(
   context: CartRouteContext,
   post: CartRoute["post"],
@@ -79,7 +80,11 @@ async function addDesignerFreeShipping(
       storefrontClient: context.storefrontClient,
     });
     const updatedCodes = cartDiscountCodes(updated);
-    if (updatedCodes?.some((code) => code.toUpperCase() === DESIGNER_FREE_SHIPPING_CODE))
+    if (
+      updatedCodes?.some(
+        (entry) => entry.applicable && entry.code.toUpperCase() === DESIGNER_FREE_SHIPPING_CODE,
+      )
+    )
       return updated;
   } catch {
     // The designer code is already on the cart.

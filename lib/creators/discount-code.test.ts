@@ -128,13 +128,22 @@ test("designer-shaped codes are the ones that also get free shipping", () => {
   for (const code of ["FREESHIP", "tenten", "SHIRTAT-AI", "MASAFREESHIP", "15", "A15"]) {
     assert.equal(mightBeDesignerCode(code), false, code);
   }
-  assert.deepEqual(codesWithDesignerShipping(["fadi15", "TENTEN"]), [
-    "fadi15",
-    "TENTEN",
-    "FREESHIP",
-  ]);
-  assert.deepEqual(codesWithDesignerShipping(["FADI15", "freeship"]), ["FADI15", "freeship"]);
-  assert.deepEqual(codesWithDesignerShipping(["TENTEN"]), ["TENTEN"]);
+  assert.deepEqual(
+    codesWithDesignerShipping([
+      { applicable: true, code: "fadi15" },
+      { applicable: true, code: "TENTEN" },
+    ]),
+    ["fadi15", "TENTEN", "FREESHIP"],
+  );
+  assert.deepEqual(codesWithDesignerShipping([{ applicable: false, code: "FADI15" }]), ["FADI15"]);
+  assert.deepEqual(
+    codesWithDesignerShipping([
+      { applicable: true, code: "FADI15" },
+      { applicable: false, code: "freeship" },
+    ]),
+    ["FADI15", "freeship"],
+  );
+  assert.deepEqual(codesWithDesignerShipping([{ applicable: true, code: "TENTEN" }]), ["TENTEN"]);
   assert.deepEqual(codesWithDesignerShipping([]), []);
 });
 
