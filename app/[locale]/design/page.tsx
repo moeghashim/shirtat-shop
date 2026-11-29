@@ -191,15 +191,23 @@ function priceSpan(product: ProductDetails | undefined): PriceSpan | undefined {
   return { currency: low.currencyCode, high: high.amount, low: low.amount };
 }
 
+function storefrontConfigured(): boolean {
+  return Boolean(
+    process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN &&
+    process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN,
+  );
+}
+
 async function loadCustomProduct(handle: string, locale: CommerceLocale) {
+  if (!storefrontConfigured()) return undefined;
+  return readCustomProduct(handle, locale);
+}
+
+async function readCustomProduct(handle: string, locale: CommerceLocale) {
   "use cache: remote";
   cacheLife("hours");
   cacheTag("products", `product-${handle}`);
-  try {
-    return await fetchProductWithVariants({ handle, locale });
-  } catch {
-    return undefined;
-  }
+  return fetchProductWithVariants({ handle, locale });
 }
 
 /** The form store resolves a selection from the variants it holds, so it gets every variant up front. */
