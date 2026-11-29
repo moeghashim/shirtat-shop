@@ -1,0 +1,165 @@
+name: Upstream template
+
+# Opens a draft pull request when vercel/shop publishes a template@ release
+# newer than .vercel-shop/template.json. Applies files Shirtat has not edited.
+# Does not merge, and does not read or write any repository secret.
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: upstream-template-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Classify the latest template release
+        run: node scripts/upstream-diff.mjs --json > /tmp/upstream.json
+
+      - name: Apply clean files and open a draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          node <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("/tmp/upstream.json", "utf8"));
+          if (!report.newer) {
+            console.log(`No template release is newer than template@${report.pinned.version}.`);
+            fs.writeFileSync("/tmp/upstream-stop", "current");
+            process.exit(0);
+          }
+          fs.writeFileSync("/tmp/upstream-version", report.target.version);
+          NODE
+          if [ -f /tmp/upstream-stop ]; then
+            exit 0
+          fi
+          VERSION="$(cat /tmp/upstream-version)"
+          BRANCH="upstream/template-${VERSION}"
+          EXISTING="$(gh pr list --base main --state open --json number,title,headRefName --jq \
+            "[.[] | select(.headRefName == \"${BRANCH}\" or .title == \"Template update ${VERSION}\")] | length")"
+          if [ "${EXISTING}" != "0" ]; then
+            echo "An open pull request already tracks template@${VERSION}."
+            exit 0
+          fi
+          git checkout -b "${BRANCH}"
+          node scripts/upstream-diff.mjs --target "template@${VERSION}" --apply
+          git add -A
+          AUTHOR_NAME="github-actions[bot]"
+          AUTHOR_EMAIL="41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --cached --quiet; then
+            git -c user.name="${AUTHOR_NAME}" -c user.email="${AUTHOR_EMAIL}" commit --allow-empty -s \
+              -m "Template update ${VERSION} has no clean-file changes" \
+              -m "Every file in template@${VERSION} is customised or already matches Shirtat. The pin stays at the version in .vercel-shop/template.json."
+          else
+            git -c user.name="${AUTHOR_NAME}" -c user.email="${AUTHOR_EMAIL}" commit -s \
+              -m "Apply clean files from template@${VERSION}" \
+              -m "Files Shirtat has not edited now match template@${VERSION}. Customised files stay as they are, and .vercel-shop/template.json is unchanged."
+          fi
+          git push origin "HEAD:${BRANCH}"
+
+          set +e
+          corepack enable
+          corepack prepare pnpm@12.8.2 --activate
+          pnpm install --frozen-lockfile > /tmp/install.log 2>&1
+          INSTALL=$?
+          pnpm typecheck > /tmp/typecheck.log 2>&1
+          TYPECHECK=$?
+          pnpm lint > /tmp/lint.log 2>&1
+          LINT=$?
+          pnpm test > /tmp/test.log 2>&1
+          TEST=$?
+          set -e
+
+          INSTALL="$INSTALL" TYPECHECK="$TYPECHECK" LINT="$LINT" TEST="$TEST" node <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync("/tmp/upstream.json", "utf8"));
+          const version = report.target.version;
+          const section = (title, items) => {
+            const lines = items.length
+              ? items.map((item) => `- \`${item.status}\` \`${item.path}\` — ${item.reason}`)
+              : ["- (none)"];
+            return [`### ${title} (${items.length})`, "", ...lines, ""].join("\n");
+          };
+          const checks = [
+            ["install", Number(process.env.INSTALL)],
+            ["typecheck", Number(process.env.TYPECHECK)],
+            ["lint", Number(process.env.LINT)],
+            ["test", Number(process.env.TEST)],
+          ];
+          const checkLines = checks
+            .map(([name, code]) => `- ${code === 0 ? "passed" : "failed"}: \`pnpm ${name === "install" ? "install --frozen-lockfile" : name}\``)
+            .join("\n");
+          const notes = (report.notes || [])
+            .map((note) => `## template@${note.version}\n\n${note.body}\n\nhttps://github.com/vercel/shop/releases/tag/template@${note.version}`)
+            .join("\n\n");
+          let body = [
+            `Draft sync of [template@${version}](https://github.com/vercel/shop/releases/tag/template@${version}) onto the Shirtat storefront. Clean files are applied. Customised files are not. The pin in \`.vercel-shop/template.json\` stays at template@${report.pinned.version} until this release is fully reviewed.`,
+            "",
+            "This pull request does not merge itself.",
+            "",
+            "## Checklist",
+            "",
+            "- [ ] English home, a collection, a product (colour, add to cart), and the cart",
+            "- [ ] Arabic `/ar` home, a collection, a product, and the cart, with RTL",
+            "- [ ] Lighthouse on the preview for `/` and a product, mobile and desktop, against production",
+            "- [ ] Chat still restores, and `agent/agent.ts` still sets retention to `default`",
+            "- [ ] Checkout still opens on `checkout.shirtat.co`",
+            "- [ ] GA4 events and the Google tag still load",
+            "- [ ] The print-on-demand webhook still verifies",
+            "- [ ] Bump `.vercel-shop/template.json` `version` and `commit` only after the items above",
+            "",
+            "## Checks on this branch",
+            "",
+            checkLines,
+            "",
+            section("Clean", report.clean),
+            section("Customised", report.customised),
+            section("shirtat-only/removed", report.removed),
+            section("Conflict", report.conflicts),
+            "## Release notes",
+            "",
+            notes || "_Release notes could not be read._",
+            "",
+          ].join("\n");
+          if (body.length > 60000) {
+            const short = (report.notes || [])
+              .map((note) => {
+                const summary = note.body.split("\n").slice(0, 12).join("\n");
+                return `## template@${note.version}\n\n${summary}\n\nhttps://github.com/vercel/shop/releases/tag/template@${note.version}`;
+              })
+              .join("\n\n");
+            body = body.replace(notes, `${short}\n\n_Notes truncated. Full text is on each release page._`);
+          }
+          fs.writeFileSync("/tmp/upstream-pr.md", body);
+          fs.writeFileSync("/tmp/upstream-checks", checks.some(([, code]) => code !== 0) ? "fail" : "ok");
+          NODE
+          gh pr create --draft --base main --head "${BRANCH}" \
+            --title "Template update ${VERSION}" \
+            --body-file /tmp/upstream-pr.md
+          if [ "$(cat /tmp/upstream-checks)" = "fail" ]; then
+            echo "Draft opened. Typecheck, lint, or tests failed; see the pull request body."
+            echo "----- typecheck -----"
+            tail -n 40 /tmp/typecheck.log || true
+            echo "----- lint -----"
+            tail -n 40 /tmp/lint.log || true
+            echo "----- test -----"
+            tail -n 40 /tmp/test.log || true
+            exit 1
+          fi
