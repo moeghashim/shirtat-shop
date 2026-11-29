@@ -150,6 +150,28 @@ export interface ShopifyOrderPayload {
   };
 }
 
+/**
+ * Creates a held Printify order, or reuses the one already created for this Shopify order.
+ * Never sends it to production; that waits for the approve-pod tag.
+ */
+export async function placeHeldPrintifyOrder(
+  order: ShopifyOrderPayload,
+  lines: { productId: string; quantity: number; variantId: number }[],
+  io?: {
+    find?: (shopifyOrderId: number | string) => Promise<string | null>;
+    submit?: (
+      order: ShopifyOrderPayload,
+      lines: { productId: string; quantity: number; variantId: number }[],
+    ) => Promise<string | null>;
+  },
+): Promise<string | null> {
+  const find = io?.find ?? findCatalogPrintifyOrderId;
+  const submit = io?.submit ?? submitPrintifyOrder;
+  const existing = await find(order.id);
+  if (existing) return existing;
+  return submit(order, lines);
+}
+
 /** Creates a Printify order for the given lines of a paid Shopify order (held until sent to production). */
 export async function submitPrintifyOrder(
   order: ShopifyOrderPayload,
@@ -202,18 +224,36 @@ export async function sendPrintifyOrderToProduction(orderId: string): Promise<st
 
 /** Printify order ids created for a Shopify order (Printify stores our external_id as metadata.shop_order_id `shopify-<id>`). */
 export async function findPrintifyOrderIds(shopifyOrderId: number | string): Promise<string[]> {
-  const shop = process.env.PRINTIFY_SHOP_ID;
   const want = `shopify-${shopifyOrderId}`;
-  const wantCustom = `${want}-custom`;
+  return findPrintifyOrders((externalId, shopOrderId) =>
+    [externalId, shopOrderId].some((value) => value === want || value === `${want}-custom`),
+  );
+}
+
+/** The catalog order only. A custom-text order uses `shopify-<id>-custom` and stays separate. */
+export async function findCatalogPrintifyOrderId(
+  shopifyOrderId: number | string,
+): Promise<string | null> {
+  const want = `shopify-${shopifyOrderId}`;
+  const ids = await findPrintifyOrders(
+    (externalId, shopOrderId) => externalId === want || shopOrderId === want,
+  );
+  return ids[0] ?? null;
+}
+
+async function findPrintifyOrders(
+  matches: (externalId: string | undefined, shopOrderId: string | undefined) => boolean,
+): Promise<string[]> {
+  const shop = process.env.PRINTIFY_SHOP_ID;
   const ids: string[] = [];
   for (let page = 1; page <= 5; page++) {
     const res = await pf<{
       data: { external_id?: string; id: string; metadata?: { shop_order_id?: string } }[];
       last_page?: number;
     }>("GET", `/shops/${shop}/orders.json?limit=50&page=${page}`);
-    for (const o of res.data ?? [])
-      if ([o.external_id, o.metadata?.shop_order_id].some((v) => v === want || v === wantCustom))
-        ids.push(o.id);
+    for (const order of res.data ?? []) {
+      if (matches(order.external_id, order.metadata?.shop_order_id)) ids.push(order.id);
+    }
     if (!res.last_page || page >= res.last_page) break;
   }
   return ids;

@@ -16,8 +16,8 @@ import {
   findPrintifyOrderIds,
   parseSku,
   printifyEnabled,
+  placeHeldPrintifyOrder,
   sendPrintifyOrderToProduction,
-  submitPrintifyOrder,
   type ShopifyOrderPayload,
 } from "./printify";
 
@@ -177,7 +177,7 @@ export async function routeOrderToPods(order: ShopifyOrderPayload): Promise<PodO
         rec.error = "Some lines have no Printify variant SKU";
       else {
         try {
-          const id = await submitPrintifyOrder(order, pfLines);
+          const id = await placeHeldPrintifyOrder(order, pfLines);
           if (!id) rec.error = "No shipping address";
           else {
             // Held in Printify until the Shopify order is tagged `approve-pod` (see approvePodOrder).

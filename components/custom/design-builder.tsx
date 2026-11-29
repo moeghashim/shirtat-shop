@@ -2,7 +2,7 @@
 
 import { cn } from "cn";
 import Image from "next/image";
-import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { useCartDrawer } from "@/components/cart/context";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import {
 import {
   DESIGN_PRESETS,
   DESIGN_STYLES,
+  type FontKey,
   getStyle,
   presetArt,
   presetImage,
@@ -30,7 +31,8 @@ import { formatPrice } from "@/lib/money";
 import { ProductProvider, useProduct, useProductForm } from "@/lib/product/client";
 import type { ProductFormInput } from "@/lib/product/types";
 
-import { fontFamily } from "./fonts";
+import { useDesignProductFromQuery, useDesignStyleFromLocation } from "./design-location";
+import { FitText } from "./fit-text";
 
 const GARMENT_COLORS: Record<string, { ar: string; dark: boolean; hex: string }> = {
   "Athletic Heather": { ar: "رمادي مُبرقش", dark: false, hex: "#b7b9bd" },
@@ -68,35 +70,11 @@ export function DesignBuilder({ hoodie, mug, tee }: DesignBuilderProps) {
   );
   const kinds = (["tee", "hoodie", "mug"] as const).filter((k) => products[k]);
   const [kind, setKind] = useState<CustomKind>(kinds[0] ?? "tee");
-  useEffect(() => {
-    const wanted = new URLSearchParams(window.location.search).get("product");
-    if ((wanted === "mug" || wanted === "hoodie" || wanted === "tee") && products[wanted])
-      setKind(wanted);
-    // Read the link's ?product= once, when the products arrive.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [hoodie, mug, tee]);
+  useDesignProductFromQuery(products, setKind);
   const [text, setText] = useState("");
   const [styleId, setStyleId] = useState(2);
   const [presetId, setPresetId] = useState<number | null>(null);
-  useEffect(() => {
-    const apply = () => {
-      const raw = (
-        window.location.hash.replace(/^#/, "") ||
-        new URLSearchParams(window.location.search).get("style") ||
-        ""
-      ).toLowerCase();
-      if (!raw) return;
-      const name =
-        raw === "kufic" || raw === "modern-kufic" ? "modern kufic" : raw.replace(/-/g, " ");
-      const style = DESIGN_STYLES.find(
-        (item) => item.nameEn.toLowerCase() === name || String(item.id) === raw,
-      );
-      if (style) setStyleId(style.id);
-    };
-    apply();
-    window.addEventListener("hashchange", apply);
-    return () => window.removeEventListener("hashchange", apply);
-  }, []);
+  useDesignStyleFromLocation(setStyleId);
   const product = products[kind];
 
   const steps = (
@@ -713,7 +691,7 @@ function Preview({
 }: {
   plain?: boolean;
   art?: string;
-  fontKey: Parameters<typeof fontFamily>[0];
+  fontKey: FontKey;
   kind: CustomKind;
   label: string;
   onDark: boolean;
@@ -773,91 +751,6 @@ function Preview({
           />
         )}
       </div>
-    </div>
-  );
-}
-
-function FitText({
-  fontKey,
-  ink,
-  text,
-  vertical,
-}: {
-  fontKey: Parameters<typeof fontFamily>[0];
-  ink: string;
-  text: string;
-  vertical: boolean;
-}) {
-  const t = useT();
-  const boxRef = useRef<HTMLDivElement>(null);
-  const spanRef = useRef<HTMLSpanElement>(null);
-  const [size, setSize] = useState(40);
-  const shown = text || t("Your sentence");
-  const content = useMemo(
-    () => (vertical ? shown.split(" ").filter(Boolean).join("\n") : shown),
-    [shown, vertical],
-  );
-
-  useLayoutEffect(() => {
-    const box = boxRef.current;
-    const span = spanRef.current;
-    if (!box || !span) return;
-    const range = document.createRange();
-    range.selectNodeContents(span);
-    let seenW = -1;
-    let seenH = -1;
-    const fit = (force: boolean) => {
-      const maxH = box.clientHeight;
-      const maxW = box.clientWidth;
-      // A preview hidden at this screen size has nothing to fit.
-      if (!maxH || !maxW) return;
-      // A box that moves by a pixel or less is the same box, so sub-pixel rounding can never retrigger a fit.
-      if (!force && Math.abs(maxW - seenW) <= 1 && Math.abs(maxH - seenH) <= 1) return;
-      seenW = maxW;
-      seenH = maxH;
-      let lo = 8;
-      let hi = Math.max(8, maxH * 0.8);
-      for (let i = 0; i < 7; i++) {
-        const mid = (lo + hi) / 2;
-        span.style.fontSize = `${mid}px`;
-        // The text range reports glyph extents on both sides; scrollWidth misses overflow on the start edge of RTL text.
-        const extent = range.getBoundingClientRect();
-        if (extent.height <= maxH + 0.5 && extent.width <= maxW + 0.5) lo = mid;
-        else hi = mid;
-      }
-      span.style.fontSize = `${lo}px`;
-      setSize(Math.floor(lo));
-    };
-    fit(true);
-    const ro = new ResizeObserver(() => fit(false));
-    ro.observe(box);
-    const onFonts = () => fit(true);
-    document.fonts?.addEventListener("loadingdone", onFonts);
-    return () => {
-      ro.disconnect();
-      document.fonts?.removeEventListener("loadingdone", onFonts);
-    };
-  }, [content, fontKey]);
-
-  const style: CSSProperties = {
-    color: ink,
-    // The empty placeholder stays in the site font so the design fonts load only once there is text to draw.
-    fontFamily: text ? fontFamily(fontKey) : undefined,
-    fontSize: size,
-    lineHeight: 1.35,
-    opacity: text ? 1 : 0.35,
-    display: "block",
-    overflowWrap: "normal",
-    textAlign: "center",
-    unicodeBidi: "plaintext",
-    whiteSpace: "pre-line",
-    width: "100%",
-  };
-  return (
-    <div ref={boxRef} className="grid size-full grid-cols-[minmax(0,1fr)] place-items-center">
-      <span ref={spanRef} dir="auto" style={style}>
-        {content}
-      </span>
     </div>
   );
 }

@@ -5,7 +5,12 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { CATEGORIES } from "@/lib/collections/categories";
 import { isCustomDesignHandle } from "@/lib/custom/products";
-import { type HomeProduct, getHomeProducts } from "@/lib/home/server";
+import {
+  type HomeProduct,
+  type HomeTypeSample,
+  getHomeProducts,
+  getHomeTypeSamples,
+} from "@/lib/home/server";
 import { describeProductImage } from "@/lib/i18n/product";
 import { getCommerceLocale, getLocale, getT } from "@/lib/i18n/server";
 
@@ -24,7 +29,7 @@ const CATEGORY_STYLE: Record<string, { bg: string; glyph: string }> = {
 const PRODUCT_TYPES: {
   handle: string;
   label: string;
-  match: (product: HomeProduct) => boolean;
+  match: (product: HomeTypeSample) => boolean;
 }[] = [
   { handle: "t-shirts", label: "T-shirts", match: (p) => /^t-?shirts?$/i.test(p.productType) },
   { handle: "hoodies", label: "Hoodies", match: (p) => /hoodie/i.test(p.productType) },
@@ -118,18 +123,18 @@ export async function CategoryTiles() {
   );
 }
 
-function pickByType(products: HomeProduct[], match: (product: HomeProduct) => boolean) {
+function pickByType(products: HomeTypeSample[], match: (product: HomeTypeSample) => boolean) {
   return products.find((p) => !isCustomDesignHandle(p.handle) && match(p) && p.image);
 }
 
-function productTypeLabel(product: HomeProduct): string {
+function productTypeLabel(product: HomeTypeSample): string {
   return PRODUCT_TYPES.find((type) => type.match(product))?.label ?? product.productType;
 }
 
 export async function ProductTypeRow() {
   const t = await getT();
   const locale = await getLocale();
-  const products = await getHomeProducts(await getCommerceLocale());
+  const products = await getHomeTypeSamples(await getCommerceLocale());
   return (
     <Container>
       <SectionHeader eyebrow={t("Products")} title={t("Shop by product")} />
