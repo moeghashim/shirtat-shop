@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { shopConfig } from "@/lib/config";
+import { listCreators } from "@/lib/creators/store";
+import { isPublicDesigner, SHIRTAT_DESIGNER } from "@/lib/designers";
 import { GUIDE_PATHS } from "@/lib/guides/copy";
 import { locales, localizePath, type Locale } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal/content";
@@ -35,7 +37,10 @@ ${body}
 
 function xmlResponse(body: string): Response {
   return new Response(body, {
-    headers: { "Content-Type": "application/xml; charset=utf-8" },
+    headers: {
+      "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=86400",
+      "Content-Type": "application/xml; charset=utf-8",
+    },
   });
 }
 
@@ -74,10 +79,26 @@ function staticLastmod(pathname: string): string {
   return STATIC_LASTMOD;
 }
 
+async function publishedDesignerPaths(): Promise<string[]> {
+  const house = `/designers/${SHIRTAT_DESIGNER.handle}`;
+  try {
+    const published = (await listCreators()).flatMap((creator) =>
+      isPublicDesigner(creator) && creator.handle ? [`/designers/${creator.handle}`] : [],
+    );
+    return [house, ...published];
+  } catch {
+    return [house];
+  }
+}
+
 async function renderStatic(): Promise<Response> {
-  const policies = await getShopPolicies().catch(() => []);
+  const [policies, designers] = await Promise.all([
+    getShopPolicies().catch(() => []),
+    publishedDesignerPaths(),
+  ]);
   const paths = new Set([
     ...STATIC_PATHS,
+    ...designers,
     ...Object.values(LEGAL).map(({ path }) => path),
     ...policies.map(({ handle }) => `/policies/${handle}`),
   ]);
@@ -104,10 +125,10 @@ async function renderShard(
   if (page < 1 || page > (await getShopifySitemapPagesCount(type))) notFound();
   const { items } = await getShopifySitemapPage(type, page);
 
-  const indexable = [];
-  for (const item of items) {
-    if (await isIndexableSitemapResource(type, item.handle)) indexable.push(item);
-  }
+  const indexableFlags = await Promise.all(
+    items.map((item) => isIndexableSitemapResource(type, item.handle)),
+  );
+  const indexable = items.filter((_, index) => indexableFlags[index]);
   const kind =
     segment === "products" ? "product" : segment === "collections" ? "collection" : "other";
   const entries = indexable

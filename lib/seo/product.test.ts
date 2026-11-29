@@ -170,6 +170,26 @@ test("a GBP offer only includes the United Kingdom shipping rate from the shop p
   assert.equal(details[0]?.shippingRate.value, UK_SHIPPING_RATE_GBP);
 });
 
+test("an AED, SAR, or EUR offer omits shipping details instead of an empty list", () => {
+  for (const currencyCode of ["AED", "EUR", "SAR"]) {
+    const schema = productJsonLd({
+      availableForSale: true,
+      currencyCode,
+      description: "One price.",
+      handle: "tafakkar-t-shirt",
+      highPrice: "32.99",
+      images: [IMAGE],
+      locale: "en",
+      lowPrice: "32.99",
+      name: "Tafakkar t-shirt",
+      offerCount: 1,
+      properties: [],
+    });
+    assert.deepEqual(auditJsonLd(schema), []);
+    assert.equal("shippingDetails" in schema.offers, false);
+  }
+});
+
 test("a single price is an Offer and the breadcrumb includes the collection", () => {
   const schema = productJsonLd({
     availableForSale: false,

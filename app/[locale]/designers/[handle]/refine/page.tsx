@@ -13,7 +13,7 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/designers/[handle]/refine">): Promise<Metadata> {
   const { handle } = await params;
   if (handle === PLACEHOLDER_HANDLE) return {};
-  return getDesignerMetadata(handle);
+  return { ...(await getDesignerMetadata(handle)), robots: { follow: true, index: false } };
 }
 
 export default function RefinedDesignerPage({

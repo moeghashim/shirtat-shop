@@ -116,6 +116,11 @@ export function shippingDetailsJsonLd(locale: Locale, description: string, curre
   return details;
 }
 
+function shippingDetailsField(locale: Locale, description: string, currencyCode: string) {
+  const shippingDetails = shippingDetailsJsonLd(locale, description, currencyCode);
+  return shippingDetails.length > 0 ? { shippingDetails } : {};
+}
+
 const RETURN_POLICY_DESCRIPTION = {
   ar: "يمكن إرجاع القطع السادة التي بلا طباعة أو تطريز خلال 30 يومًا من التسليم إذا كانت غير ملبوسة ومعها بطاقات السعر. يدفع المشتري تكلفة شحن الإرجاع، ويُرد المبلغ إلى وسيلة الدفع الأصلية. لا يمكن إرجاع القطع المطبوعة أو المطرّزة بسبب تغيّر الرأي أو المقاس. القطع المعيبة أو ذات الطباعة الخاطئة أو التالفة أو غير المطابقة للطلب: استبدال مجاني أو استرداد كامل خلال 30 يومًا من التسليم.",
   en: "Blank items with no print or embroidery can be returned within 30 days of delivery, unworn with tags. The customer pays return shipping, and the refund goes to the original payment method. Printed or embroidered items can't be returned for change of mind or size. Defective, misprinted, damaged or wrong items: free replacement or full refund within 30 days of delivery.",
@@ -205,9 +210,9 @@ export function productJsonLd(input: ProductJsonLdInput) {
       isReturnableBlank({ printMethod: input.printMethod, tags: input.tags }),
     ),
     priceCurrency: input.currencyCode,
-    shippingDetails: shippingDetailsJsonLd(input.locale, facts.shipping, input.currencyCode),
     url,
     ...(input.sku ? { mpn: input.sku, sku: input.sku } : {}),
+    ...shippingDetailsField(input.locale, facts.shipping, input.currencyCode),
   };
   return {
     "@context": "https://schema.org",
@@ -266,6 +271,29 @@ export function breadcrumbJsonLd(locale: Locale, items: { name: string; path: st
       name: item.name,
       position: index + 1,
     })),
+  };
+}
+
+export function articleJsonLd(input: {
+  dateModified: string;
+  description: string;
+  headline: string;
+  locale: Locale;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    dateModified: input.dateModified,
+    description: input.description,
+    headline: input.headline,
+    inLanguage: input.locale === "ar" ? "ar" : "en-US",
+    mainEntityOfPage: absoluteStoreUrl(input.locale, input.path),
+    publisher: {
+      "@type": "Organization",
+      name: shopConfig.site.name,
+      url: shopConfig.site.url,
+    },
   };
 }
 
@@ -377,45 +405,10 @@ function auditReturnPolicy(value: unknown): string[] {
   return errors;
 }
 
-function auditProduct(node: Record<string, unknown>): string[] {
+function auditShippingDetails(value: unknown, offerCurrency: unknown): string[] {
+  const details = Array.isArray(value) ? value : [];
   const errors: string[] = [];
-  if (node["@context"] !== "https://schema.org") errors.push("Product context");
-  if (typeof node.name !== "string" || node.name.length === 0) errors.push("Product name");
-  if (typeof node.description !== "string") errors.push("Product description");
-  if (!Array.isArray(node.image) || node.image.length === 0) errors.push("Product image");
-  const brand = asRecord(node.brand);
-  if (!brand || brand["@type"] !== "Brand" || brand.name !== shopConfig.site.name) {
-    errors.push("Product brand");
-  }
-  errors.push(...auditIdentifier(node, "Product"));
-  const offer = asRecord(node.offers);
-  if (!offer) return [...errors, "Product offers"];
-  const offerType = offer["@type"];
-  if (offerType !== "Offer" && offerType !== "AggregateOffer") errors.push("Offer type");
-  if (offerType === "Offer" && typeof offer.price !== "string") errors.push("Offer price");
-  if (offerType === "AggregateOffer") {
-    if (typeof offer.lowPrice !== "string" || typeof offer.highPrice !== "string") {
-      errors.push("AggregateOffer prices");
-    }
-    if (typeof offer.offerCount !== "number" || offer.offerCount < 1) {
-      errors.push("AggregateOffer offerCount");
-    }
-  }
-  if (typeof offer.priceCurrency !== "string" || offer.priceCurrency.length !== 3) {
-    errors.push("Offer priceCurrency");
-  }
-  if (
-    offer.availability !== "https://schema.org/InStock" &&
-    offer.availability !== "https://schema.org/OutOfStock"
-  ) {
-    errors.push("Offer availability");
-  }
-  if (!isAbsoluteUrl(offer.url)) errors.push("Offer url");
-  errors.push(...auditIdentifier(offer, "Offer"));
-  if (offer.shippingRate !== undefined) errors.push("shipping rate invented");
-  const details = Array.isArray(offer.shippingDetails) ? offer.shippingDetails : [];
   if (details.length === 0) errors.push("shippingDetails");
-  const offerCurrency = offer.priceCurrency;
   details.forEach((detail, index) => {
     const row = asRecord(detail);
     if (!row || row["@type"] !== "OfferShippingDetails") {
@@ -458,6 +451,48 @@ function auditProduct(node: Record<string, unknown>): string[] {
       errors.push(`shippingDetails ${index} shippingRate currency`);
     }
   });
+  return errors;
+}
+
+function auditProduct(node: Record<string, unknown>): string[] {
+  const errors: string[] = [];
+  if (node["@context"] !== "https://schema.org") errors.push("Product context");
+  if (typeof node.name !== "string" || node.name.length === 0) errors.push("Product name");
+  if (typeof node.description !== "string") errors.push("Product description");
+  if (!Array.isArray(node.image) || node.image.length === 0) errors.push("Product image");
+  const brand = asRecord(node.brand);
+  if (!brand || brand["@type"] !== "Brand" || brand.name !== shopConfig.site.name) {
+    errors.push("Product brand");
+  }
+  errors.push(...auditIdentifier(node, "Product"));
+  const offer = asRecord(node.offers);
+  if (!offer) return [...errors, "Product offers"];
+  const offerType = offer["@type"];
+  if (offerType !== "Offer" && offerType !== "AggregateOffer") errors.push("Offer type");
+  if (offerType === "Offer" && typeof offer.price !== "string") errors.push("Offer price");
+  if (offerType === "AggregateOffer") {
+    if (typeof offer.lowPrice !== "string" || typeof offer.highPrice !== "string") {
+      errors.push("AggregateOffer prices");
+    }
+    if (typeof offer.offerCount !== "number" || offer.offerCount < 1) {
+      errors.push("AggregateOffer offerCount");
+    }
+  }
+  if (typeof offer.priceCurrency !== "string" || offer.priceCurrency.length !== 3) {
+    errors.push("Offer priceCurrency");
+  }
+  if (
+    offer.availability !== "https://schema.org/InStock" &&
+    offer.availability !== "https://schema.org/OutOfStock"
+  ) {
+    errors.push("Offer availability");
+  }
+  if (!isAbsoluteUrl(offer.url)) errors.push("Offer url");
+  errors.push(...auditIdentifier(offer, "Offer"));
+  if (offer.shippingRate !== undefined) errors.push("shipping rate invented");
+  if (offer.shippingDetails !== undefined) {
+    errors.push(...auditShippingDetails(offer.shippingDetails, offer.priceCurrency));
+  }
   errors.push(...auditReturnPolicy(offer.hasMerchantReturnPolicy));
   if (Array.isArray(node.additionalProperty)) {
     for (const property of node.additionalProperty) {

@@ -113,15 +113,17 @@ export function buildOpenGraph({
       }
   >;
 }): Metadata["openGraph"] {
+  const resolvedLocale = locale ?? defaultLocale;
   // Omit type so product pages can emit og:type=product through raw meta tags.
   return {
+    alternateLocale: [ogLocale(resolvedLocale === "ar" ? "en" : "ar")],
     ...(type ? { type } : {}),
     title,
     description,
     url,
     siteName: shopConfig.site.name,
-    locale: ogLocale(locale ?? defaultLocale),
-    images: images ?? siteOgImages(locale ?? defaultLocale),
+    locale: ogLocale(resolvedLocale),
+    images: images ?? siteOgImages(resolvedLocale),
   };
 }
 

@@ -8,6 +8,8 @@ import type { Guide } from "@/lib/guides/types";
 import { pick } from "@/lib/guides/types";
 import type { Locale } from "@/lib/i18n";
 import { getCommerceLocale } from "@/lib/i18n/server";
+import { GUIDE_LASTMOD } from "@/lib/seo/paths";
+import { articleJsonLd, breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/product";
 
 import { GuideRails } from "./product-rail";
 
@@ -71,9 +73,44 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
   const hasProducts = rails.some((rail) => rail.products.length > 0);
   const hasNote = rails.some((rail) => rail.note);
   const showEmpty = !hasProducts && !hasNote && guide.match.kind !== "none";
+  const products = rails.flatMap((rail) => rail.products);
+  const title = pick(guide.h1, locale);
+  const home = locale === "ar" ? "الرئيسية" : "Home";
 
   return (
     <Page>
+      <script type="application/ld+json">
+        {JSON.stringify(
+          articleJsonLd({
+            dateModified: GUIDE_LASTMOD,
+            description: pick(guide.seoDescription, locale),
+            headline: title,
+            locale,
+            path: guide.path,
+          }),
+        )}
+      </script>
+      <script type="application/ld+json">
+        {JSON.stringify(
+          breadcrumbJsonLd(locale, [
+            { name: home, path: "/" },
+            { name: title, path: guide.path },
+          ]),
+        )}
+      </script>
+      {products.length > 0 ? (
+        <script type="application/ld+json">
+          {JSON.stringify(
+            itemListJsonLd(
+              locale,
+              products.map((product) => ({
+                name: product.title,
+                path: `/products/${product.handle}`,
+              })),
+            ),
+          )}
+        </script>
+      ) : null}
       <Container>
         <article className="grid gap-10">
           <header className="grid gap-3">
