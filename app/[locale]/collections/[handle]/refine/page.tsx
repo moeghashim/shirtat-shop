@@ -12,7 +12,7 @@ export async function generateMetadata({
   params,
 }: PageProps<"/[locale]/collections/[handle]/refine">): Promise<Metadata> {
   const { handle } = await params;
-  return getCollectionMetadata(handle);
+  return { ...(await getCollectionMetadata(handle)), robots: { follow: true, index: false } };
 }
 
 export default function RefinedCollectionPage({

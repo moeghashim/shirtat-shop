@@ -15,6 +15,7 @@ import { designerCopy, SHIRTAT_DESIGNER_LOGO } from "@/lib/designers";
 import { fetchDesignerResults } from "@/lib/designers/server";
 import type { PublicDesigner } from "@/lib/designers/types";
 import { getLocale, getT } from "@/lib/i18n/server";
+import { absoluteStoreUrl } from "@/lib/seo/product";
 
 interface DesignerLayoutProps {
   children: ReactNode;
@@ -74,6 +75,19 @@ async function DesignerHeader({ designer }: { designer: PublicDesigner }) {
   const { bio, name } = designerCopy(designer, locale);
   return (
     <>
+      <script type="application/ld+json">
+        {JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ProfilePage",
+          inLanguage: locale === "ar" ? "ar" : "en-US",
+          mainEntity: {
+            "@type": "Person",
+            description: bio || undefined,
+            name,
+            url: absoluteStoreUrl(locale, `/designers/${designer.handle}`),
+          },
+        })}
+      </script>
       <BreadcrumbSchema
         items={[
           { name: t("Home"), path: "/" },

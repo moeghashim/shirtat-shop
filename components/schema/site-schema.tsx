@@ -10,10 +10,10 @@ function buildSiteSchema(locale: Locale) {
       "@type": "WebSite",
       name: shopConfig.site.name,
       url: shopConfig.site.url,
-      inLanguage: shopConfig.localization.locale,
+      inLanguage: locale === "ar" ? "ar" : "en-US",
       potentialAction: {
         "@type": "SearchAction",
-        target: `${shopConfig.site.url}/search?q={search_term_string}`,
+        target: `${shopConfig.site.url}${locale === "ar" ? "/ar" : ""}/search?q={search_term_string}`,
         "query-input": "required name=search_term_string",
       },
     },

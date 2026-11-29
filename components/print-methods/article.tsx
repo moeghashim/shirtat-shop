@@ -7,6 +7,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import type { Locale } from "@/lib/i18n";
 import { PRINT_METHOD_INDEX, PRINT_METHODS, printMethodText } from "@/lib/print-methods";
 import type { PrintMethod } from "@/lib/print-methods";
+import { PRINT_METHOD_LASTMOD } from "@/lib/print-methods/paths";
+import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/product";
 
 export function PrintMethodSkeleton() {
   return (
@@ -56,8 +58,30 @@ export function PrintMethodArticle({
 }) {
   const text = (copy: Parameters<typeof printMethodText>[0]) => printMethodText(copy, locale);
   const others = PRINT_METHODS.filter((item) => item.id !== method.id);
+  const title = text(method.name);
+  const home = locale === "ar" ? "الرئيسية" : "Home";
   return (
     <Page>
+      <script type="application/ld+json">
+        {JSON.stringify(
+          articleJsonLd({
+            dateModified: PRINT_METHOD_LASTMOD,
+            description: text(method.card),
+            headline: title,
+            locale,
+            path: method.path,
+          }),
+        )}
+      </script>
+      <script type="application/ld+json">
+        {JSON.stringify(
+          breadcrumbJsonLd(locale, [
+            { name: home, path: "/" },
+            { name: text(PRINT_METHOD_INDEX.title), path: PRINT_METHOD_INDEX.path },
+            { name: title, path: method.path },
+          ]),
+        )}
+      </script>
       <Container>
         <article className="grid gap-10" data-method={method.id} data-slot="print-method">
           <header className="grid max-w-3xl gap-3">

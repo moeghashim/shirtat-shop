@@ -8,6 +8,7 @@ export const SITEMAP_LOCALES = ["en", "ar"] as const;
 export const SITEMAP_STATIC_PATHS = [
   "/",
   "/collections",
+  "/collections/all",
   "/creators",
   "/design",
   "/designers",

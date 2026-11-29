@@ -6,7 +6,7 @@ import { getAllProductsMetadata, readBrowseState } from "@/lib/collections/serve
 import { fetchSearchResults } from "@/lib/search/server";
 
 export async function generateMetadata(): Promise<Metadata> {
-  return getAllProductsMetadata();
+  return { ...(await getAllProductsMetadata()), robots: { follow: true, index: false } };
 }
 
 export default function RefinedAllProductsPage({
