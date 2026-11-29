@@ -1,11 +1,10 @@
 import { revalidateTag } from "next/cache";
+import { after } from "next/server";
 
+import { settlePaidOrder } from "@/app/api/webhooks/shopify/paid";
 import { shopifyWebhookTags, verifyShopifyWebhook } from "@/app/api/webhooks/shopify/tags";
-import { notifyGa4Purchase } from "@/lib/analytics/ga4-server";
 import { autoCategorizeProduct } from "@/lib/catalog/auto-categorize";
-import { approvePodOrder, routeOrderToPods } from "@/lib/catalog/pod";
-import { handleCustomOrder } from "@/lib/custom/order";
-import { notifyMetaPurchase } from "@/lib/meta/server";
+import { approvePodOrder } from "@/lib/catalog/pod";
 
 // Webhooks registered by the site's own Admin app are signed with that app's client secret.
 const SHOPIFY_WEBHOOK_SECRET =
@@ -33,30 +32,20 @@ export async function POST(request: Request) {
   }
 
   if (topic === "orders/paid") {
+    let order: unknown;
     try {
-      const order = JSON.parse(body);
-      const metaPromise = notifyMetaPurchase(order).catch((error) => {
-        console.error("[meta] purchase", error instanceof Error ? error.name : "error");
-        return "failed" as const;
-      });
-      const ga4Promise = notifyGa4Purchase(order).catch((error) => {
-        console.error("[ga4] purchase", error instanceof Error ? error.name : "error");
-        return "failed" as const;
-      });
-      const custom = await handleCustomOrder(order).catch((e) => {
-        console.error("[CUSTOM] handling failed", e);
-        return 0;
-      });
-      const [ga4, meta, pod] = await Promise.all([
-        ga4Promise,
-        metaPromise,
-        routeOrderToPods(order),
-      ]);
-      return Response.json({ custom, ga4, meta, pod });
-    } catch (e) {
-      console.error("POD routing failed", e);
-      return Response.json({ error: "POD routing failed" }, { status: 500 });
+      order = JSON.parse(body);
+    } catch {
+      return Response.json({ error: "Invalid JSON" }, { status: 400 });
     }
+    // Shopify closes the webhook at 5 seconds. Effects run after the response and claim a key each,
+    // so a retry does not place a second Printify order or send a second email or analytics event.
+    after(() =>
+      settlePaidOrder(order).catch((error) => {
+        console.error("[webhook] paid", error instanceof Error ? error.name : "error");
+      }),
+    );
+    return Response.json({ accepted: true });
   }
 
   const tagsInvalidated: string[] = [];
