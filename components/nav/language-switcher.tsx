@@ -15,11 +15,10 @@ export function LanguageSwitcher({ className }: { className?: string }) {
   return <SwitchLink className={className} href={href} locale={locale} />;
 }
 
-/** Path-only link for the static shell while search params resolve. */
+/** Static shell while search params resolve. The path-aware link streams in after. */
 export function LanguageSwitcherFallback({ className }: { className?: string }) {
   const locale = useLocale();
-  const pathname = usePathname() || "/";
-  return <SwitchLink className={className} href={targetPath(locale, pathname)} locale={locale} />;
+  return <SwitchLink className={className} href={targetPath(locale, "/")} locale={locale} />;
 }
 
 function targetPath(locale: Locale, pathname: string): string {
