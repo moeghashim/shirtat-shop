@@ -21,6 +21,7 @@ import { CartStandardActionsScript } from "@/components/cart/standard-actions";
 import { Footer } from "@/components/footer";
 import { Nav } from "@/components/nav";
 import { SiteSchema } from "@/components/schema/site-schema";
+import { DescriptionInHead } from "@/components/seo/description";
 import { WebMcp } from "@/components/shopify/webmcp";
 import { botIdProtectedRoutes } from "@/lib/botid";
 import { seedCartData } from "@/lib/cart/server";
@@ -67,6 +68,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
       <head>
         <GoogleTag />
         <AdClickCapture />
+        <DescriptionInHead />
         <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="" />
         {shopConfig.botid.isEnabled && <BotIdClient protect={botIdProtectedRoutes} />}
         <CartStandardActionsScript />
