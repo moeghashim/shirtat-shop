@@ -4,6 +4,7 @@ import { createCartComponents } from "@shopify/hydrogen/react";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import { useAgentCartPending } from "@/lib/agent/cart/client";
+import { ga4EventThen, ga4ParamsForCart, whenGoogleTagReady } from "@/lib/analytics/ga4-events";
 import { prepareCheckoutAction } from "@/lib/cart/action";
 
 import type { cartHandlers } from "./request";
@@ -66,7 +67,8 @@ export function useCheckout() {
     try {
       const checkoutPromise = prepareCheckoutAction();
       void checkoutPromise.catch(() => undefined);
-      let trackCheckout: (() => void) | null = null;
+      const checkoutParams = ga4ParamsForCart(cart);
+      let trackMeta: (() => void) | null = null;
       try {
         const [meta, analytics] = await Promise.all([
           import("@/lib/meta/client"),
@@ -86,7 +88,7 @@ export function useCheckout() {
           }));
           const currency = cart.cost.totalAmount.currencyCode;
           const value = cart.cost.totalAmount.amount;
-          trackCheckout = () => {
+          trackMeta = () => {
             meta.trackInitiateCheckout({ currency, lines, value });
           };
         }
@@ -101,12 +103,6 @@ export function useCheckout() {
       } else if (!checkoutUrl) {
         setCheckoutError("Checkout is unavailable. Refresh your cart and try again.");
       } else {
-        try {
-          trackCheckout?.();
-        } catch {
-          if (attempt.current !== currentAttempt) return;
-        }
-        if (attempt.current !== currentAttempt) return;
         let destination = checkoutUrl;
         try {
           const analytics = await import("@/lib/analytics/client");
@@ -114,6 +110,15 @@ export function useCheckout() {
           destination = analytics.decorateCheckoutUrlFromBrowser(checkoutUrl);
         } catch {
           destination = checkoutUrl;
+        }
+        if (attempt.current !== currentAttempt) return;
+        await whenGoogleTagReady(800);
+        if (attempt.current !== currentAttempt) return;
+        try {
+          if (checkoutParams) await ga4EventThen("begin_checkout", checkoutParams);
+          trackMeta?.();
+        } catch {
+          if (attempt.current !== currentAttempt) return;
         }
         if (attempt.current !== currentAttempt) return;
         window.location.href = destination;

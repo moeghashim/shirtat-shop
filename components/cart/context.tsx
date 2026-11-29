@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 
+import { CartGa4Snapshot } from "@/lib/analytics/ga4-cart";
 import { CartProvider } from "@/lib/cart/client";
 
 interface CartDrawerContextValue {
@@ -44,6 +45,7 @@ interface CartProviderWrapperProps {
 export function CartProviderWrapper({ cartData, children }: CartProviderWrapperProps) {
   return (
     <CartProvider initialData={cartData}>
+      <CartGa4Snapshot />
       <CartDrawerProvider>{children}</CartDrawerProvider>
     </CartProvider>
   );

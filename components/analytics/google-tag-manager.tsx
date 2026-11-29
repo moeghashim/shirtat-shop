@@ -7,6 +7,7 @@ const AHREFS_KEY = "VYwSB5EaIOlVzu23N5ZNWg";
 const EVENTS = ["keydown", "pointerdown", "scroll", "touchstart"] as const;
 
 // GTM and Ahrefs wait for the first interaction so they do not compete with LCP. The Google tag loads from the head.
+// The GTM container also injects Ahrefs. That tag is not in the repo, so this copy stays.
 declare global {
   interface Window {
     dataLayer?: unknown[];
