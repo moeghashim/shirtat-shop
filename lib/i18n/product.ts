@@ -299,6 +299,19 @@ export function productDocumentTitle(heading: string, locale: Locale): string {
   return `${heading} | ${locale === "ar" ? "شيرتات" : "Shirtat"}`;
 }
 
+/** Search snippet: the product text, or a short bilingual line when Shopify sent none. */
+export function productMetaDescription(input: {
+  description: string;
+  locale: Locale;
+  title: string;
+}): string {
+  const text = input.description.replace(/\s+/g, " ").trim();
+  if (text) return text;
+  return input.locale === "ar"
+    ? `${input.title}. ملابس بالخط العربي من شيرتات.`
+    : `${input.title}. Arabic calligraphy apparel from Shirtat.`;
+}
+
 function translateEnglishParagraph(text: string): string | null {
   if (text === "Order it from the design page.") {
     return `<p>اطلبه من <a href="/design">صفحة التصميم</a>.</p>`;

@@ -16,16 +16,17 @@ import { Page } from "@/components/ui/page";
 import { Sections } from "@/components/ui/sections";
 import { CUSTOM_HOODIE_HANDLE, CUSTOM_MUG_HANDLE, CUSTOM_TEE_HANDLE } from "@/lib/custom/products";
 import { localizePath } from "@/lib/i18n";
-import { describeProductImage, productDocumentTitle } from "@/lib/i18n/product";
+import {
+  describeProductImage,
+  productDocumentTitle,
+  productMetaDescription,
+} from "@/lib/i18n/product";
 import { getCommerceLocale, getLocale } from "@/lib/i18n/server";
 import {
-  buildProductUrl,
   defaultSelectedOptions,
   findListedVariant,
   findLoadedVariant,
-  getSelectedColor,
   hasColorImagePartitioning,
-  imageColorNames,
   parseSelectedOptions,
   toSelectedOptionList,
 } from "@/lib/product";
@@ -37,10 +38,7 @@ import { buildAlternates, buildOpenGraph, siteOgImages } from "@/lib/seo";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
 import { PLACEHOLDER_HANDLE } from "@/lib/static-params";
 
-async function buildProductMetadata(
-  handle: string,
-  searchParams: Record<string, string | string[] | undefined>,
-): Promise<Metadata> {
+async function buildProductMetadata(handle: string): Promise<Metadata> {
   const locale = await getLocale();
   const product = await getProduct({
     handle,
@@ -48,8 +46,7 @@ async function buildProductMetadata(
   });
   if (!product) notFound();
   const canonicalPath = `/products/${handle}`;
-  const color = getSelectedColor(product, parseSelectedOptions(product.options, searchParams));
-  const image = color?.image ?? product.featuredImage;
+  const image = product.featuredImage;
   const images = image
     ? [
         {
@@ -59,7 +56,6 @@ async function buildProductMetadata(
             : {}),
           alt: describeProductImage({
             altText: image.altText,
-            color: color?.option.value ?? imageColorNames(product.options)[image.url],
             locale,
             title: product.title,
           }),
@@ -67,26 +63,31 @@ async function buildProductMetadata(
       ]
     : siteOgImages(locale);
   const documentTitle = productDocumentTitle(product.seo.title, locale);
+  const description = productMetaDescription({
+    description: product.seo.description || product.description,
+    locale,
+    title: product.title,
+  });
   return {
     title: { absolute: documentTitle },
-    description: product.seo.description,
+    description,
     alternates: buildAlternates({
       locale,
       markdown: true,
       pathname: canonicalPath,
     }),
     openGraph: buildOpenGraph({
-      locale: await getLocale(),
-      title: documentTitle,
-      description: product.seo.description,
-      url: color ? buildProductUrl(handle, [color.option]) : canonicalPath,
+      description,
       images,
+      locale,
+      title: documentTitle,
+      url: canonicalPath,
     }),
     twitter: {
       card: "summary_large_image",
-      title: documentTitle,
-      description: product.seo.description,
+      description,
       images,
+      title: documentTitle,
     },
   };
 }
@@ -103,11 +104,11 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({
   params,
-  searchParams,
 }: PageProps<"/[locale]/products/[handle]">): Promise<Metadata> {
   const { handle } = await params;
   if (handle === PLACEHOLDER_HANDLE) return {};
-  return buildProductMetadata(handle, (await searchParams) ?? {});
+  // Search params stay out of this function so the description is in the initial head.
+  return buildProductMetadata(handle);
 }
 
 export default function ProductPage({
