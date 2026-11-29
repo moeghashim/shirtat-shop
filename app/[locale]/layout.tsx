@@ -62,6 +62,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   return (
     <html lang={locale} dir={localeDir(locale)}>
       <head>
+        <GoogleTag />
         <AdClickCapture />
         <link rel="preconnect" href="https://cdn.shopify.com" crossOrigin="" />
         {shopConfig.botid.isEnabled && <BotIdClient protect={botIdProtectedRoutes} />}
@@ -96,7 +97,6 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
             {shopConfig.shopify.webmcp.isEnabled && !isShopifyScriptsEnabled ? <WebMcp /> : null}
           </CartProviderWrapper>
         </LocaleProvider>
-        <GoogleTag />
         <GoogleTagManager />
       </body>
     </html>

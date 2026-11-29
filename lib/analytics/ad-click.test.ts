@@ -6,13 +6,14 @@ import {
   AD_CLICK_COOKIE,
   AD_CLICK_MAX_AGE_SECONDS,
   GA_MEASUREMENT_ID,
-  GOOGLE_TAG_SCRIPT_ID,
+  GOOGLE_ADS_ID,
   adClickCaptureScript,
   adClickCookieDomain,
   adClickStorageAllowed,
   adClicksFromSearch,
   decorateCheckoutUrl,
   explicitTrackingDenial,
+  googleTagConfigScript,
   googleTagScriptSrc,
   landingHasAdClick,
   readAdClicks,
@@ -152,13 +153,13 @@ test("checkout urls keep their query and gain the click id", () => {
   );
 });
 
-test("the capture script stores the landing click and loads only the existing Google tag", () => {
+test("the capture script stores the landing click and does not load a second Google tag", () => {
   const source = adClickCaptureScript();
   assert.equal(source.includes("AW-"), false);
   assert.equal(source.includes("GTM-"), false);
   assert.equal(source.includes("fetch("), false);
-  assert.equal(source.includes(googleTagScriptSrc()), true);
-  assert.equal(source.includes(`"config", ${JSON.stringify(GA_MEASUREMENT_ID)}`), true);
+  assert.equal(source.includes("googletagmanager"), false);
+  assert.equal(source.includes("gtag"), false);
   assert.match(source, /SameSite=Lax/);
   assert.match(source, /Max-Age=/);
   assert.equal(source.includes(String(NINETY_DAYS)), true);
@@ -168,17 +169,8 @@ test("the capture script stores the landing click and loads only the existing Go
     protocol: "https:",
     search: "?utm_source=google&gclid=TEST123&gbraid=BR1&wbraid=WB1&_gl=1*abc*_gcl_aw*QQ",
   });
-  assert.equal(eager.scripts.length, 1);
-  assert.equal(eager.scripts[0]?.id, GOOGLE_TAG_SCRIPT_ID);
-  assert.equal(eager.scripts[0]?.src, googleTagScriptSrc());
-  assert.equal(
-    eager.configs.some((entry) => entry[0] === "config" && entry[1] === GA_MEASUREMENT_ID),
-    true,
-  );
-  assert.equal(
-    eager.configs.some((entry) => String(entry[1]).startsWith("AW-")),
-    false,
-  );
+  assert.equal(eager.scripts.length, 0);
+  assert.equal(eager.configs.length, 0);
   const write = eager.writes.find((value) => value.includes("Max-Age=" + String(NINETY_DAYS)));
   assert.ok(write);
   assert.match(write, /Domain=\.shirtat\.co/);
@@ -209,7 +201,7 @@ test("the capture script stores the landing click and loads only the existing Go
     protocol: "https:",
     search: "?gclid=TEST123",
   });
-  assert.equal(preview.scripts.length, 1);
+  assert.equal(preview.scripts.length, 0);
   assert.equal((preview.writes[0] ?? "").includes("Domain="), false);
   assert.match(preview.writes[0] ?? "", /Secure/);
   assert.equal(readAdClicks(preview.jar).gclid, "TEST123");
@@ -253,6 +245,24 @@ test("the capture script stores the landing click and loads only the existing Go
   });
   assert.equal(privacy.scripts.length, 0);
   assert.equal(privacy.writes.length, 0);
+});
+
+test("the page configures GA4 once and Ads once", () => {
+  const source = googleTagConfigScript();
+  assert.equal(
+    googleTagScriptSrc(),
+    `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`,
+  );
+  assert.equal(googleTagScriptSrc().includes(GOOGLE_ADS_ID), false);
+  assert.equal(source.split(`"config",${JSON.stringify(GA_MEASUREMENT_ID)}`).length - 1, 1);
+  assert.equal(source.split(`"config",${JSON.stringify(GOOGLE_ADS_ID)}`).length - 1, 1);
+  assert.equal(source.includes("conversion"), false);
+  assert.equal(source.includes("purchase"), false);
+  assert.equal(source.includes("gtag/js"), false);
+
+  const configs = runConfig();
+  assert.equal(configCount(configs, GA_MEASUREMENT_ID), 1);
+  assert.equal(configCount(configs, GOOGLE_ADS_ID), 1);
 });
 
 function runCapture(input: {
@@ -322,4 +332,25 @@ function runCapture(input: {
   });
   vm.runInContext(adClickCaptureScript(), sandbox);
   return { configs, jar, scripts, writes };
+}
+
+function configCount(configs: unknown[][], id: string): number {
+  return configs.filter((entry) => entry[0] === "config" && entry[1] === id).length;
+}
+
+function runConfig(): unknown[][] {
+  const configs: unknown[][] = [];
+  const sandbox = vm.createContext({
+    Date,
+    window: {
+      dataLayer: {
+        push(entry: unknown) {
+          configs.push(Array.from(entry as ArrayLike<unknown>));
+        },
+      },
+    },
+  });
+  vm.runInContext(googleTagConfigScript(), sandbox);
+  vm.runInContext(googleTagConfigScript(), sandbox);
+  return configs;
 }

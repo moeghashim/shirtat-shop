@@ -3,6 +3,7 @@ export const AD_CLICK_MAX_AGE_SECONDS = 90 * 24 * 60 * 60;
 export const GA_CLIENT_ATTRIBUTE = "_ga_cid";
 export const GA_MEASUREMENT_ID = "G-6DT5S4QRGT";
 export const GA_SESSION_ATTRIBUTE = "_ga_sid";
+export const GOOGLE_ADS_ID = "AW-18587183573";
 export const GOOGLE_TAG_SCRIPT_ID = "shirtat-google-tag";
 
 const CLICK_ID_PATTERN = /^[A-Za-z0-9._~-]{1,512}$/;
@@ -203,6 +204,22 @@ export function googleTagScriptSrc(measurementId = GA_MEASUREMENT_ID): string {
   return `https://www.googletagmanager.com/gtag/js?id=${measurementId}`;
 }
 
+// One pass per document. A second pass would send another GA4 page_view. Ads config is not a conversion.
+export function googleTagConfigScript(
+  measurementId = GA_MEASUREMENT_ID,
+  adsId = GOOGLE_ADS_ID,
+): string {
+  if (!/^G-[A-Z0-9]+$/.test(measurementId)) {
+    throw new Error("Invalid Google tag id");
+  }
+  if (!/^AW-\d+$/.test(adsId)) {
+    throw new Error("Invalid Google Ads id");
+  }
+  const ga = JSON.stringify(measurementId);
+  const aw = JSON.stringify(adsId);
+  return `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};if(!window.__shirtatGtag){window.__shirtatGtag=1;window.gtag("js",new Date());window.gtag("config",${ga});window.gtag("config",${aw});}`;
+}
+
 export function decorateCheckoutUrl(
   url: string,
   input?: {
@@ -234,18 +251,13 @@ export function decorateCheckoutUrl(
 }
 
 // No Consent Mode default: a denied default would drop the click, and nothing on the page updates it to granted.
-export function adClickCaptureScript(measurementId = GA_MEASUREMENT_ID): string {
-  if (!/^G-[A-Z0-9]+$/.test(measurementId)) {
-    throw new Error("Invalid Google tag id");
-  }
+// The page head loads the one Google tag. This script only stores the click so checkout can keep it.
+export function adClickCaptureScript(): string {
   const clickSource = JSON.stringify(CLICK_ID_PATTERN.source);
   const cookie = JSON.stringify(AD_CLICK_COOKIE);
   const consentCookie = JSON.stringify("_tracking_consent");
   const glSource = JSON.stringify(GL_PATTERN.source);
-  const id = JSON.stringify(measurementId);
   const maxAge = String(AD_CLICK_MAX_AGE_SECONDS);
-  const scriptId = JSON.stringify(GOOGLE_TAG_SCRIPT_ID);
-  const src = JSON.stringify(googleTagScriptSrc(measurementId));
   return `(function(){
 try {
   var cookieName = ${cookie};
@@ -282,7 +294,6 @@ try {
   }
   if (!body || body.length > 3500) return;
   writeCookie(encodeURIComponent(body), "${maxAge}");
-  if (present) loadGoogleTag();
 } catch (e) {}
 function storageDenied() {
   if (navigator.globalPrivacyControl === true) return true;
@@ -321,18 +332,6 @@ function cookieSuffix() {
 function writeCookie(value, maxAge) {
   var secure = location.protocol === "https:" ? "; Secure" : "";
   document.cookie = cookieName + "=" + value + "; Max-Age=" + maxAge + "; Path=/; SameSite=Lax" + cookieSuffix() + secure;
-}
-function loadGoogleTag() {
-  if (document.getElementById(${scriptId})) return;
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function(){window.dataLayer.push(arguments);};
-  window.gtag("js", new Date());
-  window.gtag("config", ${id});
-  var script = document.createElement("script");
-  script.async = true;
-  script.id = ${scriptId};
-  script.src = ${src};
-  document.head.appendChild(script);
 }
 })();`;
 }
