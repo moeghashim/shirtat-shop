@@ -354,6 +354,7 @@ function DesignPanel({
                 </>
               ) : null}
               {a.error ? <span className="text-destructive"> · {a.error}</span> : null}
+              {a.imageWarning ? <span className="text-destructive"> · {a.imageWarning}</span> : null}
             </li>
           ))}
         </ul>

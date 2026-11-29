@@ -8,6 +8,8 @@ const MESSAGES: Record<string, string> = {
   failed: "The change did not go through.",
   file: "Design file must be PNG or JPG, up to 4 MB.",
   handle: "Handle must be 2–39 characters: lowercase letters, numbers and hyphens.",
+  images:
+    "Draft saved, but a colour has no variant image, so it stays unpublished. المسودة محفوظة، لكن لوناً بلا صورة على المتغير، لذا تبقى غير منشورة.",
   invalid: "That request was not valid.",
   needhandle: "Assign a handle before approving.",
   notfound: "Designer not found.",

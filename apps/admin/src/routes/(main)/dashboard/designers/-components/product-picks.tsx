@@ -90,7 +90,9 @@ export function SupplierNote({ supplier }: { supplier: string }) {
     <p className="text-muted-foreground text-xs">
       Supplier: {supplier}. Price = supplier cost × 3, rounded up to .99, per variant (larger sizes cost more). Drafts
       get <code>category:&lt;id&gt;</code>, <code>designer:&lt;handle&gt;</code>, product type, sizes × colours and the
-      price. With Printify on, a Printify product is made first; its mockups and variant SKUs go on the draft.
+      price. With Printify on, a Printify product is made first; each colour's front mockup is attached to
+      that colour, and a design close-up is added for the card hover. كل لون يأخذ صورة واجهته على متغيراته،
+      مع صورة تفاصيل التصميم عند تمرير البطاقة.
     </p>
   );
 }

@@ -1,5 +1,6 @@
 import { suggestCategory } from "@/lib/catalog/categorize";
 import { SUPPLIER, SUPPLIER_CATALOG, baseCost, retailPrice } from "@/lib/catalog/pricing";
+import { variantImageWarningForProduct } from "@/lib/catalog/shopify-media";
 import { CATEGORIES, getCategory } from "@/lib/collections/categories";
 import { discountAdminUrl, needsDesignerDiscount } from "@/lib/creators/discount-code";
 import {
@@ -269,7 +270,7 @@ async function createDraft(creator: CreatorRecord, design: DesignRecord): Promis
     design.shopifyProductId = product.id;
     design.shopifyProductHandle = product.handle;
     design.status = "draft";
-    design.error = undefined;
+    design.error = product.imageWarning;
   } catch (e) {
     design.error = e instanceof Error ? e.message : "Could not create the Shopify draft";
   }
@@ -285,20 +286,23 @@ async function designOp(form: FormData): Promise<AdminActionResult> {
   try {
     if (op === "draft" && !design.shopifyProductId) {
       await createDraft(creator, design);
-      if (design.error) result = "shopify";
+      if (design.error) result = design.shopifyProductId ? "images" : "shopify";
     } else if (op === "publish" && design.applied?.some((a) => a.shopifyProductId)) {
-      for (const a of design.applied) {
-        if (a.shopifyProductId && a.status === "draft") {
-          await publishProduct(a.shopifyProductId);
-          a.status = "published";
-        }
-      }
-      design.status = "published";
-      design.error = undefined;
+      const blocked = await publishDrafts(design.applied);
+      const stillDraft = design.applied.some((item) => item.status === "draft");
+      design.status = stillDraft ? design.status : "published";
+      design.error = blocked || undefined;
+      if (blocked) result = "images";
     } else if (op === "publish" && design.shopifyProductId) {
-      await publishProduct(design.shopifyProductId);
-      design.status = "published";
-      design.error = undefined;
+      const warning = await variantImageWarningForProduct(design.shopifyProductId);
+      if (warning) {
+        design.error = warning;
+        result = "images";
+      } else {
+        await publishProduct(design.shopifyProductId);
+        design.status = "published";
+        design.error = undefined;
+      }
     } else if (op === "reject") {
       if (design.shopifyProductId) await archiveProduct(design.shopifyProductId);
       for (const a of design.applied ?? []) {
@@ -316,7 +320,29 @@ async function designOp(form: FormData): Promise<AdminActionResult> {
   }
   design.updatedAt = new Date().toISOString();
   await saveCreator(creator);
-  return result === "saved" ? ok("saved") : fail("shopify");
+  if (result === "saved") return ok("saved");
+  if (result === "images") return fail("images", design.error);
+  return fail("shopify");
+}
+
+/** Publishes drafts whose colours all have variant images. Returns the bilingual flag when one does not. */
+async function publishDrafts(
+  applied: NonNullable<DesignRecord["applied"]>,
+): Promise<string | undefined> {
+  const blocked: string[] = [];
+  for (const item of applied) {
+    if (!item.shopifyProductId || item.status !== "draft") continue;
+    const warning = await variantImageWarningForProduct(item.shopifyProductId);
+    if (warning) {
+      item.imageWarning = warning;
+      blocked.push(`${item.typeId}: ${warning}`);
+      continue;
+    }
+    item.imageWarning = undefined;
+    await publishProduct(item.shopifyProductId);
+    item.status = "published";
+  }
+  return blocked.length ? blocked.join(" ") : undefined;
 }
 
 /** Reads the owner's product picks: checked `types` plus `colors:<typeId>` per type. */
@@ -365,10 +391,13 @@ async function apply(form: FormData): Promise<AdminActionResult> {
   );
   design.applied = [...(design.applied ?? []), ...results];
   design.status = results.some((r) => r.status === "draft") ? "draft" : design.status;
-  design.error = results.find((r) => r.error)?.error;
+  design.error =
+    results.find((r) => r.error)?.error ?? results.find((r) => r.imageWarning)?.imageWarning;
   design.updatedAt = new Date().toISOString();
   await saveCreator(creator);
-  return design.error ? fail("shopify") : ok("applied");
+  if (results.some((r) => r.error)) return fail("shopify");
+  const warning = results.find((r) => r.imageWarning)?.imageWarning;
+  return warning ? fail("images", warning) : ok("applied");
 }
 
 /** Workflow B for our own (studio) designs or any approved designer, uploaded by the owner. */
@@ -421,6 +450,8 @@ async function create(form: FormData): Promise<AdminActionResult> {
         createdAt: now,
         descriptionAr: str(form, "descriptionAr", 2000),
         descriptionEn: str(form, "descriptionEn", 2000),
+        error:
+          results.find((r) => r.error)?.error ?? results.find((r) => r.imageWarning)?.imageWarning,
         file: stored,
         id: newId(),
         productTypeId: "",
@@ -434,9 +465,12 @@ async function create(form: FormData): Promise<AdminActionResult> {
     await saveCreator(designer);
   }
   const failed = results.find((r) => r.error);
-  return failed
-    ? fail("shopify", failed.error!.slice(0, 300))
-    : ok("created", String(results.length));
+  if (failed?.error) return fail("shopify", failed.error.slice(0, 300));
+  const warning = results
+    .map((item) => item.imageWarning)
+    .filter((item): item is string => Boolean(item))
+    .join(" ");
+  return warning ? fail("images", warning.slice(0, 500)) : ok("created", String(results.length));
 }
 
 const OPS: Record<DesignerOp, (form: FormData) => Promise<AdminActionResult>> = {

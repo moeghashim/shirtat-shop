@@ -8,6 +8,8 @@ import { suggestCategories } from "./categorize";
 import { podMetafields } from "./pod";
 import { priceForType, variantPrice } from "./pricing";
 import { createPrintifyProduct, deletePrintifyProduct, skuFor } from "./printify";
+import { ensureVariantImages } from "./shopify-media";
+import { orderColors, planProductMedia } from "./variant-media";
 
 /** The Shirtat studio's own designs use this designer handle. */
 export const STUDIO_HANDLE = "shirtat";
@@ -36,12 +38,12 @@ function esc(s: string): string {
 
 /**
  * Workflow B, one product type: creates a Shopify DRAFT tagged category:<id> and designer:<handle>,
- * with the type's taxonomy category, Size × Color variants, the design image and
- * price = Printify cost × 3 rounded up to .99.
+ * with the type's taxonomy category, Size × Color variants, one front mockup on each colour,
+ * a design close-up image, and price = Printify cost × 3 rounded up to .99.
  */
 export async function createDraftForType(
   input: DraftInput,
-): Promise<{ handle: string; id: string; printifyProductId?: string }> {
+): Promise<{ handle: string; id: string; imageWarning?: string; printifyProductId?: string }> {
   const type = getProductType(input.typeId);
   const category = getCategory(input.categoryId);
   if (!type || !priceForType(input.typeId))
@@ -73,16 +75,18 @@ export async function createDraftForType(
   });
 
   const isImage = file.contentType === "image/png" || file.contentType === "image/jpeg";
-  const media = [
-    ...(printify?.mockups ?? []).map((src) => ({
-      alt: title,
-      contentType: "IMAGE",
-      originalSource: src,
-    })),
-    ...(printify?.mockups.length || !isImage
-      ? []
-      : [{ alt: input.title, contentType: "IMAGE", originalSource: imageUrl }]),
-  ];
+  const orderedColors = orderColors(colors, printify?.mockups ?? []);
+  const designUrl = isImage ? await designFileUrl(file) : undefined;
+  const mediaPlan = planProductMedia({
+    colors,
+    designUrl,
+    mockups: printify?.mockups ?? [],
+  });
+  const media = mediaPlan.files.map((item) => ({
+    alt: item.alt,
+    contentType: "IMAGE",
+    originalSource: item.originalSource,
+  }));
   const extra = (input.extraTags ?? []).filter((t) => {
     const l = t.toLowerCase();
     return !l.startsWith("category:") && !l.startsWith("designer:") && !l.startsWith("creator:");
@@ -114,7 +118,7 @@ export async function createDraftForType(
                 ]
               : []),
             ...podMetafields({
-              designFileUrl: await designFileUrl(file),
+              designFileUrl: designUrl ?? (await designFileUrl(file)),
               pod: ["Printify"],
               podProductId: printify?.id,
               typeId: type.id,
@@ -122,7 +126,7 @@ export async function createDraftForType(
           ],
           productOptions: [
             { name: "Size", values: type.sizes.map((name) => ({ name })) },
-            { name: "Color", values: colors.map((name) => ({ name })) },
+            { name: "Color", values: orderedColors.map((name) => ({ name })) },
           ],
           productType: type.productType,
           status: "DRAFT",
@@ -141,8 +145,8 @@ export async function createDraftForType(
             ...extra,
           ].slice(0, 20),
           title,
-          variants: type.sizes.flatMap((size) =>
-            colors.map((color) => {
+          variants: orderedColors.flatMap((color) =>
+            type.sizes.map((size) => {
               const pid = printify?.variantIds[`${color}|${size}`];
               return {
                 inventoryItem: {
@@ -165,7 +169,13 @@ export async function createDraftForType(
     const err = data.productSet.userErrors[0];
     if (err || !data.productSet.product)
       throw new ShopifyWriteError(err?.message ?? "Product not created");
-    return { ...data.productSet.product, printifyProductId: printify?.id };
+    let imageWarning: string | undefined;
+    try {
+      imageWarning = await ensureVariantImages(data.productSet.product.id);
+    } catch (error) {
+      imageWarning = error instanceof Error ? error.message : "Could not attach variant images";
+    }
+    return { ...data.productSet.product, imageWarning, printifyProductId: printify?.id };
   } catch (e) {
     if (printify) await deletePrintifyProduct(printify.id).catch(() => undefined);
     throw e;
@@ -216,6 +226,7 @@ export async function applyDesign(
       const p = await createDraftForType({ ...base, ...item });
       out.push({
         ...item,
+        imageWarning: p.imageWarning,
         price,
         shopifyProductHandle: p.handle,
         shopifyProductId: p.id,

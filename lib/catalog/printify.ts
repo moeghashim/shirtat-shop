@@ -5,13 +5,15 @@
  *  1. "Apply design" creates a Printify product in the API shop (no sales channel, so Printify never
  *     creates its own Shopify product → no duplicates), with only the chosen variants enabled and the
  *     design on the front print area. It is never published from Printify.
- *  2. The Shopify DRAFT is then created by our workflow with Printify's mockup images, and each Shopify
+ *  2. The Shopify DRAFT is then created by our workflow with one front mockup per colour attached to
+ *     that colour's variants, plus the design file as a "design close-up" image. Each Shopify
  *     variant's SKU is `PFY-<printifyProductId>-<printifyVariantId>` (plus a product metafield
  *     shirtat.printify_product_id). Drafts stay unpublished until Moe publishes them.
  *  3. On orders/paid (Shopify webhook) `submitPrintifyOrder` reads those SKUs and creates a Printify
  *     order. Printify holds API orders until they are sent to production (in Printify or via API).
  */
 import { SUPPLIER_CATALOG, supplierVariant, variantPrice } from "./pricing";
+import { type PrintifyImage, selectFrontMockups } from "./variant-media";
 
 const API = "https://api.printify.com/v1";
 
@@ -50,9 +52,15 @@ export interface PrintifyProductInput {
   typeId: string;
 }
 
+export interface PrintifyMockup {
+  color: string;
+  src: string;
+}
+
 export interface PrintifyProductResult {
   id: string;
-  mockups: string[];
+  /** One front mockup per enabled colour. */
+  mockups: PrintifyMockup[];
   /** "<color>|<size>" → Printify variant id */
   variantIds: Record<string, number>;
 }
@@ -89,7 +97,7 @@ export async function createPrintifyProduct(
     file_name: `${input.title.replace(/[^\w-]+/g, "-")}.png`,
     url: input.imageUrl,
   });
-  const product = await pf<{ id: string; images: { src: string; is_default: boolean }[] }>(
+  const product = await pf<{ id: string; images?: PrintifyImage[] }>(
     "POST",
     `/shops/${process.env.PRINTIFY_SHOP_ID}/products.json`,
     {
@@ -111,10 +119,22 @@ export async function createPrintifyProduct(
       variants,
     },
   );
-  const mockups = [...product.images]
-    .sort((a, b) => Number(b.is_default) - Number(a.is_default))
-    .map((i) => i.src)
-    .slice(0, 6);
+  // Printify renders mockups after the product exists, so the create response can omit a colour.
+  // Back and lifestyle shots often arrive first; keep waiting for a front before falling back.
+  let images = product.images ?? [];
+  let mockups = selectFrontMockups(images, variantIds, input.colors, true);
+  const covered = () =>
+    input.colors.every((color) => mockups.some((mockup) => mockup.color === color));
+  for (let attempt = 0; attempt < 8 && !covered(); attempt++) {
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    const fresh = await pf<{ images?: PrintifyImage[] }>(
+      "GET",
+      `/shops/${process.env.PRINTIFY_SHOP_ID}/products/${product.id}.json`,
+    );
+    images = fresh.images ?? [];
+    mockups = selectFrontMockups(images, variantIds, input.colors, true);
+  }
+  if (!covered()) mockups = selectFrontMockups(images, variantIds, input.colors);
   return { id: product.id, mockups, variantIds };
 }
 
