@@ -7,7 +7,7 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { adminDesignersUrl } from "@/lib/admin-api/urls";
-import { signOutAction } from "@/lib/creators/actions";
+import { signOutAction } from "@/lib/creators/action";
 import { getSession } from "@/lib/creators/auth";
 import { getCreatorEarnings } from "@/lib/creators/earnings";
 import { getProductType } from "@/lib/creators/product-types";

@@ -186,7 +186,9 @@ export const arCreators = {
     "تغطي الأرقام طلبات آخر {days} يومًا، وهي أقصى مدة يتيح Shopify لهذا الموقع قراءتها، وتتحدّث عند إعادة تحميل الصفحة. وتؤكد شيرتات المبالغ النهائية عند الصرف.",
   "Submit a new design": "أرسل تصميمًا جديدًا",
   "Designs submitted so far: {count}": "التصاميم المرسلة حتى الآن: {count}",
+  "Please check the form and try again.": "يُرجى مراجعة النموذج والمحاولة مرة أخرى.",
   "Please fill in all required fields.": "يُرجى تعبئة جميع الحقول المطلوبة.",
+  "Please try again.": "يُرجى المحاولة مرة أخرى.",
   "Please enter a valid email address.": "يُرجى إدخال بريد إلكتروني صحيح.",
   "Password must be at least 10 characters.": "يجب ألا تقل كلمة المرور عن 10 أحرف.",
   "Choose a payout method.": "اختر طريقة الدفع.",
@@ -197,6 +199,8 @@ export const arCreators = {
   "Files must be 4 MB or less in total.": "يجب ألا يتجاوز الحجم الإجمالي للملفات 4 ميغابايت.",
   "Files must be PNG, JPG, WebP, SVG or PDF.":
     "يجب أن تكون الملفات بصيغة PNG أو JPG أو WebP أو SVG أو PDF.",
+  "SVG files cannot contain scripts or active content.":
+    "لا يمكن أن تحتوي ملفات SVG على سكربتات أو محتوى تفاعلي.",
   "Add at least one sample design (upload or link).":
     "أضف نموذجًا واحدًا على الأقل من تصاميمك (ملفًا أو رابطًا).",
   "An account with this email already exists. Please sign in.":
@@ -271,7 +275,11 @@ export const arCreators = {
   "Saving…": "جارٍ الحفظ…",
   "Passwords do not match.": "كلمتا المرور غير متطابقتين.",
   "Your current password is incorrect.": "كلمة المرور الحالية غير صحيحة.",
+  "Too many attempts. Please wait a few minutes and try again.":
+    "محاولات كثيرة. يُرجى الانتظار بضع دقائق ثم المحاولة مرة أخرى.",
   "Your password has been changed.": "تم تغيير كلمة المرور.",
+  "Your password has been changed. Please sign in again.":
+    "تم تغيير كلمة المرور. يُرجى تسجيل الدخول مرة أخرى.",
   "Your password has been changed. You can sign in now.":
     "تم تغيير كلمة المرور، ويمكنك تسجيل الدخول الآن.",
   Categories: "الفئات",

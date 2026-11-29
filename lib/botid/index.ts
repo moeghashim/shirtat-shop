@@ -22,4 +22,14 @@ export const botIdProtectedRoutes = [
         // end shirtat
       ]
     : []),
+  // shirtat: designer sign-in, reset, and applications are public POSTs
+  ...["/creators/apply", "/creators/forgot", "/creators/reset", "/creators/signin"].flatMap(
+    (path) =>
+      (["", "/ar"] as const).map((prefix) => ({
+        advancedOptions: { checkLevel: shopConfig.botid.checkLevel },
+        method: "POST" as const,
+        path: `${prefix}${path}`,
+      })),
+  ),
+  // end shirtat
 ];

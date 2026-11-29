@@ -3,12 +3,14 @@ import { promisify } from "node:util";
 
 import { cookies } from "next/headers";
 
-import { getAdminPasswordHash, getUserByEmail } from "./store";
+import { getAdminPasswordChangedAt, getAdminPasswordHash, getUserByEmail } from "./store";
 import { ADMIN_EMAIL } from "./terms";
 
 const scrypt = promisify(scryptCb) as (pw: string, salt: Buffer, keylen: number) => Promise<Buffer>;
 const COOKIE = "shirtat_session";
 const MAX_AGE = 60 * 60 * 24 * 14;
+// Fixed-cost scrypt so a missing account takes as long as a wrong password.
+const DUMMY_SCRYPT_HASH = `scrypt$${Buffer.alloc(16, 1).toString("base64url")}$${Buffer.alloc(64, 2).toString("base64url")}`;
 
 export interface Session {
   email: string;
@@ -40,9 +42,15 @@ function sign(payload: string): string {
   return createHmac("sha256", secret()).update(payload).digest("base64url");
 }
 
-export async function createSession(session: Session): Promise<void> {
+export async function createSession(session: Session, passwordChangedAt?: string): Promise<void> {
   const payload = Buffer.from(
-    JSON.stringify({ ...session, exp: Math.floor(Date.now() / 1000) + MAX_AGE }),
+    JSON.stringify({
+      email: session.email,
+      exp: Math.floor(Date.now() / 1000) + MAX_AGE,
+      isAdmin: session.isAdmin,
+      ...(passwordChangedAt ? { pwd: passwordChangedAt } : {}),
+      uid: session.uid,
+    }),
   ).toString("base64url");
   const store = await cookies();
   store.set(COOKIE, `${payload}.${sign(payload)}`, {
@@ -69,12 +77,30 @@ export async function getSession(): Promise<Session | null> {
   try {
     const data = JSON.parse(Buffer.from(payload, "base64url").toString()) as Session & {
       exp: number;
+      pwd?: string;
     };
     if (data.exp < Date.now() / 1000) return null;
-    return { email: data.email, isAdmin: data.isAdmin, uid: data.uid };
+    if (!data.email || !data.uid || typeof data.isAdmin !== "boolean") return null;
+    const session = { email: data.email, isAdmin: data.isAdmin, uid: data.uid };
+    // A blob miss must not expire a valid cookie; only a stored password change does.
+    try {
+      const changedAt = session.isAdmin
+        ? await getAdminPasswordChangedAt()
+        : (await getUserByEmail(session.email))?.passwordChangedAt;
+      if (changedAt && changedAt !== data.pwd) return null;
+    } catch {
+      return session;
+    }
+    return session;
   } catch {
     return null;
   }
+}
+
+/** Stamp to embed in a new cookie. Missing until the password is changed or reset. */
+export async function passwordChangedAtFor(session: Session): Promise<string | undefined> {
+  if (session.isAdmin) return (await getAdminPasswordChangedAt()) ?? undefined;
+  return (await getUserByEmail(session.email))?.passwordChangedAt;
 }
 
 export function isAdminEmail(email: string): boolean {
@@ -89,9 +115,14 @@ export async function authenticate(email: string, password: string): Promise<Ses
     if (hash && (await verifyPassword(password, hash))) {
       return { email: normalized, isAdmin: true, uid: "admin" };
     }
+    if (!hash) await verifyPassword(password, DUMMY_SCRYPT_HASH);
     return null;
   }
   const user = await getUserByEmail(normalized);
-  if (!user || !(await verifyPassword(password, user.passwordHash))) return null;
+  if (!user) {
+    await verifyPassword(password, DUMMY_SCRYPT_HASH);
+    return null;
+  }
+  if (!(await verifyPassword(password, user.passwordHash))) return null;
   return { email: user.email, isAdmin: false, uid: user.id };
 }
