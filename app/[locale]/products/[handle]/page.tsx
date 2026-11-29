@@ -107,7 +107,6 @@ export async function generateMetadata({
 }: PageProps<"/[locale]/products/[handle]">): Promise<Metadata> {
   const { handle } = await params;
   if (handle === PLACEHOLDER_HANDLE) return {};
-  // Search params stay out of this function so the description is in the initial head.
   return buildProductMetadata(handle);
 }
 
