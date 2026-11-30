@@ -349,7 +349,7 @@ test("related collections only include collections the shop publishes", () => {
   assert.equal(breadcrumbCollectionId("example-baby-bodysuit", []), "baby");
   assert.deepEqual(relatedCollectionIds("habibi-dad-cap", []), ["caps-beanies"]);
   assert.deepEqual(relatedCollectionIds("habibi-cuffed-beanie", []), ["caps-beanies"]);
-  assert.deepEqual(relatedCollectionIds("bayni-wa-baynak-print", []), ["posters-prints"]);
+  assert.deepEqual(relatedCollectionIds("bayni-wa-baynak-print", []), []);
   assert.equal(
     breadcrumbCollectionId("habibi-call-me-senator-mug", ["category:politics"]),
     "politics",

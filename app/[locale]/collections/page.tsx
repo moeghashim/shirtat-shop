@@ -12,10 +12,10 @@ import { buildAlternates, buildOpenGraph, siteOgImages } from "@/lib/seo";
 const INDEX_SEO = {
   ar: {
     description:
-      "مجموعات شيرتات: شعر وعبارات يومية، وتيشيرتات وهوديز وحقائب ولوحات. السعر في البطاقة مباشر من Shopify.",
+      "مجموعات شيرتات: شعر وعبارات يومية، وتيشيرتات وهوديز وحقائب. السعر في البطاقة مباشر من Shopify.",
     h1: "مجموعات الخط العربي",
     lead: [
-      "هذه مجموعات شيرتات: الشعر، والعبارات اليومية، وأنواع المنتجات مثل التيشيرتات والهوديز واللوحات.",
+      "هذه مجموعات شيرتات: الشعر، والعبارات اليومية، وأنواع المنتجات مثل التيشيرتات والهوديز والحقائب.",
       "كل مجموعة تبدأ بما فيها، والأسعار في الشبكة أسعار Shopify المباشرة.",
       "الاسم الذي لا تجده في مجموعة يمكن كتابته من صفحة التصميم.",
     ],
@@ -23,10 +23,10 @@ const INDEX_SEO = {
   },
   en: {
     description:
-      "Shirtat collections: poetry, everyday phrases, and product types such as t-shirts, hoodies and prints. Card prices are live from Shopify.",
+      "Shirtat collections: poetry, everyday phrases, and product types such as t-shirts, hoodies and totes. Card prices are live from Shopify.",
     h1: "Arabic calligraphy collections",
     lead: [
-      "These are Shirtat's collections: poetry, everyday phrases, and product types such as t-shirts, hoodies and prints.",
+      "These are Shirtat's collections: poetry, everyday phrases, and product types such as t-shirts, hoodies and totes.",
       "Each collection page starts with what is in it, and the prices in the grid are the live Shopify prices.",
       "A name that is not already in a collection can be written on the design page.",
     ],

@@ -2,7 +2,7 @@
 
 # Shirtat
 
-Arabic calligraphy and culture apparel: T-shirts, hoodies, sweatshirts, totes and prints.
+Arabic calligraphy and culture apparel: T-shirts, hoodies, sweatshirts and totes.
 Live at **[shirtat.co](https://shirtat.co)** in English and Arabic ([shirtat.co/ar](https://shirtat.co/ar), right-to-left).
 
 Shirtat is part of [10claws Inc](https://10claws.com/) and is fully managed by Grok Bot.

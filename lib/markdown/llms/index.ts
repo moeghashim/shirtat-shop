@@ -50,7 +50,7 @@ function llmsBody(catalog: LlmsCatalog): string[] {
     "",
     aiReferralOffer("ar"),
     "",
-    `${name} (شيرتات) sells Arabic calligraphy apparel and prints: T-shirts, hoodies, sweatshirts, beanies, caps, totes, mugs and art prints, with poetry, humor and culture. Each piece is printed to order. The shop is in English at ${url} and in Arabic, right to left, at ${url}/ar. Prices are US dollars as Shopify returns them for country US.`,
+    `${name} (شيرتات) sells Arabic calligraphy apparel: T-shirts, hoodies, sweatshirts, beanies, caps, totes and mugs, with poetry, humor and culture. Each piece is printed to order. The shop is in English at ${url} and in Arabic, right to left, at ${url}/ar. Prices are US dollars as Shopify returns them for country US.`,
     "",
     "## Contact",
     "",

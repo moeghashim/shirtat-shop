@@ -38,8 +38,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Products", ar: "المنتجات" },
     status: "done",
     summary: {
-      en: "Arabic calligraphy and poetry shirts, hoodies, sweatshirts, tote bags, prints and mugs are live, with redesigned product pages where colour and size switch instantly, solid fabric-colour swatches and new designs like Ana Ibn Jala. Every colour of a new product has its own photo, checked automatically in English and Arabic.",
-      ar: "تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية ولوحات وأكواب بالخط العربي والشعر متاحة الآن، مع صفحات منتجات مُعاد تصميمها يتبدّل فيها اللون والمقاس فورًا، وعيّنات ألوان مصمتة بلون القماش الحقيقي وتصاميم جديدة مثل «أنا ابن جلا». ولكل لون في المنتجات الجديدة صورته الخاصة، ويُفحص ذلك تلقائيًا بالإنجليزية والعربية.",
+      en: "Arabic calligraphy and poetry shirts, hoodies, sweatshirts, tote bags and mugs are live, with redesigned product pages where colour and size switch instantly, solid fabric-colour swatches and new designs like Ana Ibn Jala. Every colour of a new product has its own photo, checked automatically in English and Arabic.",
+      ar: "تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية وأكواب بالخط العربي والشعر متاحة الآن، مع صفحات منتجات مُعاد تصميمها يتبدّل فيها اللون والمقاس فورًا، وعيّنات ألوان مصمتة بلون القماش الحقيقي وتصاميم جديدة مثل «أنا ابن جلا». ولكل لون في المنتجات الجديدة صورته الخاصة، ويُفحص ذلك تلقائيًا بالإنجليزية والعربية.",
     },
   },
   {

@@ -19,7 +19,6 @@ const TYPE_AR: Record<string, string> = {
   "Kids T-shirt": "تيشيرت أطفال",
   "Mock-Neck Sweatshirt": "سويتشيرت بياقة عالية",
   Mug: "كوب",
-  Print: "لوحة مطبوعة",
   "Snow-Wash Hoodie": "هودي بغسلة ثلجية",
   Sticker: "ملصق",
   Sweatshirt: "سويتشيرت",

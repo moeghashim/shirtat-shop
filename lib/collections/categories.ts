@@ -30,21 +30,21 @@ const POETRY: CollectionCopy = {
   labelAr: "شعر",
   labelEn: "Poetry",
   leadAr: [
-    "مجموعة الشعر في شيرتات أبيات عربية مكتوبة بخطٍ يُلبس، على تيشيرتات وهوديز وحقائب ولوحات.",
+    "مجموعة الشعر في شيرتات أبيات عربية مكتوبة بخطٍ يُلبس، على تيشيرتات وهوديز وحقائب.",
     "البيت الذي تحمله كل قطعة مذكور في صفحتها، ومعه قائله حين يسجّله التصميم.",
     "الأسعار والمقاسات في الشبكة هي كتالوج Shopify المباشر، والقطعة تُطبع بعد الطلب.",
   ],
   leadEn: [
-    "Shirtat's poetry collection is Arabic verse set in calligraphy on shirts, hoodies, totes and prints.",
+    "Shirtat's poetry collection is Arabic verse set in calligraphy on shirts, hoodies and totes.",
     "The line on each piece is named on its product page, along with who wrote it when the design records a source.",
     "Prices and sizes in the grid are the live Shopify catalog, and the piece is printed after you order.",
   ],
   seoDescriptionAr:
-    "شعر عربي بخطٍ على تيشيرتات وهوديز وحقائب ولوحات. البيت مذكور في صفحة المنتج، والسعر من الكتالوج المباشر.",
+    "شعر عربي بخطٍ على تيشيرتات وهوديز وحقائب. البيت مذكور في صفحة المنتج، والسعر من الكتالوج المباشر.",
   seoDescriptionEn:
-    "Arabic poetry in calligraphy on shirts, hoodies, totes and prints. Each product names the verse, and the price is live.",
+    "Arabic poetry in calligraphy on shirts, hoodies and totes. Each product names the verse, and the price is live.",
   seoTitleAr: "ملابس وهدايا بأبيات الشعر العربي | شيرتات",
-  seoTitleEn: "Arabic Poetry Shirts, Hoodies & Prints | Shirtat",
+  seoTitleEn: "Arabic Poetry Shirts & Hoodies | Shirtat",
 };
 
 const HUMOR: CollectionCopy = {
@@ -286,28 +286,6 @@ const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
     seoTitleEn: "Arabic Calligraphy Tote Bags | Shirtat",
   },
   {
-    descriptionAr: "لوحات ومطبوعات بخط عربي للجدار.",
-    descriptionEn: "Prints and posters of Arabic calligraphy for the wall.",
-    id: "posters-prints",
-    labelAr: "لوحات ومطبوعات",
-    labelEn: "Prints",
-    leadAr: [
-      "هذه مطبوعات شيرتات: الخط العربي نفسه الذي على الملابس، على ورقة للجدار.",
-      "المقاسان المعروضان، إن وُجدا، وسعر كل منهما ظاهران في البطاقة وصفحة المنتج.",
-      "ليست ملصقًا مؤقتًا. صفحة المنتج تذكر خامة الطباعة.",
-    ],
-    leadEn: [
-      "These are Shirtat prints: the same Arabic calligraphy as the clothing, on paper for a wall.",
-      "The sizes on sale, and the price of each, are on the card and the product page.",
-      "The product page names the paper. Nothing here is a price we guessed.",
-    ],
-    seoDescriptionAr: "لوحات ومطبوعات بخط عربي للجدار. المقاس والسعر في البطاقة وصفحة المنتج.",
-    seoDescriptionEn:
-      "Wall prints of Arabic calligraphy. Size and price are on the card and the product page.",
-    seoTitleAr: "لوحات ومطبوعات بالخط العربي | شيرتات",
-    seoTitleEn: "Arabic Calligraphy Prints & Posters | Shirtat",
-  },
-  {
     descriptionAr: "قبعات وطواقي بخط عربي.",
     descriptionEn: "Caps and beanies with Arabic calligraphy.",
     id: "caps-beanies",
@@ -386,12 +364,12 @@ const ALL_PRODUCTS: Pick<
   "leadAr" | "leadEn" | "seoDescriptionAr" | "seoDescriptionEn" | "seoTitleAr" | "seoTitleEn"
 > = {
   leadAr: [
-    "هذه كل قطع شيرتات: خط عربي على تيشيرتات وهوديز وسويتشيرتات وحقائب ولوحات وقبعات وغيرها.",
+    "هذه كل قطع شيرتات: خط عربي على تيشيرتات وهوديز وسويتشيرتات وحقائب وقبعات وغيرها.",
     "السعر والتوفّر في هذه الصفحة يأتيان من Shopify ويتبدّلان مع الكتالوج.",
     "اسم غير موجود في الكتالوج يمكن صنعه من صفحة التصميم، وتلك الصفحة تعرض السعر قبل السلة.",
   ],
   leadEn: [
-    "This is Shirtat's full catalog: Arabic calligraphy on t-shirts, hoodies, sweatshirts, totes, prints, caps and more.",
+    "This is Shirtat's full catalog: Arabic calligraphy on t-shirts, hoodies, sweatshirts, totes, caps and more.",
     "Price and availability on this page come from Shopify and change with the catalog.",
     "A name that is not in the catalog can be made on the design page, and that page shows the price before the cart.",
   ],
@@ -416,7 +394,6 @@ const PRODUCT_COLLECTIONS: { id: string; labelAr: string; labelEn: string; suffi
     { id: "hoodies", labelAr: "هوديز", labelEn: "Hoodies", suffixes: ["-hoodie"] },
     { id: "sweatshirts", labelAr: "سويتشيرتات", labelEn: "Sweatshirts", suffixes: ["-sweatshirt"] },
     { id: "tote-bags", labelAr: "حقائب قماشية", labelEn: "Tote bags", suffixes: ["-tote-bag"] },
-    { id: "posters-prints", labelAr: "مطبوعات", labelEn: "Prints", suffixes: ["-print"] },
     {
       id: "caps-beanies",
       labelAr: "قبعات وطواقي",

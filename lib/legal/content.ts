@@ -40,12 +40,12 @@ export const LEGAL: Record<
     en: {
       title: "About Shirtat",
       intro:
-        "Shirtat makes apparel and prints featuring Arabic calligraphy. Every piece is printed to order, so nothing sits in a warehouse and every design gets a chance.",
+        "Shirtat makes apparel featuring Arabic calligraphy. Every piece is printed to order, so nothing sits in a warehouse and every design gets a chance.",
       sections: [
         {
           heading: "What we do",
           body: [
-            "We turn Arabic calligraphy into everyday clothing: T-shirts, hoodies, sweatshirts, tote bags and prints. Designs come from our own studio and from independent calligraphers and artists in our designer program, who earn a share of every sale.",
+            "We turn Arabic calligraphy into everyday clothing: T-shirts, hoodies, sweatshirts and tote bags. Designs come from our own studio and from independent calligraphers and artists in our designer program, who earn a share of every sale.",
           ],
         },
         {
@@ -60,12 +60,12 @@ export const LEGAL: Record<
     ar: {
       title: "عن شيرتات",
       intro:
-        "تصنع شيرتات ملابس ولوحات مطبوعة تحمل الخط العربي. تُطبع كل قطعة حسب الطلب، فلا مخزون مكدّس، ولكل تصميم فرصته.",
+        "تصنع شيرتات ملابس تحمل الخط العربي. تُطبع كل قطعة حسب الطلب، فلا مخزون مكدّس، ولكل تصميم فرصته.",
       sections: [
         {
           heading: "ماذا نفعل",
           body: [
-            "نحوّل الخط العربي إلى ملابس يومية: تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية ولوحات. تأتي التصاميم من الاستوديو الخاص بنا ومن خطاطين وفنانين مستقلين في برنامج المصممين، ويحصلون على نسبة من كل عملية بيع.",
+            "نحوّل الخط العربي إلى ملابس يومية: تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية. تأتي التصاميم من الاستوديو الخاص بنا ومن خطاطين وفنانين مستقلين في برنامج المصممين، ويحصلون على نسبة من كل عملية بيع.",
           ],
         },
         {
