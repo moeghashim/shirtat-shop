@@ -1,5 +1,6 @@
 import { cn } from "cn";
 import Image from "next/image";
+import { Suspense } from "react";
 import { preload } from "react-dom";
 
 import { Link } from "@/components/ui/link";
@@ -178,7 +179,7 @@ function HeroCard({
         <span className="block text-sm leading-snug font-semibold text-[#121627]">
           {copy.title}
         </span>
-        <span className="block text-[13px] leading-snug text-muted-foreground">
+        <span className="block min-h-5 text-[13px] leading-snug text-muted-foreground">
           {price ? `${copy.credit} · ${price}` : copy.credit}
         </span>
       </span>
@@ -186,11 +187,15 @@ function HeroCard({
   );
 }
 
+async function YaKullaCardSlot({ locale }: { locale: Locale }) {
+  const card = await yaKullaCard(locale);
+  return <HeroCard image={card.image} locale={locale} price={card.price} />;
+}
+
 export async function Hero() {
   const locale = await getLocale();
   const ar = locale === "ar";
   const copy = COPY[locale];
-  const card = await yaKullaCard(locale);
   const desktop = ar ? "hero-b-1-black-door-rtl-16x9" : "hero-b-1-black-door-16x9";
   return (
     <section
@@ -203,7 +208,9 @@ export async function Hero() {
           aria-hidden
           className="pointer-events-none absolute inset-0 hidden min-[700px]:block ltr:bg-[linear-gradient(90deg,rgb(240_232_218/0.78)_0%,rgb(240_232_218/0.45)_32%,rgb(240_232_218/0)_52%)] rtl:bg-[linear-gradient(270deg,rgb(240_232_218/0.78)_0%,rgb(240_232_218/0.45)_32%,rgb(240_232_218/0)_52%)]"
         />
-        <HeroCard image={card.image} locale={locale} price={card.price} />
+        <Suspense fallback={<HeroCard image={null} locale={locale} price={null} />}>
+          <YaKullaCardSlot locale={locale} />
+        </Suspense>
       </div>
       <div className="relative z-10 px-[22px] pt-6 pb-7 min-[700px]:absolute min-[700px]:top-1/2 min-[700px]:start-10 min-[700px]:max-w-[min(520px,46%)] min-[700px]:-translate-y-1/2 min-[700px]:px-0 min-[700px]:py-0 min-[1280px]:start-20">
         <p
