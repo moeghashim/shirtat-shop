@@ -24,23 +24,24 @@ const PLATFORM_LABELS: Record<string, string> = {
   github: "GitHub",
 };
 
-export function SocialLinks({ links }: { links: readonly SocialLink[] }) {
+export function SocialLinks({ label, links }: { label: string; links: readonly SocialLink[] }) {
   // shirtat: 44px hit targets and a tighter gap
   return (
-    <div className="flex items-center gap-1 leading-5">
+    <ul aria-label={label} className="flex items-center gap-1 leading-5">
       {links.map((link) => (
-        <a
-          key={link.platform}
-          href={link.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex size-11 items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
-          aria-label={PLATFORM_LABELS[link.platform] ?? link.platform}
-        >
-          <SocialIcon platform={link.platform} />
-        </a>
+        <li key={link.platform}>
+          <a
+            href={link.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex size-11 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:text-foreground"
+            aria-label={PLATFORM_LABELS[link.platform] ?? link.platform}
+          >
+            <SocialIcon platform={link.platform} />
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   );
   // end shirtat
 }
