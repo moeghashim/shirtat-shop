@@ -13,7 +13,7 @@ import { getSession } from "@/lib/creators/auth";
 import { needsDesignerDiscount } from "@/lib/creators/discount-code";
 import { attachCreatorDiscount } from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings } from "@/lib/creators/earnings";
-import { getProductType } from "@/lib/creators/product-types";
+import { designProductTypeIds, getProductType } from "@/lib/creators/product-types";
 import { getCreator, saveCreator } from "@/lib/creators/store";
 import { CREATOR_TERMS } from "@/lib/creators/terms";
 import { siteUrl } from "@/lib/creators/tokens";
@@ -278,17 +278,20 @@ async function DashboardContent() {
             <h3 className="text-lg font-semibold">{t("Your designs")}</h3>
             <ul className="divide-y divide-border rounded-xl border border-border">
               {creator.designs!.map((d) => {
-                const type = getProductType(d.productTypeId);
+                const labels = designProductTypeIds(d).map((id) => {
+                  const type = getProductType(id);
+                  return type ? (locale === "ar" ? type.labelAr : type.labelEn) : id;
+                });
                 return (
                   <li
                     key={d.id}
                     className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
                   >
                     <span>
-                      <span className="font-medium">{d.title}</span>{" "}
-                      <span className="text-muted-foreground">
-                        · {type ? (locale === "ar" ? type.labelAr : type.labelEn) : d.productTypeId}
-                      </span>
+                      <span className="font-medium">{d.title}</span>
+                      {labels.length > 0 && (
+                        <span className="text-muted-foreground"> · {labels.join(" · ")}</span>
+                      )}
                     </span>
                     <span className="rounded-full bg-muted px-3 py-1 text-xs">
                       {t(DESIGN_STATUS[d.status])}

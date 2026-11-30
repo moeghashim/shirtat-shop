@@ -14,7 +14,12 @@ import {
   signInAction,
   uploadDesignAction,
 } from "@/lib/creators/action";
-import { PRODUCT_TYPES } from "@/lib/creators/product-types";
+import {
+  DESIGNER_PRODUCT_TYPES,
+  productTypeSizeLines,
+  suggestedColors,
+  toggleProductType,
+} from "@/lib/creators/product-types";
 import type { FormState } from "@/lib/creators/types";
 import { useLocale, useT } from "@/lib/i18n/client";
 
@@ -317,8 +322,9 @@ export function SubmitDesignForm() {
   const t = useT();
   const locale = useLocale();
   const [state, action, pending] = useActionState(uploadDesignAction, {});
-  const [typeId, setTypeId] = useState("");
-  const type = PRODUCT_TYPES.find((p) => p.id === typeId);
+  const [typeIds, setTypeIds] = useState<string[]>([]);
+  const selected = DESIGNER_PRODUCT_TYPES.filter((type) => typeIds.includes(type.id));
+  const colors = suggestedColors(typeIds);
   return (
     <form action={action} className="flex flex-col gap-5">
       <Message state={state} />
@@ -330,32 +336,34 @@ export function SubmitDesignForm() {
           {t("We choose the final products and colours for each design. Your suggestions help.")}
         </p>
         <div className="flex flex-wrap gap-2">
-          {PRODUCT_TYPES.map((p) => (
+          {DESIGNER_PRODUCT_TYPES.map((type) => (
             <label
-              key={p.id}
-              className="cursor-pointer rounded-full border border-border px-4 py-2 text-sm has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background"
+              key={type.id}
+              className="cursor-pointer rounded-full border border-border px-4 py-2 text-sm has-[:checked]:border-foreground has-[:checked]:bg-foreground has-[:checked]:text-background has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-foreground has-[:focus-visible]:ring-offset-2"
             >
               <input
+                checked={typeIds.includes(type.id)}
                 className="sr-only"
-                type="radio"
-                name="productType"
-                value={p.id}
-                checked={typeId === p.id}
-                onChange={() => setTypeId(p.id)}
+                name="productTypes"
+                onChange={() => setTypeIds((current) => toggleProductType(current, type.id))}
+                type="checkbox"
+                value={type.id}
               />
-              {locale === "ar" ? p.labelAr : p.labelEn}
+              {locale === "ar" ? type.labelAr : type.labelEn}
             </label>
           ))}
         </div>
-        {type && (
-          <p className="text-xs text-muted-foreground">
-            {t("Sizes")}: <span dir="ltr">{type.sizes.join(" · ")}</span>
+        {productTypeSizeLines(typeIds, locale).map((line) => (
+          <p key={line.id} className="text-xs text-muted-foreground">
+            {line.label}: {t("Sizes")}: <span dir="ltr">{line.sizes}</span>
           </p>
-        )}
-        {type?.noteEn && (
-          <p className="text-xs text-muted-foreground">
-            {locale === "ar" ? type.noteAr : type.noteEn}
-          </p>
+        ))}
+        {selected.map((type) =>
+          type.noteEn ? (
+            <p key={`${type.id}-note`} className="text-xs text-muted-foreground">
+              {locale === "ar" ? type.noteAr : type.noteEn}
+            </p>
+          ) : null,
         )}
       </fieldset>
       <fieldset className="flex flex-col gap-2">
@@ -372,14 +380,14 @@ export function SubmitDesignForm() {
           ))}
         </div>
       </fieldset>
-      {type && (
-        <fieldset className="flex flex-col gap-2" key={type.id}>
+      {colors.length > 0 && (
+        <fieldset className="flex flex-col gap-2">
           <legend className="mb-2 text-sm font-medium">{t("2. Suggest colours (optional)")}</legend>
           <div className="flex flex-wrap gap-3">
-            {type.colors.map((c) => (
-              <label key={c.en} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="colors" value={c.en} />
-                {locale === "ar" ? c.ar : c.en}
+            {colors.map((color) => (
+              <label key={color.en} className="flex items-center gap-2 text-sm">
+                <input name="colors" type="checkbox" value={color.en} />
+                {locale === "ar" ? color.ar : color.en}
               </label>
             ))}
           </div>

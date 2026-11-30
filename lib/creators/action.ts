@@ -24,7 +24,7 @@ import {
 } from "./auth";
 import { queueResetEmail } from "./email";
 import { fileMatchesDeclaredType } from "./index";
-import { getProductType } from "./product-types";
+import { DESIGNER_PRODUCT_TYPES, productTypesFromForm, suggestedColors } from "./product-types";
 import {
   consumeResetToken,
   getAdminPasswordHash,
@@ -116,7 +116,7 @@ const UPLOAD = z.strictObject({
   category: z.string().max(40),
   descriptionAr: z.string().max(2000),
   descriptionEn: z.string().max(2000),
-  productType: z.string().max(40),
+  productTypes: z.array(z.string().max(40)).max(DESIGNER_PRODUCT_TYPES.length),
   tags: z.string().max(300),
   title: z.string().max(120),
 });
@@ -465,15 +465,16 @@ export async function detailsAction(_prev: FormState, form: FormData): Promise<F
 }
 
 export async function uploadDesignAction(_prev: FormState, form: FormData): Promise<FormState> {
+  const productTypes = productTypesFromForm(form);
   const parsed = UPLOAD.safeParse({
     category: raw(form, "category"),
     descriptionAr: raw(form, "descriptionAr"),
     descriptionEn: raw(form, "descriptionEn"),
-    productType: raw(form, "productType"),
+    productTypes: productTypes ?? [],
     tags: raw(form, "tags"),
     title: raw(form, "title"),
   });
-  if (!parsed.success) return FORM_ERROR;
+  if (!parsed.success || !productTypes) return FORM_ERROR;
   const session = await getSession();
   if (!session || session.isAdmin) return { error: "Please sign in." };
   const creator = await getCreator(session.uid);
@@ -481,12 +482,15 @@ export async function uploadDesignAction(_prev: FormState, form: FormData): Prom
     return { error: "Only approved designers can submit designs." };
   }
   if (!parsed.data.title) return { error: "Please fill in all required fields." };
-  const type = getProductType(parsed.data.productType);
   const category = getCategory(parsed.data.category);
-  const allowed = new Set(type?.colors.map((color) => color.en) ?? []);
-  const colors = form
-    .getAll("colors")
-    .filter((color): color is string => typeof color === "string" && allowed.has(color));
+  const allowed = new Set(suggestedColors(productTypes).map((color) => color.en));
+  const colors: string[] = [];
+  const seenColors = new Set<string>();
+  for (const value of form.getAll("colors")) {
+    if (typeof value !== "string" || !allowed.has(value) || seenColors.has(value)) continue;
+    seenColors.add(value);
+    colors.push(value);
+  }
   const file = fileOf(form, "design");
   if (!file) return { error: "Add your design file." };
   if (!DESIGN_TYPES.includes(file.type)) return { error: "Designs must be PNG or SVG." };
@@ -508,7 +512,8 @@ export async function uploadDesignAction(_prev: FormState, form: FormData): Prom
     descriptionEn: parsed.data.descriptionEn,
     file: await uploadDesignFile(creator.id, file),
     id: newId(),
-    productTypeId: type?.id ?? "",
+    productTypeId: productTypes[0] ?? "",
+    productTypeIds: productTypes,
     status: "submitted",
     tags: [
       ...(category ? [`category:${category.id}`] : []),
