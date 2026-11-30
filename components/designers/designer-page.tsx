@@ -69,6 +69,10 @@ export function DesignerPageSkeleton() {
   );
 }
 
+function bioLanguage(bio: string): "ar" | "en" {
+  return /[\u0600-\u06FF]/.test(bio) ? "ar" : "en";
+}
+
 async function DesignerHeader({ designer }: { designer: PublicDesigner }) {
   const locale = await getLocale();
   const t = await getT();
@@ -110,7 +114,13 @@ async function DesignerHeader({ designer }: { designer: PublicDesigner }) {
             <span dir="ltr">@{designer.handle}</span>
           </p>
           {bio ? (
-            <p className="max-w-3xl whitespace-pre-line leading-6 text-muted-foreground">{bio}</p>
+            <p
+              className="max-w-3xl whitespace-pre-line leading-6 text-muted-foreground"
+              dir="auto"
+              lang={bioLanguage(bio)}
+            >
+              {bio}
+            </p>
           ) : null}
         </div>
       </div>
