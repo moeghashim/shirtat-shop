@@ -76,7 +76,7 @@ export const shopConfig = {
   // shirtat: public name and description
   site: {
     description:
-      "Arabic calligraphy apparel: T-shirts, hoodies, sweatshirts, totes and prints with Arabic poetry, humor and culture.",
+      "Arabic calligraphy apparel: T-shirts, hoodies, sweatshirts and totes with Arabic poetry, humor and culture.",
     name: "Shirtat",
     url: defaultUrl,
   },

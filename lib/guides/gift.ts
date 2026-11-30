@@ -8,8 +8,8 @@ export const GIFT_GUIDE: Guide = {
   h1: { ar: "دليل هدايا الخط العربي", en: "A gift guide for Arabic calligraphy" },
   intro: [
     {
-      ar: "هدايا شيرتات خط عربي على تيشيرت أو هودي أو سويتشيرت أو حقيبة أو لوحة أو قبعة أو كوب. السعر المعروض «يبدأ من» أقل سعر حالي في Shopify، ويتبدّل مع الكتالوج.",
-      en: "Shirtat gifts are Arabic calligraphy on a t-shirt, hoodie, sweatshirt, tote, print, cap or mug. A price shown here is “from” the current Shopify minimum, and it changes with the catalog.",
+      ar: "هدايا شيرتات خط عربي على تيشيرت أو هودي أو سويتشيرت أو حقيبة أو قبعة أو كوب. السعر المعروض «يبدأ من» أقل سعر حالي في Shopify، ويتبدّل مع الكتالوج.",
+      en: "Shirtat gifts are Arabic calligraphy on a t-shirt, hoodie, sweatshirt, tote, cap or mug. A price shown here is “from” the current Shopify minimum, and it changes with the catalog.",
     },
     {
       ar: "التيشيرت القياسي Bella+Canvas 3001 بقصة للجنسين، والهودي القياسي Gildan 18500، والسويتشيرت القياسي Gildan 18000. بعض القطع خامات أخرى. التيشيرت المخصص فيه قصة للرجال وقصة للنساء، ولا تقسّم هذه الصفحة المتجر إلى هدايا له وهدايا لها.",
@@ -56,8 +56,8 @@ export const GIFT_GUIDE: Guide = {
           en: "The dates below are the ones Printify suggests for submitting an order to arrive before 24 December 2026. An empty cell on their page means that service is not offered. A carrier can still delay a parcel. They are not a Shirtat promise of a delivery day.",
         },
         {
-          ar: "ملابس الولايات المتحدة وأكوابها ولوحاتها في الأغلب من Printify Choice. الحقائب القماشية من The Print Bar، فلا ننقل إليها تواريخ Choice، وتاريخها في صف ذلك المطبّع على الصفحة نفسها ولم نثبته هنا. أكواب أوروبا والمملكة المتحدة من OPT OnDemand في ألمانيا.",
-          en: "Most US apparel, US mugs and prints are Printify Choice. Tote bags are The Print Bar, so they do not inherit the Choice dates. That provider's row is on the same page and is not quoted here. Mugs for Europe and the UK are OPT OnDemand in Germany.",
+          ar: "ملابس الولايات المتحدة وأكوابها في الأغلب من Printify Choice. الحقائب القماشية من The Print Bar، فلا ننقل إليها تواريخ Choice، وتاريخها في صف ذلك المطبّع على الصفحة نفسها ولم نثبته هنا. أكواب أوروبا والمملكة المتحدة من OPT OnDemand في ألمانيا.",
+          en: "Most US apparel and US mugs are Printify Choice. Tote bags are The Print Bar, so they do not inherit the Choice dates. That provider's row is on the same page and is not quoted here. Mugs for Europe and the UK are OPT OnDemand in Germany.",
         },
         {
           ar: "Printify Choice، الاقتصاد إلى الولايات المتحدة: 7 ديسمبر 2026. والتوصيل القياسي إلى الولايات المتحدة: 9 ديسمبر 2026.",

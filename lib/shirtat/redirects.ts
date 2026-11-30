@@ -1,30 +1,46 @@
+const POSTER_HANDLES = [
+  "al-adab-print",
+  "al-hubb-wal-salam-print",
+  "al-kiram-qaleel-print",
+  "al-zulm-print",
+  "ana-ibn-jala-print",
+  "la-ghina-kal-aql-print",
+  "lahez-kalamak-garh-print",
+  "rise-up-print",
+  "sa-ateer-yawman-print",
+  "tafakkar-print",
+] as const;
+
+function redirect(source: string, destination: string) {
+  return { destination, permanent: true, source };
+}
+
 export function shirtatRedirects() {
+  const catalog = "/collections/all";
+  const catalogAr = "/ar/collections/all";
   return [
-    { destination: "/making-of", permanent: true, source: "/log" },
-    {
-      destination: "/collections/posters-prints",
-      permanent: true,
-      source: "/collections/prints",
-    },
-    {
-      destination: "/collections/posters-prints",
-      permanent: true,
-      source: "/collections/prints/",
-    },
-    {
-      destination: "/ar/collections/posters-prints",
-      permanent: true,
-      source: "/ar/collections/prints",
-    },
-    {
-      destination: "/ar/collections/posters-prints",
-      permanent: true,
-      source: "/ar/collections/prints/",
-    },
-    {
-      destination: "/collections/posters-prints",
-      permanent: true,
-      source: "/en/collections/prints",
-    },
+    redirect("/log", "/making-of"),
+    redirect("/collections/prints", catalog),
+    redirect("/collections/prints/", catalog),
+    redirect("/collections/prints.md", `${catalog}.md`),
+    redirect("/ar/collections/prints", catalogAr),
+    redirect("/ar/collections/prints/", catalogAr),
+    redirect("/ar/collections/prints.md", `${catalogAr}.md`),
+    redirect("/en/collections/prints", catalog),
+    redirect("/en/collections/prints.md", `${catalog}.md`),
+    redirect("/collections/posters-prints", catalog),
+    redirect("/collections/posters-prints/", catalog),
+    redirect("/collections/posters-prints.md", `${catalog}.md`),
+    redirect("/ar/collections/posters-prints", catalogAr),
+    redirect("/ar/collections/posters-prints/", catalogAr),
+    redirect("/ar/collections/posters-prints.md", `${catalogAr}.md`),
+    redirect("/en/collections/posters-prints", catalog),
+    redirect("/en/collections/posters-prints.md", `${catalog}.md`),
+    ...POSTER_HANDLES.flatMap((handle) => [
+      redirect(`/products/${handle}`, catalog),
+      redirect(`/products/${handle}.md`, `${catalog}.md`),
+      redirect(`/ar/products/${handle}`, catalogAr),
+      redirect(`/ar/products/${handle}.md`, `${catalogAr}.md`),
+    ]),
   ];
 }

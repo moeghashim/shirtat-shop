@@ -35,7 +35,6 @@ const PRODUCT_TYPES: {
   { handle: "hoodies", label: "Hoodies", match: (p) => /hoodie/i.test(p.productType) },
   { handle: "sweatshirts", label: "Sweatshirts", match: (p) => /sweatshirt/i.test(p.productType) },
   { handle: "tote-bags", label: "Tote bags", match: (p) => /tote/i.test(p.productType) },
-  { handle: "posters-prints", label: "Prints", match: (p) => /print|poster/i.test(p.productType) },
   { handle: "mugs", label: "Mugs", match: (p) => /mug/i.test(p.productType) },
   {
     handle: "caps-beanies",
@@ -138,7 +137,7 @@ export async function ProductTypeRow() {
   return (
     <Container>
       <SectionHeader eyebrow={t("Products")} title={t("Shop by product")} />
-      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-5 xl:grid-cols-9">
+      <ul className="-mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:grid-cols-3 md:overflow-visible md:px-0 lg:grid-cols-4 xl:grid-cols-8">
         {PRODUCT_TYPES.map((pt) => {
           const p = pickByType(products, pt.match);
           return (

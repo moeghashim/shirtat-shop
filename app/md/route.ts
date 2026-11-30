@@ -9,7 +9,7 @@ function homeMarkdown(locale: Locale): string {
   const title = locale === "ar" ? "شيرتات" : name;
   const intro =
     locale === "ar"
-      ? "ملابس ومطبوعات بالخط العربي: تيشيرتات وهوديات وسويتشيرتات وحقائب ومطبوعات من الشعر والفكاهة والثقافة. كل قطعة تُطبع حسب الطلب."
+      ? "ملابس بالخط العربي: تيشيرتات وهوديات وسويتشيرتات وحقائب من الشعر والفكاهة والثقافة. كل قطعة تُطبع حسب الطلب."
       : description;
   return `${markdownFrontmatter({ canonicalUrl: absoluteStoreUrl(localizePath(locale, "/")), description: intro, title })}
 

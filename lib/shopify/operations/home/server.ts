@@ -19,7 +19,6 @@ const HOME_TYPE_SAMPLES_QUERY = gql(/* GraphQL */ `
     hoodies: products(first: 1, query: "product_type:Hoodie") { nodes ${TYPE_SAMPLE} }
     kids: products(first: 5, query: "product_type:Kid OR product_type:Kids") { nodes ${TYPE_SAMPLE} }
     mugs: products(first: 1, query: "product_type:Mug") { nodes ${TYPE_SAMPLE} }
-    prints: products(first: 1, query: "product_type:Poster") { nodes ${TYPE_SAMPLE} }
     shirts: products(first: 1, query: "product_type:T-Shirt") { nodes ${TYPE_SAMPLE} }
     sweatshirts: products(first: 1, query: "product_type:Sweatshirt") { nodes ${TYPE_SAMPLE} }
     totes: products(first: 1, query: "product_type:\\"Tote Bag\\"") { nodes ${TYPE_SAMPLE} }
