@@ -2,10 +2,12 @@ import { useState } from "react";
 
 import { Link } from "@tanstack/react-router";
 
+import { flushSync } from "react-dom";
+
 import { PageHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
-import type { DesignersView } from "../../../../../../../../lib/admin-api/types.ts";
+import type { DesignersView, WaitingReviewItem } from "../../../../../../../../lib/admin-api/types.ts";
 import { CreateFromDesign } from "./create-design";
 import { CreatorCard } from "./creator-card";
 import { Performance } from "./performance";
@@ -23,6 +25,14 @@ export function DesignersAdmin({ sample = false, view }: { sample?: boolean; vie
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const shown = view.creators.filter((c) => filter === "all" || c.status === filter);
+  const openReview = (item: WaitingReviewItem) => {
+    const creator = view.creators.find((candidate) => candidate.id === item.creatorId);
+    const id = creator?.handle ? `apply-${item.designId}` : `design-${item.designId}`;
+    const visible = shown.some((candidate) => candidate.id === item.creatorId);
+    if (!visible) flushSync(() => setFilter("all"));
+    document.getElementById(id)?.scrollIntoView({ block: "start" });
+    history.replaceState(null, "", `#${id}`);
+  };
   const notify = (next: ActionNotice) => {
     setNotice(next);
     if (typeof window !== "undefined") window.scrollTo({ behavior: "smooth", top: 0 });
@@ -49,7 +59,7 @@ export function DesignersAdmin({ sample = false, view }: { sample?: boolean; vie
           <AlertDescription>{notice.text}</AlertDescription>
         </Alert>
       ) : null}
-      <ReviewInbox items={view.waiting} sample={sample} />
+      <ReviewInbox items={view.waiting} onOpen={openReview} sample={sample} />
       <Performance view={view} />
       <CreateFromDesign notify={notify} view={view} />
       <p className="text-muted-foreground text-sm">

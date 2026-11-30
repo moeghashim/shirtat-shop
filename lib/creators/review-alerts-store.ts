@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { del, get, list, put } from "@vercel/blob";
+import { BlobNotFoundError, BlobPreconditionFailedError, del, get, list, put } from "@vercel/blob";
 
 import { adminDesignersUrl } from "@/lib/admin-api/urls";
 
@@ -68,20 +68,68 @@ async function creatorIds(): Promise<string[]> {
   return [...ids];
 }
 
-async function claim(creatorId: string): Promise<string | null> {
-  const pathname = `${LOCK_PREFIX}${creatorId}.json`;
-  const existing = await readJson<{ until?: number }>(pathname).catch(() => null);
-  if (existing?.until && existing.until > Date.now()) return null;
-  const token = randomUUID();
-  await writeJson(pathname, { token, until: Date.now() + 90_000 });
-  const current = await readJson<{ token?: string }>(pathname);
-  return current?.token === token ? token : null;
+interface DesignAlertLock {
+  token: string;
+  until: number;
 }
 
-async function release(creatorId: string, token: string): Promise<void> {
+function lostLock(error: unknown): boolean {
+  if (error instanceof BlobPreconditionFailedError) return true;
+  const message = error instanceof Error ? error.message : "";
+  return /already exists/i.test(message);
+}
+
+async function readLock(
+  pathname: string,
+): Promise<{ etag: string; lock: DesignAlertLock | null } | null> {
+  try {
+    const result = await get(pathname, { access: ACCESS, useCache: false });
+    if (!result?.stream || !result.blob.etag) return null;
+    let lock: DesignAlertLock | null = null;
+    try {
+      const parsed = JSON.parse(await new Response(result.stream).text()) as DesignAlertLock;
+      if (parsed.token && parsed.until) lock = parsed;
+    } catch {
+      lock = null;
+    }
+    return { etag: result.blob.etag, lock };
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return null;
+    throw error;
+  }
+}
+
+/**
+ * One flusher owns a designer. A missing lock is created without overwrite;
+ * an expired lock is replaced only when its ETag still matches.
+ */
+async function claim(creatorId: string): Promise<{ etag: string; token: string } | null> {
   const pathname = `${LOCK_PREFIX}${creatorId}.json`;
-  const current = await readJson<{ token?: string }>(pathname).catch(() => null);
-  if (current?.token === token) await del(pathname);
+  const token = randomUUID();
+  const body = JSON.stringify({ token, until: Date.now() + 90_000 });
+  const current = await readLock(pathname);
+  if (current?.lock && current.lock.until > Date.now()) return null;
+  try {
+    const written = await put(pathname, body, {
+      access: ACCESS,
+      addRandomSuffix: false,
+      allowOverwrite: Boolean(current),
+      cacheControlMaxAge: 60,
+      contentType: "application/json",
+      ...(current ? { ifMatch: current.etag } : {}),
+    });
+    return written.etag ? { etag: written.etag, token } : null;
+  } catch (error) {
+    if (lostLock(error)) return null;
+    throw error;
+  }
+}
+
+async function release(creatorId: string, etag: string): Promise<void> {
+  await del(`${LOCK_PREFIX}${creatorId}.json`, { ifMatch: etag }).catch((error: unknown) => {
+    if (error instanceof BlobPreconditionFailedError) return;
+    throw error;
+  });
 }
 
 async function sendBatch(batch: DueAlertBatch): Promise<boolean> {
@@ -103,8 +151,8 @@ async function flushCreator(
   creatorId: string,
   nowMs: number,
 ): Promise<{ failed: boolean; sent: number }> {
-  const token = await claim(creatorId);
-  if (!token) return { failed: false, sent: 0 };
+  const claimed = await claim(creatorId);
+  if (!claimed) return { failed: false, sent: 0 };
   let sent = 0;
   try {
     const stored = await listNotes(creatorId);
@@ -125,7 +173,7 @@ async function flushCreator(
     }
     return { failed: false, sent };
   } finally {
-    await release(creatorId, token).catch(() => undefined);
+    await release(creatorId, claimed.etag).catch(() => undefined);
   }
 }
 

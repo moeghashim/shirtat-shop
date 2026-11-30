@@ -12,7 +12,15 @@ function thumbSrc(filePath: string | null): string | null {
   return fileUrl(filePath);
 }
 
-export function ReviewInbox({ items, sample = false }: { items: readonly WaitingReviewItem[]; sample?: boolean }) {
+export function ReviewInbox({
+  items,
+  onOpen,
+  sample = false,
+}: {
+  items: readonly WaitingReviewItem[];
+  onOpen?: (item: WaitingReviewItem) => void;
+  sample?: boolean;
+}) {
   let description = "Submitted designs that are not on a product yet.";
   if (sample) description = "Sample designs on this machine. The storefront is not being read.";
   else if (items.length) description = `${reviewCountLabel(items.length)}. Newest first.`;
@@ -60,7 +68,15 @@ export function ReviewInbox({ items, sample = false }: { items: readonly Waiting
                         {" · "}
                         {types}
                       </p>
-                      <a className="w-fit underline" href={href}>
+                      <a
+                        className="w-fit underline"
+                        href={href}
+                        onClick={(event) => {
+                          if (!onOpen) return;
+                          event.preventDefault();
+                          onOpen(item);
+                        }}
+                      >
                         Apply design to products
                       </a>
                     </div>
