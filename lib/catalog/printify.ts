@@ -12,7 +12,7 @@
  *  3. On orders/paid (Shopify webhook) `submitPrintifyOrder` reads those SKUs and creates a Printify
  *     order. Printify holds API orders until they are sent to production (in Printify or via API).
  */
-import { SUPPLIER_CATALOG, supplierVariant, variantPrice } from "./pricing";
+import { catalogProduct, supplierVariant, variantPrice } from "./pricing";
 import { type PrintifyImage, selectFrontMockups } from "./variant-media";
 
 const API = "https://api.printify.com/v1";
@@ -45,11 +45,38 @@ export interface PrintifyProductInput {
   colors: string[];
   description: string;
   imageUrl: string;
-  /** Front print scale (0–1 of the print area width). */
-  scale?: number;
   sizes: string[];
   title: string;
   typeId: string;
+}
+
+export interface PrintPlacement {
+  decoration: "dtg" | "embroidery" | "print" | "sublimation" | "uv";
+  position: string;
+  scale: number;
+  x: number;
+  y: number;
+}
+
+/** Where the artwork sits. Decoration is chosen by this position on the blueprint. */
+export const PRINT_PLACEMENTS: Record<string, PrintPlacement> = {
+  "baby-bodysuit": { decoration: "dtg", position: "front", scale: 0.8, x: 0.5, y: 0.45 },
+  beanie: { decoration: "embroidery", position: "front", scale: 1, x: 0.5, y: 0.5 },
+  cap: { decoration: "embroidery", position: "front", scale: 1, x: 0.5, y: 0.5 },
+  hoodie: { decoration: "dtg", position: "front", scale: 0.8, x: 0.5, y: 0.45 },
+  "kids-t-shirt": { decoration: "dtg", position: "front", scale: 0.42, x: 0.5, y: 0.42 },
+  mug: { decoration: "sublimation", position: "front", scale: 0.4, x: 0.25, y: 0.5 },
+  print: { decoration: "print", position: "front", scale: 1, x: 0.5, y: 0.45 },
+  sticker: { decoration: "uv", position: "front", scale: 1, x: 0.5, y: 0.5 },
+  sweatshirt: { decoration: "dtg", position: "front", scale: 0.8, x: 0.5, y: 0.45 },
+  "t-shirt": { decoration: "dtg", position: "front", scale: 0.8, x: 0.5, y: 0.45 },
+  "tote-bag": { decoration: "dtg", position: "front", scale: 0.8, x: 0.5, y: 0.45 },
+};
+
+export function placementFor(typeId: string): PrintPlacement {
+  const place = PRINT_PLACEMENTS[typeId];
+  if (!place) throw new Error(`No print placement for ${typeId}`);
+  return place;
 }
 
 export interface PrintifyMockup {
@@ -79,8 +106,9 @@ export async function createPrintifyProduct(
   input: PrintifyProductInput,
 ): Promise<PrintifyProductResult | null> {
   if (!printifyEnabled()) return null;
-  const cat = SUPPLIER_CATALOG[input.typeId];
+  const cat = catalogProduct(input.typeId);
   if (!cat) throw new Error(`No Printify catalog entry for ${input.typeId}`);
+  const place = placementFor(input.typeId);
   const variantIds: Record<string, number> = {};
   const variants: { id: number; is_enabled: boolean; price: number }[] = [];
   for (const color of input.colors) {
@@ -107,8 +135,8 @@ export async function createPrintifyProduct(
         {
           placeholders: [
             {
-              images: [{ angle: 0, id: image.id, scale: input.scale ?? 0.8, x: 0.5, y: 0.45 }],
-              position: "front",
+              images: [{ angle: 0, id: image.id, scale: place.scale, x: place.x, y: place.y }],
+              position: place.position,
             },
           ],
           variant_ids: variants.map((v) => v.id),

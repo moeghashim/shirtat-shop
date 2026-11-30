@@ -1,5 +1,5 @@
 import { getCategory } from "@/lib/collections/categories";
-import { getProductType } from "@/lib/creators/product-types";
+import { getProductType, supplierTag } from "@/lib/creators/product-types";
 import { adminGraphql, ShopifyWriteError } from "@/lib/creators/shopify-admin";
 import { signedAssetUrl } from "@/lib/creators/tokens";
 import type { AppliedProduct, StoredFile } from "@/lib/creators/types";
@@ -39,7 +39,8 @@ function esc(s: string): string {
 /**
  * Workflow B, one product type: creates a Shopify DRAFT tagged category:<id> and designer:<handle>,
  * with the type's taxonomy category, Size × Color variants, one front mockup on each colour,
- * a design close-up image, and price = Printify cost × 3 rounded up to .99.
+ * a design close-up image, and the type's retail price. A manual type is a Tapstitch draft
+ * and does not create a Printify product.
  */
 export async function createDraftForType(
   input: DraftInput,
@@ -64,15 +65,17 @@ export async function createDraftForType(
     .join("\n");
 
   // 1. Printify product first (when enabled), so the Shopify variants can carry its variant SKUs.
-  const printify = await createPrintifyProduct({
-    colors,
-    description: [input.descriptionEn, input.descriptionAr].filter(Boolean).join("\n\n"),
-    imageUrl,
-    scale: type.id === "print" ? 1 : 0.8,
-    sizes: type.sizes,
-    title,
-    typeId: type.id,
-  });
+  // Jackets are Tapstitch-only: a Printify product would be the wrong blank.
+  const printify = type.manual
+    ? null
+    : await createPrintifyProduct({
+        colors,
+        description: [input.descriptionEn, input.descriptionAr].filter(Boolean).join("\n\n"),
+        imageUrl,
+        sizes: type.sizes,
+        title,
+        typeId: type.id,
+      });
 
   const isImage = file.contentType === "image/png" || file.contentType === "image/jpeg";
   const orderedColors = orderColors(colors, printify?.mockups ?? []);
@@ -119,7 +122,7 @@ export async function createDraftForType(
               : []),
             ...podMetafields({
               designFileUrl: designUrl ?? (await designFileUrl(file)),
-              pod: ["Printify"],
+              pod: type.manual ? ["Tapstitch"] : ["Printify"],
               podProductId: printify?.id,
               typeId: type.id,
             }),
@@ -141,7 +144,7 @@ export async function createDraftForType(
               ]),
             ].map((id) => `category:${id}`),
             `designer:${input.designerHandle}`,
-            "supplier:printify",
+            supplierTag(type),
             ...extra,
           ].slice(0, 20),
           title,

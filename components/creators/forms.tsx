@@ -352,6 +352,11 @@ export function SubmitDesignForm() {
             {t("Sizes")}: <span dir="ltr">{type.sizes.join(" · ")}</span>
           </p>
         )}
+        {type?.noteEn && (
+          <p className="text-xs text-muted-foreground">
+            {locale === "ar" ? type.noteAr : type.noteEn}
+          </p>
+        )}
       </fieldset>
       <fieldset className="flex flex-col gap-2">
         <legend className="mb-2 text-sm font-medium">{t("Category (optional)")}</legend>

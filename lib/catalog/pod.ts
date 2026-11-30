@@ -25,9 +25,18 @@ export const POD_COMPANIES = ["Printify", "Tapstitch", "Prodigi", "Inkse", "Teep
 export type PodCompany = (typeof POD_COMPANIES)[number];
 
 export const PRODUCTION_NOTES: Record<string, string> = {
+  "baby-bodysuit": "Front centre, DTG, transparent PNG artwork. Rabbit Skins 4424 infant bodysuit.",
+  beanie: "Front embroidery only, scale 1, centered. Transparent PNG artwork.",
+  cap: "Front embroidery, scale 1, centered (x 0.5, y 0.5). Yupoong 6245CM.",
   hoodie: "Front centre on chest above pocket, DTG, transparent PNG artwork.",
+  jacket:
+    "Tapstitch only. Place the order by hand. Do not create a Printify product. The track jacket prints on the back because the front is a zip.",
+  "kids-t-shirt":
+    "Front centre, DTG, scale 0.42, y 0.42, x 0.5. Bella+Canvas 3001Y. Transparent PNG artwork.",
+  mug: "Front, dye-sublimation, scale 0.4, x 0.25, y 0.5. Transparent PNG artwork.",
   print:
     "Full-bleed poster artwork (poster file), matte paper, no borders, no cropping of the calligraphy.",
+  sticker: "Full sticker face, UV kiss-cut, scale 1, centered. White vinyl.",
   sweatshirt: "Front centre on chest, DTG, transparent PNG artwork.",
   "t-shirt":
     "Front centre, DTG print on chest, transparent PNG artwork. Keep original colours; no white underbase on white/light garments.",

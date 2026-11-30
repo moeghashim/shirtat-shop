@@ -1,5 +1,5 @@
 import { suggestCategory } from "@/lib/catalog/categorize";
-import { SUPPLIER, SUPPLIER_CATALOG, baseCost, retailPrice } from "@/lib/catalog/pricing";
+import { SUPPLIER, baseCost, catalogProduct, priceForType } from "@/lib/catalog/pricing";
 import { ensureVariantImages } from "@/lib/catalog/shopify-media";
 import { CATEGORIES, getCategory } from "@/lib/collections/categories";
 import { discountAdminUrl, needsDesignerDiscount } from "@/lib/creators/discount-code";
@@ -155,14 +155,17 @@ export async function readDesignersView(): Promise<DesignersView> {
     catalog: {
       categories: CATEGORIES.map((c) => ({ id: c.id, labelAr: c.labelAr, labelEn: c.labelEn })),
       productTypes: PRODUCT_TYPES.map((t) => {
-        const cost = baseCost(t.id) ?? 0;
+        const product = catalogProduct(t.id);
         return {
-          blueprint: SUPPLIER_CATALOG[t.id]?.blueprint ?? null,
+          blueprint: product?.blueprint ?? null,
           colors: t.colors.map((c) => c.en),
-          cost,
+          cost: baseCost(t.id) ?? null,
           id: t.id,
           labelEn: t.labelEn,
-          retail: retailPrice(cost),
+          noteAr: t.noteAr ?? null,
+          noteEn: t.noteEn ?? null,
+          pricing: t.manual ? "manual" : product?.retail ? "fixed" : "markup",
+          retail: priceForType(t.id) ?? t.basePrice,
         };
       }),
       supplierName: SUPPLIER.name,

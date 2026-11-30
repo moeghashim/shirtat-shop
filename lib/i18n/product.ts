@@ -6,6 +6,7 @@ import type { Locale } from "./index";
  */
 const TYPE_AR: Record<string, string> = {
   "Baby Bodysuit": "بدلة بودي للرضّع",
+  Beanie: "طاقية",
   "Boxy Fleece Hoodie": "هودي فليس بقصّة واسعة",
   "Camo Panel Hoodie": "هودي بألواح تمويه",
   Cap: "قبعة",
@@ -13,11 +14,14 @@ const TYPE_AR: Record<string, string> = {
   "Dad cap": "قبعة كاب",
   "Heavyweight Hoodie": "هودي ثقيل",
   Hoodie: "هودي",
+  Jacket: "جاكيت",
+  "Kids T-Shirt": "تيشيرت أطفال",
   "Kids T-shirt": "تيشيرت أطفال",
   "Mock-Neck Sweatshirt": "سويتشيرت بياقة عالية",
   Mug: "كوب",
   Print: "لوحة مطبوعة",
   "Snow-Wash Hoodie": "هودي بغسلة ثلجية",
+  Sticker: "ملصق",
   Sweatshirt: "سويتشيرت",
   "T-Shirt": "تيشيرت",
   "T-shirt": "تيشيرت",
@@ -76,10 +80,16 @@ const COLOR_AR: Record<string, string> = {
 };
 
 const SIZE_AR: Record<string, string> = {
+  "11oz": "11 أونصة",
   "12M": "12 شهرًا",
+  "15oz": "15 أونصة",
   "18M": "18 شهرًا",
+  '2" × 2"': "2 × 2 إنش",
   "24M": "24 شهرًا",
+  '3" × 3"': "3 × 3 إنش",
+  '4" × 4"': "4 × 4 إنش",
   "6M": "6 أشهر",
+  '6" × 6"': "6 × 6 إنش",
   "NB (0-3M)": "حديث الولادة (0–3 أشهر)",
   "One size": "مقاس واحد",
 };
