@@ -223,7 +223,7 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | Directory                      | Files |
 | ------------------------------ | ----- |
 | `apps/admin`                   | 693   |
-| `public`                       | 110   |
+| `public`                       | 115   |
 | `app/[locale]`                 | 42    |
 | `.agents`                      | 16    |
 | `agent`                        | 12    |
@@ -233,8 +233,8 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `lib/guides`                   | 10    |
 | `lib/i18n`                     | 10    |
 | `app`                          | 9     |
-| `components/home`              | 8     |
 | `lib/product`                  | 8     |
+| `components/home`              | 7     |
 | `lib/admin-api`                | 7     |
 | `lib/analytics`                | 7     |
 | `lib/catalog`                  | 7     |
@@ -275,7 +275,6 @@ Redirects called from `next.config.ts` live in `lib/shirtat/redirects.ts`. Arabi
 | `components/product-card`      | 1     |
 | `components/sales-figures.tsx` | 1     |
 | `components/shopify`           | 1     |
-| `lib/banner.ts`                | 1     |
 | `lib/collections`              | 1     |
 | `lib/config`                   | 1     |
 | `lib/content`                  | 1     |
