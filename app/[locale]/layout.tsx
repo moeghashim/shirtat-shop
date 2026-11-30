@@ -15,6 +15,7 @@ import {
   GoogleTagManagerNoScript,
 } from "@/components/analytics/google-tag-manager";
 import { MetaPixel } from "@/components/analytics/meta-pixel";
+import { SALE_BANNER_LINK_CLASS, SaleBanner } from "@/components/announcement/sale-banner";
 import { CartUI } from "@/components/cart/cart-ui";
 import { CartProviderWrapper } from "@/components/cart/context";
 import { CartStandardActionsScript } from "@/components/cart/standard-actions";
@@ -23,6 +24,8 @@ import { Nav } from "@/components/nav";
 import { SiteSchema } from "@/components/schema/site-schema";
 import { DescriptionInHead } from "@/components/seo/description";
 import { WebMcp } from "@/components/shopify/webmcp";
+import { Link } from "@/components/ui/link";
+import { SALE_ANNOUNCEMENT_LABEL } from "@/lib/announcement";
 import { botIdProtectedRoutes } from "@/lib/botid";
 import { seedCartData } from "@/lib/cart/server";
 import { isShopifyScriptsEnabled, shopConfig } from "@/lib/config";
@@ -63,8 +66,9 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
   const t = (key: string) => translate(locale, key);
   // Un-awaited: the promise streams to the client provider; never block the shell on it.
   const cartData = seedCartData();
+  // Sale script sets data-sale-announcement before paint. Hydration must leave that attribute.
   return (
-    <html lang={locale} dir={localeDir(locale)} data-country={country}>
+    <html lang={locale} dir={localeDir(locale)} data-country={country} suppressHydrationWarning>
       <head>
         <GoogleTag />
         <AdClickCapture />
@@ -86,6 +90,11 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
         <SiteSchema locale={locale} />
 
         <LocaleProvider locale={locale}>
+          <SaleBanner>
+            <Link className={`${SALE_BANNER_LINK_CLASS} block`} href="/collections/all">
+              {t(SALE_ANNOUNCEMENT_LABEL)}
+            </Link>
+          </SaleBanner>
           <CartProviderWrapper cartData={cartData}>
             <Nav />
             <main id="main-content" className="flex flex-1 flex-col min-w-0">

@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 
 import "./globals.css";
+import { SALE_BANNER_LINK_CLASS, SaleBanner } from "@/components/announcement/sale-banner";
+import { SALE_ANNOUNCEMENT_LABEL } from "@/lib/announcement";
+import { translate } from "@/lib/i18n";
 
 export const metadata: Metadata = {
   robots: { follow: false, index: false },
@@ -12,8 +15,17 @@ export default function GlobalNotFound() {
   const link =
     "inline-flex h-12 items-center justify-center rounded-lg px-8 text-sm font-medium transition-colors";
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased">
+        <SaleBanner>
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- this document has no router, so the catalog is a full navigation */}
+          <a className={`${SALE_BANNER_LINK_CLASS} grid gap-0.5`} href="/collections/all">
+            <span>{SALE_ANNOUNCEMENT_LABEL}</span>
+            <span className="font-arabic" dir="rtl" lang="ar">
+              {translate("ar", SALE_ANNOUNCEMENT_LABEL)}
+            </span>
+          </a>
+        </SaleBanner>
         <main className="flex min-h-screen flex-col items-center justify-center gap-10 px-5 py-10 text-center">
           <section className="flex max-w-xl flex-col items-center gap-2.5">
             <h1 className="text-3xl sm:text-4xl md:text-5xl">Page Not Found</h1>

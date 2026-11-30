@@ -15,6 +15,8 @@ export const ar = {
   "Available in Bundles": "متوفر ضمن مجموعات",
   "Best Matches": "الأكثر تطابقًا",
   "Best Selling": "الأكثر مبيعًا",
+  "Black Friday / Cyber Monday. 15% off everything. Applied at checkout, no code needed. Ends tonight.":
+    "عروض الجمعة السوداء والاثنين الإلكتروني. خصم ١٥٪ على كل المنتجات، يُطبَّق تلقائيًا عند الدفع. ينتهي الليلة.",
   "Browse collection products.": "تصفّح منتجات المجموعة.",
   "Browse products by collection.": "تصفّح المنتجات حسب المجموعة.",
   "Bundle Includes": "تتضمن المجموعة",

@@ -29,3 +29,12 @@ html[lang="ar"] body,
 html[lang="ar"] .font-arabic {
   font-family: var(--font-messiri), var(--font-geist-sans), sans-serif;
 }
+
+/* Boot script sets data-sale-announcement=off before paint after the window, including on a cached page. The bar owns the notch inset while it is shown. */
+html:not([data-sale-announcement="off"]) #nav-outer {
+  padding-top: 0;
+}
+
+html[data-sale-announcement="off"] [data-sale-banner] {
+  display: none;
+}
