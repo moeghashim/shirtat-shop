@@ -738,5 +738,200 @@
         }
       }
     }
+  },
+  "cap": {
+    "blueprint": "Yupoong 6245CM Classic Dad Cap",
+    "blueprintId": 1447,
+    "providerId": 99,
+    "provider": "Printify Choice (US)",
+    "retail": "38.99",
+    "variants": {
+      "Black": {
+        "One size": {
+          "id": 105372,
+          "cost": 21.36
+        }
+      },
+      "Navy": {
+        "One size": {
+          "id": 105377,
+          "cost": 21.36
+        }
+      },
+      "Stone": {
+        "One size": {
+          "id": 105380,
+          "cost": 21.36
+        }
+      }
+    }
+  },
+  "beanie": {
+    "blueprint": "Yupoong 1501KC Classic Cuffed Beanie",
+    "blueprintId": 1691,
+    "providerId": 99,
+    "provider": "Printify Choice (US)",
+    "variants": {
+      "Black": {
+        "One size": {
+          "id": 116417,
+          "cost": 15.26
+        }
+      },
+      "Navy": {
+        "One size": {
+          "id": 116425,
+          "cost": 15.26
+        }
+      },
+      "White": {
+        "One size": {
+          "id": 116433,
+          "cost": 15.26
+        }
+      }
+    }
+  },
+  "kids-t-shirt": {
+    "blueprint": "Bella+Canvas 3001Y Youth Jersey Tee",
+    "blueprintId": 420,
+    "providerId": 99,
+    "provider": "Printify Choice (US)",
+    "retail": "22.99",
+    "variants": {
+      "Black": {
+        "S": {
+          "id": 61515,
+          "cost": 11.66
+        },
+        "M": {
+          "id": 61517,
+          "cost": 11.66
+        },
+        "L": {
+          "id": 61519,
+          "cost": 11.66
+        },
+        "XL": {
+          "id": 64349,
+          "cost": 11.66
+        }
+      },
+      "Maroon": {
+        "S": {
+          "id": 61540,
+          "cost": 11.66
+        },
+        "M": {
+          "id": 61541,
+          "cost": 11.66
+        },
+        "L": {
+          "id": 61542,
+          "cost": 11.66
+        },
+        "XL": {
+          "id": 64355,
+          "cost": 11.66
+        }
+      },
+      "Navy": {
+        "S": {
+          "id": 61558,
+          "cost": 11.66
+        },
+        "M": {
+          "id": 61559,
+          "cost": 11.66
+        },
+        "L": {
+          "id": 61560,
+          "cost": 11.66
+        },
+        "XL": {
+          "id": 64356,
+          "cost": 11.66
+        }
+      }
+    }
+  },
+  "baby-bodysuit": {
+    "blueprint": "Rabbit Skins 4424 Infant Fine Jersey Bodysuit",
+    "blueprintId": 33,
+    "providerId": 99,
+    "provider": "Printify Choice (US)",
+    "retail": "19.99",
+    "variants": {
+      "Black": {
+        "NB (0-3M)": {
+          "id": 62357,
+          "cost": 10.77
+        },
+        "6M": {
+          "id": 31442,
+          "cost": 10.77
+        },
+        "12M": {
+          "id": 31406,
+          "cost": 10.77
+        },
+        "18M": {
+          "id": 31478,
+          "cost": 10.77
+        },
+        "24M": {
+          "id": 31514,
+          "cost": 10.77
+        }
+      },
+      "Navy": {
+        "NB (0-3M)": {
+          "id": 62365,
+          "cost": 10.77
+        },
+        "6M": {
+          "id": 31463,
+          "cost": 10.77
+        },
+        "12M": {
+          "id": 31427,
+          "cost": 10.77
+        },
+        "18M": {
+          "id": 31499,
+          "cost": 10.77
+        },
+        "24M": {
+          "id": 31535,
+          "cost": 10.77
+        }
+      }
+    }
+  },
+  "sticker": {
+    "blueprint": "Kiss-Cut Stickers",
+    "blueprintId": 400,
+    "providerId": 99,
+    "provider": "Printify Choice (US)",
+    "variants": {
+      "White": {
+        "2\" × 2\"": {
+          "id": 45748,
+          "cost": 1.42
+        },
+        "3\" × 3\"": {
+          "id": 45750,
+          "cost": 1.58
+        },
+        "4\" × 4\"": {
+          "id": 45752,
+          "cost": 2
+        },
+        "6\" × 6\"": {
+          "id": 45754,
+          "cost": 2.32
+        }
+      }
+    }
   }
 }

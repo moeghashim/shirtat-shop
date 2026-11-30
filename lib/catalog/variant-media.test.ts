@@ -143,6 +143,46 @@ test("a single colour with no mockup uses the design file on its variants", () =
   );
 });
 
+test("a white mug or sticker keeps one front mockup across its sizes", () => {
+  const ids = { "White|11oz": 65216, "White|15oz": 104692 };
+  const images: PrintifyImage[] = [
+    {
+      position: "front",
+      src: "https://images.printify.com/mug-front.jpg",
+      variant_ids: [65216, 104692],
+    },
+  ];
+  assert.deepEqual(selectFrontMockups(images, ids, ["White"], true), [
+    { color: "White", src: "https://images.printify.com/mug-front.jpg" },
+  ]);
+  const plan = planProductMedia({
+    colors: ["White"],
+    designUrl: "https://cdn.shopify.com/design.png",
+    mockups: selectFrontMockups(images, ids, ["White"], true),
+  });
+  assert.equal(plan.files[0]?.alt, mockupAlt("White"));
+  assert.equal(plan.files[1]?.alt, DESIGN_CLOSE_UP_ALT);
+  assert.equal(plan.variantSources.White?.alt, mockupAlt("White"));
+  const media = [
+    { alt: mockupAlt("White"), id: "gid://shopify/MediaImage/1", status: "READY" },
+    { alt: DESIGN_CLOSE_UP_ALT, id: "gid://shopify/MediaImage/2", status: "READY" },
+  ];
+  const variants = [
+    { color: "White", id: "gid://shopify/ProductVariant/11", mediaCount: 0 },
+    { color: "White", id: "gid://shopify/ProductVariant/15", mediaCount: 0 },
+  ];
+  assert.equal(mediaToAppend(media, variants).length, 2);
+  assert.equal(featuredMediaId(media), "gid://shopify/MediaImage/1");
+  assert.deepEqual(
+    missingVariantColors(
+      ["White"],
+      variants.map((variant) => ({ ...variant, mediaCount: 1 })),
+    ),
+    [],
+  );
+  assert.equal(variantImageWarning({ missingCloseUp: false, missingColors: [] }), undefined);
+});
+
 test("a one-colour product with no mockup attaches the design close-up", () => {
   const media = [{ alt: DESIGN_CLOSE_UP_ALT, id: "gid://shopify/MediaImage/9", status: "READY" }];
   const variants = [{ color: "White paper", id: "gid://shopify/ProductVariant/p", mediaCount: 0 }];

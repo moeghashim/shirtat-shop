@@ -3,7 +3,7 @@ import { priceForType } from "@/lib/catalog/pricing";
 /**
  * Product types creators can choose for a design. One config drives the upload form (EN/AR),
  * the Shopify draft (productType, standard category, variants) and the matching collection.
- * basePrice is the USD retail price: Printify cost × 3 rounded up to .99 (lib/catalog/pricing.ts).
+ * basePrice is the USD retail price from lib/catalog/pricing.ts (cost × 3, or a fixed price).
  */
 export interface ProductTypeConfig {
   basePrice: string;
@@ -13,6 +13,10 @@ export interface ProductTypeConfig {
   id: string;
   labelAr: string;
   labelEn: string;
+  /** Placed by hand with Tapstitch. Owner publish does not create a Printify product. */
+  manual?: boolean;
+  noteAr?: string;
+  noteEn?: string;
   productType: string;
   sizes: string[];
 }
@@ -105,8 +109,96 @@ export const PRODUCT_TYPES: ProductTypeConfig[] = [
     productType: "Poster",
     sizes: ['12" x 18"', '18" x 24"'],
   },
+  {
+    basePrice: priceForType("mug")!,
+    category: "gid://shopify/TaxonomyCategory/hg-11-10-5-5",
+    collectionHandle: "mugs",
+    colors: [C.white],
+    id: "mug",
+    labelAr: "كوب",
+    labelEn: "Mug",
+    productType: "Mug",
+    sizes: ["11oz", "15oz"],
+  },
+  {
+    basePrice: priceForType("cap")!,
+    category: "gid://shopify/TaxonomyCategory/aa-2-17-1",
+    collectionHandle: "caps-beanies",
+    colors: [C.black, C.navy, { ar: "حجري", en: "Stone" }],
+    id: "cap",
+    labelAr: "قبعة",
+    labelEn: "Cap",
+    productType: "Cap",
+    sizes: ["One size"],
+  },
+  {
+    basePrice: priceForType("beanie")!,
+    category: "gid://shopify/TaxonomyCategory/aa-2-17-2",
+    collectionHandle: "caps-beanies",
+    colors: [C.black, C.navy, C.white],
+    id: "beanie",
+    labelAr: "طاقية",
+    labelEn: "Beanie",
+    productType: "Beanie",
+    sizes: ["One size"],
+  },
+  {
+    basePrice: priceForType("kids-t-shirt")!,
+    category: "gid://shopify/TaxonomyCategory/aa-1-25-9-7",
+    collectionHandle: "kids",
+    colors: [C.black, C.maroon, C.navy],
+    id: "kids-t-shirt",
+    labelAr: "تيشيرت أطفال",
+    labelEn: "Kids T-Shirt",
+    productType: "Kids T-Shirt",
+    sizes: ["S", "M", "L", "XL"],
+  },
+  {
+    basePrice: priceForType("baby-bodysuit")!,
+    category: "gid://shopify/TaxonomyCategory/aa-1-25-9-2",
+    collectionHandle: "baby",
+    colors: [C.black, C.navy],
+    id: "baby-bodysuit",
+    labelAr: "بدلة رضيع",
+    labelEn: "Baby Bodysuit",
+    productType: "Baby Bodysuit",
+    sizes: ["NB (0-3M)", "6M", "12M", "18M", "24M"],
+  },
+  {
+    basePrice: priceForType("sticker")!,
+    category: "gid://shopify/TaxonomyCategory/ae-2-1-2-8-4",
+    collectionHandle: "stickers",
+    colors: [C.white],
+    id: "sticker",
+    labelAr: "ملصق",
+    labelEn: "Sticker",
+    productType: "Sticker",
+    sizes: ['2" × 2"', '3" × 3"', '4" × 4"', '6" × 6"'],
+  },
+  {
+    basePrice: priceForType("jacket")!,
+    category: "gid://shopify/TaxonomyCategory/aa-1-10-2-12",
+    collectionHandle: "jackets",
+    colors: [
+      { ar: "مشمشي", en: "Apricot" },
+      { ar: "أزرق سماوي", en: "Sky Blue" },
+    ],
+    id: "jacket",
+    labelAr: "جاكيت",
+    labelEn: "Jacket",
+    manual: true,
+    noteAr: "الجواكيت تُصنع لدى Tapstitch وتُجهَّز يدويًا. النشر لا ينشئ منتجًا في Printify.",
+    noteEn:
+      "Jackets are made by Tapstitch and placed by hand. Publishing does not create a Printify product.",
+    productType: "Jacket",
+    sizes: ["XS", "S", "M", "L", "XL", "2XL"],
+  },
 ];
 
 export function getProductType(id: string): ProductTypeConfig | undefined {
   return PRODUCT_TYPES.find((t) => t.id === id);
+}
+
+export function supplierTag(type: ProductTypeConfig): "supplier:printify" | "supplier:tapstitch" {
+  return type.manual ? "supplier:tapstitch" : "supplier:printify";
 }

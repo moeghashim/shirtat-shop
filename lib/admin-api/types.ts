@@ -56,9 +56,12 @@ export interface PerformanceRow {
 export interface AdminProductType {
   blueprint: string | null;
   colors: string[];
-  cost: number;
+  cost: number | null;
   id: string;
   labelEn: string;
+  noteAr: string | null;
+  noteEn: string | null;
+  pricing: "fixed" | "manual" | "markup";
   retail: string;
 }
 
