@@ -13,6 +13,43 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-11-30",
+    entries: [
+      {
+        en: "The homepage now opens on the Ya Kulla doorway, in English and Arabic: a black-door photograph with the headline on the wall, links to best sellers and new arrivals, and a card for Nihad Taisir's Ya Kulla tee. The photograph and headline load first so the page stays fast.",
+        ar: "صارت الصفحة الرئيسية تُفتح على مدخل «يا كلّا» بالإنجليزية والعربية: صورة باب أسود والعنوان مكتوب على الجدار، مع روابط إلى الأكثر مبيعًا والوصول الجديد، وبطاقة لتيشيرت «يا كلّا» من تصميم Nihad Taisir. وتُحمَّل الصورة والعنوان أولًا لتبقى الصفحة سريعة.",
+      },
+      {
+        en: "Designers can now suggest every product the shop sells, including mugs, caps, beanies, kids tees, baby bodysuits, stickers and jackets, and can pick several product types for one design at once. Each type shows its own sizes, and the colour list covers all the chosen types.",
+        ar: "صار بإمكان المصممين اقتراح كل منتج يبيعه المتجر، ومنها الأكواب والقبعات وقبعات الشتاء وتيشيرتات الأطفال وملابس الرضّع والملصقات والجاكيتات، واختيار أكثر من نوع منتج للتصميم الواحد دفعةً واحدة. ويعرض كل نوع مقاساته الخاصة، وتشمل قائمة الألوان كل الأنواع المختارة.",
+      },
+      {
+        en: "Posters and prints are gone from the shop. The Prints tile and poster collection no longer appear in English or Arabic, old poster links lead to the full catalog, and the posters were taken down from our Etsy shop too.",
+        ar: "أزلنا الملصقات الجدارية والمطبوعات من المتجر. فلم تعد بطاقة المطبوعات ولا مجموعة الملصقات الجدارية تظهر بالإنجليزية أو العربية، وصارت روابطها القديمة تقود إلى الكتالوج الكامل، وأزلناها من متجرنا على Etsy أيضًا.",
+      },
+      {
+        en: "New designs waiting for review now sit at the top of the designers page in the admin, newest first, with a count beside Designers. When a designer uploads several designs in a short time, Moe gets one email for the batch instead of one per design.",
+        ar: "صارت التصاميم الجديدة التي تنتظر المراجعة تظهر في أعلى صفحة المصممين في لوحة الإدارة، الأحدث أولًا، مع عدّاد بجانب «المصممون». وعندما يرفع مصمم عدة تصاميم خلال وقت قصير، يصل إلى Moe بريد واحد للدفعة كلها بدلًا من بريد لكل تصميم.",
+      },
+      {
+        en: "Fadi's collection grew to more than a hundred products: totes, stickers, tees, mugs, hoodies, sweatshirts, caps and beanies. We tested the colour switcher on every new product and every colour passed.",
+        ar: "كبرت مجموعة Fadi إلى أكثر من مئة منتج: حقائب قماشية وملصقات وتيشيرتات وأكواب وهوديز وسويتشيرتات وقبعات وقبعات شتوية. واختبرنا منتقي الألوان في كل منتج جديد فنجحت الألوان كلها.",
+      },
+      {
+        en: "The footer is simpler: the logo and social links sit beside four short groups, Shop, Learn, Help and Company, in English and Arabic, with terms and privacy on the bottom line.",
+        ar: "صار التذييل أبسط: الشعار وروابط التواصل الاجتماعي بجانب أربع مجموعات قصيرة، «تسوّق» و«تعلّم» و«مساعدة» و«الشركة»، بالإنجليزية والعربية، مع الشروط والخصوصية في السطر الأخير.",
+      },
+      {
+        en: "Arabic text on English pages, such as designer bios, product titles, the cart and the chat, now uses the El Messiri font, the same family as our Arabic pages.",
+        ar: "صار النص العربي في الصفحات الإنجليزية، مثل نبذ المصممين وأسماء المنتجات والسلة والمحادثة، يستخدم خط El Messiri، وهو الخط نفسه المستخدم في صفحاتنا العربية.",
+      },
+      {
+        en: "For Cyber Monday, a sale bar above the header announced 15% off everything, applied automatically at checkout, in English and Arabic. It hides itself when the sale ends at midnight Pacific time.",
+        ar: "في يوم Cyber Monday، أعلن شريط فوق الترويسة عن خصم 15% على كل المنتجات يُطبَّق تلقائيًا عند إتمام الشراء، بالإنجليزية والعربية. ويختفي الشريط من تلقاء نفسه عند انتهاء التخفيضات في منتصف الليل بتوقيت المحيط الهادئ.",
+      },
+    ],
+  },
+  {
     date: "2026-11-29",
     entries: [
       {

@@ -38,8 +38,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Products", ar: "المنتجات" },
     status: "done",
     summary: {
-      en: "Arabic calligraphy and poetry shirts, hoodies, sweatshirts, tote bags and mugs are live, with redesigned product pages where colour and size switch instantly, solid fabric-colour swatches and new designs like Ana Ibn Jala. Every colour of a new product has its own photo, checked automatically in English and Arabic.",
-      ar: "تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية وأكواب بالخط العربي والشعر متاحة الآن، مع صفحات منتجات مُعاد تصميمها يتبدّل فيها اللون والمقاس فورًا، وعيّنات ألوان مصمتة بلون القماش الحقيقي وتصاميم جديدة مثل «أنا ابن جلا». ولكل لون في المنتجات الجديدة صورته الخاصة، ويُفحص ذلك تلقائيًا بالإنجليزية والعربية.",
+      en: "Arabic calligraphy and poetry shirts, hoodies, sweatshirts, tote bags, mugs, caps, beanies and stickers are live (posters and prints were retired), with redesigned product pages where colour and size switch instantly, solid fabric-colour swatches and new designs like Ana Ibn Jala. Every colour of a new product has its own photo, checked automatically in English and Arabic.",
+      ar: "تيشيرتات وهوديز وسويتشيرتات وحقائب قماشية وأكواب وقبعات وقبعات شتوية وملصقات بالخط العربي والشعر متاحة الآن (وأوقفنا الملصقات الجدارية والمطبوعات)، مع صفحات منتجات مُعاد تصميمها يتبدّل فيها اللون والمقاس فورًا، وعيّنات ألوان مصمتة بلون القماش الحقيقي وتصاميم جديدة مثل «أنا ابن جلا». ولكل لون في المنتجات الجديدة صورته الخاصة، ويُفحص ذلك تلقائيًا بالإنجليزية والعربية.",
     },
   },
   {
@@ -364,10 +364,10 @@ export const roadmapPhases: RoadmapPhase[] = [
   },
   {
     title: { en: "Stickers", ar: "الملصقات" },
-    status: "next",
+    status: "in-progress",
     summary: {
-      en: "Playful Arabic-phrase stickers, printed in the US, starting on Etsy.",
-      ar: "ملصقات مرحة بعبارات عربية، تُطبع في الولايات المتحدة، تبدأ على Etsy.",
+      en: "Arabic calligraphy stickers are live on the shop, starting with Fadi's designs. Playful Arabic-phrase stickers, printed in the US, come next on Etsy.",
+      ar: "ملصقات الخط العربي متاحة الآن في المتجر، بدءًا بتصاميم Fadi. وتأتي بعدها على Etsy ملصقات مرحة بعبارات عربية تُطبع في الولايات المتحدة.",
     },
   },
   {
