@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import { DesignBand } from "@/components/home/design-band";
 import { GiftGuideLink } from "@/components/home/gift-link";
-import { HeroRail } from "@/components/home/hero-rail";
+import { Hero } from "@/components/home/hero";
 import { Inspiration } from "@/components/home/inspiration";
 import { PrintMethods } from "@/components/home/print-methods";
 import {
@@ -58,7 +58,7 @@ export default async function HomePage() {
   return (
     <Page className="pt-0">
       <Sections>
-        <HeroRail />
+        <Hero />
 
         <DesignBand />
 
