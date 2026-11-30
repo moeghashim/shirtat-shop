@@ -27,6 +27,8 @@ interface NavItemBase {
 export interface NavMainLinkItem extends NavItemBase {
   url: AppPath;
   subItems?: never;
+  /** Designs waiting for review. Hidden when unset or zero. */
+  count?: number;
 }
 
 export interface NavMainParentItem extends NavItemBase {

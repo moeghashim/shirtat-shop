@@ -12,6 +12,7 @@ import { requireAppRoute } from "@/lib/auth/app-route";
 import { isOwner } from "@/lib/auth/roles";
 import { useSessionRefresh } from "@/lib/auth/use-session-refresh";
 import { getDashboardLayout } from "@/server/server-actions";
+import { loadReviewCount } from "@/server/shirtat/review-inbox";
 
 import { ShellHeader } from "./-components/header/shell-header";
 import { AppSidebar } from "./-components/sidebar/app-sidebar";
@@ -37,7 +38,8 @@ export const Route = createFileRoute("/(main)/dashboard")({
         ? { mode: "auth" as const, user: auth.user }
         : { mode: "demo" as const, accounts: await getAccounts() };
     const owner = identity.mode === "demo" || isOwner(identity.user);
-    return { ...layout, identity, owner };
+    const reviewCount = owner ? await loadReviewCount() : null;
+    return { ...layout, identity, owner, reviewCount };
   },
   component: DashboardLayout,
 });
@@ -62,6 +64,7 @@ function DashboardLayout() {
       <AppSidebar
         authenticated={identity.mode === "auth"}
         owner={data.owner}
+        reviewCount={data.reviewCount}
         variant={variant}
         collapsible={collapsible}
       />

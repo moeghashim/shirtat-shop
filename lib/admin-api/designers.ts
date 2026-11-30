@@ -11,6 +11,7 @@ import {
 import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
 import { PRODUCT_TYPES, designProductTypeIds, getProductType } from "@/lib/creators/product-types";
+import { waitingDesigns } from "@/lib/creators/review-inbox";
 import { archiveProduct, createDraftProduct, publishProduct } from "@/lib/creators/shopify-admin";
 import {
   deleteCreatorAndUser,
@@ -118,6 +119,7 @@ export async function readDesignersView(): Promise<DesignersView> {
   const latestEmail = new Map(
     queue.filter((e) => e.status !== "cancelled").map((e) => [e.creatorId, e]),
   );
+  const waiting = waitingDesigns(creators);
   const view: AdminCreator[] = creators.map(({ designs, detailsToken, ...c }) => {
     const latest = latestEmail.get(c.id);
     const avatar = avatarOf({ ...c, designs, detailsToken });
@@ -179,11 +181,18 @@ export async function readDesignersView(): Promise<DesignersView> {
       pending: creators.filter((c) => c.status === "pending").length,
       queuedEmails: queue.filter((e) => e.status === "queued").length,
       total: creators.length,
+      waiting: waiting.length,
     },
     creators: view,
     performance: sales,
     storefrontUrl: siteUrl(),
+    waiting,
   };
+}
+
+/** Submitted designs that are not on a product yet. Reads creator records only. */
+export async function readWaitingReviewCount(): Promise<number> {
+  return waitingDesigns(await listCreators()).length;
 }
 
 async function linkMissingDiscountCodes(creators: CreatorRecord[]): Promise<void> {

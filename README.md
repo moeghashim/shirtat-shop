@@ -54,7 +54,7 @@ Names only. Never commit values.
 | Customer accounts  | `SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_ID`, `SHOPIFY_CUSTOMER_ACCOUNT_API_CLIENT_SECRET`, `CUSTOMER_ACCOUNT_SESSION_SECRET`                                                                                                           |
 | Admin / auth       | `ADMIN_PASSWORD_HASH`, `AUTH_SECRET`                                                                                                                                                                                                |
 | Printify           | `PRINTIFY_API_TOKEN`, `PRINTIFY_SHOP_ID`, `PRINTIFY_ENABLED`                                                                                                                                                                        |
-| Email              | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_QUEUE_TOKEN`, `OPS_EMAIL`                                                                                                             |
+| Email              | `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_EMAIL_API_TOKEN`, `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_QUEUE_TOKEN`, `OPS_EMAIL`, `CRON_SECRET`                                                                                              |
 | Shopping assistant | `OPENAI_API_KEY` (server only; never `NEXT_PUBLIC_`). Voice also reads `VOICE_MODE_ENABLED`, `VOICE_SESSION_MAX_SECONDS`, `VOICE_DAILY_SESSION_CAP`, `VOICE_DAILY_MINUTE_CAP`, `VOICE_MINT_LIMIT`, and `VOICE_MINT_WINDOW_SECONDS`. |
 
 ## Custom-text orders (/design)

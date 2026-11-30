@@ -1,4 +1,4 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute, redirect, useLoaderData } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
 import { z } from "zod";
@@ -40,5 +40,8 @@ export const Route = createFileRoute("/(main)/dashboard/seo")({
 });
 
 function SeoPage() {
-  return <SeoDashboard data={Route.useLoaderData()} search={Route.useSearch()} />;
+  const layout = useLoaderData({ from: "/(main)/dashboard" });
+  return (
+    <SeoDashboard data={Route.useLoaderData()} reviewCount={layout?.reviewCount ?? null} search={Route.useSearch()} />
+  );
 }

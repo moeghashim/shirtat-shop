@@ -76,10 +76,30 @@ export interface DesignersView {
     productTypes: AdminProductType[];
     supplierName: string;
   };
-  counts: { approved: number; pending: number; queuedEmails: number; total: number };
+  counts: {
+    approved: number;
+    pending: number;
+    queuedEmails: number;
+    total: number;
+    waiting: number;
+  };
   creators: AdminCreator[];
   performance: { rows: PerformanceRow[]; salesUnavailable: boolean };
   storefrontUrl: string;
+  /** Submitted designs that are not on a product yet, newest first. */
+  waiting: WaitingReviewItem[];
+}
+
+export interface WaitingReviewItem {
+  createdAt: string;
+  creatorId: string;
+  designId: string;
+  designerHandle: string | null;
+  designerName: string;
+  filePath: string | null;
+  productTypeIds: string[];
+  title: string;
+  typeLabels: string[];
 }
 
 export type DesignerOp = "apply" | "code" | "create" | "delete" | "design" | "resend" | "update";

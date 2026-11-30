@@ -25,6 +25,7 @@ import {
 import { queueResetEmail } from "./email";
 import { fileMatchesDeclaredType } from "./index";
 import { DESIGNER_PRODUCT_TYPES, productTypesFromForm, suggestedColors } from "./product-types";
+import { recordDesignSubmission } from "./review-alerts-store";
 import {
   consumeResetToken,
   getAdminPasswordHash,
@@ -531,6 +532,14 @@ export async function uploadDesignAction(_prev: FormState, form: FormData): Prom
   };
   creator.designs = [design, ...(creator.designs ?? [])];
   await saveCreator(creator);
+  await recordDesignSubmission({
+    createdAt: design.createdAt,
+    creatorId: creator.id,
+    designId: design.id,
+    designerName: creator.details?.displayName || creator.name,
+  }).catch(() => {
+    console.error("[design-alerts] could not record the submission");
+  });
   return { ok: "Design submitted. We will review it soon." };
 }
 

@@ -25,6 +25,7 @@ import {
   SidebarMenuSubItem,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { reviewCountLabel } from "@/navigation/review-count";
 import type {
   AppPath,
   NavBadge,
@@ -178,6 +179,10 @@ function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItem
 
 function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
   const { isMobile, setOpenMobile } = useSidebar();
+  const count = item.count && item.count > 0 ? item.count : 0;
+  let waiting = "";
+  if (count > 99) waiting = "99 or more designs waiting for review";
+  else if (count) waiting = reviewCountLabel(count);
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -194,13 +199,22 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
         }
         aria-disabled={item.disabled}
         aria-current={isActive ? "page" : undefined}
-        tooltip={item.title}
+        tooltip={count ? `${item.title}, ${waiting}` : item.title}
         isActive={isActive}
       >
         <NavLinkIcon item={item} showFallback={showIconFallback} />
         <span>{item.title}</span>
+        {count ? (
+          <span className="sr-only">, {count > 99 ? "99 or more designs waiting for review" : waiting}</span>
+        ) : null}
       </SidebarMenuButton>
-      <NavItemBadge badge={item.badge} />
+      {count ? (
+        <SidebarMenuBadge aria-hidden className="bg-primary text-primary-foreground">
+          {count > 99 ? "99+" : count}
+        </SidebarMenuBadge>
+      ) : (
+        <NavItemBadge badge={item.badge} />
+      )}
     </SidebarMenuItem>
   );
 }

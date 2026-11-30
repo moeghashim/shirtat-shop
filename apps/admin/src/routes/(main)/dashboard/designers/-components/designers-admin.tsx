@@ -9,6 +9,7 @@ import type { DesignersView } from "../../../../../../../../lib/admin-api/types.
 import { CreateFromDesign } from "./create-design";
 import { CreatorCard } from "./creator-card";
 import { Performance } from "./performance";
+import { ReviewInbox } from "./review-inbox";
 import type { ActionNotice } from "./use-designer-action";
 
 const FILTERS = [
@@ -18,7 +19,7 @@ const FILTERS = [
   ["rejected", "Rejected"],
 ] as const;
 
-export function DesignersAdmin({ view }: { view: DesignersView }) {
+export function DesignersAdmin({ sample = false, view }: { sample?: boolean; view: DesignersView }) {
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
   const shown = view.creators.filter((c) => filter === "all" || c.status === filter);
@@ -30,7 +31,7 @@ export function DesignersAdmin({ view }: { view: DesignersView }) {
     <div className="grid gap-6">
       <PageHeader
         title="Designers"
-        description={`${view.counts.pending} pending · ${view.counts.total} total · ${view.counts.queuedEmails} email(s) queued`}
+        description={`${view.counts.waiting} waiting for review · ${view.counts.pending} pending · ${view.counts.total} total · ${view.counts.queuedEmails} email(s) queued`}
         actions={
           <p className="flex flex-wrap gap-x-4 text-sm">
             <Link className="underline" to="/dashboard/chats">
@@ -48,6 +49,7 @@ export function DesignersAdmin({ view }: { view: DesignersView }) {
           <AlertDescription>{notice.text}</AlertDescription>
         </Alert>
       ) : null}
+      <ReviewInbox items={view.waiting} sample={sample} />
       <Performance view={view} />
       <CreateFromDesign notify={notify} view={view} />
       <p className="text-muted-foreground text-sm">

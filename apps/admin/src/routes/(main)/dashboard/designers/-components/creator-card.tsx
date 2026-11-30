@@ -306,7 +306,7 @@ function DesignPanel({
   const { pending, submit } = useDesignerAction(notify);
   const canPublish = (d.shopifyProductId || d.applied?.some((a) => a.status === "draft")) && d.status === "draft";
   return (
-    <div className="grid gap-2 rounded-lg border p-3">
+    <div className="grid scroll-mt-24 gap-2 rounded-lg border p-3" id={`design-${d.id}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <span className="font-medium" dir="auto">
           {d.title}
@@ -315,9 +315,7 @@ function DesignPanel({
       </div>
       <p className="text-muted-foreground">
         Designer hint:{" "}
-        <strong className="text-foreground">
-          {d.typeLabels.length > 0 ? d.typeLabels.join(", ") : "none"}
-        </strong>
+        <strong className="text-foreground">{d.typeLabels.length > 0 ? d.typeLabels.join(", ") : "none"}</strong>
         {d.colors.length > 0 && ` · colours ${d.colors.join(", ")}`}
         {d.tags.length > 0 && ` · tags ${d.tags.join(", ")}`}
       </p>
@@ -363,7 +361,11 @@ function DesignPanel({
         </ul>
       ) : null}
       {d.status !== "rejected" && c.handle ? (
-        <details className="bg-muted/40 rounded-lg p-2" open={!d.applied?.length && !d.shopifyProductId}>
+        <details
+          className="bg-muted/40 scroll-mt-24 rounded-lg p-2"
+          id={`apply-${d.id}`}
+          open={!d.applied?.length && !d.shopifyProductId}
+        >
           <summary className="cursor-pointer font-medium">Apply design to products</summary>
           <form className="mt-2 grid gap-2" onSubmit={submit("apply", { designId: d.id, id: c.id })}>
             <label className="grid gap-1 text-xs" htmlFor={`${d.id}-title`}>

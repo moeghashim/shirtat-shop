@@ -1,0 +1,8 @@
+{
+  "crons": [
+    {
+      "path": "/api/creators/review-alerts",
+      "schedule": "*/10 * * * *"
+    }
+  ]
+}
