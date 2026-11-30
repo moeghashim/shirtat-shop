@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useNavigate, useRouter } from "@tanstack/react-router";
 
 import {
   Bar,
@@ -28,6 +28,7 @@ import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
+import { reviewCountLabel } from "@/navigation/review-count";
 import { seoText } from "@/server/seo/copy.ts";
 import type { SeoDashboardData, SeoQuery } from "@/server/seo/read.server";
 
@@ -292,7 +293,15 @@ function pageDescription(state: SeoDashboardData["tasks"]["checksState"], locale
   return seoText("pageDemo", locale);
 }
 
-export function SeoDashboard({ data, search }: { data: SeoDashboardData; search: SeoQuery }) {
+export function SeoDashboard({
+  data,
+  reviewCount = null,
+  search,
+}: {
+  data: SeoDashboardData;
+  reviewCount?: number | null;
+  search: SeoQuery;
+}) {
   const navigate = useNavigate();
   const router = useRouter();
   const custom = search.window?.includes(":") ? search.window.split(":") : ["", ""];
@@ -304,6 +313,14 @@ export function SeoDashboard({ data, search }: { data: SeoDashboardData; search:
   const checkedValue = search.checked === "done" || search.checked === "open" ? search.checked : "all";
   return (
     <div className="grid gap-6">
+      {reviewCount && reviewCount > 0 ? (
+        <p className="text-sm">
+          <strong>{reviewCountLabel(reviewCount)}.</strong>{" "}
+          <Link className="underline" hash="waiting-for-review" to="/dashboard/designers">
+            Open the review inbox
+          </Link>
+        </p>
+      ) : null}
       <PageHeader
         title="SEO plan"
         description={description}

@@ -27,12 +27,23 @@ import { SupportCard } from "./support-card";
 export function AppSidebar({
   authenticated = false,
   owner = false,
+  reviewCount = null,
   ...props
-}: React.ComponentProps<typeof Sidebar> & { authenticated?: boolean; owner?: boolean }) {
+}: React.ComponentProps<typeof Sidebar> & {
+  authenticated?: boolean;
+  owner?: boolean;
+  reviewCount?: number | null;
+}) {
   const router = useRouter();
   const items = sidebarItems.map((group) => ({
     ...group,
-    items: group.items.filter((item) => (owner ?? false) || !OWNER_ONLY_ITEMS.has(item.id)),
+    items: group.items
+      .filter((item) => (owner ?? false) || !OWNER_ONLY_ITEMS.has(item.id))
+      .map((item) =>
+        "url" in item && item.id === "designers" && reviewCount && reviewCount > 0
+          ? { ...item, count: reviewCount }
+          : item,
+      ),
   }));
   const { setOpenMobile } = useSidebar();
   useEffect(() => router.subscribe("onResolved", () => setOpenMobile(false)), [router, setOpenMobile]);

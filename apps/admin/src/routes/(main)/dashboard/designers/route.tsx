@@ -5,6 +5,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CardContent } from "@/components/ui/card";
 import { isOwner } from "@/lib/auth/roles";
 import { getAuthState } from "@/lib/auth/server-functions";
+import { loadReviewInboxPreview } from "@/server/shirtat/review-inbox";
 
 import { DesignersAdmin } from "./-components/designers-admin";
 import { loadDesigners } from "./-components/functions";
@@ -15,13 +16,16 @@ export const Route = createFileRoute("/(main)/dashboard/designers")({
     const auth = await getAuthState();
     const demo = auth.mode === "demo";
     const owner = demo || Boolean(auth.user && isOwner(auth.user));
-    return { demo, owner, designers: owner ? await loadDesigners() : null };
+    if (!owner) return { demo, designers: null, owner, sample: false };
+    const preview = await loadReviewInboxPreview();
+    if (preview) return { demo, designers: { data: preview, error: null }, owner, sample: true };
+    return { demo, designers: await loadDesigners(), owner, sample: false };
   },
   component: DesignersPage,
 });
 
 function DesignersPage() {
-  const { demo, owner, designers } = Route.useLoaderData();
+  const { demo, designers, owner, sample } = Route.useLoaderData();
   if (!owner) {
     return (
       <div className="grid gap-6">
@@ -44,7 +48,7 @@ function DesignersPage() {
   return (
     <div className="grid gap-6">
       {designers?.data ? (
-        <DesignersAdmin view={designers.data} />
+        <DesignersAdmin sample={sample} view={designers.data} />
       ) : (
         <>
           <PageHeader title="Designers" description="Applications, approvals and designer sales from shirtat.co." />
