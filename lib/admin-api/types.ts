@@ -6,11 +6,16 @@ import type { GradedCheck, ProjectedTurn, TurnFeedback } from "../chat-review";
 import type { CreatorRecord, DesignRecord } from "../creators/types";
 
 export interface AdminDesign extends DesignRecord {
+  /** Every suggested type, including a legacy submission that stored only productTypeId. */
+  productTypeIds: string[];
   /** Category the apply form starts on: the saved one, else the keyword guess. */
   suggestedCategoryId: string;
   /** Words that drove the keyword guess, shown next to the select. */
   suggestedFrom: string[];
+  /** English labels joined for older readers of this payload. */
   typeLabel: string | null;
+  /** English label for each suggested type, in the saved order. */
+  typeLabels: string[];
 }
 
 export interface AdminCreator extends Omit<CreatorRecord, "designs" | "detailsToken"> {

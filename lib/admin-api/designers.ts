@@ -10,7 +10,7 @@ import {
 } from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
-import { PRODUCT_TYPES, getProductType } from "@/lib/creators/product-types";
+import { PRODUCT_TYPES, designProductTypeIds, getProductType } from "@/lib/creators/product-types";
 import { archiveProduct, createDraftProduct, publishProduct } from "@/lib/creators/shopify-admin";
 import {
   deleteCreatorAndUser,
@@ -131,11 +131,15 @@ export async function readDesignersView(): Promise<DesignersView> {
         const guess = suggestCategory(
           [d.title, d.descriptionEn, d.descriptionAr, ...d.tags].join(" "),
         );
+        const productTypeIds = designProductTypeIds(d);
+        const typeLabels = productTypeIds.map((id) => getProductType(id)?.labelEn ?? id);
         return {
           ...d,
+          productTypeIds,
           suggestedCategoryId: d.categoryId ?? guess.categoryId,
           suggestedFrom: guess.matched,
-          typeLabel: getProductType(d.productTypeId)?.labelEn ?? null,
+          typeLabel: typeLabels.length > 0 ? typeLabels.join(", ") : null,
+          typeLabels,
         };
       }),
       detailsTokenExpiresAt: detailsToken?.expiresAt ?? null,
@@ -458,6 +462,7 @@ async function create(form: FormData): Promise<AdminActionResult> {
         file: stored,
         id: newId(),
         productTypeId: "",
+        productTypeIds: [],
         status: results.some((r) => r.status === "draft") ? "draft" : "submitted",
         tags: [],
         title,

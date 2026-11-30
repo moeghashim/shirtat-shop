@@ -314,7 +314,10 @@ function DesignPanel({
         <Badge variant={statusVariant(d.status)}>{d.status}</Badge>
       </div>
       <p className="text-muted-foreground">
-        Designer hint: <strong className="text-foreground">{d.typeLabel ?? "none"}</strong>
+        Designer hint:{" "}
+        <strong className="text-foreground">
+          {d.typeLabels.length > 0 ? d.typeLabels.join(", ") : "none"}
+        </strong>
         {d.colors.length > 0 && ` · colours ${d.colors.join(", ")}`}
         {d.tags.length > 0 && ` · tags ${d.tags.join(", ")}`}
       </p>
@@ -373,7 +376,7 @@ function DesignPanel({
               matched={d.suggestedFrom}
               suggested={d.suggestedCategoryId}
             />
-            <ProductPicks catalog={catalog} hintColors={d.colors} hintTypeId={d.productTypeId} idPrefix={d.id} />
+            <ProductPicks catalog={catalog} hintColors={d.colors} hintTypeIds={d.productTypeIds} idPrefix={d.id} />
             <SupplierNote supplier={catalog.supplierName} />
             <div>
               <Button disabled={pending} type="submit">

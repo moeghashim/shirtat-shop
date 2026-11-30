@@ -1,6 +1,6 @@
 import { getAdminToken } from "@/lib/sales/server";
 
-import { getProductType } from "./product-types";
+import { designProductTypeIds, getProductType } from "./product-types";
 import type { CreatorRecord, DesignRecord } from "./types";
 
 const API_VERSION = "2025-01";
@@ -54,7 +54,7 @@ export async function createDraftProduct(
   creator: CreatorRecord,
   design: DesignRecord,
 ): Promise<{ handle: string; id: string; imageWarning?: string }> {
-  const type = getProductType(design.productTypeId);
+  const type = getProductType(designProductTypeIds(design)[0] ?? "");
   if (!type) throw new ShopifyWriteError("Unknown product type");
   if (!creator.handle) throw new ShopifyWriteError("Designer has no handle");
   const { createDraftForType } = await import("@/lib/catalog/workflow");

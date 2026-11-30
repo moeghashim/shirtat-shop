@@ -300,7 +300,6 @@ export const arCreators = {
   Hoodies: "هوديز",
   Sweatshirts: "سويتشيرتات",
   "Tote bags": "حقائب قماشية",
-  Prints: "لوحات مطبوعة",
   "Kids T-Shirt": "تيشيرت أطفال",
   "Baby Bodysuit": "بدلة رضيع",
   Jacket: "جاكيت",

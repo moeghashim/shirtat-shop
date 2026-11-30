@@ -9,17 +9,20 @@ export function ProductPicks({
   catalog,
   hintColors = [],
   hintTypeId,
+  hintTypeIds,
   idPrefix,
 }: {
   catalog: Catalog;
   hintColors?: string[];
   hintTypeId?: string;
+  hintTypeIds?: string[];
   idPrefix: string;
 }) {
+  const hintedIds = new Set(hintTypeIds ?? (hintTypeId ? [hintTypeId] : []));
   return (
     <div className="grid gap-2 sm:grid-cols-2">
       {catalog.productTypes.map((t) => {
-        const hinted = t.id === hintTypeId;
+        const hinted = hintedIds.has(t.id);
         return (
           <fieldset key={t.id} className="flex flex-col gap-2 rounded-lg border p-3">
             <legend className="sr-only">{t.labelEn}</legend>

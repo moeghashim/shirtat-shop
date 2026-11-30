@@ -58,7 +58,10 @@ export interface DesignRecord {
   error?: string;
   file: StoredFile;
   id: string;
+  /** First suggested type, so older readers still see one id. */
   productTypeId: string;
+  /** Every suggested type. Missing on submissions that stored only productTypeId. */
+  productTypeIds?: string[];
   shopifyProductHandle?: string;
   shopifyProductId?: string;
   status: DesignStatus;
