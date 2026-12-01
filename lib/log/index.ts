@@ -13,6 +13,23 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-01",
+    entries: [
+      {
+        en: "Nihad Taisir's new Okhfi (أخفي) design is in the shop, in English and Arabic: a T-shirt, hoodie, sweatshirt, tote bag, mug, sticker and a zip hoodie, all on his designer page. Dark ink goes on the light colours and pale ink on the dark ones, and every colour passed the colour switcher test.",
+        ar: "صار تصميم «أخفي» الجديد من Nihad Taisir في المتجر بالإنجليزية والعربية: تيشيرت وهودي وسويتشيرت وحقيبة قماشية وكوب وملصق وهودي بسحّاب، وكلها على صفحة المصمم. يُطبع الحبر الداكن على الألوان الفاتحة والحبر الفاتح على الألوان الداكنة، ونجح كل لون في اختبار منتقي الألوان.",
+      },
+      {
+        en: "We fixed the Okhfi photos so the whole design shows on the tee, hoodie, sweatshirt and tote, from the brown word at the top to the red dot at the bottom. The cap and beanie came off the shop because the design did not fit them, and the sticker design was shrunk to fit.",
+        ar: "أصلحنا صور «أخفي» ليظهر التصميم كاملًا على التيشيرت والهودي والسويتشيرت والحقيبة القماشية، من الكلمة البنية في الأعلى إلى النقطة الحمراء في الأسفل. وأزلنا القبعة وقبعة الشتاء من المتجر لأن التصميم لم يناسبهما، وصغّرنا التصميم على الملصق ليتّسع له.",
+      },
+      {
+        en: "We asked the designers waiting for approval to send their strongest design. Mohamed Mamdouh, an Egyptian designer who works as momanga, was approved and now has his own designer page, with his products to follow.",
+        ar: "طلبنا من المصممين الذين ينتظرون القبول أن يرسلوا أقوى تصاميمهم. وقُبل Mohamed Mamdouh، وهو مصمم مصري يعمل باسم momanga، وصارت له صفحة مصمم خاصة، وستتبعها منتجاته قريبًا.",
+      },
+    ],
+  },
+  {
     date: "2026-11-30",
     entries: [
       {
