@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DesignBand } from "@/components/home/design-band";
+import { FeaturedDesigner } from "@/components/home/featured-designer";
 import { GiftGuideLink } from "@/components/home/gift-link";
 import { Hero } from "@/components/home/hero";
 import { Inspiration } from "@/components/home/inspiration";
@@ -8,7 +9,6 @@ import { PrintMethods } from "@/components/home/print-methods";
 import {
   CategoryTiles,
   DesignersAndSell,
-  DesignSpotlight,
   NewArrivals,
   ProductTypeRow,
 } from "@/components/home/sections";
@@ -68,7 +68,7 @@ export default async function HomePage() {
 
         <NewArrivals />
 
-        <DesignSpotlight />
+        <FeaturedDesigner />
 
         <ProductTypeRow />
 

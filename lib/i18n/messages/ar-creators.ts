@@ -309,8 +309,8 @@ export const arCreators = {
   Mug: "كوب",
   Hoodie: "هودي",
   Sweatshirt: "سويتشيرت",
-  "Design spotlight": "تصميم مميّز",
-  "Shop the design": "تسوّق التصميم",
+  "Featured designer": "المصمم المميز",
+  "View designs": "عرض التصاميم",
   "Every piece is made by a designer. Browse by the people behind the calligraphy, starting with the Shirtat studio.":
     "وراء كل قطعة مصمّم. تصفّح التصاميم حسب أصحابها، بدءًا من استوديو شِرتات.",
   "Meet the designers": "تعرّف على المصممين",
