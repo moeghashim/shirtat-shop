@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart/client";
 import { metaIsLive, subscribeMetaLive } from "@/lib/meta/queue";
 
-const ENGAGE = ["keydown", "pointerdown", "touchstart"] as const;
+const IDLE_TIMEOUT_MS = 1500;
 
 interface PendingAdd {
   currency?: string;
@@ -18,7 +18,7 @@ interface PendingAdd {
   variantId?: string;
 }
 
-// The pixel id is set on preview, so the tag waits for a key, pointer, or touch and stays off automated Chrome.
+// fbevents.js stays async and is inserted only after this runs. Automated Chrome never starts it.
 export function MetaPixel() {
   const pixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID;
   const [live, setLive] = useState(false);
@@ -47,17 +47,32 @@ export function MetaPixel() {
 
   useEffect(() => {
     if (!pixelId || navigator.webdriver) return;
+    let cancelled = false;
+    let idle = 0;
+    let timer = 0;
     const start = () => {
-      if (started.current) return;
+      if (cancelled || started.current) return;
       started.current = true;
-      for (const name of ENGAGE) window.removeEventListener(name, start);
       void import("@/lib/meta/client").then((mod) => {
-        mod.beginMeta((url) => router.push(url));
+        if (!cancelled) mod.beginMeta((url) => router.push(url));
       });
     };
-    for (const name of ENGAGE) window.addEventListener(name, start, { once: true, passive: true });
+    // After load, so the tag is outside the LCP window. Idle runs it sooner; the timeout is the latest.
+    const schedule = () => {
+      if (cancelled) return;
+      if (typeof window.requestIdleCallback === "function") {
+        idle = window.requestIdleCallback(start, { timeout: IDLE_TIMEOUT_MS });
+        return;
+      }
+      timer = window.setTimeout(start, IDLE_TIMEOUT_MS);
+    };
+    if (document.readyState === "complete") schedule();
+    else window.addEventListener("load", schedule, { once: true });
     return () => {
-      for (const name of ENGAGE) window.removeEventListener(name, start);
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      if (idle) window.cancelIdleCallback(idle);
+      if (timer) window.clearTimeout(timer);
     };
   }, [pixelId, router]);
 
