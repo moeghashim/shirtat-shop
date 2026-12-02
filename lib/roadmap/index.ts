@@ -54,8 +54,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Shop by designer", ar: "تسوّق حسب المصمم" },
     status: "done",
     summary: {
-      en: "Designer pages at /designers in English and Arabic, with each designer's logo or photo, bio and products, laid out like a collection page with filters and sorting.",
-      ar: "صفحات المصممين في /designers بالإنجليزية والعربية، مع شعار كل مصمم أو صورته ونبذته ومنتجاته، بتخطيط يشبه صفحة المجموعة مع عوامل التصفية والترتيب.",
+      en: "Designer pages at /designers in English and Arabic, with each designer's logo or photo, bio and products, laid out like a collection page with filters and sorting. The homepage now has a featured designer section, starting with Nihad Taisir.",
+      ar: "صفحات المصممين في /designers بالإنجليزية والعربية، مع شعار كل مصمم أو صورته ونبذته ومنتجاته، بتخطيط يشبه صفحة المجموعة مع عوامل التصفية والترتيب. وصار في الصفحة الرئيسية قسم «المصمم المميز»، وأول من يظهر فيه Nihad Taisir.",
     },
   },
   {
@@ -134,8 +134,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Mobile performance", ar: "أداء الجوال" },
     status: "in-progress",
     summary: {
-      en: "Desktop Lighthouse is near 100; pushing the mobile performance score higher.",
-      ar: "درجة Lighthouse على سطح المكتب قريبة من 100؛ ونعمل على رفع درجة الجوال.",
+      en: "Desktop Lighthouse is near 100; pushing the mobile performance score higher. Product pages now load only two photos up front on phones, so the main photo appears faster.",
+      ar: "درجة Lighthouse على سطح المكتب قريبة من 100؛ ونعمل على رفع درجة الجوال. وصارت صفحات المنتجات تحمّل صورتين فقط في البداية على الهاتف لتظهر الصورة الرئيسية أسرع.",
     },
   },
   {
@@ -235,11 +235,19 @@ export const roadmapPhases: RoadmapPhase[] = [
     },
   },
   {
+    title: { en: "Ramadan and Eid gift guide", ar: "دليل هدايا رمضان والعيد" },
+    status: "next",
+    summary: {
+      en: "A Ramadan and Eid 2027 gift guide in English and Arabic, with hand-picked Shirtat gifts, ready to go live before the season.",
+      ar: "دليل هدايا لرمضان والعيد 2027 بالإنجليزية والعربية، مع هدايا مختارة من Shirtat، يُنشر قبل الموسم.",
+    },
+  },
+  {
     title: { en: "Search visibility", ar: "الظهور في البحث" },
     status: "in-progress",
     summary: {
-      en: "Google Search Console is connected, the sitemap lists every real page in English and Arabic with one clean address per product, and product photos have bilingual descriptions. Product pages carry clear design, script and garment titles, name Shirtat as the brand with each variant's product code and the return rules, and shopper guides, Arabic collection pages and Markdown versions for AI shopping agents are live. Google Merchant Center now uses shirtat.co as the website, with shipping rates and a returns policy set for Google Shopping; next is watching search results and growing search traffic. Each product page has its own search description, and Arabic pages declare their language to search engines.",
-      ar: "ربطنا Google Search Console، وتُدرج خريطة الموقع كل صفحة حقيقية بالإنجليزية والعربية بعنوان واحد واضح لكل منتج، وصارت لصور المنتجات أوصاف بلغتين. وتحمل صفحات المنتجات عناوين واضحة بالتصميم ونوع الخط والقطعة، وتذكر Shirtat علامةً تجارية مع رمز كل نوع وقواعد الإرجاع، وصارت أدلة المتسوقين وصفحات المجموعات العربية ونسخ Markdown لوكلاء التسوق الذكية حيّة. وصار Google Merchant Center يعتمد shirtat.co موقعًا للمتجر، مع ضبط أسعار الشحن وسياسة الإرجاع في Google Shopping؛ والخطوة التالية متابعة نتائج البحث وزيادة الزيارات منه. ولكل صفحة منتج وصفها الخاص في البحث، وتُعلن الصفحات العربية لغتها لمحركات البحث.",
+      en: "Google Search Console is connected, the sitemap lists every real page in English and Arabic with one clean address per product, and product photos have bilingual descriptions. Product pages carry clear design, script and garment titles, name Shirtat as the brand with each variant's product code and the return rules, and shopper guides, Arabic collection pages and Markdown versions for AI shopping agents are live. Google Merchant Center now uses shirtat.co as the website, with shipping rates and a returns policy set for Google Shopping; next is watching search results and growing search traffic. Each product page has its own search description, and Arabic pages declare their language to search engines. Coming next: a cleaner sitemap with only real pages, and a rebuilt Arabic phrase glossary that answers each phrase directly and links to matching products.",
+      ar: "ربطنا Google Search Console، وتُدرج خريطة الموقع كل صفحة حقيقية بالإنجليزية والعربية بعنوان واحد واضح لكل منتج، وصارت لصور المنتجات أوصاف بلغتين. وتحمل صفحات المنتجات عناوين واضحة بالتصميم ونوع الخط والقطعة، وتذكر Shirtat علامةً تجارية مع رمز كل نوع وقواعد الإرجاع، وصارت أدلة المتسوقين وصفحات المجموعات العربية ونسخ Markdown لوكلاء التسوق الذكية حيّة. وصار Google Merchant Center يعتمد shirtat.co موقعًا للمتجر، مع ضبط أسعار الشحن وسياسة الإرجاع في Google Shopping؛ والخطوة التالية متابعة نتائج البحث وزيادة الزيارات منه. ولكل صفحة منتج وصفها الخاص في البحث، وتُعلن الصفحات العربية لغتها لمحركات البحث. وقريبًا: خريطة موقع أنظف لا تُدرج إلا الصفحات الحقيقية، ومسرد عبارات عربية أُعيد بناؤه ليجيب عن كل عبارة مباشرةً ويربطها بالمنتجات المناسبة.",
     },
   },
   {
@@ -294,8 +302,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Ads", ar: "الإعلانات" },
     status: "in-progress",
     summary: {
-      en: "Paid ads toward the end-of-year sales goal, tracked daily and weekly and adjusted based on results. Meta ad measurement is live on the site and at checkout, respecting cookie and opt-out choices, and the first Meta campaign, for Ya Kulla in the US and Canada, is running. Google Ads clicks are now carried through to checkout, so sales can be matched to the ads that brought them.",
-      ar: "إعلانات مدفوعة نحو هدف مبيعات نهاية العام، تُتابَع يوميًا وأسبوعيًا وتُعدَّل وفق النتائج. صار قياس إعلانات Meta يعمل على الموقع وعند الدفع مع احترام خيارات ملفات تعريف الارتباط وطلبات عدم المشاركة، وتعمل أول حملة على Meta لتصميم «يا كلّ كلّي» في الولايات المتحدة وكندا. وصارت نقرات إعلانات Google تُنقل حتى صفحة الدفع، فتُطابَق المبيعات مع الإعلانات التي جاءت بها.",
+      en: "Paid ads toward the end-of-year sales goal, tracked daily and weekly and adjusted based on results. Meta ad measurement is live on the site and at checkout, respecting cookie and opt-out choices, and the first Meta campaign, for Ya Kulla in the US and Canada, is running. Google Ads clicks are now carried through to checkout, so sales can be matched to the ads that brought them. Every ad visit now counts as a page view as soon as the page loads, even without a tap.",
+      ar: "إعلانات مدفوعة نحو هدف مبيعات نهاية العام، تُتابَع يوميًا وأسبوعيًا وتُعدَّل وفق النتائج. صار قياس إعلانات Meta يعمل على الموقع وعند الدفع مع احترام خيارات ملفات تعريف الارتباط وطلبات عدم المشاركة، وتعمل أول حملة على Meta لتصميم «يا كلّ كلّي» في الولايات المتحدة وكندا. وصارت نقرات إعلانات Google تُنقل حتى صفحة الدفع، فتُطابَق المبيعات مع الإعلانات التي جاءت بها. وصارت كل زيارة من إعلان تُحتسب مشاهدةً للصفحة بمجرد تحميلها، حتى دون أي لمسة.",
     },
   },
   {

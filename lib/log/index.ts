@@ -13,6 +13,23 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-02",
+    entries: [
+      {
+        en: "The homepage now has a featured designer section, in English and Arabic. Nihad Taisir is the first, with his bio and his Ya Kulla, Rise Up and Okhfi tees, linking to his designer page. It replaces the old single-product spotlight, which did not always show.",
+        ar: "صار في الصفحة الرئيسية قسم «المصمم المميز» بالإنجليزية والعربية. وأول من يظهر فيه Nihad Taisir، مع نبذته وتيشيرتات «يا كلّا» وRise Up و«أخفي»، ورابط إلى صفحة المصمم. ويحلّ القسم محل بطاقة المنتج الواحد القديمة التي لم تكن تظهر دائمًا.",
+      },
+      {
+        en: "Every visit from an ad now counts as a page view as soon as the page loads, even if the visitor leaves without tapping anything, so our ad results are more accurate. Product pages also load fewer photos up front, two on a phone, so the main photo appears faster.",
+        ar: "صارت كل زيارة قادمة من إعلان تُحتسب مشاهدةً للصفحة بمجرد تحميلها، حتى لو غادر الزائر دون أن يلمس شيئًا، فصارت نتائج إعلاناتنا أدق. وصارت صفحات المنتجات تحمّل صورًا أقل في البداية، صورتين فقط على الهاتف، لتظهر الصورة الرئيسية أسرع.",
+      },
+      {
+        en: "We prepared the next search improvements: a cleaner sitemap that lists only real pages, a rebuilt Arabic phrase glossary that answers each phrase directly and links to matching products, and a Ramadan and Eid 2027 gift guide in English and Arabic. They go live once reviewed.",
+        ar: "جهّزنا التحسينات التالية للظهور في البحث: خريطة موقع أنظف لا تُدرج إلا الصفحات الحقيقية، ومسرد عبارات عربية أُعيد بناؤه ليجيب عن كل عبارة مباشرةً ويربطها بالمنتجات المناسبة، ودليل هدايا رمضان والعيد 2027 بالإنجليزية والعربية. وستُنشر بعد مراجعتها.",
+      },
+    ],
+  },
+  {
     date: "2026-12-01",
     entries: [
       {
