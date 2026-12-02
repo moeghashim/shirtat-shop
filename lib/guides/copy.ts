@@ -1,11 +1,13 @@
 import { GIFT_GUIDE } from "./gift";
 import { INTENT_GUIDES } from "./intents";
 import { PHRASE_GUIDES } from "./phrases";
+import { RAMADAN_EID_GUIDE } from "./ramadan-eid";
 import { SCRIPT_GUIDES } from "./scripts";
 import type { Guide } from "./types";
 
 export const GUIDES: readonly Guide[] = [
   GIFT_GUIDE,
+  RAMADAN_EID_GUIDE,
   ...PHRASE_GUIDES,
   ...SCRIPT_GUIDES,
   ...INTENT_GUIDES,

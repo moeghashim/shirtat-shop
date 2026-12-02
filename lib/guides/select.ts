@@ -21,15 +21,57 @@ const BANDS = [
 ] as const;
 
 function haystack(product: { description?: string; handle: string; title: string }): string {
-  return `${product.title}\n${product.handle}\n${product.description ?? ""}`.toLowerCase();
+  return `${product.title}\n${product.handle}\n${product.description ?? ""}`;
 }
 
+// Attached clitics, longest first so وال is tried before و.
+const ARABIC_PREFIXES = ["وال", "فال", "بال", "كال", "لل", "ال", "و", "ف", "ب", "ك", "ل"] as const;
+
+function normalize(value: string): string {
+  return value.toLowerCase().replace(/\p{M}/gu, "").replaceAll("\u0640", "");
+}
+
+function words(value: string): string[] {
+  return normalize(value)
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((token) => token.length > 0);
+}
+
+function tokenForms(token: string): string[] {
+  if (!/\p{Script=Arabic}/u.test(token)) return [token];
+  const forms = new Set<string>([token]);
+  const queue = [token];
+  while (queue.length > 0) {
+    const current = queue.pop();
+    if (!current) break;
+    for (const prefix of ARABIC_PREFIXES) {
+      if (!current.startsWith(prefix)) continue;
+      const rest = current.slice(prefix.length);
+      if (rest.length < 2 || forms.has(rest)) continue;
+      forms.add(rest);
+      queue.push(rest);
+    }
+  }
+  return [...forms];
+}
+
+/** Whole words only. Arabic diacritics are ignored, and و/ف/ب/ك/ل/ال may be attached. */
 export function textCarries(
   product: { description?: string; handle: string; title: string },
   needles: readonly string[],
 ): boolean {
-  const text = haystack(product);
-  return needles.some((needle) => text.includes(needle.toLowerCase()));
+  const text = words(haystack(product));
+  return needles.some((needle) => {
+    const parts = words(needle);
+    if (parts.length === 0 || parts.length > text.length) return false;
+    for (let index = 0; index <= text.length - parts.length; index += 1) {
+      const matched = parts.every((part, offset) =>
+        tokenForms(text[index + offset] ?? "").includes(part),
+      );
+      if (matched) return true;
+    }
+    return false;
+  });
 }
 
 function sellable(product: GuideProduct): boolean {

@@ -4,6 +4,8 @@ import { localizeProductTitle } from "@/lib/i18n/product";
 import { escapeMarkdown } from "@/lib/markdown";
 import { formatPrice } from "@/lib/money";
 
+import { guideDirectAnswer, guideShop } from "./fields";
+import { FAQ, PATH, picksForHeading } from "./ramadan-eid";
 import { guideRails } from "./select";
 import { loadGuideSources } from "./server";
 import type { Guide, RailProduct } from "./types";
@@ -26,13 +28,41 @@ export async function guideToMarkdown(guide: Guide, locale: Locale): Promise<str
   const rails = guideRails(guide, catalog, occasions);
   const hasProducts = rails.some((rail) => rail.products.length > 0);
   const hasNote = rails.some((rail) => rail.note);
+  const answer = guideDirectAnswer(guide, locale);
+  const shop = guideShop(guide, locale);
   const blocks = [
     `# ${escapeMarkdown(pick(guide.h1, locale))}`,
+    answer ? escapeMarkdown(answer) : "",
     ...guide.intro.map((paragraph) => escapeMarkdown(pick(paragraph, locale))),
-    ...guide.sections.flatMap((section) => [
-      `## ${escapeMarkdown(pick(section.heading, locale))}`,
-      ...section.paragraphs.map((paragraph) => escapeMarkdown(pick(paragraph, locale))),
-    ]),
+    ...(shop
+      ? [
+          `## ${escapeMarkdown(shop.heading)}`,
+          ...shop.links.map(
+            (link) => `- [${escapeMarkdown(pick(link.label, locale))}](${abs(locale, link.href)})`,
+          ),
+        ]
+      : []),
+    ...guide.sections.flatMap((section) => {
+      const heading = pick(section.heading, locale);
+      const picks = guide.path === PATH ? picksForHeading(pick(section.heading, "en")) : [];
+      return [
+        `## ${escapeMarkdown(heading)}`,
+        ...section.paragraphs.map((paragraph) => escapeMarkdown(pick(paragraph, locale))),
+        ...picks.flatMap((item) => {
+          const title = pick(item.title, locale);
+          const lines = [`- [${escapeMarkdown(title)}](${abs(locale, item.href)})`];
+          if (item.priceFrom) lines.push(escapeMarkdown(item.priceFrom));
+          lines.push(escapeMarkdown(pick(item.blurb, locale)));
+          return lines;
+        }),
+      ];
+    }),
+    ...(guide.path === PATH
+      ? FAQ.flatMap((item) => [
+          `## ${escapeMarkdown(pick(item.question, locale))}`,
+          escapeMarkdown(pick(item.answer, locale)),
+        ])
+      : []),
     ...rails.flatMap((rail) => {
       const lines = [`## ${escapeMarkdown(pick(rail.heading, locale))}`];
       if (rail.note) lines.push(escapeMarkdown(pick(rail.note, locale)));
