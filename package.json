@@ -10,6 +10,7 @@
     "dev": "next dev",
     "dev:portless": "portless shop next dev",
     "format": "oxfmt",
+    "indexnow": "node --experimental-strip-types --import ./scripts/register-ts.mjs scripts/indexnow.mts",
     "lint": "oxlint . && oxfmt --check",
     "start": "next start",
     "test": "node --experimental-strip-types --import ./scripts/register-ts.mjs --test lib/admin-api/admin-api.test.ts lib/announcement/index.test.ts lib/analytics/ad-click.test.ts lib/analytics/ga4-events.test.ts lib/analytics/ga4.test.ts lib/cart/checkout-url.test.ts lib/catalog/catalog.test.ts lib/catalog/variant-media.test.ts lib/seo-plan/plan.test.ts lib/chat-review/review.test.ts lib/agent/openui/cards.test.ts lib/agent/voice/voice.test.ts lib/i18n/product.test.ts lib/seo/product.test.ts lib/content/mentions.test.ts lib/creators/discount-code.test.ts lib/creators/product-types.test.ts lib/creators/review-alerts.test.ts lib/creators/review-inbox.test.ts lib/designers/index.test.ts lib/markdown/markdown.test.ts lib/product/selection.test.ts lib/product/server.test.ts lib/product/specs-parse.test.ts app/api/webhooks/shopify/tags.test.ts app/api/webhooks/shopify/paid.test.ts lib/meta/meta.test.ts",

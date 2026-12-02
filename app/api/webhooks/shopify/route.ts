@@ -5,6 +5,8 @@ import { settlePaidOrder } from "@/app/api/webhooks/shopify/paid";
 import { shopifyWebhookTags, verifyShopifyWebhook } from "@/app/api/webhooks/shopify/tags";
 import { autoCategorizeProduct } from "@/lib/catalog/auto-categorize";
 import { approvePodOrder } from "@/lib/catalog/pod";
+import { indexNowUrlsForWebhook } from "@/lib/indexnow";
+import { submitIndexNow } from "@/lib/indexnow/server";
 
 // Webhooks registered by the site's own Admin app are signed with that app's client secret.
 const SHOPIFY_WEBHOOK_SECRET =
@@ -64,6 +66,15 @@ export async function POST(request: Request) {
   for (const tag of shopifyWebhookTags(topic, payload)) {
     revalidateTag(tag, { expire: 0 });
     tagsInvalidated.push(tag);
+  }
+
+  const indexNowUrls = indexNowUrlsForWebhook(topic, payload);
+  if (indexNowUrls.length > 0 && process.env.INDEXNOW_KEY) {
+    after(() => {
+      submitIndexNow(indexNowUrls).catch((error: unknown) => {
+        console.error("[indexnow]", error instanceof Error ? error.name : "error");
+      });
+    });
   }
 
   return Response.json({

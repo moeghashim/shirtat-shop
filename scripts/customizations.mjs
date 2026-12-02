@@ -73,7 +73,7 @@ const NOTES = {
     "lib/shirtat/sitemap.ts",
   ],
   "app/sitemap/[shard]/route.ts": [
-    "Drops custom products, the contact duplicate, and empty blogs. Locale URLs stay.",
+    "Drops custom products, the contact duplicate, empty blogs, and Markdown URLs. HTML locale URLs stay.",
     "lib/shirtat/sitemap.ts",
   ],
   "components/collections/browse.tsx": ["Collection grid and Arabic copy.", "in this file"],
