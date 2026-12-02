@@ -96,7 +96,8 @@ function SlideFrame({ active, children }: { active: boolean; children: ReactNode
         setNear(true);
         observer.disconnect();
       },
-      { rootMargin: "200px" },
+      // Downward only, and inset on the sides so the next full-bleed slide is not "near".
+      { rootMargin: "0px -48px 200px -48px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
