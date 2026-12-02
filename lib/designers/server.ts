@@ -1,9 +1,10 @@
 import type { ProductSortKeys } from "@shopify/hydrogen/storefront-api-types";
 import type { Metadata } from "next";
-import { cacheLife } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { cache } from "react";
 
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { BrowseResults, BrowseState } from "@/lib/collections/types";
 import type { CommerceLocale } from "@/lib/config/types";
@@ -17,6 +18,7 @@ import {
   designerHandleFromTags,
   designerProductQuery,
   isPublicDesigner,
+  pickFeaturedDesignerProducts,
   publicDesignerCredits,
   resolveDesignerCredit,
   SHIRTAT_DESIGNER,
@@ -27,6 +29,7 @@ import { getCommerceLocale, getLocale, getT } from "@/lib/i18n/server";
 import type { ProductCard } from "@/lib/product/types";
 import { fetchSearchResults } from "@/lib/search/server";
 import { buildAlternates, buildOpenGraph, siteOgImages } from "@/lib/seo";
+import { getNumericShopifyId } from "@/lib/shopify/id/server";
 import {
   fetchProductIdsByQuery,
   fetchSearchFacets,
@@ -146,6 +149,29 @@ async function readPublicDesigner(handle: string): Promise<PublicDesigner | null
 }
 
 export const getPublicDesigner = cache(readPublicDesigner);
+
+/** Public profile and tagged products, the same reads as the designer page. */
+export async function getFeaturedDesigner(handle: string): Promise<{
+  designer: PublicDesigner;
+  products: DesignerProduct[];
+} | null> {
+  "use cache: remote";
+  cacheLife("hours");
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.productsIndex);
+
+  const [designer, catalog] = await Promise.all([
+    readPublicDesigner(handle),
+    fetchDesignerProducts(handle),
+  ]);
+  if (!designer) return null;
+  const products = pickFeaturedDesignerProducts(catalog);
+  if (products.length === 0) return null;
+  for (const product of products) {
+    const id = getNumericShopifyId(product.id);
+    if (id) cacheTag(CACHE_TAGS.product(id));
+  }
+  return { designer, products };
+}
 
 async function getCachedPublicDesigner(handle: string): Promise<PublicDesigner | null> {
   "use cache";

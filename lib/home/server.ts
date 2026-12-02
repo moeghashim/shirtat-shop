@@ -35,7 +35,7 @@ function storefrontConfigured(): boolean {
   );
 }
 
-/** Active products visible to the storefront, newest first (used for homepage tiles and spotlight). */
+/** Active products visible to the storefront, newest first (homepage new arrivals). */
 export async function getHomeProducts(
   locale: CommerceLocale = shopConfig.localization,
 ): Promise<HomeProduct[]> {
