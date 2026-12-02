@@ -12,12 +12,11 @@ import {
 import { FAQ, PATH, PICKS, picksForHeading } from "@/lib/guides/ramadan-eid";
 import type { GuidePick } from "@/lib/guides/ramadan-eid";
 import { guideRails } from "@/lib/guides/select";
-import { getGuideCatalog, loadGuideSources } from "@/lib/guides/server";
-import type { Guide, GuideProduct } from "@/lib/guides/types";
+import { guidePrices, loadGuideSources } from "@/lib/guides/server";
+import type { Guide } from "@/lib/guides/types";
 import { pick } from "@/lib/guides/types";
-import { formatLocale, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { getCommerceLocale } from "@/lib/i18n/server";
-import { formatPrice } from "@/lib/money";
 import { GUIDE_LASTMOD } from "@/lib/seo/paths";
 import {
   articleJsonLd,
@@ -83,12 +82,6 @@ function RichText({ text }: { text: string }) {
   );
 }
 
-function shownPrice(product: GuideProduct, locale: Locale): string {
-  const price = formatPrice(product.price, formatLocale(locale));
-  const ranged = product.maxPrice.amount !== product.price.amount;
-  return ranged ? (locale === "ar" ? `من ${price}` : `From ${price}`) : price;
-}
-
 function PickList({
   locale,
   picks,
@@ -101,7 +94,7 @@ function PickList({
   return (
     <ul className="grid gap-4">
       {picks.map((item) => {
-        const price = (item.handle && prices.get(item.handle)) || item.priceFrom;
+        const price = item.handle ? prices.get(item.handle) : undefined;
         return (
           <li className="grid gap-1" key={item.href}>
             <Link className="font-medium underline underline-offset-4" href={item.href}>
@@ -120,15 +113,7 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
   const commerce = await getCommerceLocale();
   const { catalog, occasions } = await loadGuideSources(guide.match, commerce);
   const ramadan = guide.path === PATH;
-  const livePrices = new Map<string, string>();
-  if (ramadan) {
-    const priced = await getGuideCatalog(commerce);
-    if (priced.ok) {
-      for (const product of priced.products) {
-        livePrices.set(product.handle, shownPrice(product, locale));
-      }
-    }
-  }
+  const livePrices = ramadan ? await guidePrices(commerce, locale) : new Map<string, string>();
   const rails = guideRails(guide, catalog, occasions);
   const hasProducts = rails.some((rail) => rail.products.length > 0);
   const hasNote = rails.some((rail) => rail.note);
