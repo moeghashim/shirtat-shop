@@ -18,7 +18,7 @@ Set these on the Vercel project `shirtat-shop`. Do not commit values.
 
 ## What the storefront sends
 
-After the shopper's first key press, pointer, or touch, the page loads Shopify's Customer Privacy script (`default-banner`) and, once consent allows, inserts `https://connect.facebook.net/en_US/fbevents.js`. Scroll alone does not load it, so a Lighthouse crawl does not download the tag. Automated Chrome (`navigator.webdriver`) does not load it either. The same events are posted to `POST /api/meta/events`, which calls `https://graph.facebook.com/v27.0/<pixel id>/events`.
+After the window `load` event, an idle callback starts Shopify's Customer Privacy script (`default-banner`). The callback's timeout is 1.5s; browsers without `requestIdleCallback` use a 1.5s timeout. Once consent allows, the page inserts `https://connect.facebook.net/en_US/fbevents.js` with `async`. The first PageView uses one `event_id` for the browser pixel and `POST /api/meta/events`, so a visit that never touches the page is still counted once. Automated Chrome (`navigator.webdriver`) does not load the tag, so a Lighthouse crawl does not download it. The route calls `https://graph.facebook.com/v27.0/<pixel id>/events`.
 
 An event is sent only when Shopify's Customer Privacy API reports analytics, marketing, and sale of data as allowed. In regions that require a choice, Shopify's banner is the choice. Until the shopper accepts, or if they decline, the pixel and the Conversions API stay quiet. Where Shopify does not require a choice, the API allows those purposes and events flow without a banner. If the privacy API never loads, nothing is sent.
 

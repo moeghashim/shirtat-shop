@@ -1,9 +1,16 @@
 "use client";
 
 import { cn } from "cn";
-import Image, { getImageProps } from "next/image";
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
-import { preload } from "react-dom";
+import Image from "next/image";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { AutoPlayVideo } from "@/components/ui/auto-play-video";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
@@ -14,12 +21,11 @@ import {
   type ColorGalleryProduct,
   getColorImagesOrdered,
   getSelectedColorImage,
-  isColorOption,
 } from "@/lib/product";
 import {
   PRODUCT_DESKTOP_HERO_SIZES,
+  PRODUCT_DESKTOP_THUMB_SIZES,
   PRODUCT_MOBILE_HERO_SIZES,
-  prefetchProductImage,
   preloadProductHero,
   rememberProductImages,
   useProductSelection,
@@ -59,35 +65,47 @@ function mediaKey(item: MediaItem) {
 
 const LCP_IMAGE_PROPS = { fetchPriority: "high", loading: "eager" } as const;
 
-const LAZY_IMAGE_PROPS = { loading: "lazy" } as const;
-
-// Tailwind `lg`, where the 2x2 grid replaces the carousel.
-const DESKTOP_MEDIA = "(min-width: 1024px)";
-// The 2x2 grid is above the fold, so desktop preloads every tile while the lazy <img> keeps mobile from fetching them.
-const DESKTOP_GRID_PRELOAD_COUNT = 4;
+const LAZY_IMAGE_PROPS = { fetchPriority: "low", loading: "lazy" } as const;
 
 function heroSizes(slot: "desktop" | "mobile"): string {
   return slot === "mobile" ? PRODUCT_MOBILE_HERO_SIZES : PRODUCT_DESKTOP_HERO_SIZES;
+}
+
+function thumbSizes(slot: "desktop" | "mobile"): string {
+  return slot === "mobile" ? PRODUCT_MOBILE_HERO_SIZES : PRODUCT_DESKTOP_THUMB_SIZES;
 }
 
 function preloadHero(image: ImageType, slot: "desktop" | "mobile") {
   preloadProductHero(image, slot, "high");
 }
 
-function preloadDesktopGridImage(image: ImageType) {
-  const { props } = getImageProps({
-    alt: "",
-    height: image.height,
-    sizes: "(min-width: 1024px) 15vw, 32px",
-    src: image.url,
-    width: image.width,
-  });
-  preload(props.src, {
-    as: "image",
-    imageSizes: props.sizes,
-    imageSrcSet: props.srcSet,
-    media: DESKTOP_MEDIA,
-  });
+// Off-screen carousel slides stay out of the document until they meet the viewport.
+function SlideFrame({ active, children }: { active: boolean; children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (active || near) return;
+    const node = frame.current;
+    if (!node || typeof IntersectionObserver !== "function") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      { rootMargin: "200px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [active, near]);
+  return (
+    <div ref={frame} className="absolute inset-0">
+      {active || near ? children : null}
+    </div>
+  );
 }
 
 function MediaImage({
@@ -114,9 +132,7 @@ function MediaImage({
       height={item.image.height}
       width={item.image.width}
       className={cn("absolute inset-0 size-full object-cover", className)}
-      sizes={
-        priority ? heroSizes(slot) : slot === "mobile" ? "100vw" : "(min-width: 1024px) 15vw, 40vw"
-      }
+      sizes={priority ? heroSizes(slot) : thumbSizes(slot)}
       {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
       decoding={priority ? "sync" : "async"}
       draggable={false}
@@ -238,13 +254,21 @@ function Carousel({
               key={mediaKey(item)}
               className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square"
             >
-              {item.type === "video" ? (
-                <MediaVideo item={item} priority={priority} />
-              ) : item.type === "placeholder" ? (
-                <ImagePlaceholder className="size-full" />
-              ) : (
-                <MediaImage item={item} title={title} idx={idx} priority={priority} slot="mobile" />
-              )}
+              <SlideFrame active={priority}>
+                {item.type === "video" ? (
+                  <MediaVideo item={item} priority={priority} />
+                ) : item.type === "placeholder" ? (
+                  <ImagePlaceholder className="size-full" />
+                ) : (
+                  <MediaImage
+                    item={item}
+                    title={title}
+                    idx={idx}
+                    priority={priority}
+                    slot="mobile"
+                  />
+                )}
+              </SlideFrame>
             </div>
           );
         })}
@@ -288,13 +312,21 @@ function GridItem({
 }) {
   return (
     <div className="relative w-full overflow-hidden aspect-square">
-      {item.type === "video" ? (
-        <MediaVideo item={item} priority={priority} />
-      ) : item.type === "placeholder" ? (
-        <ImagePlaceholder className="size-full" />
-      ) : (
-        <CaptionedLightbox item={item} title={title} idx={idx} priority={priority} slot="desktop" />
-      )}
+      <SlideFrame active={priority}>
+        {item.type === "video" ? (
+          <MediaVideo item={item} priority={priority} />
+        ) : item.type === "placeholder" ? (
+          <ImagePlaceholder className="size-full" />
+        ) : (
+          <CaptionedLightbox
+            item={item}
+            title={title}
+            idx={idx}
+            priority={priority}
+            slot="desktop"
+          />
+        )}
+      </SlideFrame>
     </div>
   );
 }
@@ -312,15 +344,6 @@ function Grid({
   interactive?: boolean;
   children?: ReactNode;
 }) {
-  // The color slot (children) occupies the first tile when present.
-  const firstTileOffset = hasColorSlot ? 1 : 0;
-  for (const [idx, item] of mediaItems.entries()) {
-    const tile = idx + firstTileOffset;
-    if (tile >= DESKTOP_GRID_PRELOAD_COUNT) break;
-    // Tile 0 is the hero and is preloaded with a desktop media query.
-    if (tile > 0 && item.type === "image") preloadDesktopGridImage(item.image);
-  }
-
   const grid = (
     // Main image spans the full width; the rest sit below as a thumbnail strip.
     <div className="grid grid-cols-4 gap-2.5 [&>*:first-child]:col-span-4 [&>*:not(:first-child)]:rounded-lg [&>*:first-child]:rounded-xl">
@@ -375,33 +398,23 @@ export function ColorImageGrid({ images, title }: { images: ImageType[]; title: 
 
 function CaptionedCarouselImage({ idx, image }: { idx: number; image: ImageType }) {
   const caption = useImageCaption(image);
-  if (idx === 0) preloadHero(image, "mobile");
+  const active = idx === 0;
+  if (active) preloadHero(image, "mobile");
   return (
-    <Image
-      src={image.url}
-      alt={caption}
-      height={image.height}
-      width={image.width}
-      className="absolute inset-0 size-full object-cover"
-      sizes={idx === 0 ? PRODUCT_MOBILE_HERO_SIZES : "100vw"}
-      {...(idx === 0 ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
-      decoding={idx === 0 ? "sync" : "async"}
-      draggable={false}
-    />
+    <SlideFrame active={active}>
+      <Image
+        src={image.url}
+        alt={caption}
+        height={image.height}
+        width={image.width}
+        className="absolute inset-0 size-full object-cover"
+        sizes={PRODUCT_MOBILE_HERO_SIZES}
+        {...(active ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
+        decoding={active ? "sync" : "async"}
+        draggable={false}
+      />
+    </SlideFrame>
   );
-}
-
-function colorMockupUrls(product: ColorGalleryProduct): string[] {
-  const color = product.options.find((option) => isColorOption(option));
-  if (!color) return [];
-  const urls: string[] = [];
-  const seen = new Set<string>();
-  for (const value of color.values) {
-    if (!value.image || seen.has(value.image)) continue;
-    seen.add(value.image);
-    urls.push(value.image);
-  }
-  return urls;
 }
 
 export function SelectedColorImages({
@@ -416,7 +429,6 @@ export function SelectedColorImages({
   const live = useProductSelection();
   const selected = live?.selected ?? serverSelected;
   const ordered = useMemo(() => getColorImagesOrdered(product, selected), [product, selected]);
-  const hero = ordered[0]?.url;
 
   useEffect(() => {
     rememberProductImages(product.images);
@@ -426,17 +438,7 @@ export function SelectedColorImages({
       preloadProductHero(current, "mobile", "high");
       preloadProductHero(current, "desktop", "high");
     }
-    const urls = colorMockupUrls(product).filter((url) => url !== hero);
-    const run = () => {
-      for (const url of urls) prefetchProductImage(url);
-    };
-    if (typeof requestIdleCallback !== "function") {
-      const id = window.setTimeout(run, 1500);
-      return () => window.clearTimeout(id);
-    }
-    const id = requestIdleCallback(run, { timeout: 2000 });
-    return () => cancelIdleCallback(id);
-  }, [hero, ordered, product, serverSelected]);
+  }, [ordered, product, serverSelected]);
 
   if (ordered.length === 0) return null;
   return presentation === "grid" ? (

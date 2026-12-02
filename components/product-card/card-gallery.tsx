@@ -13,8 +13,10 @@ interface CardGalleryProps {
   alt: string;
   children?: ReactNode;
   color?: string;
+  fetchPriority?: "auto" | "high" | "low";
   images: ImageType[];
   loading?: "eager" | "lazy";
+  sizes?: string;
   title?: string;
 }
 
@@ -26,8 +28,10 @@ export function CardGallery({
   alt,
   children,
   color,
+  fetchPriority,
   images,
   loading = "lazy",
+  sizes = SIZES,
   title,
 }: CardGalleryProps) {
   const locale = useLocale();
@@ -112,7 +116,8 @@ export function CardGallery({
                   : img.altText || alt
             }
             fill
-            sizes={SIZES}
+            fetchPriority={i === 0 ? fetchPriority : "low"}
+            sizes={sizes}
             loading={i === 0 ? loading : "eager"}
             className={cn(
               // Multiply blends white mockup backgrounds into the card's grey tile.
