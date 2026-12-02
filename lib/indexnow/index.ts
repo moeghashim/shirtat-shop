@@ -39,13 +39,40 @@ export function productIndexNowUrls(handle: string): string[] {
   return [`${ORIGIN}/products/${handle}`, `${ORIGIN}/ar/products/${handle}`];
 }
 
-export function indexNowUrlsForWebhook(topic: string, payload: unknown): string[] {
-  if (!topic.startsWith("products/")) return [];
+export function productWebhookHandle(payload: unknown): string | null {
   const record = asRecord(payload);
   const handle = record ? stringField(record, "handle") : null;
+  return handle && HANDLE.test(handle) ? handle : null;
+}
+
+// products/delete sends the numeric id and omits the handle.
+export function productWebhookId(payload: unknown): string | null {
+  const record = asRecord(payload);
+  if (!record) return null;
+  const gid = stringField(record, "admin_graphql_api_id");
+  const fromGid = gid?.match(/gid:\/\/shopify\/Product\/(\d+)/)?.[1];
+  if (fromGid) return fromGid;
+  return numericId(record.id);
+}
+
+export function handleForProductId(
+  products: readonly { handle: string; id: string }[],
+  productId: string,
+): string | null {
+  for (const product of products) {
+    const id = product.id.match(/gid:\/\/shopify\/Product\/(\d+)/)?.[1] ?? numericId(product.id);
+    if (id === productId && HANDLE.test(product.handle)) return product.handle;
+  }
+  return null;
+}
+
+export function indexNowUrlsForWebhook(topic: string, payload: unknown): string[] {
+  if (!topic.startsWith("products/")) return [];
+  const handle = productWebhookHandle(payload);
   if (!handle) return [];
   if (topic === "products/delete") return productIndexNowUrls(handle);
   if (topic !== "products/create" && topic !== "products/update") return [];
+  const record = asRecord(payload);
   if (record?.status !== "active") return [];
   return productIndexNowUrls(handle);
 }
@@ -92,6 +119,12 @@ function decodeXml(value: string): string {
     .replaceAll("&gt;", ">")
     .replaceAll("&quot;", '"')
     .replaceAll("&apos;", "'");
+}
+
+function numericId(id: unknown): string | null {
+  if (typeof id === "number" && Number.isInteger(id) && id > 0) return String(id);
+  if (typeof id === "string" && /^[1-9]\d*$/.test(id)) return id;
+  return null;
 }
 
 function stringField(record: Record<string, unknown>, key: string): string | null {

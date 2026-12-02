@@ -123,7 +123,7 @@ const NOTES = {
     "in this file",
   ],
   "app/api/webhooks/shopify/route.ts": [
-    "Print-on-demand routing and the paid-order webhook.",
+    "Print-on-demand routing, the paid-order webhook, and IndexNow pings.",
     "app/api/webhooks/shopify/",
   ],
   "lib/collections/server.ts": [
