@@ -13,6 +13,15 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-03",
+    entries: [
+      {
+        en: "A new designer joined Shirtat: Bilall, who makes bilingual Arabic and English designs. His designer pages are live in English and Arabic, and his first three designs, a dove, a dhow and a rose, are waiting to be made into products.",
+        ar: "انضم مصمم جديد إلى Shirtat هو Bilall، الذي يصنع تصاميم ثنائية اللغة بالعربية والإنجليزية. صفحته متاحة الآن بالإنجليزية والعربية، وتصاميمه الثلاثة الأولى، الحمامة والمركب الشراعي والوردة، تنتظر تحويلها إلى منتجات.",
+      },
+    ],
+  },
+  {
     date: "2026-12-02",
     entries: [
       {
