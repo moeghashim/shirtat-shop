@@ -2,14 +2,29 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  guideDefinedTerm,
+  guideDirectAnswer,
+  guideFaq,
+  guideMetaDescription,
+  guideShop,
+} from "@/lib/guides/fields";
+import { FAQ, PATH, PICKS, picksForHeading } from "@/lib/guides/ramadan-eid";
+import type { GuidePick } from "@/lib/guides/ramadan-eid";
 import { guideRails } from "@/lib/guides/select";
-import { loadGuideSources } from "@/lib/guides/server";
+import { guidePrices, loadGuideSources } from "@/lib/guides/server";
 import type { Guide } from "@/lib/guides/types";
 import { pick } from "@/lib/guides/types";
 import type { Locale } from "@/lib/i18n";
 import { getCommerceLocale } from "@/lib/i18n/server";
 import { GUIDE_LASTMOD } from "@/lib/seo/paths";
-import { articleJsonLd, breadcrumbJsonLd, itemListJsonLd } from "@/lib/seo/product";
+import {
+  articleJsonLd,
+  breadcrumbJsonLd,
+  definedTermJsonLd,
+  faqPageJsonLd,
+  itemListJsonLd,
+} from "@/lib/seo/product";
 
 import { GuideRails } from "./product-rail";
 
@@ -67,14 +82,55 @@ function RichText({ text }: { text: string }) {
   );
 }
 
+function PickList({
+  locale,
+  picks,
+  prices,
+}: {
+  locale: Locale;
+  picks: GuidePick[];
+  prices: Map<string, string>;
+}) {
+  return (
+    <ul className="grid gap-4">
+      {picks.map((item) => {
+        const price = item.handle ? prices.get(item.handle) : undefined;
+        return (
+          <li className="grid gap-1" key={item.href}>
+            <Link className="font-medium underline underline-offset-4" href={item.href}>
+              {pick(item.title, locale)}
+            </Link>
+            {price ? <p className="text-sm text-muted-foreground">{price}</p> : null}
+            <p className="max-w-3xl leading-7">{pick(item.blurb, locale)}</p>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Locale }) {
-  const { catalog, occasions } = await loadGuideSources(guide.match, await getCommerceLocale());
+  const commerce = await getCommerceLocale();
+  const { catalog, occasions } = await loadGuideSources(guide.match, commerce);
+  const ramadan = guide.path === PATH;
+  const livePrices = ramadan ? await guidePrices(commerce, locale) : new Map<string, string>();
   const rails = guideRails(guide, catalog, occasions);
   const hasProducts = rails.some((rail) => rail.products.length > 0);
   const hasNote = rails.some((rail) => rail.note);
   const showEmpty = !hasProducts && !hasNote && guide.match.kind !== "none";
   const products = rails.flatMap((rail) => rail.products);
   const title = pick(guide.h1, locale);
+  const answer = guideDirectAnswer(guide, locale);
+  const shop = guideShop(guide, locale);
+  const faqs = ramadan
+    ? FAQ.map((item) => ({
+        answer: pick(item.answer, locale),
+        question: pick(item.question, locale),
+      }))
+    : guideFaq(guide, locale);
+  const productPicks = ramadan ? PICKS.filter((item) => item.href.startsWith("/products/")) : [];
+  const term = guideDefinedTerm(guide, locale);
+  const description = guideMetaDescription(guide, locale);
   const home = locale === "ar" ? "الرئيسية" : "Home";
 
   return (
@@ -83,7 +139,7 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
         {JSON.stringify(
           articleJsonLd({
             dateModified: GUIDE_LASTMOD,
-            description: pick(guide.seoDescription, locale),
+            description,
             headline: title,
             locale,
             path: guide.path,
@@ -111,24 +167,84 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
           )}
         </script>
       ) : null}
+      {productPicks.length > 0 ? (
+        <script type="application/ld+json">
+          {JSON.stringify(
+            itemListJsonLd(
+              locale,
+              productPicks.map((item) => ({
+                name: pick(item.title, locale),
+                path: item.href,
+              })),
+            ),
+          )}
+        </script>
+      ) : null}
+      {faqs.length > 0 ? (
+        <script type="application/ld+json">{JSON.stringify(faqPageJsonLd(faqs))}</script>
+      ) : null}
+      {term ? (
+        <script type="application/ld+json">
+          {JSON.stringify(
+            definedTermJsonLd({
+              description: term.description,
+              locale,
+              name: term.name,
+              path: guide.path,
+            }),
+          )}
+        </script>
+      ) : null}
       <Container>
         <article className="grid gap-10">
           <header className="grid gap-3">
             <h1 className="text-3xl font-semibold sm:text-4xl md:text-5xl">
               {pick(guide.h1, locale)}
             </h1>
+            {answer ? <p className="max-w-3xl leading-7">{answer}</p> : null}
             {guide.intro.map((paragraph) => (
               <RichText key={pick(paragraph, locale)} text={pick(paragraph, locale)} />
             ))}
           </header>
-          {guide.sections.map((section) => (
-            <section className="grid gap-3" key={pick(section.heading, locale)}>
-              <h2 className="text-2xl font-semibold">{pick(section.heading, locale)}</h2>
-              {section.paragraphs.map((paragraph) => (
-                <RichText key={pick(paragraph, locale)} text={pick(paragraph, locale)} />
+          {shop ? (
+            <section className="grid gap-3">
+              <h2 className="text-2xl font-semibold">{shop.heading}</h2>
+              <ul className="flex flex-wrap gap-x-5 gap-y-2">
+                {shop.links.map((link) => (
+                  <li key={link.href}>
+                    <Link className="underline underline-offset-4" href={link.href}>
+                      {pick(link.label, locale)}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
+          {guide.sections.map((section) => {
+            const heading = pick(section.heading, locale);
+            const sectionPicks = ramadan ? picksForHeading(pick(section.heading, "en")) : [];
+            return (
+              <section className="grid gap-3" key={heading}>
+                <h2 className="text-2xl font-semibold">{heading}</h2>
+                {section.paragraphs.map((paragraph) => (
+                  <RichText key={pick(paragraph, locale)} text={pick(paragraph, locale)} />
+                ))}
+                {sectionPicks.length > 0 ? (
+                  <PickList locale={locale} picks={sectionPicks} prices={livePrices} />
+                ) : null}
+              </section>
+            );
+          })}
+          {faqs.length > 0 && ramadan ? (
+            <section className="grid gap-6">
+              {faqs.map((item) => (
+                <div className="grid gap-2" key={item.question}>
+                  <h2 className="text-2xl font-semibold">{item.question}</h2>
+                  <p className="max-w-3xl leading-7">{item.answer}</p>
+                </div>
               ))}
             </section>
-          ))}
+          ) : null}
           <GuideRails locale={locale} rails={rails} />
           {showEmpty ? <p className="max-w-3xl leading-7">{pick(guide.empty, locale)}</p> : null}
           {guide.links.length > 0 ? (

@@ -75,6 +75,10 @@ export const INTENT_GUIDES: Guide[] = [
       },
       { href: "/design", label: { ar: "اكتب تحية", en: "Write a greeting" } },
       { href: "/gift-guide", label: { ar: "دليل الهدايا", en: "Gift guide" } },
+      {
+        href: "/ramadan-eid-gifts",
+        label: { ar: "رمضان والعيد 2027", en: "Ramadan and Eid 2027" },
+      },
     ],
     match: { kind: "occasions" },
     path: "/eid-gift-t-shirt",
