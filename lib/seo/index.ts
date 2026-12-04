@@ -7,22 +7,22 @@ import type { SearchParamsInput } from "./types";
 
 export { SITEMAP_LOCALES, SITEMAP_STATIC_PATHS } from "./paths";
 
-/** Markdown indexes that have an English and Arabic URL. */
-export const SITEMAP_LOCALIZED_MARKDOWN_PATHS = [
-  "/collections.md",
-  "/collections/all.md",
-  "/products.md",
-] as const;
+const UNINDEXED_SHOPIFY_HOSTS = new Set(["account.shirtat.co", "checkout.shirtat.co"]);
 
-/** One URL for both languages. The file itself is bilingual. */
-export const SITEMAP_SHARED_MARKDOWN_PATHS = ["/llms-full.txt", "/llms.txt"] as const;
-
-export function sitemapResourcePaths(
-  pathname: string,
-  kind: "collection" | "other" | "product",
-): string[] {
-  if (kind === "collection" || kind === "product") return [pathname, `${pathname}.md`];
+// Markdown mirrors stay on their own URLs and stay out of the sitemap.
+export function sitemapResourcePaths(pathname: string): string[] {
   return [pathname];
+}
+
+// checkout.shirtat.co stays Shopify's primary domain. This only applies when that host reaches this app.
+export function unindexedHostRedirect(
+  host: string,
+  pathname: string,
+  search: string,
+): string | null {
+  const normalized = host.trim().toLowerCase().replace(/:\d+$/, "");
+  if (!UNINDEXED_SHOPIFY_HOSTS.has(normalized)) return null;
+  return `https://shirtat.co${pathname}${search}`;
 }
 
 function normalizePath(pathname: string): string {

@@ -318,22 +318,18 @@ test("HTML product and collection pages alternate to the markdown URL", () => {
   assert.equal(home?.types, undefined);
 });
 
-test("robots and the sitemap leave markdown and llms.txt crawlable", () => {
+test("robots still allow markdown and llms.txt, and the sitemap lists HTML only", () => {
   const rules = robots().rules;
   const disallow = (Array.isArray(rules) ? rules : [rules]).flatMap((rule) => {
     const value = rule.disallow ?? [];
     return Array.isArray(value) ? value : [value];
   });
   assert.ok(disallow.every((path) => !path.includes(".md") && !path.includes("llms")));
-  assert.deepEqual(sitemapResourcePaths("/products/tafakkar-t-shirt", "product"), [
+  assert.deepEqual(sitemapResourcePaths("/products/tafakkar-t-shirt"), [
     "/products/tafakkar-t-shirt",
-    "/products/tafakkar-t-shirt.md",
   ]);
-  assert.deepEqual(sitemapResourcePaths("/collections/poetry", "collection"), [
-    "/collections/poetry",
-    "/collections/poetry.md",
-  ]);
-  assert.deepEqual(sitemapResourcePaths("/pages/about", "other"), ["/pages/about"]);
+  assert.deepEqual(sitemapResourcePaths("/collections/poetry"), ["/collections/poetry"]);
+  assert.deepEqual(sitemapResourcePaths("/pages/about"), ["/pages/about"]);
 });
 
 test("the proxy serves one body per URL", async () => {
