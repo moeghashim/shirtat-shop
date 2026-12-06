@@ -13,6 +13,27 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-06",
+    entries: [
+      {
+        en: "Reviewing new designs is quicker. We can approve or decline a design from the review list, the design page or the designer's own view, and the designers admin now opens on what is waiting for review, money on hold and each designer's balance, in English and Arabic.",
+        ar: "صارت مراجعة التصاميم الجديدة أسرع. يمكننا اعتماد التصميم أو رفضه من قائمة المراجعة أو صفحة التصميم أو صفحة المصمم نفسه، وصارت إدارة المصممين تفتح على ما ينتظر المراجعة والمبالغ المعلّقة ورصيد كل مصمم، بالإنجليزية والعربية.",
+      },
+      {
+        en: "Designer earnings now have a payout ledger. It records sales, refunds and every payment sent by PayPal or Wise, with a breakdown for each design, so each designer's balance adds up and no payment goes missing.",
+        ar: "صار لأرباح المصممين سجلّ مدفوعات. يسجّل المبيعات والمبالغ المستردّة وكل دفعة تُرسل عبر PayPal أو Wise، مع تفصيل لكل تصميم، ليتطابق رصيد كل مصمم ولا تضيع أي دفعة.",
+      },
+      {
+        en: "Rating the shopping assistant's answers is simpler: a thumbs up or down on each reply, with an optional note.",
+        ar: "صار تقييم إجابات مساعد التسوق أبسط: إعجاب أو عدم إعجاب على كل رد، مع ملاحظة اختيارية.",
+      },
+      {
+        en: "Our first Amazon US listings are set up: the Our Eyes T-shirt, hoodie, sweatshirt, tote bag and mug. They stay offline until Amazon approves the product codes they need.",
+        ar: "جهّزنا أول عروضنا على Amazon US: تيشيرت Our Eyes والهودي والسويتشيرت والحقيبة القماشية والكوب. وتبقى غير معروضة إلى أن توافق Amazon على رموز المنتجات المطلوبة.",
+      },
+    ],
+  },
+  {
     date: "2026-12-03",
     entries: [
       {

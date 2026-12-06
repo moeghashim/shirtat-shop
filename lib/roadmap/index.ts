@@ -116,10 +116,10 @@ export const roadmapPhases: RoadmapPhase[] = [
   },
   {
     title: { en: "Creator payouts", ar: "مدفوعات المصممين" },
-    status: "next",
+    status: "in-progress",
     summary: {
-      en: "Automated or half-automated payouts at 15% or 20%, with a $25 minimum, in USD at the order-day exchange rate.",
-      ar: "مدفوعات آلية أو شبه آلية بنسبة 15% أو 20%، بحدّ أدنى 25 دولارًا، بالدولار الأمريكي بسعر الصرف في يوم الطلب.",
+      en: "A payout ledger now records each designer's sales, refunds and PayPal or Wise payments, with a breakdown per design. Next: automated or half-automated payouts at 15% or 20%, with a $25 minimum, in USD at the order-day exchange rate.",
+      ar: "صار سجلّ المدفوعات يسجّل مبيعات كل مصمم والمبالغ المستردّة ودفعات PayPal أو Wise، مع تفصيل لكل تصميم. والخطوة التالية: مدفوعات آلية أو شبه آلية بنسبة 15% أو 20%، بحدّ أدنى 25 دولارًا، بالدولار الأمريكي بسعر الصرف في يوم الطلب.",
     },
   },
   {
@@ -206,8 +206,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Chat review", ar: "مراجعة المحادثات" },
     status: "in-progress",
     summary: {
-      en: "An owner-only page is live for reading a shopping chat, freezing a turn, and exporting pass/fail checks. Automatic copies of every chat stay off until the owner turns them on. The export does not train the model.",
-      ar: "صفحة لصاحب المتجر فقط حيّة لقراءة محادثة تسوّق وتثبيت دورة وتصدير فحوص النجاح والفشل. تبقى النسخ التلقائية لكل محادثة متوقفة إلى أن يفعّلها صاحب المتجر. التصدير لا يدرّب النموذج.",
+      en: "An owner-only page is live for reading a shopping chat, freezing a turn, and exporting pass/fail checks. Automatic copies of every chat stay off until the owner turns them on. The export does not train the model. Each assistant reply can now be rated with a thumbs up or down and an optional note.",
+      ar: "صفحة لصاحب المتجر فقط حيّة لقراءة محادثة تسوّق وتثبيت دورة وتصدير فحوص النجاح والفشل. تبقى النسخ التلقائية لكل محادثة متوقفة إلى أن يفعّلها صاحب المتجر. التصدير لا يدرّب النموذج. وصار بالإمكان تقييم كل رد للمساعد بإعجاب أو عدم إعجاب مع ملاحظة اختيارية.",
     },
   },
   {
@@ -294,8 +294,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Marketplace expansion", ar: "التوسّع في الأسواق" },
     status: "in-progress",
     summary: {
-      en: "Selling on marketplaces in Europe, the US and Asia to reach more shoppers before the end of the year. Shirtat is connected to Amazon US; products launch there first, then on Amazon UK with UK print partners.",
-      ar: "البيع في أسواق إلكترونية في أوروبا والولايات المتحدة وآسيا للوصول إلى مزيد من المتسوقين قبل نهاية العام. صار Shirtat مرتبطًا بـ Amazon US، وستُطرح المنتجات فيه أولًا ثم في Amazon UK مع شركاء طباعة في المملكة المتحدة.",
+      en: "Selling on marketplaces in Europe, the US and Asia to reach more shoppers before the end of the year. Shirtat is connected to Amazon US; products launch there first, then on Amazon UK with UK print partners. The first five Our Eyes products are set up as Amazon US listings and go live once Amazon approves their product codes.",
+      ar: "البيع في أسواق إلكترونية في أوروبا والولايات المتحدة وآسيا للوصول إلى مزيد من المتسوقين قبل نهاية العام. صار Shirtat مرتبطًا بـ Amazon US، وستُطرح المنتجات فيه أولًا ثم في Amazon UK مع شركاء طباعة في المملكة المتحدة. وجُهّزت أول خمسة منتجات من Our Eyes عروضًا على Amazon US، وستُعرض بعد موافقة Amazon على رموزها.",
     },
   },
   {
@@ -382,8 +382,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Admin dashboard", ar: "لوحة الإدارة" },
     status: "done",
     summary: {
-      en: "A separate admin space at admin.shirtat.co in Shirtat's colours, with a dark mode. Designer sign-ups and approvals, chat review and the search growth plan with task check-offs all live there, and the old shirtat.co/admin pages redirect to it.",
-      ar: "مساحة إدارة مستقلة على admin.shirtat.co بألوان Shirtat مع وضع داكن. تجتمع فيها طلبات انضمام المصممين واعتمادها ومراجعة المحادثات وخطة النمو في البحث مع تأشير المهام، وتُحوَّل صفحات shirtat.co/admin القديمة إليها.",
+      en: "A separate admin space at admin.shirtat.co in Shirtat's colours, with a dark mode. Designer sign-ups and approvals, chat review and the search growth plan with task check-offs all live there, and the old shirtat.co/admin pages redirect to it. The designers section opens on designs waiting for review, money on hold and balances, with approve or decline on every design.",
+      ar: "مساحة إدارة مستقلة على admin.shirtat.co بألوان Shirtat مع وضع داكن. تجتمع فيها طلبات انضمام المصممين واعتمادها ومراجعة المحادثات وخطة النمو في البحث مع تأشير المهام، وتُحوَّل صفحات shirtat.co/admin القديمة إليها. ويفتح قسم المصممين على التصاميم المنتظرة للمراجعة والمبالغ المعلّقة والأرصدة، مع اعتماد كل تصميم أو رفضه.",
     },
   },
   {
