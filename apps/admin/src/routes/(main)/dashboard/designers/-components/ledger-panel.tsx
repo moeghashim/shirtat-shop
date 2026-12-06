@@ -67,7 +67,7 @@ export function LedgerPanel({
   return (
     <section
       aria-labelledby="ledger-heading"
-      className="grid gap-3"
+      className="grid min-w-0 grid-cols-1 gap-3"
       dir={locale === "ar" ? "rtl" : "ltr"}
       id="commission-ledger"
       lang={locale}
@@ -99,14 +99,19 @@ export function LedgerPanel({
           {ledger.handle ? ` (@${ledger.handle})` : ""}
         </p>
       )}
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="grid gap-3 md:grid-cols-2">
         <StatCard
-          density="compact"
+          help={balanceHelp}
+          label={t("balance")}
+          value={<span dir="ltr">{ledger.salesKnown ? money(locale, ledger.balanceUsd) : "—"}</span>}
+        />
+        <StatCard
           help={t("pendingHelp")}
           label={t("pendingHold")}
-          level={3}
           value={<span dir="ltr">{money(locale, ledger.pendingUsd)}</span>}
         />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-3">
         <StatCard
           density="compact"
           help={t("availableHelp")}
@@ -122,13 +127,6 @@ export function LedgerPanel({
         />
         <StatCard
           density="compact"
-          help={balanceHelp}
-          label={t("balance")}
-          level={3}
-          value={<span dir="ltr">{ledger.salesKnown ? money(locale, ledger.balanceUsd) : "—"}</span>}
-        />
-        <StatCard
-          density="compact"
           help={t("payableHelp")}
           label={t("payableNow")}
           level={3}
@@ -141,7 +139,7 @@ export function LedgerPanel({
           {ledger.entries.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("noLines")}</p>
           ) : (
-            <Table>
+            <Table className="w-max min-w-full whitespace-nowrap">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("date")}</TableHead>
@@ -153,7 +151,7 @@ export function LedgerPanel({
               </TableHeader>
               <TableBody>
                 {ledger.entries.map((entry) => (
-                  <TableRow key={entry.id}>
+                  <TableRow className={entry.held ? "text-muted-foreground" : undefined} key={entry.id}>
                     <TableCell dir="ltr">{entry.at}</TableCell>
                     <TableCell>
                       {kindLabel(t, entry)}
@@ -177,7 +175,7 @@ export function LedgerPanel({
         <DashboardCard>
           <SectionHeader id="ledger-periods-heading" title={t("period")} />
           <CardContent>
-            <Table>
+            <Table className="w-max min-w-full whitespace-nowrap">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("month")}</TableHead>
@@ -216,7 +214,7 @@ export function LedgerPanel({
           {ledger.designs.length === 0 ? (
             <p className="text-muted-foreground text-sm">{t("noLines")}</p>
           ) : (
-            <Table>
+            <Table className="w-max min-w-full whitespace-nowrap">
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("designPage")}</TableHead>

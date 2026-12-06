@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 
 import { BookOpen, CircleHelp, MessageCircle } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
@@ -24,6 +24,20 @@ import { LayoutControls } from "../header/layout-controls";
 import { NavMain } from "./nav-main";
 import { SupportCard } from "./support-card";
 
+const AR_GROUPS: Record<string, string> = {
+  Dashboards: "لوحات",
+  Pages: "صفحات",
+};
+
+const AR_TITLES: Record<string, string> = {
+  chats: "مراجعة المحادثات",
+  designers: "المصممون",
+  designs: "مراجعة التصاميم",
+  kit: "مكوّنات الواجهة",
+  profile: "الملف",
+  seo: "خطة البحث",
+};
+
 export function AppSidebar({
   authenticated = false,
   owner = false,
@@ -35,15 +49,19 @@ export function AppSidebar({
   reviewCount?: number | null;
 }) {
   const router = useRouter();
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
   const items = sidebarItems.map((group) => ({
     ...group,
+    label: arabic ? (AR_GROUPS[group.label ?? ""] ?? group.label) : group.label,
     items: group.items
       .filter((item) => (owner ?? false) || !OWNER_ONLY_ITEMS.has(item.id))
-      .map((item) =>
-        "url" in item && item.id === "designs" && reviewCount && reviewCount > 0
-          ? { ...item, count: reviewCount }
-          : item,
-      ),
+      .map((item) => {
+        const titled = arabic ? { ...item, title: AR_TITLES[item.id] ?? item.title } : item;
+        return "url" in titled && titled.id === "designs" && reviewCount && reviewCount > 0
+          ? { ...titled, count: reviewCount }
+          : titled;
+      }),
   }));
   const { setOpenMobile } = useSidebar();
   useEffect(() => router.subscribe("onResolved", () => setOpenMobile(false)), [router, setOpenMobile]);
@@ -74,8 +92,8 @@ export function AppSidebar({
         <SearchTrigger sidebar />
       </SidebarHeader>
       <SidebarContent className="gap-1 px-3">
-        <nav aria-label="Main navigation">
-          <NavMain items={items} />
+        <nav aria-label={arabic ? "التنقل الرئيسي" : "Main navigation"}>
+          <NavMain arabic={arabic} items={items} />
         </nav>
       </SidebarContent>
       <SidebarFooter className="gap-3 p-3">

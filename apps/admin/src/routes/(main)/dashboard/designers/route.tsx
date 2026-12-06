@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 
 import { DashboardCard, PageHeader, SectionHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -7,15 +7,19 @@ import { isOwner } from "@/lib/auth/roles";
 import { getAuthState } from "@/lib/auth/server-functions";
 import { loadReviewInboxPreview } from "@/server/shirtat/review-inbox";
 
+import type { DesignLocale } from "./-components/copy";
 import { DesignersAdmin } from "./-components/designers-admin";
 import { loadDesigners } from "./-components/functions";
 import { InviteCard } from "./-components/invite-card";
 
 export const Route = createFileRoute("/(main)/dashboard/designers")({
-  validateSearch: (search: Record<string, unknown>): { show?: "approved" | "pending" | "rejected" } => {
+  validateSearch: (search: Record<string, unknown>): { lang?: "ar"; show?: "approved" | "pending" | "rejected" } => {
     const show = search.show;
-    if (show === "pending" || show === "approved" || show === "rejected") return { show };
-    return {};
+    const lang = search.lang === "ar" ? ("ar" as const) : undefined;
+    const next: { lang?: "ar"; show?: "approved" | "pending" | "rejected" } = {};
+    if (show === "pending" || show === "approved" || show === "rejected") next.show = show;
+    if (lang) next.lang = lang;
+    return next;
   },
   loader: async () => {
     const auth = await getAuthState();
@@ -38,7 +42,9 @@ export const Route = createFileRoute("/(main)/dashboard/designers")({
 function DesignersPage() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { asOf, demo, designers, owner, sample } = Route.useLoaderData();
-  const { show } = Route.useSearch();
+  const navigate = useNavigate();
+  const { lang, show } = Route.useSearch();
+  const locale: DesignLocale = lang === "ar" ? "ar" : "en";
   if (pathname !== "/dashboard/designers" && pathname !== "/dashboard/designers/") return <Outlet />;
   if (!owner) {
     return (
@@ -64,6 +70,19 @@ function DesignersPage() {
       {designers?.data ? (
         <DesignersAdmin
           asOf={asOf}
+          locale={locale}
+          onLocale={(next) => {
+            void navigate({
+              replace: true,
+              search: (prev) => {
+                const nextSearch = { ...prev };
+                if (next === "ar") nextSearch.lang = "ar";
+                else delete nextSearch.lang;
+                return nextSearch;
+              },
+              to: "/dashboard/designers",
+            });
+          }}
           sample={sample}
           show={show === "pending" || show === "approved" || show === "rejected" ? show : "all"}
           view={designers.data}

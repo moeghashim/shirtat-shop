@@ -4,12 +4,13 @@ import { Link } from "@tanstack/react-router";
 
 import { DashboardCard, SectionHeader } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
 
 import type { AdminCreator, AdminDesign } from "../../../../../../../../lib/admin-api/types.ts";
 import { designReviewStatus } from "../../../../../../../../lib/creators/review-status.ts";
 import type { DesignReviewStatus } from "../../../../../../../../lib/creators/types.ts";
-import { useDesignLocale, useText } from "./copy";
+import { langSearch, useDesignLocale, useText } from "./copy";
 import { DesignDecision } from "./design-decision";
 import type { ActionNotice } from "./use-designer-action";
 import { fileUrl, stamp } from "./use-designer-action";
@@ -53,31 +54,47 @@ export function DesignerReviewList({ creators }: { creators: readonly AdminCreat
         <SectionHeader description={t("reviewByDesignerHelp")} title={t("reviewByDesigner")} />
         <CardContent>
           {creators.length === 0 ? <p className="text-muted-foreground text-sm">{t("noDesigners")}</p> : null}
-          <ul className="grid gap-3">
+          <ul className="grid">
             {creators.map((creator) => {
               const pending = pendingDesignCount(creator.designs);
               return (
-                <li className="flex flex-wrap items-center justify-between gap-2" key={creator.id}>
-                  <Link
-                    className="text-sm font-medium underline"
-                    params={{ creatorId: creator.id }}
-                    to="/dashboard/designers/$creatorId"
-                  >
-                    {creator.name}
-                    {creator.handle ? ` (@${creator.handle})` : ""}
-                  </Link>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Badge variant={pending > 0 ? "default" : "secondary"}>
-                      {t("pendingCount", { count: pending })}
-                    </Badge>
+                <li
+                  className="flex flex-wrap items-center justify-between gap-3 border-b py-3 last:border-b-0"
+                  key={creator.id}
+                >
+                  <div className="grid min-w-0 gap-1">
                     <Link
                       className="text-sm font-medium underline"
                       params={{ creatorId: creator.id }}
-                      to="/dashboard/designers/$creatorId/review"
+                      search={langSearch(locale)}
+                      to="/dashboard/designers/$creatorId"
+                    >
+                      <span dir="auto">{creator.name}</span>
+                      {creator.handle ? <span dir="ltr"> (@{creator.handle})</span> : null}
+                    </Link>
+                    <p className="text-muted-foreground text-xs">
+                      {t("designsCount", { count: creator.designs.length })}
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Badge variant={pending > 0 ? "default" : "secondary"}>
+                      {t("pendingCount", { count: pending })}
+                    </Badge>
+                    <Button
+                      nativeButton={false}
+                      render={
+                        <Link
+                          params={{ creatorId: creator.id }}
+                          search={langSearch(locale)}
+                          to="/dashboard/designers/$creatorId/review"
+                        />
+                      }
+                      size="sm"
+                      variant={pending > 0 ? "default" : "outline"}
                     >
                       {t("reviewDesigns")}
-                    </Link>
-                  </span>
+                    </Button>
+                  </div>
                 </li>
               );
             })}
@@ -140,28 +157,24 @@ export function DesignerReview({ creator, notify }: { creator: AdminCreator; not
                     src={previewSrc(design.file.pathname)}
                     width={160}
                   />
-                  <div className="grid gap-3 text-sm">
-                    <p>
-                      <span className="text-muted-foreground">{t("titleLabel")}: </span>
-                      <span dir="auto">{design.title}</span>
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{t("descriptionEnglish")}: </span>
-                      <span dir="ltr" lang="en">
-                        {design.descriptionEn || "—"}
-                      </span>
-                    </p>
-                    <p>
-                      <span className="text-muted-foreground">{t("descriptionArabic")}: </span>
-                      <span dir="rtl" lang="ar">
-                        {design.descriptionAr || "—"}
-                      </span>
-                    </p>
+                  <div className="grid content-start gap-3 text-sm">
                     <p className="text-muted-foreground">
                       {t("submittedOn").split("{date}")[0]}
                       <span dir="ltr">{stamp(design.createdAt)}</span>
                       {t("submittedOn").split("{date}")[1]}
                     </p>
+                    <div className="grid gap-1">
+                      <p className="text-muted-foreground text-xs">{t("descriptionEnglish")}</p>
+                      <p dir="ltr" lang="en">
+                        {design.descriptionEn || "—"}
+                      </p>
+                    </div>
+                    <div className="grid gap-1">
+                      <p className="text-muted-foreground text-xs">{t("descriptionArabic")}</p>
+                      <p dir="rtl" lang="ar">
+                        {design.descriptionAr || "—"}
+                      </p>
+                    </div>
                     <DesignDecision creatorId={creator.id} design={design} notify={notify} showOpen />
                   </div>
                 </CardContent>

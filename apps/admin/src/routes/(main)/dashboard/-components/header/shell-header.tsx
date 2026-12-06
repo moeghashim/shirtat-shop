@@ -20,7 +20,16 @@ import { SignedInAccount } from "./signed-in-account";
 
 type ShellIdentity = { mode: "demo"; accounts: DemoAccount[] } | { mode: "auth"; user: NonNullable<AuthState["user"]> };
 
-function shellTitle(path: string): string {
+function shellTitle(path: string, arabic: boolean): string {
+  if (arabic) {
+    if (/^\/dashboard\/chats\/[^/]+\/?$/.test(path)) return "نص المحادثة";
+    if (/^\/dashboard\/designers\/[^/]+\/review\/?$/.test(path)) return "مراجعة التصاميم";
+    if (/^\/dashboard\/designers\/[^/]+\/?$/.test(path)) return "المصمم";
+    if (/^\/dashboard\/designs\/[^/]+\/[^/]+\/?$/.test(path)) return "التصميم";
+    if (path.startsWith("/dashboard/designers")) return "المصممون";
+    if (path.startsWith("/dashboard/designs")) return "مراجعة التصاميم";
+    if (path.startsWith("/dashboard/chats")) return "مراجعة المحادثات";
+  }
   if (/^\/dashboard\/chats\/[^/]+\/?$/.test(path)) return "Chat transcript";
   if (/^\/dashboard\/designers\/[^/]+\/review\/?$/.test(path)) return "Review designs";
   if (/^\/dashboard\/designers\/[^/]+\/?$/.test(path)) return "Designer";
@@ -31,7 +40,9 @@ function shellTitle(path: string): string {
 
 export function ShellHeader({ identity }: { identity: ShellIdentity }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const title = shellTitle(path);
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
+  const title = shellTitle(path, arabic);
   const { open, isMobile } = useSidebar();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const toggleHadFocus = useRef(false);
@@ -65,7 +76,7 @@ export function ShellHeader({ identity }: { identity: ShellIdentity }) {
         <BrandMark className="h-6" />
       </Link>
       <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-        <span className="text-muted-foreground hidden shrink-0 sm:inline">Workspace</span>
+        <span className="text-muted-foreground hidden shrink-0 sm:inline">{arabic ? "مساحة العمل" : "Workspace"}</span>
         <span className="text-muted-foreground hidden sm:inline" aria-hidden="true">
           /
         </span>

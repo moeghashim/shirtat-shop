@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { isOwner } from "@/lib/auth/roles";
 import { getAuthState } from "@/lib/auth/server-functions";
 
-import { type DesignLocale, DesignLocaleProvider, text } from "../designers/-components/copy";
+import { type DesignLocale, DesignLocaleProvider, langSearch, text } from "../designers/-components/copy";
 import { DesignStatusList } from "../designers/-components/designer-glance";
 import { DESIGN_FILTERS, type DesignFilter } from "../designers/-components/designer-stats";
 import { loadDesigners } from "../designers/-components/functions";
@@ -16,12 +16,14 @@ import { ReviewInbox } from "../designers/-components/review-inbox";
 import type { ActionNotice } from "../designers/-components/use-designer-action";
 
 export const Route = createFileRoute("/(main)/dashboard/designs/")({
-  validateSearch: (search: Record<string, unknown>): { status?: DesignFilter } => {
+  validateSearch: (search: Record<string, unknown>): { lang?: "ar"; status?: DesignFilter } => {
     const status = search.status;
+    const next: { lang?: "ar"; status?: DesignFilter } = {};
     if (typeof status === "string" && (DESIGN_FILTERS as readonly string[]).includes(status)) {
-      return { status: status as DesignFilter };
+      next.status = status as DesignFilter;
     }
-    return {};
+    if (search.lang === "ar") next.lang = "ar";
+    return next;
   },
   loader: async () => {
     const auth = await getAuthState();
@@ -45,23 +47,33 @@ function listTitle(
 
 function DesignReviewPage() {
   const { asOf, designers, owner } = Route.useLoaderData();
-  const { status } = Route.useSearch();
-  const [locale, setLocale] = useState<DesignLocale>("en");
+  const { lang, status } = Route.useSearch();
+  const navigate = useNavigate();
+  const locale: DesignLocale = lang === "ar" ? "ar" : "en";
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   if (!owner) {
     return <PageHeader description="Designer tools will live here." title="Design review" />;
   }
   return (
     <DesignLocaleProvider locale={locale}>
-      <div className="grid gap-6">
+      <div className="grid w-full min-w-0 gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
         <PageHeader
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={() => setLocale(locale === "en" ? "ar" : "en")} type="button" variant="outline">
+              <Button
+                onClick={() => {
+                  const next: { lang?: "ar"; status?: DesignFilter } = {};
+                  if (status) next.status = status;
+                  if (locale !== "ar") next.lang = "ar";
+                  void navigate({ replace: true, search: next, to: "/dashboard/designs" });
+                }}
+                type="button"
+                variant="outline"
+              >
                 {text(locale, "language")}: {locale === "en" ? "العربية" : "English"}
               </Button>
-              <Link className="text-sm underline" to="/dashboard/designers">
-                Designers
+              <Link className="text-sm underline" search={langSearch(locale)} to="/dashboard/designers">
+                {text(locale, "designersPage")}
               </Link>
             </div>
           }
@@ -70,7 +82,7 @@ function DesignReviewPage() {
         />
         {notice ? (
           <Alert variant={notice.ok ? "default" : "destructive"}>
-            <AlertTitle>{notice.ok ? "Done" : "Not done"}</AlertTitle>
+            <AlertTitle>{notice.ok ? text(locale, "done") : text(locale, "notDone")}</AlertTitle>
             <AlertDescription>{notice.text}</AlertDescription>
           </Alert>
         ) : null}

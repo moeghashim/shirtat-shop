@@ -414,7 +414,7 @@ function DesignPanel({
           id={`apply-${d.id}`}
           open={!d.applied?.length && !d.shopifyProductId}
         >
-          <summary className="cursor-pointer font-medium">Apply design to products</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium">Apply design to products</summary>
           <form className="mt-2 grid gap-2" onSubmit={submit("apply", { designId: d.id, id: c.id })}>
             <label className="grid gap-1 text-xs" htmlFor={`${d.id}-title`}>
               Title
