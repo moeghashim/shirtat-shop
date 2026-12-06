@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -10,6 +10,7 @@ import type { DesignersView } from "../../../../../../../../lib/admin-api/types.
 import { type DesignLocale, DesignLocaleProvider, text } from "./copy";
 import { CreateFromDesign } from "./create-design";
 import { CreatorCard } from "./creator-card";
+import { DesignerStats } from "./designer-glance";
 import { DesignerReviewList } from "./designer-review";
 import { LedgerPanel } from "./ledger-panel";
 import { Performance } from "./performance";
@@ -23,10 +24,21 @@ const FILTERS = [
   ["rejected", "Rejected"],
 ] as const;
 
-export function DesignersAdmin({ sample = false, view }: { sample?: boolean; view: DesignersView }) {
+export function DesignersAdmin({
+  asOf,
+  sample = false,
+  show = "all",
+  view,
+}: {
+  asOf: string;
+  sample?: boolean;
+  show?: (typeof FILTERS)[number][0];
+  view: DesignersView;
+}) {
+  const navigate = useNavigate();
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const [locale, setLocale] = useState<DesignLocale>("en");
-  const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>("all");
+  const filter = show;
   const shown = view.creators.filter((c) => filter === "all" || c.status === filter);
   const notify = (next: ActionNotice) => {
     setNotice(next);
@@ -36,8 +48,8 @@ export function DesignersAdmin({ sample = false, view }: { sample?: boolean; vie
     <DesignLocaleProvider locale={locale}>
       <div className="grid gap-6">
         <PageHeader
-          title="Designers"
-          description={`${view.counts.waiting} waiting for review · ${view.counts.pending} pending · ${view.counts.total} total · ${view.counts.queuedEmails} email(s) queued`}
+          title={text(locale, "designersPage")}
+          description={text(locale, "glanceHelp")}
           actions={
             <div className="flex flex-wrap items-center gap-3">
               <Button onClick={() => setLocale(locale === "en" ? "ar" : "en")} type="button" variant="outline">
@@ -57,6 +69,7 @@ export function DesignersAdmin({ sample = false, view }: { sample?: boolean; vie
             </div>
           }
         />
+        <DesignerStats asOf={asOf} view={view} />
         <DesignerReviewList creators={view.creators} />
         {notice ? (
           <Alert aria-live="polite" role="status" variant={notice.ok ? "default" : "destructive"}>
@@ -89,7 +102,12 @@ export function DesignersAdmin({ sample = false, view }: { sample?: boolean; vie
                     checked={filter === value}
                     className="accent-primary size-4"
                     name="creator-filter"
-                    onChange={() => setFilter(value)}
+                    onChange={() => {
+                      void navigate({
+                        to: "/dashboard/designers",
+                        search: value === "all" ? {} : { show: value },
+                      });
+                    }}
                     type="radio"
                     value={value}
                   />
