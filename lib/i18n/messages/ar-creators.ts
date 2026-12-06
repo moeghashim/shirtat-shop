@@ -321,4 +321,54 @@ export const arCreators = {
   "We ship to every country our print-on-demand partners cover.":
     "نشحن إلى كل الدول التي يغطيها شركاؤنا في الطباعة حسب الطلب.",
   "Shipping details": "تفاصيل الشحن",
+  "Pending review": "بانتظار المراجعة",
+  Approved: "مقبول",
+  Declined: "مرفوض",
+  "Approved · live in the store": "مقبول · متاح في المتجر",
+  "Pending hold": "معلّق خلال فترة الانتظار",
+  "Commission on orders from the last {days} days. It is not ready to pay yet.":
+    "عمولة الطلبات خلال آخر {days} يومًا. ليست جاهزة للدفع بعد.",
+  "Payable now": "قابل للدفع الآن",
+  "Under ${min}, so this balance rolls over to the next month.":
+    "أقل من ‎${min}‎، لذا يُرحَّل هذا الرصيد إلى الشهر التالي.",
+  "Paid by PayPal or Wise by the {day}th once the balance reaches ${min}. Smaller balances roll over.":
+    "يُدفع عبر PayPal أو Wise بحلول يوم {day} من الشهر عندما يبلغ الرصيد ‎${min}‎. والأرصدة الأصغر تُرحَّل.",
+  Balance: "الرصيد",
+  "This deficit carries forward into the next period.": "يُرحَّل هذا العجز إلى الفترة التالية.",
+  "Available commission minus payments. A deficit carries forward when refunds in a period exceed sales.":
+    "العمولة المتاحة بعد خصم المدفوعات. يُرحَّل العجز عندما تتجاوز المبالغ المستردة المبيعات في الفترة.",
+  "Payout ledger": "سجل المدفوعات",
+  "This ledger is read-only. Shirtat records a payment after each payout.":
+    "هذا السجل للقراءة فقط. تسجّل شيرتات الدفعة بعد كل عملية دفع.",
+  "Your rate is {rate} ({tier}). Top designers earn 20% after 50 units in a calendar quarter.":
+    "نسبتك {rate} ({tier}). يحصل كبار المصممين على ‎20%‎ بعد 50 قطعة في الربع التقويمي.",
+  Available: "متاح",
+  "Commission past the {days}-day hold, after refunds.":
+    "العمولة بعد انتهاء انتظار {days} يومًا، وبعد المبالغ المستردة.",
+  "Paid out": "المدفوع",
+  "By month": "حسب الشهر",
+  Month: "الشهر",
+  Earning: "أرباح",
+  "Net commission": "صافي العمولة",
+  "Ledger lines": "بنود السجل",
+  "Oldest first. Lines still on hold do not change the running balance.":
+    "الأقدم أولًا. البنود التي ما زالت قيد الانتظار لا تغيّر الرصيد الجاري.",
+  "No earnings or payments in this ledger yet.": "لا أرباح ولا مدفوعات في هذا السجل بعد.",
+  Date: "التاريخ",
+  Type: "النوع",
+  Detail: "التفاصيل",
+  Amount: "المبلغ",
+  "Running balance": "الرصيد الجاري",
+  Refund: "استرداد",
+  Wise: "Wise",
+  PayPal: "PayPal",
+  "Reference: {note}": "المرجع: {note}",
+  Payment: "دفعة",
+  "{units} units": "{units} قطعة",
+  "On hold": "قيد الانتظار",
+  "Shopify returns the last {days} days of orders. Orders already recorded stay on this ledger after they leave that window, so a payment is not subtracted from missing commission. Amounts are US dollars.":
+    "يعيد Shopify طلبات آخر {days} يومًا. تبقى الطلبات المسجّلة في هذا السجل بعد خروجها من تلك النافذة، حتى لا تُخصم دفعة من عمولة غير ظاهرة. المبالغ بالدولار الأمريكي.",
+  "Sales figures are unavailable, so the balance cannot be calculated. Recorded payments are listed below.":
+    "أرقام المبيعات غير متاحة، لذا لا يمكن حساب الرصيد. المدفوعات المسجّلة مذكورة أدناه.",
+  "Ready to pay by the {day}th.": "جاهز للدفع بحلول يوم {day}.",
 } as const;

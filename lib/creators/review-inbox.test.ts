@@ -91,6 +91,8 @@ test("a submitted design with no product is waiting, newest first", () => {
   assert.deepEqual(rows[3]?.productTypeIds, ["tote-bag"]);
   assert.equal(isWaitingForReview({ status: "draft" }), false);
   assert.equal(isWaitingForReview({ applied: [], status: "submitted" }), true);
+  assert.equal(isWaitingForReview({ reviewStatus: "approved", status: "submitted" }), false);
+  assert.equal(isWaitingForReview({ reviewStatus: "declined", status: "submitted" }), false);
   assert.equal(
     isWaitingForReview({ shopifyProductId: "gid://shopify/Product/9", status: "submitted" }),
     false,

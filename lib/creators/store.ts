@@ -2,7 +2,9 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { del, get, list, put } from "@vercel/blob";
 
-import type { CreatorRecord, UserRecord } from "./types";
+import type { LedgerSale } from "./ledger";
+import { mergePayouts } from "./ledger-history";
+import type { CreatorPayout, CreatorRecord, UserRecord } from "./types";
 
 const ACCESS = "private" as const;
 
@@ -40,12 +42,17 @@ export async function saveUser(user: UserRecord): Promise<void> {
 }
 
 export async function getCreator(id: string): Promise<CreatorRecord | null> {
-  return readJson<CreatorRecord>(`creators/${id}.json`);
+  const creator = await readJson<CreatorRecord>(`creators/${id}.json`);
+  if (!creator) return null;
+  return applyPayoutRecords(creator);
 }
 
 export async function saveCreator(creator: CreatorRecord): Promise<void> {
+  const recorded = await listPayoutRecords(creator.id);
+  const payouts = mergePayouts(creator.payouts ?? [], recorded);
   await writeJson(`creators/${creator.id}.json`, {
     ...creator,
+    ...(payouts.length > 0 ? { payouts } : {}),
     updatedAt: new Date().toISOString(),
   });
 }
@@ -70,7 +77,12 @@ export async function listCreators(): Promise<CreatorRecord[]> {
     const records = await mapInBatches(page.blobs, 8, (blob) =>
       readJson<CreatorRecord>(blob.pathname),
     );
-    for (const record of records) if (record) out.push(record);
+    const withPayouts = await mapInBatches(
+      records.filter((record): record is CreatorRecord => record !== null),
+      8,
+      (record) => applyPayoutRecords(record),
+    );
+    out.push(...withPayouts);
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
   return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
@@ -96,13 +108,85 @@ export async function readUpload(pathname: string) {
 
 /** Deletes a user, their creator record and uploads (used for test cleanup and account removal). */
 export async function deleteCreatorAndUser(creator: CreatorRecord): Promise<void> {
-  const uploads = await list({ prefix: `uploads/${creator.id}/` });
+  const [uploads, payouts, sales] = await Promise.all([
+    listPaths(`uploads/${creator.id}/`),
+    listPaths(`creator-payouts/${creator.id}/`),
+    listPaths(`creator-sales/${creator.id}/`),
+  ]);
   const paths = [
     `creators/${creator.id}.json`,
     `users/${emailKey(creator.email)}.json`,
-    ...uploads.blobs.map((b) => b.pathname),
+    ...uploads,
+    ...payouts,
+    ...sales,
   ];
   await del(paths);
+}
+
+function payoutPath(creatorId: string, payoutId: string): string {
+  return `creator-payouts/${creatorId}/${payoutId}.json`;
+}
+
+function salePath(creatorId: string, saleId: string): string {
+  const hash = createHash("sha256").update(saleId).digest("hex");
+  return `creator-sales/${creatorId}/${hash}.json`;
+}
+
+async function listPaths(prefix: string): Promise<string[]> {
+  const paths: string[] = [];
+  let cursor: string | undefined;
+  do {
+    const page = await list({ prefix, cursor, limit: 1000 });
+    for (const blob of page.blobs) paths.push(blob.pathname);
+    cursor = page.hasMore ? page.cursor : undefined;
+  } while (cursor);
+  return paths;
+}
+
+function isPayout(value: unknown): value is CreatorPayout {
+  if (!value || typeof value !== "object") return false;
+  const payout = value as CreatorPayout;
+  return (
+    typeof payout.id === "string" &&
+    payout.id.length > 0 &&
+    (payout.method === "paypal" || payout.method === "wise") &&
+    typeof payout.amountUsd === "number" &&
+    typeof payout.paidAt === "string"
+  );
+}
+
+function isSale(value: unknown): value is LedgerSale {
+  if (!value || typeof value !== "object") return false;
+  const sale = value as LedgerSale;
+  return typeof sale.id === "string" && sale.id.length > 0 && typeof sale.orderedAt === "string";
+}
+
+/** One payout file. A later save of the designer record cannot erase it. */
+export async function savePayoutRecord(creatorId: string, payout: CreatorPayout): Promise<void> {
+  await writeJson(payoutPath(creatorId, payout.id), payout);
+}
+
+export async function listPayoutRecords(creatorId: string): Promise<CreatorPayout[]> {
+  const paths = await listPaths(`creator-payouts/${creatorId}/`);
+  const records = await mapInBatches(paths, 8, (path) => readJson<CreatorPayout>(path));
+  return records.filter((record): record is CreatorPayout => isPayout(record));
+}
+
+async function applyPayoutRecords(creator: CreatorRecord): Promise<CreatorRecord> {
+  const recorded = await listPayoutRecords(creator.id);
+  if (recorded.length === 0) return creator;
+  return { ...creator, payouts: mergePayouts(creator.payouts ?? [], recorded) };
+}
+
+/** One observed order line. Rewriting the designer file does not remove it. */
+export async function saveObservedSale(creatorId: string, sale: LedgerSale): Promise<void> {
+  await writeJson(salePath(creatorId, sale.id), sale);
+}
+
+export async function listObservedSales(creatorId: string): Promise<LedgerSale[]> {
+  const paths = await listPaths(`creator-sales/${creatorId}/`);
+  const records = await mapInBatches(paths, 8, (path) => readJson<LedgerSale>(path));
+  return records.filter((record): record is LedgerSale => isSale(record));
 }
 
 export interface QueuedEmail {

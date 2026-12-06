@@ -3,17 +3,21 @@ import { type FormEvent, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 
 import type { AdminActionResult, DesignerOp } from "../../../../../../../../lib/admin-api/types.ts";
+import { useDesignLocale } from "./copy";
 import { runDesignersAction } from "./functions";
 import { actionMessage } from "./messages";
 
 export interface ActionNotice {
   ok: boolean;
   text: string;
+  /** The designer record was saved, but a following copy failed. */
+  warn?: boolean;
 }
 
 /** Submits a designer form to the storefront, then reloads the page data. */
 export function useDesignerAction(onDone: (notice: ActionNotice) => void) {
   const router = useRouter();
+  const locale = useDesignLocale();
   const [pending, setPending] = useState(false);
   const submit = (op: DesignerOp, extra?: Record<string, string>) => (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -24,7 +28,11 @@ export function useDesignerAction(onDone: (notice: ActionNotice) => void) {
     setPending(true);
     void runDesignersAction({ data: form })
       .then((result: AdminActionResult) => {
-        onDone({ ok: result.ok, text: actionMessage(result) });
+        onDone({
+          ok: result.ok,
+          text: actionMessage(result, locale),
+          warn: result.code === "paid-copy-failed",
+        });
         return router.invalidate();
       })
       .catch(() => onDone({ ok: false, text: "The change did not go through. Try again." }))

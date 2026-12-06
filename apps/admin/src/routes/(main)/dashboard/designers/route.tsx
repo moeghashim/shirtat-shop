@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 
 import { DashboardCard, PageHeader, SectionHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -12,20 +12,34 @@ import { loadDesigners } from "./-components/functions";
 import { InviteCard } from "./-components/invite-card";
 
 export const Route = createFileRoute("/(main)/dashboard/designers")({
+  validateSearch: (search: Record<string, unknown>): { show?: "approved" | "pending" | "rejected" } => {
+    const show = search.show;
+    if (show === "pending" || show === "approved" || show === "rejected") return { show };
+    return {};
+  },
   loader: async () => {
     const auth = await getAuthState();
     const demo = auth.mode === "demo";
     const owner = demo || Boolean(auth.user && isOwner(auth.user));
-    if (!owner) return { demo, designers: null, owner, sample: false };
-    const preview = await loadReviewInboxPreview();
-    if (preview) return { demo, designers: { data: preview, error: null }, owner, sample: true };
-    return { demo, designers: await loadDesigners(), owner, sample: false };
+    const asOf = new Date().toISOString();
+    if (!owner) return { asOf, demo, designers: null, owner, sample: false };
+    const designers = await loadDesigners();
+    return {
+      asOf,
+      demo,
+      designers,
+      owner,
+      sample: Boolean(designers.data) && (await loadReviewInboxPreview()) !== null,
+    };
   },
   component: DesignersPage,
 });
 
 function DesignersPage() {
-  const { demo, designers, owner, sample } = Route.useLoaderData();
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const { asOf, demo, designers, owner, sample } = Route.useLoaderData();
+  const { show } = Route.useSearch();
+  if (pathname !== "/dashboard/designers" && pathname !== "/dashboard/designers/") return <Outlet />;
   if (!owner) {
     return (
       <div className="grid gap-6">
@@ -48,7 +62,12 @@ function DesignersPage() {
   return (
     <div className="grid gap-6">
       {designers?.data ? (
-        <DesignersAdmin sample={sample} view={designers.data} />
+        <DesignersAdmin
+          asOf={asOf}
+          sample={sample}
+          show={show === "pending" || show === "approved" || show === "rejected" ? show : "all"}
+          view={designers.data}
+        />
       ) : (
         <>
           <PageHeader title="Designers" description="Applications, approvals and designer sales from shirtat.co." />

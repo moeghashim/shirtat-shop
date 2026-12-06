@@ -40,7 +40,7 @@ export function AppSidebar({
     items: group.items
       .filter((item) => (owner ?? false) || !OWNER_ONLY_ITEMS.has(item.id))
       .map((item) =>
-        "url" in item && item.id === "designers" && reviewCount && reviewCount > 0
+        "url" in item && item.id === "designs" && reviewCount && reviewCount > 0
           ? { ...item, count: reviewCount }
           : item,
       ),

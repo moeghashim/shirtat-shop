@@ -44,7 +44,7 @@ export interface NavGroup {
 }
 
 /** Sidebar items only owners see; designers keep Designers and Pages. */
-export const OWNER_ONLY_ITEMS: ReadonlySet<string> = new Set(["chats", "seo"]);
+export const OWNER_ONLY_ITEMS: ReadonlySet<string> = new Set(["chats", "designs", "seo"]);
 
 export const sidebarItems: NavGroup[] = [
   {
@@ -55,6 +55,12 @@ export const sidebarItems: NavGroup[] = [
         id: "designers",
         title: "Designers",
         url: "/dashboard/designers",
+        icon: Palette,
+      },
+      {
+        id: "designs",
+        title: "Design review",
+        url: "/dashboard/designs",
         icon: Palette,
       },
       {
