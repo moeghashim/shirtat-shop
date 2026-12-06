@@ -515,6 +515,7 @@ export async function uploadDesignAction(_prev: FormState, form: FormData): Prom
     id: newId(),
     productTypeId: productTypes[0] ?? "",
     productTypeIds: productTypes,
+    reviewStatus: "pending",
     status: "submitted",
     tags: [
       ...(category ? [`category:${category.id}`] : []),

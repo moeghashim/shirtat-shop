@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 
 import { DashboardCard, PageHeader, SectionHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -17,15 +17,16 @@ export const Route = createFileRoute("/(main)/dashboard/designers")({
     const demo = auth.mode === "demo";
     const owner = demo || Boolean(auth.user && isOwner(auth.user));
     if (!owner) return { demo, designers: null, owner, sample: false };
-    const preview = await loadReviewInboxPreview();
-    if (preview) return { demo, designers: { data: preview, error: null }, owner, sample: true };
-    return { demo, designers: await loadDesigners(), owner, sample: false };
+    const designers = await loadDesigners();
+    return { demo, designers, owner, sample: Boolean(designers.data) && (await loadReviewInboxPreview()) !== null };
   },
   component: DesignersPage,
 });
 
 function DesignersPage() {
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { demo, designers, owner, sample } = Route.useLoaderData();
+  if (pathname !== "/dashboard/designers" && pathname !== "/dashboard/designers/") return <Outlet />;
   if (!owner) {
     return (
       <div className="grid gap-6">

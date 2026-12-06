@@ -1,4 +1,5 @@
 import { designProductTypeIds, getProductType } from "./product-types";
+import { designReviewStatus } from "./review-status";
 
 /** A saved design, including submissions that stored only productTypeId. */
 export interface ReviewDesignInput {
@@ -8,6 +9,7 @@ export interface ReviewDesignInput {
   id?: string | null;
   productTypeId?: string | null;
   productTypeIds?: readonly string[] | null;
+  reviewStatus?: string | null;
   shopifyProductId?: string | null;
   status?: string | null;
   title?: string | null;
@@ -35,8 +37,9 @@ export interface WaitingDesign {
 
 const ON_A_PRODUCT = new Set(["draft", "published"]);
 
-/** Submitted, and not already a Shopify draft or a live product. */
+/** Submitted, still pending a decision, and not already a Shopify draft or a live product. */
 export function isWaitingForReview(design: ReviewDesignInput): boolean {
+  if (designReviewStatus(design) !== "pending") return false;
   if (design.status !== "submitted") return false;
   if (typeof design.shopifyProductId === "string" && design.shopifyProductId.trim()) return false;
   return !(design.applied ?? []).some((item) => item?.status && ON_A_PRODUCT.has(item.status));

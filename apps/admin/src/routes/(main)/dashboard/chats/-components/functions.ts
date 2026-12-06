@@ -23,6 +23,11 @@ export async function requireOwnerRoute() {
 }
 
 export const loadChats = createServerFn({ method: "GET" }).handler(async (): Promise<Loaded<ChatsView>> => {
+  const { loadReviewInboxPreviewData } = await import("@/server/shirtat/review-inbox.server");
+  if (await loadReviewInboxPreviewData()) {
+    const { sampleChatsView } = await import("@/server/shirtat/chat-fixture");
+    return { data: sampleChatsView(), error: null };
+  }
   const { storefrontJson } = await import("@/server/shirtat/storefront.server");
   try {
     return { data: await storefrontJson<ChatsView>({ path: "/chats" }), error: null };
@@ -39,11 +44,14 @@ const detailSchema = z.strictObject({
 export const loadChatDetail = createServerFn({ method: "GET" })
   .validator((input: unknown) => detailSchema.parse(input))
   .handler(async ({ data }): Promise<Loaded<ChatDetailView>> => {
+    if (data.fixture === "sample" || data.sessionId === "sample-layout") {
+      const { sampleChatDetail } = await import("@/server/shirtat/chat-fixture");
+      return { data: sampleChatDetail(), error: null };
+    }
     const { storefrontJson } = await import("@/server/shirtat/storefront.server");
-    const query = data.fixture === "sample" ? "?fixture=sample" : "";
     try {
       return {
-        data: await storefrontJson<ChatDetailView>({ path: `/chats/${encodeURIComponent(data.sessionId)}${query}` }),
+        data: await storefrontJson<ChatDetailView>({ path: `/chats/${encodeURIComponent(data.sessionId)}` }),
         error: null,
       };
     } catch (error) {
@@ -59,6 +67,10 @@ export const runChatAction = createServerFn({ method: "POST" })
     return input;
   })
   .handler(async ({ data }): Promise<AdminActionResult> => {
+    if (data.get("sample") === "1") {
+      const { applySampleRating } = await import("@/server/shirtat/chat-fixture");
+      return applySampleRating(data);
+    }
     const { storefrontJson } = await import("@/server/shirtat/storefront.server");
     const op = data.get("_op") as "delete" | "feedback";
     data.delete("_op");

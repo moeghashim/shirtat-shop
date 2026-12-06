@@ -1,9 +1,10 @@
 import { DashboardCard, SectionHeader } from "@/components/blocks";
 import { Badge } from "@/components/ui/badge";
 import { CardContent } from "@/components/ui/card";
-import { reviewCountLabel } from "@/navigation/review-count";
 
 import type { WaitingReviewItem } from "../../../../../../../../lib/admin-api/types.ts";
+import { useDesignLocale, useText } from "./copy";
+import { DesignDecision } from "./design-decision";
 import { fileUrl, stamp } from "./use-designer-action";
 
 function thumbSrc(filePath: string | null): string | null {
@@ -12,58 +13,80 @@ function thumbSrc(filePath: string | null): string | null {
   return fileUrl(filePath);
 }
 
-export function ReviewInbox({ items, sample = false }: { items: readonly WaitingReviewItem[]; sample?: boolean }) {
-  let description = "Submitted designs that are not on a product yet.";
-  if (sample) description = "Sample designs on this machine. The storefront is not being read.";
-  else if (items.length) description = `${reviewCountLabel(items.length)}. Newest first.`;
+export function ReviewInbox({
+  items,
+  notify,
+  sample = false,
+}: {
+  items: readonly WaitingReviewItem[];
+  notify: (notice: { ok: boolean; text: string }) => void;
+  sample?: boolean;
+}) {
+  const locale = useDesignLocale();
+  const t = useText();
+  let description = t("waitingDescription");
+  if (sample) description = t("sampleReview");
+  else if (items.length) description = t("waitingCount", { count: items.length });
   return (
-    <section aria-labelledby="waiting-for-review-heading" className="grid scroll-mt-24 gap-3" id="waiting-for-review">
+    <section
+      aria-labelledby="waiting-for-review-heading"
+      className="grid scroll-mt-24 gap-3"
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      id="waiting-for-review"
+      lang={locale}
+    >
       <DashboardCard>
         <SectionHeader
           actions={items.length ? <Badge>{items.length}</Badge> : null}
           description={description}
           id="waiting-for-review-heading"
-          title="Waiting for review"
+          title={t("waitingTitle")}
         />
         <CardContent>
+          <p className="text-muted-foreground text-sm">{t("notifyOff")}</p>
           {items.length === 0 ? (
-            <p className="text-muted-foreground text-sm">No designs are waiting for review.</p>
+            <p className="text-muted-foreground text-sm">{t("emptyReview")}</p>
           ) : (
             <ul className="grid">
               {items.map((item) => {
                 const src = thumbSrc(item.filePath);
-                const href = item.designerHandle ? `#apply-${item.designId}` : `#design-${item.designId}`;
-                const types = item.typeLabels.length ? item.typeLabels.join(", ") : "No product type suggested";
+                const types = item.typeLabels.length ? item.typeLabels.join(", ") : "—";
                 return (
-                  <li className="flex items-start gap-3 border-b py-3 last:border-b-0" key={item.designId}>
-                    {src ? (
-                      <img
-                        alt=""
-                        className="bg-muted size-16 shrink-0 rounded-md object-cover"
-                        height={64}
-                        src={src}
-                        width={64}
-                      />
-                    ) : (
-                      <span aria-hidden className="bg-muted size-16 shrink-0 rounded-md" />
-                    )}
-                    <div className="grid min-w-0 flex-1 gap-1 text-sm">
-                      <div className="flex flex-wrap items-baseline justify-between gap-2">
-                        <span className="font-medium" dir="auto">
-                          {item.title}
-                        </span>
-                        <span className="text-muted-foreground text-xs">{stamp(item.createdAt)}</span>
+                  <li className="grid gap-3 border-b py-3 last:border-b-0" key={item.designId}>
+                    <div className="flex items-start gap-3">
+                      {src ? (
+                        <img
+                          alt=""
+                          className="bg-muted size-16 shrink-0 rounded-md object-cover"
+                          height={64}
+                          src={src}
+                          width={64}
+                        />
+                      ) : (
+                        <span aria-hidden className="bg-muted size-16 shrink-0 rounded-md" />
+                      )}
+                      <div className="grid min-w-0 flex-1 gap-1 text-sm">
+                        <div className="flex flex-wrap items-baseline justify-between gap-2">
+                          <span className="font-medium" dir="auto">
+                            {item.title}
+                          </span>
+                          <Badge variant="secondary">{t("pendingReview")}</Badge>
+                        </div>
+                        <p className="text-muted-foreground">
+                          {item.designerName}
+                          {item.designerHandle ? ` (@${item.designerHandle})` : ""}
+                          {" · "}
+                          {types}
+                        </p>
+                        <p className="text-muted-foreground text-xs">{stamp(item.createdAt)}</p>
                       </div>
-                      <p className="text-muted-foreground">
-                        {item.designerName}
-                        {item.designerHandle ? ` (@${item.designerHandle})` : ""}
-                        {" · "}
-                        {types}
-                      </p>
-                      <a className="w-fit underline" href={href}>
-                        Apply design to products
-                      </a>
                     </div>
+                    <DesignDecision
+                      creatorId={item.creatorId}
+                      design={{ id: item.designId, status: "submitted" }}
+                      notify={notify}
+                      showOpen
+                    />
                   </li>
                 );
               })}

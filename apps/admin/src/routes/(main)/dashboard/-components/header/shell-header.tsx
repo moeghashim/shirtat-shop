@@ -20,11 +20,18 @@ import { SignedInAccount } from "./signed-in-account";
 
 type ShellIdentity = { mode: "demo"; accounts: DemoAccount[] } | { mode: "auth"; user: NonNullable<AuthState["user"]> };
 
+function shellTitle(path: string): string {
+  if (/^\/dashboard\/chats\/[^/]+\/?$/.test(path)) return "Chat transcript";
+  if (/^\/dashboard\/designers\/[^/]+\/review\/?$/.test(path)) return "Review designs";
+  if (/^\/dashboard\/designers\/[^/]+\/?$/.test(path)) return "Designer";
+  if (/^\/dashboard\/designs\/[^/]+\/[^/]+\/?$/.test(path)) return "Design";
+  const normalized = path.length > 1 ? path.replace(/\/$/, "") : path;
+  return routeCatalog.find((item) => item.path.replace(/\/$/, "") === normalized)?.label ?? "Page not found";
+}
+
 export function ShellHeader({ identity }: { identity: ShellIdentity }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const title = /^\/dashboard\/chats\/[^/]+\/?$/.test(path)
-    ? "Chat transcript"
-    : (routeCatalog.find((item) => item.path === path)?.label ?? "Page not found");
+  const title = shellTitle(path);
   const { open, isMobile } = useSidebar();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const toggleHadFocus = useRef(false);
