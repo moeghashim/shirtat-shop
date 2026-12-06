@@ -48,14 +48,12 @@ export default async function DashboardPage({
   searchParams: Promise<{ preview?: string | string[] }>;
 }) {
   const t = await getT();
-  const params = await searchParams;
-  const previewValue = Array.isArray(params.preview) ? params.preview[0] : params.preview;
   return (
     <Page>
       <Container className="max-w-4xl">
         <h1 className="text-3xl md:text-5xl font-semibold">{t("Designer dashboard")}</h1>
         <Suspense fallback={<p className="mt-8 text-muted-foreground">{t("Loading…")}</p>}>
-          <DashboardContent preview={previewRequested(previewValue)} />
+          <DashboardContent searchParams={searchParams} />
         </Suspense>
       </Container>
     </Page>
@@ -85,10 +83,16 @@ function SignOut({ locale, t }: { locale: Locale; t: Translate }) {
   );
 }
 
-async function DashboardContent({ preview }: { preview: boolean }) {
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string | string[] }>;
+}) {
   const locale = await getLocale();
   const t = await getT();
-  if (preview) {
+  const params = await searchParams;
+  const previewValue = Array.isArray(params.preview) ? params.preview[0] : params.preview;
+  if (previewRequested(previewValue)) {
     return (
       <ApprovedDashboard
         creator={previewCreator()}
