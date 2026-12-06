@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { DashboardCard, PageHeader, SectionHeader, StatCard } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -11,12 +11,13 @@ import { isOwner } from "@/lib/auth/roles";
 import { getAuthState } from "@/lib/auth/server-functions";
 
 import { designReviewStatus } from "../../../../../../../../lib/creators/review-status.ts";
-import { type DesignLocale, DesignLocaleProvider, money, text } from "../../designers/-components/copy";
+import { type DesignLocale, DesignLocaleProvider, langSearch, money, text } from "../../designers/-components/copy";
 import { DesignDecision } from "../../designers/-components/design-decision";
 import { loadDesigners } from "../../designers/-components/functions";
 import type { ActionNotice } from "../../designers/-components/use-designer-action";
 
 export const Route = createFileRoute("/(main)/dashboard/designs/$creatorId/$designId")({
+  validateSearch: (search: Record<string, unknown>): { lang?: "ar" } => (search.lang === "ar" ? { lang: "ar" } : {}),
   loader: async () => {
     const auth = await getAuthState();
     const owner = auth.mode === "demo" || Boolean(auth.user && isOwner(auth.user));
@@ -29,7 +30,9 @@ export const Route = createFileRoute("/(main)/dashboard/designs/$creatorId/$desi
 function DesignPage() {
   const { designers, owner } = Route.useLoaderData();
   const { creatorId, designId } = Route.useParams();
-  const [locale, setLocale] = useState<DesignLocale>("en");
+  const { lang } = Route.useSearch();
+  const navigate = useNavigate();
+  const locale: DesignLocale = lang === "ar" ? "ar" : "en";
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const view = designers?.data;
   const creator = view?.creators.find((item) => item.id === creatorId);
@@ -43,14 +46,25 @@ function DesignPage() {
   if (!owner) return <PageHeader description="Designer tools will live here." title="Design" />;
   return (
     <DesignLocaleProvider locale={locale}>
-      <div className="grid gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+      <div className="grid w-full min-w-0 gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
         <PageHeader
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={() => setLocale(locale === "en" ? "ar" : "en")} type="button" variant="outline">
+              <Button
+                onClick={() => {
+                  void navigate({
+                    params: { creatorId, designId },
+                    replace: true,
+                    search: locale === "ar" ? {} : { lang: "ar" },
+                    to: "/dashboard/designs/$creatorId/$designId",
+                  });
+                }}
+                type="button"
+                variant="outline"
+              >
                 {text(locale, "language")}: {locale === "en" ? "العربية" : "English"}
               </Button>
-              <Link className="text-sm underline" to="/dashboard/designs">
+              <Link className="text-sm underline" search={langSearch(locale)} to="/dashboard/designs">
                 {text(locale, "designReviewTitle")}
               </Link>
             </div>
@@ -60,7 +74,7 @@ function DesignPage() {
         />
         {notice ? (
           <Alert variant={notice.ok ? "default" : "destructive"}>
-            <AlertTitle>{notice.ok ? "Done" : "Not done"}</AlertTitle>
+            <AlertTitle>{notice.ok ? text(locale, "done") : text(locale, "notDone")}</AlertTitle>
             <AlertDescription>{notice.text}</AlertDescription>
           </Alert>
         ) : null}
@@ -118,7 +132,12 @@ function DesignPage() {
                 <p className="text-muted-foreground text-sm">{text(locale, "notOnProduct")}</p>
               ) : null}
               <p className="text-sm">
-                <Link className="underline" hash="commission-ledger" to="/dashboard/designers">
+                <Link
+                  className="underline"
+                  hash="commission-ledger"
+                  search={langSearch(locale)}
+                  to="/dashboard/designers"
+                >
                   {text(locale, "designerLedger")}
                 </Link>
               </p>

@@ -57,28 +57,28 @@ export function ReviewInbox({
                       {src ? (
                         <img
                           alt=""
-                          className="bg-muted size-16 shrink-0 rounded-md object-cover"
-                          height={64}
+                          className="bg-muted size-20 shrink-0 rounded-md object-cover"
+                          height={80}
                           src={src}
-                          width={64}
+                          width={80}
                         />
                       ) : (
-                        <span aria-hidden className="bg-muted size-16 shrink-0 rounded-md" />
+                        <span aria-hidden className="bg-muted size-20 shrink-0 rounded-md" />
                       )}
                       <div className="grid min-w-0 flex-1 gap-1 text-sm">
                         <div className="flex flex-wrap items-baseline justify-between gap-2">
                           <span className="font-medium" dir="auto">
-                            {item.title}
+                            {item.designerName}
+                            {item.designerHandle ? <span dir="ltr"> (@{item.designerHandle})</span> : null}
                           </span>
                           <Badge variant="secondary">{t("pendingReview")}</Badge>
                         </div>
+                        <p dir="auto">{item.title}</p>
                         <p className="text-muted-foreground">
-                          {item.designerName}
-                          {item.designerHandle ? ` (@${item.designerHandle})` : ""}
-                          {" · "}
                           {types}
+                          {" · "}
+                          <span dir="ltr">{stamp(item.createdAt)}</span>
                         </p>
-                        <p className="text-muted-foreground text-xs">{stamp(item.createdAt)}</p>
                       </div>
                     </div>
                     <DesignDecision

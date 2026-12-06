@@ -134,6 +134,20 @@ const COPY = {
     emailsQueued: "Emails queued",
     notAvailable: "—",
     filteredDesignsHelp: "Same approve and decline actions. No email is sent.",
+    alsoOnTheBooks: "The rest of the books",
+    applications: "Applications and designers",
+    chatsLink: "Review shopping chats",
+    designsCount: "{count} designs",
+    done: "Done",
+    noApplications: "No applications yet.",
+    noChats: "No conversations yet.",
+    notDone: "Not done",
+    open: "Open",
+    reply: "reply",
+    replies: "replies",
+    samplePage: "Sample data on this machine. Not a live Shopify read.",
+    seoLink: "SEO plan",
+    show: "Show",
   },
   ar: {
     amount: "المبلغ (دولار)",
@@ -266,6 +280,20 @@ const COPY = {
     emailsQueued: "رسائل بانتظار الإرسال",
     notAvailable: "—",
     filteredDesignsHelp: "نفس القبول والرفض. لا يُرسل بريد.",
+    alsoOnTheBooks: "بقية الأرقام",
+    applications: "الطلبات والمصممون",
+    chatsLink: "مراجعة محادثات التسوق",
+    designsCount: "{count} تصاميم",
+    done: "تم",
+    noApplications: "لا طلبات بعد.",
+    noChats: "لا محادثات بعد.",
+    notDone: "لم يتم",
+    open: "فتح",
+    reply: "رد",
+    replies: "ردود",
+    samplePage: "بيانات عينة على هذا الجهاز. ليست قراءة حية من شوبيفاي.",
+    seoLink: "خطة البحث",
+    show: "عرض",
   },
 } as const;
 
@@ -292,6 +320,11 @@ export function text(locale: DesignLocale, key: CopyKey, vars?: Record<string, s
 export function useText(): (key: CopyKey, vars?: Record<string, string | number>) => string {
   const locale = useDesignLocale();
   return (key, vars) => text(locale, key, vars);
+}
+
+export function langSearch(locale: DesignLocale, search: Record<string, unknown> = {}): Record<string, unknown> {
+  if (locale !== "ar") return search;
+  return { ...search, lang: "ar" };
 }
 
 export function money(locale: DesignLocale, value: number): string {

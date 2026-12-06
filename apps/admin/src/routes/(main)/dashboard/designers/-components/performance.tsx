@@ -1,10 +1,11 @@
 import { useMemo, useState } from "react";
 
-import { DashboardCard, SectionHeader, StatCard } from "@/components/blocks";
+import { DashboardCard, SectionHeader } from "@/components/blocks";
 import { CardContent } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import type { DesignersView, PerformanceRow } from "../../../../../../../../lib/admin-api/types.ts";
+import type { DesignLocale } from "./copy";
 
 const COLUMNS: { key: keyof PerformanceRow; label: string; money?: boolean }[] = [
   { key: "name", label: "Designer" },
@@ -53,7 +54,7 @@ function cellText(row: PerformanceRow, column: (typeof COLUMNS)[number]): string
   return String(value || "—");
 }
 
-export function Performance({ view }: { view: DesignersView }) {
+export function Performance({ locale = "en", view }: { locale?: DesignLocale; view: DesignersView }) {
   const { rows, salesUnavailable } = view.performance;
   const sum = (key: keyof PerformanceRow) => rows.reduce((total, row) => total + (Number(row[key]) || 0), 0);
   const totals: [string, string][] = [
@@ -68,20 +69,34 @@ export function Performance({ view }: { view: DesignersView }) {
     ["Designs live", `${sum("designsLive")} of ${sum("designsSubmitted")}`],
   ];
   return (
-    <section aria-labelledby="performance-heading" className="grid gap-4">
-      <h2 className="text-lg font-medium" id="performance-heading">
-        Performance
+    <section
+      aria-labelledby="performance-heading"
+      className="grid min-w-0 grid-cols-1 gap-4"
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      lang={locale}
+    >
+      <h2 className="text-base font-medium tracking-tight" id="performance-heading">
+        {locale === "ar" ? "الأداء" : "Performance"}
       </h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <dl className="grid gap-x-6 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
         {totals.map(([label, value]) => (
-          <StatCard density="compact" key={label} label={label} level={3} value={value} />
+          <div className="flex items-baseline justify-between gap-3 border-b pb-2" key={label}>
+            <dt className="text-muted-foreground text-sm">{label}</dt>
+            <dd className="text-sm font-medium tabular-nums" dir="ltr">
+              {value}
+            </dd>
+          </div>
         ))}
-      </div>
+      </dl>
       {salesUnavailable ? (
         <p className="text-destructive text-sm">Sales data is unavailable right now; figures show 0.</p>
       ) : null}
-      {rows.length ? <PerformanceTable rows={rows} /> : null}
-      <p className="text-muted-foreground text-xs">
+      {rows.length ? (
+        <div dir="ltr" lang="en">
+          <PerformanceTable rows={rows} />
+        </div>
+      ) : null}
+      <p className="text-muted-foreground text-xs" dir="ltr" lang="en">
         USD. Orders from the last 60 days (Shopify window); QTD is quarter-to-date within that window. Non-USD orders
         are converted at the order-date rate. Refunds are deducted. Pending = within the 30-day hold; payable = past it.
         Code uses count orders that applied the designer's code, including other products. They are not added to owed
@@ -106,7 +121,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
     <DashboardCard density="compact">
       <SectionHeader level={3} title="Designers by sales" description="Select a column to sort." />
       <CardContent>
-        <Table>
+        <Table className="w-max min-w-full">
           <TableHeader>
             <TableRow>
               {COLUMNS.map((column) => (

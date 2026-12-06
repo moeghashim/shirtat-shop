@@ -9,7 +9,7 @@ import { CardContent } from "@/components/ui/card";
 import type { DesignersView } from "../../../../../../../../lib/admin-api/types.ts";
 import { designReviewStatus } from "../../../../../../../../lib/creators/review-status.ts";
 import type { DesignReviewStatus } from "../../../../../../../../lib/creators/types.ts";
-import { money, useDesignLocale, useText } from "./copy";
+import { langSearch, money, useDesignLocale, useText } from "./copy";
 import { DesignDecision } from "./design-decision";
 import { type DesignFilter, designerGlance, designInFilter } from "./designer-stats";
 import type { ActionNotice } from "./use-designer-action";
@@ -26,18 +26,6 @@ function statusCopy(review: DesignReviewStatus): "approved" | "declined" | "pend
   return "pendingReview";
 }
 
-function Group({ children, note, title }: { children: ReactNode; note?: string; title: string }) {
-  return (
-    <div className="grid gap-3">
-      <div className="grid gap-1">
-        <h3 className="text-sm font-medium">{title}</h3>
-        {note ? <p className="text-muted-foreground text-sm">{note}</p> : null}
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{children}</div>
-    </div>
-  );
-}
-
 export function DesignerStats({ asOf, view }: { asOf: string; view: DesignersView }) {
   const locale = useDesignLocale();
   const t = useText();
@@ -48,152 +36,189 @@ export function DesignerStats({ asOf, view }: { asOf: string; view: DesignersVie
   };
   const units = (value: number | null) => (value === null ? t("notAvailable") : String(value));
   const salesHelp = view.performance.salesUnavailable ? t("salesUnavailable") : t("salesWindowHelp");
+  const keep = (search: Record<string, unknown> = {}) => langSearch(locale, search);
+  const rest: { label: string; value: ReactNode }[] = [
+    { label: t("designersTotal"), value: String(glance.total) },
+    {
+      label: t("designersActive"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          search={keep({ show: "approved" })}
+          to="/dashboard/designers"
+        >
+          {glance.active}
+        </Link>
+      ),
+    },
+    {
+      label: t("pendingApplications"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          search={keep({ show: "pending" })}
+          to="/dashboard/designers"
+        >
+          {glance.pendingApplications}
+        </Link>
+      ),
+    },
+    {
+      label: t("emailsQueued"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          hash="applications-heading"
+          search={keep()}
+          to="/dashboard/designers"
+        >
+          {glance.emailsQueued}
+        </Link>
+      ),
+    },
+    {
+      label: t("designsApproved"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          search={keep({ status: "approved" })}
+          to="/dashboard/designs"
+        >
+          {glance.approved}
+        </Link>
+      ),
+    },
+    {
+      label: t("designsDeclined"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          search={keep({ status: "declined" })}
+          to="/dashboard/designs"
+        >
+          {glance.declined}
+        </Link>
+      ),
+    },
+    {
+      label: t("designsNew"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          search={keep({ status: "recent" })}
+          to="/dashboard/designs"
+        >
+          {glance.newDesigns}
+        </Link>
+      ),
+    },
+    {
+      label: t("designsLive"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          search={keep({ status: "live" })}
+          to="/dashboard/designs"
+        >
+          {glance.live}
+        </Link>
+      ),
+    },
+    { label: t("units30"), value: units(glance.units30) },
+    { label: t("royalties30"), value: cash(glance.royalties30Usd) },
+    { label: t("unitsRecorded"), value: units(glance.unitsRecorded) },
+    { label: t("royaltiesRecorded"), value: cash(glance.royaltiesRecordedUsd) },
+    {
+      label: t("payoutEligible"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          hash="commission-ledger"
+          search={keep()}
+          to="/dashboard/designers"
+        >
+          {cash(glance.payableUsd)}
+        </Link>
+      ),
+    },
+    {
+      label: t("payoutPaid"),
+      value: (
+        <Link
+          className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+          hash="commission-ledger"
+          search={keep()}
+          to="/dashboard/designers"
+        >
+          <span dir="ltr">{money(locale, glance.paidUsd)}</span>
+        </Link>
+      ),
+    },
+  ];
   return (
-    <section className="grid gap-4" dir={locale === "ar" ? "rtl" : "ltr"} id="designer-glance" lang={locale}>
-      <SectionHeader description={t("glanceHelp")} title={t("glance")} />
-      <Group title={t("designersTotal")}>
-        <StatCard density="compact" label={t("designersTotal")} level={3} value={String(glance.total)} />
+    <section
+      className="grid min-w-0 grid-cols-1 gap-4"
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      id="designer-glance"
+      lang={locale}
+    >
+      <h2 className="text-base font-medium tracking-tight">{t("glance")}</h2>
+      <div className="grid min-w-0 gap-3 md:grid-cols-3">
         <StatCard
-          density="compact"
-          help={t("designersActiveHelp")}
-          label={t("designersActive")}
-          level={3}
-          value={
-            <Link className="underline" search={{ show: "approved" }} to="/dashboard/designers">
-              {glance.active}
-            </Link>
-          }
-        />
-        <StatCard
-          density="compact"
-          label={t("pendingApplications")}
-          level={3}
-          value={
-            <Link className="underline" search={{ show: "pending" }} to="/dashboard/designers">
-              {glance.pendingApplications}
-            </Link>
-          }
-        />
-        <StatCard
-          density="compact"
-          label={t("emailsQueued")}
-          level={3}
-          value={
-            <Link className="underline" hash="applications-heading" to="/dashboard/designers">
-              {glance.emailsQueued}
-            </Link>
-          }
-        />
-      </Group>
-      <Group title={t("designReviewTitle")}>
-        <StatCard
-          density="compact"
+          help={t("waitingDescription")}
           label={t("designsWaiting")}
-          level={3}
           value={
-            <Link className="underline" to="/dashboard/designs">
+            <Link
+              className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+              search={keep()}
+              to="/dashboard/designs"
+            >
               {glance.waiting}
             </Link>
           }
         />
         <StatCard
-          density="compact"
-          label={t("designsApproved")}
-          level={3}
-          value={
-            <Link className="underline" search={{ status: "approved" }} to="/dashboard/designs">
-              {glance.approved}
-            </Link>
-          }
-        />
-        <StatCard
-          density="compact"
-          label={t("designsDeclined")}
-          level={3}
-          value={
-            <Link className="underline" search={{ status: "declined" }} to="/dashboard/designs">
-              {glance.declined}
-            </Link>
-          }
-        />
-        <StatCard
-          density="compact"
-          label={t("designsNew")}
-          level={3}
-          value={
-            <Link className="underline" search={{ status: "recent" }} to="/dashboard/designs">
-              {glance.newDesigns}
-            </Link>
-          }
-        />
-        <StatCard
-          density="compact"
-          label={t("designsLive")}
-          level={3}
-          value={
-            <Link className="underline" search={{ status: "live" }} to="/dashboard/designs">
-              {glance.live}
-            </Link>
-          }
-        />
-      </Group>
-      <Group note={salesHelp} title={t("salesHeading")}>
-        <StatCard density="compact" label={t("units30")} level={3} value={units(glance.units30)} />
-        <StatCard density="compact" label={t("royalties30")} level={3} value={cash(glance.royalties30Usd)} />
-        <StatCard density="compact" label={t("unitsRecorded")} level={3} value={units(glance.unitsRecorded)} />
-        <StatCard
-          density="compact"
-          label={t("royaltiesRecorded")}
-          level={3}
-          value={cash(glance.royaltiesRecordedUsd)}
-        />
-      </Group>
-      <Group title={t("payoutsHeading")}>
-        <StatCard
-          density="compact"
           help={t("payoutHoldHelp")}
           label={t("payoutHold")}
-          level={3}
           value={
-            <Link className="underline" hash="commission-ledger" to="/dashboard/designers">
+            <Link
+              className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+              hash="commission-ledger"
+              search={keep()}
+              to="/dashboard/designers"
+            >
               {cash(glance.onHoldUsd)}
             </Link>
           }
         />
         <StatCard
-          density="compact"
           help={t("balanceHelp")}
           label={t("payoutOwed")}
-          level={3}
           value={
-            <Link className="underline" hash="commission-ledger" to="/dashboard/designers">
+            <Link
+              className="inline-flex min-h-11 min-w-11 items-center justify-center underline"
+              hash="commission-ledger"
+              search={keep()}
+              to="/dashboard/designers"
+            >
               {cash(glance.balanceUsd)}
             </Link>
           }
         />
-        <StatCard
-          density="compact"
-          help={t("payoutEligibleHelp")}
-          label={t("payoutEligible")}
-          level={3}
-          value={
-            <Link className="underline" hash="commission-ledger" to="/dashboard/designers">
-              {cash(glance.payableUsd)}
-            </Link>
-          }
-        />
-        <StatCard
-          density="compact"
-          help={t("payoutPaidHelp")}
-          label={t("payoutPaid")}
-          level={3}
-          value={
-            <Link className="underline" hash="commission-ledger" to="/dashboard/designers">
-              <span dir="ltr">{money(locale, glance.paidUsd)}</span>
-            </Link>
-          }
-        />
-      </Group>
+      </div>
+      <DashboardCard density="compact">
+        <SectionHeader description={salesHelp} title={t("alsoOnTheBooks")} />
+        <CardContent>
+          <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2 lg:grid-cols-3">
+            {rest.map((item) => (
+              <div className="flex items-baseline justify-between gap-3 border-b pb-2" key={item.label}>
+                <dt className="text-muted-foreground text-sm">{item.label}</dt>
+                <dd className="text-sm font-medium tabular-nums">{item.value}</dd>
+              </div>
+            ))}
+          </dl>
+        </CardContent>
+      </DashboardCard>
     </section>
   );
 }

@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { DashboardCard, PageHeader, SectionHeader } from "@/components/blocks";
@@ -10,11 +8,12 @@ import { isOwner } from "@/lib/auth/roles";
 import { getAuthState } from "@/lib/auth/server-functions";
 
 import type { AdminCreator } from "../../../../../../../../lib/admin-api/types.ts";
-import { type DesignLocale, DesignLocaleProvider, text } from "../-components/copy";
+import { type DesignLocale, DesignLocaleProvider, langSearch, text } from "../-components/copy";
 import { pendingDesignCount } from "../-components/designer-review";
 import { loadDesigners } from "../-components/functions";
 
 export const Route = createFileRoute("/(main)/dashboard/designers/$creatorId/")({
+  validateSearch: (search: Record<string, unknown>): { lang?: "ar" } => (search.lang === "ar" ? { lang: "ar" } : {}),
   loader: async () => {
     const auth = await getAuthState();
     const owner = auth.mode === "demo" || Boolean(auth.user && isOwner(auth.user));
@@ -28,7 +27,8 @@ function DesignerPage() {
   const { designers, owner } = Route.useLoaderData();
   const { creatorId } = Route.useParams();
   const navigate = useNavigate();
-  const [locale, setLocale] = useState<DesignLocale>("en");
+  const { lang } = Route.useSearch();
+  const locale: DesignLocale = lang === "ar" ? "ar" : "en";
   const creator = designers?.data?.creators.find((item) => item.id === creatorId);
   const pending = creator ? pendingDesignCount(creator.designs) : 0;
   if (!owner) return <PageHeader description="Designer tools will live here." title="Designer" />;
@@ -44,10 +44,21 @@ function DesignerPage() {
         <PageHeader
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={() => setLocale(locale === "en" ? "ar" : "en")} type="button" variant="outline">
+              <Button
+                onClick={() => {
+                  void navigate({
+                    params: { creatorId },
+                    replace: true,
+                    search: locale === "ar" ? {} : { lang: "ar" },
+                    to: "/dashboard/designers/$creatorId",
+                  });
+                }}
+                type="button"
+                variant="outline"
+              >
                 {text(locale, "language")}: {locale === "en" ? "العربية" : "English"}
               </Button>
-              <Link className="text-sm underline" to="/dashboard/designers">
+              <Link className="text-sm underline" search={langSearch(locale)} to="/dashboard/designers">
                 {text(locale, "allDesigners")}
               </Link>
             </div>
@@ -82,14 +93,20 @@ function DesignerActions({
       <CardContent className="flex flex-wrap gap-3">
         <Button
           onClick={() =>
-            void navigate({ params: { creatorId: creator.id }, to: "/dashboard/designers/$creatorId/review" })
+            void navigate({
+              params: { creatorId: creator.id },
+              search: langSearch(locale),
+              to: "/dashboard/designers/$creatorId/review",
+            })
           }
           type="button"
         >
           {text(locale, "reviewDesigns")}
         </Button>
         <Button
-          onClick={() => void navigate({ hash: "commission-ledger", to: "/dashboard/designers" })}
+          onClick={() =>
+            void navigate({ hash: "commission-ledger", search: langSearch(locale), to: "/dashboard/designers" })
+          }
           type="button"
           variant="outline"
         >

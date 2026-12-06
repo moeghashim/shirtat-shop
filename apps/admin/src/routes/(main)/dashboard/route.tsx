@@ -2,7 +2,7 @@ import "./-components/sidebar/shell-sidebar.css";
 
 import type { CSSProperties } from "react";
 
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
 import { cn } from "cn";
@@ -46,6 +46,8 @@ export const Route = createFileRoute("/(main)/dashboard")({
 
 function DashboardLayout() {
   const data = Route.useLoaderData();
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
   useSessionRefresh(data?.identity.mode === "auth");
   if (!data) return <Outlet />;
   const { defaultOpen, variant, collapsible, identity } = data;
@@ -54,6 +56,8 @@ function DashboardLayout() {
     <SidebarProvider
       className="tenboards-shell"
       defaultOpen={defaultOpen}
+      dir={arabic ? "rtl" : "ltr"}
+      lang={arabic ? "ar" : "en"}
       style={
         {
           "--sidebar-width": "18rem",
@@ -63,10 +67,12 @@ function DashboardLayout() {
     >
       <AppSidebar
         authenticated={identity.mode === "auth"}
+        collapsible={collapsible}
+        dir={arabic ? "rtl" : "ltr"}
         owner={data.owner}
         reviewCount={data.reviewCount}
+        side={arabic ? "right" : "left"}
         variant={variant}
-        collapsible={collapsible}
       />
       <SidebarInset
         className={cn(
@@ -80,7 +86,7 @@ function DashboardLayout() {
       >
         <ShellHeader identity={identity} />
         {/* Pages can set data-content-padding="false" to render full-bleed app layouts. */}
-        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
+        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0 [&>*]:max-w-full [&>*]:min-w-0">
           <Outlet />
         </div>
       </SidebarInset>

@@ -36,10 +36,12 @@ import type {
 } from "@/navigation/sidebar/sidebar-items";
 
 interface NavMainProps {
+  readonly arabic?: boolean;
   readonly items: readonly NavGroup[];
 }
 
 interface NavItemProps {
+  readonly arabic: boolean;
   readonly item: NavMainItem;
   readonly isItemActive: (item: NavMainItem) => boolean;
   readonly isSubItemActive: (url: AppPath) => boolean;
@@ -47,6 +49,7 @@ interface NavItemProps {
 }
 
 interface NavLinkItemProps {
+  readonly arabic: boolean;
   readonly item: NavMainLinkItem;
   readonly isActive: boolean;
   readonly showIconFallback: boolean;
@@ -82,7 +85,7 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
   return Boolean(item.subItems?.length);
 }
 
-export function NavMain({ items }: NavMainProps) {
+export function NavMain({ arabic = false, items }: NavMainProps) {
   const path = useRouterState({ select: (state) => state.location.pathname });
 
   const isItemActive = (item: NavMainItem) => {
@@ -114,6 +117,7 @@ export function NavMain({ items }: NavMainProps) {
               <SidebarMenu>
                 {group.items.map((item) => (
                   <NavItem
+                    arabic={arabic}
                     key={item.id}
                     item={item}
                     isItemActive={isItemActive}
@@ -155,12 +159,14 @@ function NavSection({
   );
 }
 
-function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItemProps) {
+function NavItem({ arabic, item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItemProps) {
   const { state, isMobile } = useSidebar();
   const isCollapsedDesktop = state === "collapsed" && !isMobile;
 
   if (!hasSubItems(item)) {
-    return <NavLinkItem item={item} isActive={isItemActive(item)} showIconFallback={isCollapsedDesktop} />;
+    return (
+      <NavLinkItem arabic={arabic} item={item} isActive={isItemActive(item)} showIconFallback={isCollapsedDesktop} />
+    );
   }
 
   if (isCollapsedDesktop) {
@@ -177,12 +183,13 @@ function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItem
   );
 }
 
-function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
+function NavLinkItem({ arabic, item, isActive, showIconFallback }: NavLinkItemProps) {
   const { isMobile, setOpenMobile } = useSidebar();
   const count = item.count && item.count > 0 ? item.count : 0;
+  const locale = arabic ? "ar" : "en";
   let waiting = "";
-  if (count > 99) waiting = "99 or more designs waiting for review";
-  else if (count) waiting = reviewCountLabel(count);
+  if (count > 99) waiting = arabic ? "٩٩ تصميماً أو أكثر بانتظار المراجعة" : "99 or more designs waiting for review";
+  else if (count) waiting = reviewCountLabel(count, locale);
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -193,6 +200,7 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
             onClick={() => {
               if (isMobile) setOpenMobile(false);
             }}
+            search={arabic ? { lang: "ar" } : {}}
             target={item.newTab ? "_blank" : undefined}
             rel={item.newTab ? "noreferrer" : undefined}
           />
@@ -204,9 +212,7 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
       >
         <NavLinkIcon item={item} showFallback={showIconFallback} />
         <span>{item.title}</span>
-        {count ? (
-          <span className="sr-only">, {count > 99 ? "99 or more designs waiting for review" : waiting}</span>
-        ) : null}
+        {count ? <span className="sr-only">, {waiting}</span> : null}
       </SidebarMenuButton>
       {count ? (
         <SidebarMenuBadge aria-hidden className="bg-primary text-primary-foreground">
@@ -291,7 +297,7 @@ function NavCollapsibleItem({ item, isActive, defaultOpen, isSubItemActive }: Na
       >
         {Icon && <Icon />}
         <span>{item.title}</span>
-        <ChevronRight className="ml-auto transition-transform duration-200 group-data-panel-open/menu-button:rotate-90" />
+        <ChevronRight className="ms-auto transition-transform duration-200 group-data-panel-open/menu-button:rotate-90" />
       </CollapsibleTrigger>
       <NavItemBadge badge={item.badge} />
 

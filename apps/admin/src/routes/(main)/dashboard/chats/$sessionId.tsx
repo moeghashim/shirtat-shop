@@ -16,7 +16,7 @@ import { type ChatLocale, ChatLocaleProvider, chatText, useChatText } from "./-c
 import { loadChatDetail, requireOwnerRoute, runChatAction } from "./-components/functions";
 import { Transcript } from "./-components/transcript";
 
-const searchSchema = z.object({ fixture: z.string().optional() });
+const searchSchema = z.object({ fixture: z.string().optional(), lang: z.literal("ar").optional() });
 
 export const Route = createFileRoute("/(main)/dashboard/chats/$sessionId")({
   validateSearch: (search) => searchSchema.parse(search),
@@ -31,22 +31,41 @@ export const Route = createFileRoute("/(main)/dashboard/chats/$sessionId")({
 
 function ChatDetailPage() {
   const loaded = Route.useLoaderData();
+  const { sessionId } = Route.useParams();
   const navigate = useNavigate();
-  const [locale, setLocale] = useState<ChatLocale>("en");
+  const { lang } = Route.useSearch();
+  const locale: ChatLocale = lang === "ar" ? "ar" : "en";
   const [notice, setNotice] = useState<{ ok: boolean; text: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const view = loaded.data;
   const t = (key: Parameters<typeof chatText>[1]) => chatText(locale, key);
+  const keep = locale === "ar" ? { lang: "ar" as const } : {};
   return (
     <ChatLocaleProvider locale={locale}>
-      <div className="grid gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+      <div className="grid w-full min-w-0 gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
         <PageHeader
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={() => setLocale(locale === "en" ? "ar" : "en")} type="button" variant="outline">
+              <Button
+                onClick={() => {
+                  void navigate({
+                    params: { sessionId },
+                    replace: true,
+                    search: (prev) => {
+                      const next = { ...prev };
+                      if (locale === "ar") delete next.lang;
+                      else next.lang = "ar";
+                      return next;
+                    },
+                    to: "/dashboard/chats/$sessionId",
+                  });
+                }}
+                type="button"
+                variant="outline"
+              >
                 {t("language")}: {locale === "en" ? "العربية" : "English"}
               </Button>
-              <Link className="text-sm underline" to="/dashboard/chats">
+              <Link className="text-sm underline" search={keep} to="/dashboard/chats">
                 {t("all")}
               </Link>
             </div>
@@ -62,7 +81,7 @@ function ChatDetailPage() {
         ) : null}
         {notice ? (
           <Alert variant={notice.ok ? "default" : "destructive"}>
-            <AlertTitle>{notice.ok ? "Done" : "Not done"}</AlertTitle>
+            <AlertTitle>{notice.ok ? t("done") : t("notDone")}</AlertTitle>
             <AlertDescription>{notice.text}</AlertDescription>
           </Alert>
         ) : null}
@@ -75,13 +94,16 @@ function ChatDetailPage() {
             turn={turn}
           />
         ))}
-        {view && view.turns.length === 0 ? <p className="text-sm">No replies in this conversation.</p> : null}
+        {view && view.turns.length === 0 ? <p className="text-sm">{t("noReplies")}</p> : null}
         {view ? (
           <details className="rounded-lg border p-4 text-sm">
-            <summary className="cursor-pointer font-medium">{t("details")}</summary>
+            <summary className="flex min-h-11 cursor-pointer items-center font-medium">{t("details")}</summary>
             <div className="mt-3 grid gap-2">
               <p>
-                {t("session")} <span className="font-mono break-all">{view.sessionId}</span>
+                {t("session")}{" "}
+                <span className="font-mono break-all" dir="ltr">
+                  {view.sessionId}
+                </span>
               </p>
               {view.liveUnavailable ? (
                 <p>The live assistant session could not be read. A stored copy is shown.</p>
@@ -98,7 +120,7 @@ function ChatDetailPage() {
                     void runChatAction({ data: form })
                       .then((result) =>
                         result.ok
-                          ? navigate({ search: { deleted: "1" }, to: "/dashboard/chats" })
+                          ? navigate({ search: { ...keep, deleted: "1" }, to: "/dashboard/chats" })
                           : setNotice({ ok: false, text: "The stored copy was not deleted." }),
                       )
                       .finally(() => setDeleting(false));
@@ -147,14 +169,21 @@ function TurnCard({
     setPending(true);
     void runChatAction({ data: form })
       .then((result) => {
-        onSaved(result.ok ? { ok: true, text: t("saved") } : { ok: false, text: "The rating was not saved." });
+        onSaved(result.ok ? { ok: true, text: t("saved") } : { ok: false, text: t("ratingFailed") });
         return router.invalidate();
       })
       .finally(() => setPending(false));
   };
   return (
     <DashboardCard>
-      <SectionHeader level={2} title={t("assistant")} />
+      <SectionHeader
+        level={2}
+        title={
+          <span dir={turn.turn.direction} lang={turn.turn.direction === "rtl" ? "ar" : "en"}>
+            {turn.turn.shopper}
+          </span>
+        }
+      />
       <CardContent className="grid gap-4">
         <Transcript view={turn} />
         <div className="flex flex-wrap gap-2">
@@ -206,7 +235,7 @@ function TurnCard({
           </form>
         ) : null}
         <details className="text-sm">
-          <summary className="text-muted-foreground cursor-pointer">{t("details")}</summary>
+          <summary className="text-muted-foreground flex min-h-11 cursor-pointer items-center">{t("details")}</summary>
           <div className="mt-2 grid gap-1">
             <p>
               {t("replyId")} <span className="font-mono break-all">{turn.turn.turnId}</span>

@@ -1,49 +1,74 @@
 import { useState } from "react";
 
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { isOwner } from "@/lib/auth/roles";
 import { getAuthState } from "@/lib/auth/server-functions";
+import { loadReviewInboxPreview } from "@/server/shirtat/review-inbox";
 
 import type { AdminCreator } from "../../../../../../../../lib/admin-api/types.ts";
-import { type DesignLocale, DesignLocaleProvider, text } from "../-components/copy";
+import { type DesignLocale, DesignLocaleProvider, langSearch, text } from "../-components/copy";
 import { DesignerReview } from "../-components/designer-review";
 import { loadDesigners } from "../-components/functions";
 import type { ActionNotice } from "../-components/use-designer-action";
 
 export const Route = createFileRoute("/(main)/dashboard/designers/$creatorId/review")({
+  validateSearch: (search: Record<string, unknown>): { lang?: "ar" } => (search.lang === "ar" ? { lang: "ar" } : {}),
   loader: async () => {
     const auth = await getAuthState();
     const owner = auth.mode === "demo" || Boolean(auth.user && isOwner(auth.user));
-    if (!owner) return { designers: null, owner: false };
-    return { designers: await loadDesigners(), owner: true };
+    if (!owner) return { designers: null, owner: false, sample: false };
+    const designers = await loadDesigners();
+    return {
+      designers,
+      owner: true,
+      sample: Boolean(designers.data) && (await loadReviewInboxPreview()) !== null,
+    };
   },
   component: DesignerReviewPage,
 });
 
 function DesignerReviewPage() {
-  const { designers, owner } = Route.useLoaderData();
+  const { designers, owner, sample } = Route.useLoaderData();
   const { creatorId } = Route.useParams();
-  const [locale, setLocale] = useState<DesignLocale>("en");
+  const { lang } = Route.useSearch();
+  const navigate = useNavigate();
+  const locale: DesignLocale = lang === "ar" ? "ar" : "en";
   const [notice, setNotice] = useState<ActionNotice | null>(null);
   const creator = designers?.data?.creators.find((item) => item.id === creatorId);
   if (!owner) return <PageHeader description="Designer tools will live here." title="Review designs" />;
   return (
     <DesignLocaleProvider locale={locale}>
-      <div className="grid gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
+      <div className="grid w-full min-w-0 gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
         <PageHeader
           actions={
             <div className="flex flex-wrap items-center gap-3">
-              <Button onClick={() => setLocale(locale === "en" ? "ar" : "en")} type="button" variant="outline">
+              <Button
+                onClick={() => {
+                  void navigate({
+                    params: { creatorId },
+                    replace: true,
+                    search: locale === "ar" ? {} : { lang: "ar" },
+                    to: "/dashboard/designers/$creatorId/review",
+                  });
+                }}
+                type="button"
+                variant="outline"
+              >
                 {text(locale, "language")}: {locale === "en" ? "العربية" : "English"}
               </Button>
-              <Link className="text-sm underline" params={{ creatorId }} to="/dashboard/designers/$creatorId">
+              <Link
+                className="text-sm underline"
+                params={{ creatorId }}
+                search={langSearch(locale)}
+                to="/dashboard/designers/$creatorId"
+              >
                 {text(locale, "designerPage")}
               </Link>
-              <Link className="text-sm underline" to="/dashboard/designers">
+              <Link className="text-sm underline" search={langSearch(locale)} to="/dashboard/designers">
                 {text(locale, "allDesigners")}
               </Link>
             </div>
@@ -55,9 +80,14 @@ function DesignerReviewPage() {
           }
           title={text(locale, "reviewDesigns")}
         />
+        {sample ? (
+          <p className="bg-muted rounded-lg px-3 py-2 text-sm" role="note">
+            {text(locale, "samplePage")}
+          </p>
+        ) : null}
         {notice ? (
           <Alert variant={notice.ok ? "default" : "destructive"}>
-            <AlertTitle>{notice.ok ? "Done" : "Not done"}</AlertTitle>
+            <AlertTitle>{notice.ok ? text(locale, "done") : text(locale, "notDone")}</AlertTitle>
             <AlertDescription>{notice.text}</AlertDescription>
           </Alert>
         ) : null}
