@@ -11,6 +11,7 @@ import {
 import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
 import { buildDesignerLedger, earningsByDesign, parsePayoutInput } from "@/lib/creators/ledger";
+import { salesForLedger } from "@/lib/creators/ledger-records";
 import { PRODUCT_TYPES, designProductTypeIds, getProductType } from "@/lib/creators/product-types";
 import { waitingDesigns } from "@/lib/creators/review-inbox";
 import { designerReviewEmailEnabled } from "@/lib/creators/review-status";
@@ -24,6 +25,7 @@ import {
   newId,
   uploadDesignFile,
   saveCreator,
+  savePayoutRecord,
 } from "@/lib/creators/store";
 import { CREATOR_TERMS } from "@/lib/creators/terms";
 import { issueDetailsToken, siteUrl } from "@/lib/creators/tokens";
@@ -105,11 +107,15 @@ async function performance(creators: CreatorRecord[]): Promise<{
           ? await getCreatorEarnings(c, lines).catch(() => null)
           : null;
       const tier = e?.tier === "top" ? "top" : "standard";
+      const approved = c.status === "approved";
+      const windowSales = !approved || lines === null ? null : (e?.sales ?? []);
+      const sales = approved ? await salesForLedger(c.id, windowSales) : [];
+      const salesKnown = (lines !== null && e !== null) || sales.length > 0;
       const ledger = buildDesignerLedger({
         now,
         payouts: c.payouts ?? [],
         rate: e?.rate || CREATOR_TERMS.baseRate,
-        sales: e?.sales ?? [],
+        sales,
         tier,
       });
       const designs = c.designs ?? [];
@@ -120,7 +126,7 @@ async function performance(creators: CreatorRecord[]): Promise<{
         designsLive: designs.filter((d) => d.status === "published").length,
         designsRejected: designs.filter((d) => d.status === "rejected").length,
         designsSubmitted: designs.length,
-        earnings: e ? ledger.earnedUsd : 0,
+        earnings: salesKnown ? ledger.earnedUsd : 0,
         handle: c.handle ?? "",
         id: c.id,
         lastSignIn: day(c.lastSignInAt),
@@ -133,26 +139,23 @@ async function performance(creators: CreatorRecord[]): Promise<{
         name: c.name,
         net60: e?.netSales ?? 0,
         netQtd: e?.quarterNet ?? 0,
-        payable: e ? ledger.payableUsd : 0,
-        pending: e ? ledger.pendingUsd : 0,
+        payable: salesKnown ? ledger.payableUsd : 0,
+        pending: salesKnown ? ledger.pendingUsd : 0,
         rate: e?.rate ?? 0,
-        refunds: e ? ledger.refundsUsd : 0,
+        refunds: salesKnown ? ledger.refundsUsd : 0,
         status: c.status,
         tier: e?.tier ?? "",
         units60: e?.units ?? 0,
         unitsQtd: e?.quarterUnits ?? 0,
       };
-      const view =
-        c.status === "approved"
-          ? ledgerView(c, ledger, e?.sales ?? [], lines !== null && e !== null)
-          : null;
-      return { row, view };
+      const view = approved ? ledgerView(c, ledger, sales, salesKnown) : null;
+      return { row, salesKnown, view };
     }),
   );
   return {
     ledgers: built.flatMap((item) => (item.view ? [item.view] : [])),
     rows: built.map((item) => item.row),
-    salesUnavailable: lines === null,
+    salesUnavailable: lines === null && built.every((item) => !item.salesKnown),
   };
 }
 
@@ -574,8 +577,9 @@ async function recordPayout(form: FormData): Promise<AdminActionResult> {
     id: newId(),
     recordedAt: new Date().toISOString(),
   };
-  creator.payouts = [...(creator.payouts ?? []), payout];
-  await saveCreator(creator);
+  await savePayoutRecord(creator.id, payout);
+  const fresh = await getCreator(creator.id);
+  if (fresh) await saveCreator(fresh);
   return ok("paid", payout.id);
 }
 

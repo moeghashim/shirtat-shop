@@ -54,6 +54,7 @@ export const runDesignersAction = createServerFn({ method: "POST" })
           reference: String(data.get("reference") ?? ""),
         });
         if (copy === "missing-table") return { ...result, code: "paid-pending-migration" };
+        if (copy === "failed") return { ...result, code: "paid-copy-failed" };
       }
       return result;
     } catch (error) {

@@ -41,6 +41,9 @@ const COPY = {
     oldest: "Oldest first. Held lines do not move the running balance.",
     paid: "Paid",
     paidMsg: "Payment recorded on the designer ledger.",
+    paidCopyFailed:
+      "The payment is saved on the designer record. Do not record it again. The Neon copy failed, so creator_payout is incomplete. Check the database connection, then copy this payment into Neon.",
+    paidCopyTitle: "Payment saved, database copy failed",
     paidPendingMigration:
       "Payment recorded for the designer. Run migration 0018 on Neon so creator_payout exists. Until then the designer still sees the payment.",
     payableHelp: "Paid by the 15th once the balance reaches $25. Smaller balances roll over.",
@@ -72,10 +75,12 @@ const COPY = {
     waitingCount: "{count} waiting. Newest first.",
     waitingDescription: "Each submitted design can be approved or declined. Nothing is emailed.",
     waitingTitle: "Waiting for review",
-    windowNote: "Earnings use the last 60 days of orders. Recorded payments stay on the ledger.",
+    windowNote:
+      "Shopify returns the last 60 days of orders. Orders already recorded stay after that, so payouts are not subtracted from missing commission.",
     wise: "Wise",
     byDesign: "Earnings by design",
-    byDesignHelp: "Units sold, commission and refunds for each design. Orders from the last 60 days, in USD.",
+    byDesignHelp:
+      "Units sold, commission and refunds for each design, from orders kept on the ledger. New orders come from the last 60 days Shopify returns. USD.",
     commission: "Commission",
     designPage: "Design",
     designReviewDescription: "Approve or decline each design here. Nothing is emailed.",
@@ -117,7 +122,7 @@ const COPY = {
     unitsRecorded: "Units, recorded",
     royaltiesRecorded: "Royalties, recorded",
     salesWindowHelp:
-      "Shopify returns 60 days of orders, the full history this admin can read. The 30-day figures are inside that window. Recorded payments include every payout.",
+      "New orders come from the last 60 days Shopify returns. Orders already recorded stay on the ledger, and the 30-day figures are inside those orders. Recorded payments include every payout.",
     payoutsHeading: "Payouts",
     payoutHold: "On hold",
     payoutHoldHelp: "Still inside the 30-day hold.",
@@ -168,6 +173,9 @@ const COPY = {
     oldest: "من الأقدم. البنود قيد الحجز لا تغيّر الرصيد الجاري.",
     paid: "المدفوع",
     paidMsg: "سُجّلت الدفعة في سجل المصمم.",
+    paidCopyFailed:
+      "حُفظت الدفعة في سجل المصمم، فلا تسجّلها مرة أخرى. فشلت النسخة على Neon، لذا جدول creator_payout غير مكتمل. تحقق من اتصال قاعدة البيانات ثم انسخ هذه الدفعة إلى Neon.",
+    paidCopyTitle: "حُفظت الدفعة، وفشلت نسخة قاعدة البيانات",
     paidPendingMigration:
       "سُجّلت الدفعة للمصمم. شغّل الترحيل 0018 على Neon حتى يوجد جدول creator_payout. ويظل المصمم يرى الدفعة قبل ذلك.",
     payableHelp: "يُدفع بحلول اليوم 15 متى بلغ الرصيد 25 دولارًا. وتُرحَّل الأرصدة الأصغر.",
@@ -199,10 +207,12 @@ const COPY = {
     waitingCount: "{count} بانتظار المراجعة. الأحدث أولًا.",
     waitingDescription: "يمكن قبول كل تصميم مُرسَل أو رفضه. لا يُرسل بريد.",
     waitingTitle: "بانتظار المراجعة",
-    windowNote: "تستخدم الأرباح طلبات آخر 60 يومًا. وتبقى الدفعات المسجّلة في السجل.",
+    windowNote:
+      "يعيد Shopify طلبات آخر 60 يومًا. تبقى الطلبات المسجّلة بعد ذلك، حتى لا تُخصم المدفوعات من عمولة غير ظاهرة.",
     wise: "Wise",
     byDesign: "الأرباح حسب التصميم",
-    byDesignHelp: "القطع المباعة والعمولة والمستردات لكل تصميم. طلبات آخر 60 يومًا، بالدولار.",
+    byDesignHelp:
+      "القطع المباعة والعمولة والمستردات لكل تصميم، من الطلبات المحفوظة في السجل. الطلبات الجديدة من آخر 60 يومًا يعيدها Shopify. بالدولار.",
     commission: "العمولة",
     designPage: "التصميم",
     designReviewDescription: "اقبل كل تصميم أو ارفضه من هنا. لا يُرسل بريد.",
@@ -244,7 +254,7 @@ const COPY = {
     unitsRecorded: "الوحدات المسجّلة",
     royaltiesRecorded: "العمولات المسجّلة",
     salesWindowHelp:
-      "شوبيفاي يعيد طلبات 60 يومًا، وهذا كل السجل الذي يقرأه هذا المشرف. أرقام 30 يومًا داخل هذه النافذة. الدفعات المسجّلة تشمل كل المدفوعات.",
+      "الطلبات الجديدة من آخر 60 يومًا يعيدها شوبيفاي. تبقى الطلبات المسجّلة في السجل، وأرقام 30 يومًا داخل تلك الطلبات. الدفعات المسجّلة تشمل كل المدفوعات.",
     payoutsHeading: "المدفوعات",
     payoutHold: "قيد التعليق",
     payoutHoldHelp: "ما زالت ضمن مهلة 30 يومًا.",

@@ -180,7 +180,7 @@ export function PayoutLedger({
       </div>
       <p className="text-sm text-muted-foreground">
         {t(
-          "Earnings use the last {days} days of orders, converted to US dollars on the order date. Recorded payments stay on the ledger.",
+          "Shopify returns the last {days} days of orders. Orders already recorded stay on this ledger after they leave that window, so a payment is not subtracted from missing commission. Amounts are US dollars.",
           { days: CREATOR_TERMS.ordersWindowDays },
         )}
       </p>

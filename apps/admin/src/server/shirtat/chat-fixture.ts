@@ -64,10 +64,13 @@ export function sampleChatDetail(): ChatDetailView {
   };
 }
 
+const SAMPLE_TURNS = new Set(["turn_en", "turn_ar"]);
+
+/** Sample ratings only, and only for the two sample replies. Unknown ids are not stored. */
 export function applySampleRating(form: FormData): { code: string; ok: boolean } {
   const rating = form.get("rating");
   const turnId = String(form.get("turnId") ?? "");
-  if ((rating !== "up" && rating !== "down") || !turnId) return { code: "invalid", ok: false };
+  if ((rating !== "up" && rating !== "down") || !SAMPLE_TURNS.has(turnId)) return { code: "invalid", ok: false };
   ratings.set(turnId, {
     note:
       rating === "down"

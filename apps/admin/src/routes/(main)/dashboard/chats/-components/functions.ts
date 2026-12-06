@@ -68,6 +68,11 @@ export const runChatAction = createServerFn({ method: "POST" })
   })
   .handler(async ({ data }): Promise<AdminActionResult> => {
     if (data.get("sample") === "1") {
+      const { requireOwnerActor } = await import("@/server/shirtat/storefront.server");
+      await requireOwnerActor();
+      const { runtimeEnvironment } = await import("@/server/runtime.server");
+      const { reviewFixtureEnabled } = await import("@/server/shirtat/review-inbox.server");
+      if (!reviewFixtureEnabled(runtimeEnvironment())) return { code: "invalid", ok: false };
       const { applySampleRating } = await import("@/server/shirtat/chat-fixture");
       return applySampleRating(data);
     }

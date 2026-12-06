@@ -366,8 +366,8 @@ export const arCreators = {
   Payment: "دفعة",
   "{units} units": "{units} قطعة",
   "On hold": "قيد الانتظار",
-  "Earnings use the last {days} days of orders, converted to US dollars on the order date. Recorded payments stay on the ledger.":
-    "تُحسب الأرباح من طلبات آخر {days} يومًا، محوّلة إلى الدولار الأمريكي بسعر يوم الطلب. وتبقى المدفوعات المسجّلة في السجل.",
+  "Shopify returns the last {days} days of orders. Orders already recorded stay on this ledger after they leave that window, so a payment is not subtracted from missing commission. Amounts are US dollars.":
+    "يعيد Shopify طلبات آخر {days} يومًا. تبقى الطلبات المسجّلة في هذا السجل بعد خروجها من تلك النافذة، حتى لا تُخصم دفعة من عمولة غير ظاهرة. المبالغ بالدولار الأمريكي.",
   "Sales figures are unavailable, so the balance cannot be calculated. Recorded payments are listed below.":
     "أرقام المبيعات غير متاحة، لذا لا يمكن حساب الرصيد. المدفوعات المسجّلة مذكورة أدناه.",
   "Ready to pay by the {day}th.": "جاهز للدفع بحلول يوم {day}.",

@@ -184,6 +184,8 @@ export interface OrderLine {
   converted: boolean;
   createdAt: number;
   discountCodes: string[];
+  /** Shopify line item id. Stable across reads, unlike a position in the page. */
+  lineId: string;
   netUsd: number;
   orderId: string;
   productId: string;
@@ -281,6 +283,7 @@ export async function getOrderLines(): Promise<OrderLine[] | null> {
           converted: net.converted || refunded.converted,
           createdAt: new Date(order.createdAt).getTime(),
           discountCodes: order.discountCodes ?? [],
+          lineId: line.id,
           netUsd: net.usd,
           orderId: order.id,
           productId: line.product.id,
@@ -351,7 +354,7 @@ export async function getCreatorEarnings(
     perProduct.set(product.id, entry);
     sales.push({
       grossUsd: line.netUsd,
-      id: `${line.orderId}:${line.productId}:${line.createdAt}:${sales.length}`,
+      id: `${line.orderId}:${line.lineId}`,
       orderId: line.orderId,
       orderedAt: new Date(line.createdAt).toISOString(),
       productId: line.productId,

@@ -19,7 +19,8 @@ import {
 import { needsDesignerDiscount } from "@/lib/creators/discount-code";
 import { attachCreatorDiscount } from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings, type CreatorEarnings } from "@/lib/creators/earnings";
-import { ledgerAsOfNow } from "@/lib/creators/ledger";
+import { ledgerAsOfNow, type LedgerSale } from "@/lib/creators/ledger";
+import { salesForLedger } from "@/lib/creators/ledger-records";
 import { designProductTypeIds, getProductType } from "@/lib/creators/product-types";
 import { designReviewStatus } from "@/lib/creators/review-status";
 import { getCreator, saveCreator } from "@/lib/creators/store";
@@ -93,10 +94,12 @@ async function DashboardContent({
   const params = await searchParams;
   const previewValue = Array.isArray(params.preview) ? params.preview[0] : params.preview;
   if (previewRequested(previewValue)) {
+    const earnings = previewEarnings();
     return (
       <ApprovedDashboard
         creator={previewCreator()}
-        data={previewEarnings()}
+        data={earnings}
+        ledgerSales={earnings.sales}
         locale={locale}
         preview
         t={t}
@@ -141,10 +144,12 @@ async function DashboardContent({
     );
   }
 
+  const data = await getCreatorEarnings(creator);
   return (
     <ApprovedDashboard
       creator={creator}
-      data={await getCreatorEarnings(creator)}
+      data={data}
+      ledgerSales={await salesForLedger(creator.id, data?.sales ?? null)}
       locale={locale}
       t={t}
     />
@@ -154,12 +159,14 @@ async function DashboardContent({
 function ApprovedDashboard({
   creator,
   data,
+  ledgerSales,
   locale,
   preview = false,
   t,
 }: {
   creator: NonNullable<Awaited<ReturnType<typeof getCreator>>>;
   data: CreatorEarnings | null;
+  ledgerSales: LedgerSale[];
   locale: Locale;
   preview?: boolean;
   t: Translate;
@@ -167,7 +174,7 @@ function ApprovedDashboard({
   const ledger = ledgerAsOfNow({
     payouts: creator.payouts ?? [],
     rate: data?.rate ?? CREATOR_TERMS.baseRate,
-    sales: data?.sales ?? [],
+    sales: ledgerSales,
     tier: data?.tier ?? "standard",
   });
   const money = (n: number) =>
@@ -352,7 +359,12 @@ function ApprovedDashboard({
           </p>
         </>
       )}
-      <PayoutLedger ledger={ledger} locale={locale} salesKnown={data !== null} t={t} />
+      <PayoutLedger
+        ledger={ledger}
+        locale={locale}
+        salesKnown={data !== null || ledgerSales.length > 0}
+        t={t}
+      />
       {(creator.designs?.length ?? 0) > 0 && (
         <div className="mt-2 flex flex-col gap-2">
           <h3 className="text-lg font-semibold">{t("Your designs")}</h3>

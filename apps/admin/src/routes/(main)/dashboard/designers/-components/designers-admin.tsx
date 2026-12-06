@@ -17,6 +17,12 @@ import { Performance } from "./performance";
 import { ReviewInbox } from "./review-inbox";
 import type { ActionNotice } from "./use-designer-action";
 
+function noticeTitle(notice: ActionNotice, locale: DesignLocale): string {
+  if (notice.warn) return text(locale, "paidCopyTitle");
+  if (notice.ok) return "Done";
+  return "Not done";
+}
+
 const FILTERS = [
   ["all", "All"],
   ["pending", "Pending"],
@@ -72,8 +78,8 @@ export function DesignersAdmin({
         <DesignerStats asOf={asOf} view={view} />
         <DesignerReviewList creators={view.creators} />
         {notice ? (
-          <Alert aria-live="polite" role="status" variant={notice.ok ? "default" : "destructive"}>
-            <AlertTitle>{notice.ok ? "Done" : "Not done"}</AlertTitle>
+          <Alert aria-live="polite" role="status" variant={notice.ok && !notice.warn ? "default" : "destructive"}>
+            <AlertTitle>{noticeTitle(notice, locale)}</AlertTitle>
             <AlertDescription>{notice.text}</AlertDescription>
           </Alert>
         ) : null}
