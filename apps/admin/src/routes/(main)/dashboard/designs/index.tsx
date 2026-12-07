@@ -1,15 +1,16 @@
 import { useState } from "react";
 
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 
 import { PageHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { isOwner } from "@/lib/auth/roles";
-import { getAuthState } from "@/lib/auth/server-functions";
 
-import { type DesignLocale, DesignLocaleProvider, langSearch, text } from "../designers/-components/copy";
+import { LanguageToggle } from "../-components/language-toggle";
+import { SectionPending } from "../-components/section-pending";
+import { type DesignLocale, DesignLocaleProvider, text } from "../designers/-components/copy";
 import { DesignStatusList } from "../designers/-components/designer-glance";
+import { DesignerReviewList } from "../designers/-components/designer-review";
 import { DESIGN_FILTERS, type DesignFilter } from "../designers/-components/designer-stats";
 import { loadDesigners } from "../designers/-components/functions";
 import { ReviewInbox } from "../designers/-components/review-inbox";
@@ -25,13 +26,15 @@ export const Route = createFileRoute("/(main)/dashboard/designs/")({
     if (search.lang === "ar") next.lang = "ar";
     return next;
   },
-  loader: async () => {
-    const auth = await getAuthState();
-    const owner = auth.mode === "demo" || Boolean(auth.user && isOwner(auth.user));
+  loader: async ({ context }) => {
+    const auth = context.app?.auth;
+    const owner = !auth || auth.mode === "demo" || Boolean(auth.user && isOwner(auth.user));
     const asOf = new Date().toISOString();
     if (!owner) return { asOf, designers: null, owner: false };
     return { asOf, designers: await loadDesigners(), owner: true };
   },
+  pendingComponent: SectionPending,
+  pendingMs: 150,
   component: DesignReviewPage,
 });
 
@@ -59,23 +62,15 @@ function DesignReviewPage() {
       <div className="grid w-full min-w-0 gap-6" dir={locale === "ar" ? "rtl" : "ltr"} lang={locale}>
         <PageHeader
           actions={
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                onClick={() => {
-                  const next: { lang?: "ar"; status?: DesignFilter } = {};
-                  if (status) next.status = status;
-                  if (locale !== "ar") next.lang = "ar";
-                  void navigate({ replace: true, search: next, to: "/dashboard/designs" });
-                }}
-                type="button"
-                variant="outline"
-              >
-                {text(locale, "language")}: {locale === "en" ? "العربية" : "English"}
-              </Button>
-              <Link className="text-sm underline" search={langSearch(locale)} to="/dashboard/designers">
-                {text(locale, "designersPage")}
-              </Link>
-            </div>
+            <LanguageToggle
+              locale={locale}
+              onToggle={() => {
+                const next: { lang?: "ar"; status?: DesignFilter } = {};
+                if (status) next.status = status;
+                if (locale !== "ar") next.lang = "ar";
+                void navigate({ replace: true, search: next, to: "/dashboard/designs" });
+              }}
+            />
           }
           description={status ? text(locale, "filteredDesignsHelp") : text(locale, "designReviewDescription")}
           title={text(locale, listTitle(status))}
@@ -86,11 +81,19 @@ function DesignReviewPage() {
             <AlertDescription>{notice.text}</AlertDescription>
           </Alert>
         ) : null}
+        {designers?.sample ? (
+          <p className="bg-muted rounded-lg px-3 py-2 text-sm" role="note">
+            {text(locale, "samplePage")}
+          </p>
+        ) : null}
         {designers?.data && status ? (
           <DesignStatusList asOf={asOf} filter={status} notify={setNotice} view={designers.data} />
         ) : null}
         {designers?.data && !status ? (
-          <ReviewInbox items={designers.data.waiting} notify={setNotice} sample={false} />
+          <>
+            <ReviewInbox items={designers.data.waiting} notify={setNotice} sample={designers.sample} />
+            <DesignerReviewList creators={designers.data.creators} />
+          </>
         ) : null}
         {designers?.data ? null : (
           <Alert variant="destructive">

@@ -27,9 +27,10 @@ function Layout() {
             <p className="text-muted-foreground text-sm">The owner creates accounts. There is no public sign-up.</p>
           </div>
           <div className="space-y-2">
-            <h2 className="font-medium">SEO plan</h2>
+            <h2 className="font-medium">Dashboard</h2>
             <p className="text-muted-foreground text-sm">
-              Search Console, the catalog and the sitemap load after you sign in.
+              What is waiting, on hold, and owed loads after you sign in. Design review, payouts, and chats are their
+              own pages.
             </p>
           </div>
         </div>

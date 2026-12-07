@@ -2,7 +2,7 @@
 
 This app lives in `apps/admin` and deploys to its own Vercel project. Read `docs/deploy.md` for the root directory, build, and env vars. The storefront is a separate Next.js app; do not import its React tree or apply this theme outside `apps/admin`. Shared SEO plan data is imported from the shop `lib/seo-plan` module through the `@shop/*` alias.
 
-`/` redirects to `/dashboard/seo` after the auth check. Designers have no SEO access. New designer dashboards start with `npm run new:dashboard`.
+`/` redirects to `/dashboard` after the auth check. Owners see the dashboard. Designers have no SEO access and land on Designers. New designer dashboards start with `npm run new:dashboard`.
 
 # Building with tenboards
 

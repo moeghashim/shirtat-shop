@@ -4,18 +4,24 @@ import type { AdminActionResult, DesignerOp, DesignersView } from "../../../../.
 
 const OPS: readonly DesignerOp[] = ["apply", "code", "create", "delete", "design", "payout", "resend", "update"];
 
-export type DesignersLoad = { data: DesignersView; error: null } | { data: null; error: string };
+export type DesignersLoad =
+  | { data: DesignersView; error: null; sample: boolean }
+  | { data: null; error: string; sample: false };
 
 /** Owner-only read of designers. The storefront links a missing follower code while building this view. */
 export const loadDesigners = createServerFn({ method: "GET" }).handler(async (): Promise<DesignersLoad> => {
   const { loadReviewInboxPreviewData } = await import("@/server/shirtat/review-inbox.server");
   const preview = await loadReviewInboxPreviewData();
-  if (preview) return { data: preview, error: null };
+  if (preview) return { data: preview, error: null, sample: true };
   const { storefrontJson } = await import("@/server/shirtat/storefront.server");
   try {
-    return { data: await storefrontJson<DesignersView>({ path: "/designers" }), error: null };
+    return { data: await storefrontJson<DesignersView>({ path: "/designers" }), error: null, sample: false };
   } catch (error) {
-    return { data: null, error: error instanceof Error ? error.message : "The storefront could not be reached." };
+    return {
+      data: null,
+      error: error instanceof Error ? error.message : "The storefront could not be reached.",
+      sample: false,
+    };
   }
 });
 

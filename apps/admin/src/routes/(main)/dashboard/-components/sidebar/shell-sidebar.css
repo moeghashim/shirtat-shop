@@ -28,10 +28,25 @@
   box-shadow: var(--elevation-low);
   overflow: hidden;
 }
-[data-slot="sidebar"][data-mobile="true"] {
+[data-slot="sidebar"][data-mobile="true"][data-side="left"] {
   inset: 8px auto 8px 8px;
+}
+[data-slot="sidebar"][data-mobile="true"][data-side="right"] {
+  inset: 8px 8px 8px auto;
+}
+[data-slot="sidebar"][data-mobile="true"] {
   height: calc(100dvh - 16px);
   max-width: calc(100vw - 16px);
+}
+.tenboards-shell [data-slot="sidebar-menu-button"][data-active],
+[data-mobile="true"] [data-slot="sidebar-menu-button"][data-active] {
+  background: var(--surface-raised);
+  box-shadow: inset 3px 0 0 var(--primary);
+  font-weight: 500;
+}
+[dir="rtl"] .tenboards-shell [data-slot="sidebar-menu-button"][data-active],
+[dir="rtl"] [data-mobile="true"] [data-slot="sidebar-menu-button"][data-active] {
+  box-shadow: inset -3px 0 0 var(--primary);
 }
 .tenboards-shell [data-slot="sidebar-menu-button"],
 [data-mobile="true"] [data-slot="sidebar-menu-button"] {

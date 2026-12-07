@@ -1,4 +1,14 @@
-import { Blocks, LayoutDashboard, type LucideIcon, MessagesSquare, Palette, UserRound } from "lucide-react";
+import {
+  Blocks,
+  CircleDollarSign,
+  LayoutDashboard,
+  type LucideIcon,
+  MessagesSquare,
+  Palette,
+  Search,
+  UserRound,
+  Users,
+} from "lucide-react";
 
 import type { FileRoutesByTo } from "@/routeTree.gen";
 
@@ -43,19 +53,31 @@ export interface NavGroup {
   items: NavMainItem[];
 }
 
-/** Sidebar items only owners see; designers keep Designers and Pages. */
-export const OWNER_ONLY_ITEMS: ReadonlySet<string> = new Set(["chats", "designs", "seo"]);
+/** Sidebar items only owners see. Designers keep Designers, Profile, and the blocks kit. */
+export const OWNER_ONLY_ITEMS: ReadonlySet<string> = new Set(["chats", "dashboard", "designs", "payouts", "seo"]);
 
 export const sidebarItems: NavGroup[] = [
   {
     id: 1,
-    label: "Dashboards",
+    label: "Overview",
+    items: [
+      {
+        id: "dashboard",
+        title: "Dashboard",
+        url: "/dashboard",
+        icon: LayoutDashboard,
+      },
+    ],
+  },
+  {
+    id: 2,
+    label: "Studio",
     items: [
       {
         id: "designers",
         title: "Designers",
         url: "/dashboard/designers",
-        icon: Palette,
+        icon: Users,
       },
       {
         id: "designs",
@@ -63,6 +85,18 @@ export const sidebarItems: NavGroup[] = [
         url: "/dashboard/designs",
         icon: Palette,
       },
+      {
+        id: "payouts",
+        title: "Payouts",
+        url: "/dashboard/payouts",
+        icon: CircleDollarSign,
+      },
+    ],
+  },
+  {
+    id: 3,
+    label: "Shop",
+    items: [
       {
         id: "chats",
         title: "Chat review",
@@ -73,13 +107,13 @@ export const sidebarItems: NavGroup[] = [
         id: "seo",
         title: "SEO",
         url: "/dashboard/seo",
-        icon: LayoutDashboard,
+        icon: Search,
       },
     ],
   },
   {
-    id: 2,
-    label: "Pages",
+    id: 4,
+    label: "Account",
     items: [
       {
         id: "profile",

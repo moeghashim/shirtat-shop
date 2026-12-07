@@ -12,7 +12,6 @@ import { requireAppRoute } from "@/lib/auth/app-route";
 import { isOwner } from "@/lib/auth/roles";
 import { useSessionRefresh } from "@/lib/auth/use-session-refresh";
 import { getDashboardLayout } from "@/server/server-actions";
-import { loadReviewCount } from "@/server/shirtat/review-inbox";
 
 import { ShellHeader } from "./-components/header/shell-header";
 import { AppSidebar } from "./-components/sidebar/app-sidebar";
@@ -32,14 +31,13 @@ export const Route = createFileRoute("/(main)/dashboard")({
   loader: async ({ context }) => {
     if (!context.app) return null;
     const { auth } = context.app;
-    const layout = await getDashboardLayout();
-    const identity =
+    const identityPromise =
       auth.mode === "auth" && auth.user
-        ? { mode: "auth" as const, user: auth.user }
-        : { mode: "demo" as const, accounts: await getAccounts() };
+        ? Promise.resolve({ mode: "auth" as const, user: auth.user })
+        : getAccounts().then((accounts) => ({ mode: "demo" as const, accounts }));
+    const [layout, identity] = await Promise.all([getDashboardLayout(), identityPromise]);
     const owner = identity.mode === "demo" || isOwner(identity.user);
-    const reviewCount = owner ? await loadReviewCount() : null;
-    return { ...layout, identity, owner, reviewCount };
+    return { ...layout, identity, owner };
   },
   component: DashboardLayout,
 });
@@ -70,7 +68,6 @@ function DashboardLayout() {
         collapsible={collapsible}
         dir={arabic ? "rtl" : "ltr"}
         owner={data.owner}
-        reviewCount={data.reviewCount}
         side={arabic ? "right" : "left"}
         variant={variant}
       />

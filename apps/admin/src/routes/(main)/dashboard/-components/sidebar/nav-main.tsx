@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { Link, useRouterState } from "@tanstack/react-router";
 
 import { cn } from "cn";
@@ -85,34 +83,30 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
   return Boolean(item.subItems?.length);
 }
 
+function pathMatches(url: string, path: string) {
+  const current = path.length > 1 ? path.replace(/\/$/, "") : path;
+  const target = url.length > 1 ? url.replace(/\/$/, "") : url;
+  if (target === "/dashboard") return current === "/dashboard";
+  return current === target || current.startsWith(`${target}/`);
+}
+
 export function NavMain({ arabic = false, items }: NavMainProps) {
   const path = useRouterState({ select: (state) => state.location.pathname });
 
   const isItemActive = (item: NavMainItem) => {
-    if (hasSubItems(item)) {
-      return item.subItems.some((sub) => path.startsWith(sub.url));
-    }
-
-    return path === item.url;
+    if (hasSubItems(item)) return item.subItems.some((sub) => pathMatches(sub.url, path));
+    return pathMatches(item.url, path);
   };
 
-  const isSubItemActive = (url: AppPath) => {
-    return path === url;
-  };
+  const isSubItemActive = (url: AppPath) => pathMatches(url, path);
 
-  const isSubmenuOpen = (item: NavMainParentItem) => {
-    return item.subItems.some((sub) => path.startsWith(sub.url));
-  };
+  const isSubmenuOpen = (item: NavMainParentItem) => item.subItems.some((sub) => pathMatches(sub.url, path));
 
   return (
     <>
       {items.map((group) => (
         <SidebarGroup key={group.id} className="p-0 py-0.5">
-          <NavSection
-            key={`${group.id}-${path}`}
-            label={group.label ?? "More"}
-            defaultOpen={group.items.some(isItemActive)}
-          >
+          <NavSection label={group.label ?? "More"}>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => (
@@ -134,28 +128,16 @@ export function NavMain({ arabic = false, items }: NavMainProps) {
   );
 }
 
-function NavSection({
-  label,
-  children,
-  defaultOpen,
-}: {
-  label: string;
-  children: React.ReactNode;
-  defaultOpen: boolean;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
+function NavSection({ label, children }: { label: string; children: React.ReactNode }) {
   const { state, isMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   return (
-    <Collapsible open={collapsed || open} onOpenChange={setOpen} className="group/nav-section">
-      {!collapsed && (
-        <CollapsibleTrigger className="text-muted-foreground flex h-9 w-full items-center gap-2 rounded-lg px-3 text-[13px]">
-          {label}
-          <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} />
-        </CollapsibleTrigger>
+    <div>
+      {collapsed ? null : (
+        <div className="text-muted-foreground flex h-8 items-center px-3 text-xs font-medium">{label}</div>
       )}
-      <CollapsibleContent>{children}</CollapsibleContent>
-    </Collapsible>
+      {children}
+    </div>
   );
 }
 
@@ -200,6 +182,7 @@ function NavLinkItem({ arabic, item, isActive, showIconFallback }: NavLinkItemPr
             onClick={() => {
               if (isMobile) setOpenMobile(false);
             }}
+            preload="intent"
             search={arabic ? { lang: "ar" } : {}}
             target={item.newTab ? "_blank" : undefined}
             rel={item.newTab ? "noreferrer" : undefined}

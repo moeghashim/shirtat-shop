@@ -135,8 +135,8 @@ function DesignPage() {
                 <Link
                   className="underline"
                   hash="commission-ledger"
-                  search={langSearch(locale)}
-                  to="/dashboard/designers"
+                  search={locale === "ar" ? { lang: "ar" } : {}}
+                  to="/dashboard/payouts"
                 >
                   {text(locale, "designerLedger")}
                 </Link>

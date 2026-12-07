@@ -105,7 +105,11 @@ function DesignerActions({
         </Button>
         <Button
           onClick={() =>
-            void navigate({ hash: "commission-ledger", search: langSearch(locale), to: "/dashboard/designers" })
+            void navigate({
+              hash: "commission-ledger",
+              search: locale === "ar" ? { lang: "ar" } : {},
+              to: "/dashboard/payouts",
+            })
           }
           type="button"
           variant="outline"
