@@ -13,6 +13,23 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-07",
+    entries: [
+      {
+        en: "The admin now opens on one dashboard that shows what is waiting for review, what is on hold, what designers are owed and the royalties paid to date. Designers, design review, payouts, chat review and the search plan each have their own page in the sidebar and load faster, and in Arabic the sidebar sits on the right.",
+        ar: "صارت لوحة الإدارة تفتح على لوحة واحدة تعرض ما ينتظر المراجعة وما هو معلّق وما يستحقه المصممون وإجمالي حقوق التصميم المدفوعة حتى الآن. ولكل من المصممين ومراجعة التصاميم والمدفوعات ومراجعة المحادثات وخطة البحث صفحته الخاصة في الشريط الجانبي، وصارت تُحمَّل أسرع، وفي العربية يظهر الشريط الجانبي على اليمين.",
+      },
+      {
+        en: "A new payouts page lists what each designer is owed and records each payment on the payout ledger. Saving the same payment twice keeps a single record, so no designer is paid or counted twice.",
+        ar: "صفحة مدفوعات جديدة تعرض ما يستحقه كل مصمم وتسجّل كل دفعة في سجلّ المدفوعات. وإذا حُفظت الدفعة نفسها مرتين يبقى سجلّ واحد فقط، فلا يُدفع لأي مصمم أو يُحتسب له مرتين.",
+      },
+      {
+        en: "We checked the site's speed again: accessibility and search scores are at 100, desktop performance is close to 100, and mobile performance is in the mid-80s, with the remaining slowdown traced for the next round of fixes. The Ramadan and Eid 2027 gift guide was brought up to date and is ready for review.",
+        ar: "فحصنا سرعة الموقع من جديد: درجتا سهولة الوصول والظهور في البحث 100، وأداء سطح المكتب قريب من 100، وأداء الجوال في منتصف الثمانينات، وحدّدنا مصدر البطء المتبقي للجولة التالية من الإصلاحات. كما حدّثنا دليل هدايا رمضان والعيد 2027 وصار جاهزًا للمراجعة.",
+      },
+    ],
+  },
+  {
     date: "2026-12-06",
     entries: [
       {

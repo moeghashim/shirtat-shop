@@ -118,8 +118,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Creator payouts", ar: "مدفوعات المصممين" },
     status: "in-progress",
     summary: {
-      en: "A payout ledger now records each designer's sales, refunds and PayPal or Wise payments, with a breakdown per design. Next: automated or half-automated payouts at 15% or 20%, with a $25 minimum, in USD at the order-day exchange rate.",
-      ar: "صار سجلّ المدفوعات يسجّل مبيعات كل مصمم والمبالغ المستردّة ودفعات PayPal أو Wise، مع تفصيل لكل تصميم. والخطوة التالية: مدفوعات آلية أو شبه آلية بنسبة 15% أو 20%، بحدّ أدنى 25 دولارًا، بالدولار الأمريكي بسعر الصرف في يوم الطلب.",
+      en: "A payout ledger now records each designer's sales, refunds and PayPal or Wise payments, with a breakdown per design, and a payouts page in the admin shows what each designer is owed and records each payment. Next: automated or half-automated payouts at 15% or 20%, with a $25 minimum, in USD at the order-day exchange rate.",
+      ar: "صار سجلّ المدفوعات يسجّل مبيعات كل مصمم والمبالغ المستردّة ودفعات PayPal أو Wise، مع تفصيل لكل تصميم، وتعرض صفحة المدفوعات في لوحة الإدارة ما يستحقه كل مصمم وتسجّل كل دفعة. والخطوة التالية: مدفوعات آلية أو شبه آلية بنسبة 15% أو 20%، بحدّ أدنى 25 دولارًا، بالدولار الأمريكي بسعر الصرف في يوم الطلب.",
     },
   },
   {
