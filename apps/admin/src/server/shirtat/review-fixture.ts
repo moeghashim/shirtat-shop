@@ -145,7 +145,30 @@ const sampleSales = [
     refundedUnits: 0,
     units: 1,
   },
+  {
+    grossUsd: 220,
+    id: "sale-poster",
+    orderId: "order-poster",
+    orderedAt: "2026-09-15T12:00:00.000Z",
+    productId: "gid://shopify/Product/9",
+    productTitle: "Poster",
+    refundUsd: 0,
+    refundedUnits: 0,
+    units: 2,
+  },
 ];
+
+const PAYOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function fadiLedger() {
+  return buildDesignerLedger({
+    now: new Date(),
+    payouts: samplePayouts.map((payout) => ({ ...payout })),
+    rate: 0.15,
+    sales: sampleSales,
+    tier: "standard",
+  });
+}
 
 function creatorRecord(): AdminCreator {
   return {
@@ -183,19 +206,33 @@ function creatorRecord(): AdminCreator {
 /** Sample designers page. Not written to Blob and not served when VERCEL_ENV is set. */
 export function reviewInboxFixture(): DesignersView {
   const creator = creatorRecord();
-  const ledger = buildDesignerLedger({
-    now: new Date(),
-    payouts: creator.payouts ?? [],
-    rate: 0.15,
-    sales: sampleSales,
-    tier: "standard",
-  });
+  const ledger = fadiLedger();
   const byDesign = earningsByDesign({
     designs: creator.designs,
     rate: ledger.rate,
     sales: sampleSales,
   });
   const waiting = waitingRows(creator);
+  const settled = buildDesignerLedger({
+    now: new Date(),
+    payouts: [],
+    rate: 0.15,
+    sales: [],
+    tier: "standard",
+  });
+  const hana: AdminCreator = {
+    ...creator,
+    bio: "Sample designer with nothing left to pay.",
+    designs: [],
+    discountCode: "HANA15",
+    email: "hana@example.com",
+    handle: "hana",
+    id: "creator-hana",
+    initials: "HA",
+    locale: "en",
+    name: "Hana",
+    payouts: [],
+  };
   const performance: PerformanceRow = {
     code: "FADI15",
     codeNet: 0,
@@ -250,13 +287,13 @@ export function reviewInboxFixture(): DesignersView {
       supplierName: "Printify",
     },
     counts: {
-      approved: 1,
+      approved: 2,
       pending: 0,
       queuedEmails: 0,
-      total: 1,
+      total: 2,
       waiting: waiting.length,
     },
-    creators: [creator],
+    creators: [creator, hana],
     ledgers: [
       {
         ...ledger,
@@ -268,8 +305,41 @@ export function reviewInboxFixture(): DesignersView {
         untiedCommissionUsd: byDesign.untiedCommissionUsd,
         untiedUnits: byDesign.untiedUnits,
       },
+      {
+        ...settled,
+        creatorId: hana.id,
+        designs: [],
+        handle: hana.handle ?? "",
+        name: hana.name,
+        salesKnown: true,
+        untiedCommissionUsd: 0,
+        untiedUnits: 0,
+      },
     ],
-    performance: { rows: [performance], salesUnavailable: false },
+    performance: {
+      rows: [
+        performance,
+        {
+          ...performance,
+          code: "HANA15",
+          designsLive: 0,
+          designsRejected: 0,
+          designsSubmitted: 0,
+          earnings: 0,
+          handle: "hana",
+          id: "creator-hana",
+          name: "Hana",
+          net60: 0,
+          netQtd: 0,
+          payable: 0,
+          pending: 0,
+          refunds: 0,
+          units60: 0,
+          unitsQtd: 0,
+        },
+      ],
+      salesUnavailable: false,
+    },
     storefrontUrl: "https://shirtat.co",
     waiting,
   };
@@ -327,16 +397,24 @@ export function applyFixtureDesignerAction(op: string, form: FormData): { code: 
     return { code: "invalid", ok: false };
   }
   if (op === "payout") {
+    if (String(form.get("id") ?? "") !== "creator-fadi") return { code: "notfound", ok: false };
+    const requested = String(form.get("payoutId") ?? "");
+    if (PAYOUT_ID.test(requested) && samplePayouts.some((payout) => payout.id === requested)) {
+      return { code: "paid", detail: requested, ok: true };
+    }
+    const due = Math.max(fadiLedger().balanceUsd, 0);
     const parsed = parsePayoutInput({
       amount: String(form.get("amount") ?? ""),
+      dueUsd: due,
       method: String(form.get("method") ?? ""),
       paidAt: String(form.get("paidAt") ?? ""),
       reference: String(form.get("reference") ?? ""),
       today: new Date().toISOString().slice(0, 10),
     });
-    if (!parsed.ok) return { code: parsed.code, ok: false };
-    if (String(form.get("id") ?? "") !== "creator-fadi") return { code: "notfound", ok: false };
-    const id = crypto.randomUUID();
+    if (!parsed.ok) {
+      return { code: parsed.code, detail: parsed.code === "over" ? due.toFixed(2) : undefined, ok: false };
+    }
+    const id = PAYOUT_ID.test(requested) ? requested : crypto.randomUUID();
     samplePayouts.push({
       ...parsed.payout,
       id,

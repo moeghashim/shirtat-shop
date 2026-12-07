@@ -362,6 +362,8 @@ export const arCreators = {
   Refund: "استرداد",
   Wise: "Wise",
   PayPal: "PayPal",
+  "Bank transfer": "تحويل بنكي",
+  Other: "أخرى",
   "Reference: {note}": "المرجع: {note}",
   Payment: "دفعة",
   "{units} units": "{units} قطعة",

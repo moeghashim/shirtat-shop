@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 
 import { del, get, list, put } from "@vercel/blob";
 
-import type { LedgerSale } from "./ledger";
+import { type LedgerSale, isRecordedPayoutMethod } from "./ledger";
 import { mergePayouts } from "./ledger-history";
 import type { CreatorPayout, CreatorRecord, UserRecord } from "./types";
 
@@ -149,7 +149,8 @@ function isPayout(value: unknown): value is CreatorPayout {
   return (
     typeof payout.id === "string" &&
     payout.id.length > 0 &&
-    (payout.method === "paypal" || payout.method === "wise") &&
+    typeof payout.method === "string" &&
+    isRecordedPayoutMethod(payout.method) &&
     typeof payout.amountUsd === "number" &&
     typeof payout.paidAt === "string"
   );

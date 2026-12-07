@@ -561,20 +561,52 @@ async function create(form: FormData): Promise<AdminActionResult> {
   return warning ? fail("images", warning.slice(0, 500)) : ok("created", String(results.length));
 }
 
+const PAYOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Mature commission still unpaid. Unknown when Shopify and the stored sales are both missing. */
+async function amountDue(creator: CreatorRecord): Promise<{ dueUsd: number; known: boolean }> {
+  const lines = await getOrderLines().catch(() => null);
+  const earnings = lines ? await getCreatorEarnings(creator, lines).catch(() => null) : null;
+  const sales = await salesForLedger(
+    creator.id,
+    lines === null || !earnings ? null : earnings.sales,
+  );
+  const known = (lines !== null && earnings !== null) || sales.length > 0;
+  const ledger = buildDesignerLedger({
+    now: new Date(),
+    payouts: creator.payouts ?? [],
+    rate: earnings?.rate || CREATOR_TERMS.baseRate,
+    sales,
+    tier: earnings?.tier === "top" ? "top" : "standard",
+  });
+  return { dueUsd: known ? Math.max(ledger.balanceUsd, 0) : 0, known };
+}
+
 async function recordPayout(form: FormData): Promise<AdminActionResult> {
   const creator = await getCreator(str(form, "id", 80));
   if (!creator || creator.status !== "approved") return fail("notfound");
+  const requested = str(form, "payoutId", 80);
+  if (
+    PAYOUT_ID.test(requested) &&
+    (creator.payouts ?? []).some((payout) => payout.id === requested)
+  ) {
+    return ok("paid", requested);
+  }
+  const due = await amountDue(creator);
+  if (!due.known) return fail("sales");
   const parsed = parsePayoutInput({
     amount: str(form, "amount", 20),
+    dueUsd: due.dueUsd,
     method: str(form, "method", 20),
     paidAt: str(form, "paidAt", 10),
     reference: str(form, "reference", 500),
     today: new Date().toISOString().slice(0, 10),
   });
-  if (!parsed.ok) return fail(parsed.code);
+  if (!parsed.ok)
+    return fail(parsed.code, parsed.code === "over" ? due.dueUsd.toFixed(2) : undefined);
   const payout: CreatorPayout = {
     ...parsed.payout,
-    id: newId(),
+    id: PAYOUT_ID.test(requested) ? requested : newId(),
     recordedAt: new Date().toISOString(),
   };
   await savePayoutRecord(creator.id, payout);

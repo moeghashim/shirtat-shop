@@ -3,17 +3,13 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 
 import { DashboardCard, SectionHeader, StatCard } from "@/components/blocks";
-import { Button } from "@/components/ui/button";
 import { CardContent } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Textarea } from "@/components/ui/textarea";
 
 import type { DesignerLedgerView } from "../../../../../../../../lib/admin-api/types.ts";
 import type { LedgerEntry } from "../../../../../../../../lib/creators/ledger.ts";
 import { money, useDesignLocale, useText } from "./copy";
-import { useDesignerAction } from "./use-designer-action";
 
 function balanceNote(ledger: DesignerLedgerView, t: ReturnType<typeof useText>): string {
   if (!ledger.salesKnown) return t("salesUnavailable");
@@ -23,10 +19,17 @@ function balanceNote(ledger: DesignerLedgerView, t: ReturnType<typeof useText>):
   return t("balanceHelp");
 }
 
+function methodName(t: ReturnType<typeof useText>, method: LedgerEntry["method"]): string {
+  if (method === "bank") return t("bank");
+  if (method === "other") return t("other");
+  if (method === "wise") return t("wise");
+  return t("paypal");
+}
+
 function kindLabel(t: ReturnType<typeof useText>, entry: LedgerEntry): string {
   if (entry.kind === "earning") return t("earning");
   if (entry.kind === "refund") return t("refund");
-  return entry.method === "wise" ? t("wise") : t("paypal");
+  return methodName(t, entry.method);
 }
 
 function detailLabel(t: ReturnType<typeof useText>, entry: LedgerEntry): string {
@@ -35,21 +38,11 @@ function detailLabel(t: ReturnType<typeof useText>, entry: LedgerEntry): string 
   return entry.title ? `${entry.title} · ${units}` : units;
 }
 
-export function LedgerPanel({
-  ledgers,
-  notify,
-  sample = false,
-}: {
-  ledgers: readonly DesignerLedgerView[];
-  notify: (notice: { ok: boolean; text: string }) => void;
-  sample?: boolean;
-}) {
+export function LedgerPanel({ ledgers, sample = false }: { ledgers: readonly DesignerLedgerView[]; sample?: boolean }) {
   const locale = useDesignLocale();
   const t = useText();
-  const { pending, submit } = useDesignerAction(notify);
   const [creatorId, setCreatorId] = useState(ledgers[0]?.creatorId ?? "");
   const ledger = ledgers.find((item) => item.creatorId === creatorId) ?? ledgers[0];
-  const today = new Date().toISOString().slice(0, 10);
   if (!ledger) {
     return (
       <section aria-labelledby="ledger-heading" className="grid gap-3" id="commission-ledger">
@@ -262,45 +255,6 @@ export function LedgerPanel({
               </TableBody>
             </Table>
           )}
-        </CardContent>
-      </DashboardCard>
-      <DashboardCard>
-        <SectionHeader id="record-payment-heading" title={t("recordPayment")} />
-        <CardContent>
-          <form className="grid items-end gap-3 sm:grid-cols-2" onSubmit={submit("payout", { id: ledger.creatorId })}>
-            <label className="grid gap-1 text-sm" htmlFor="payout-date">
-              {t("date")}
-              <Input defaultValue={today} id="payout-date" max={today} name="paidAt" required type="date" />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="payout-amount">
-              {t("amount")}
-              <Input
-                id="payout-amount"
-                inputMode="decimal"
-                min="0.01"
-                name="amount"
-                required
-                step="0.01"
-                type="number"
-              />
-            </label>
-            <label className="grid gap-1 text-sm" htmlFor="payout-method">
-              {t("method")}
-              <NativeSelect defaultValue="paypal" id="payout-method" name="method" required>
-                <NativeSelectOption value="paypal">{t("paypal")}</NativeSelectOption>
-                <NativeSelectOption value="wise">{t("wise")}</NativeSelectOption>
-              </NativeSelect>
-            </label>
-            <label className="grid gap-1 text-sm sm:col-span-2" htmlFor="payout-reference">
-              {t("reference")}
-              <Textarea id="payout-reference" name="reference" />
-            </label>
-            <div>
-              <Button disabled={pending} type="submit">
-                {pending ? t("saving") : t("savePayment")}
-              </Button>
-            </div>
-          </form>
         </CardContent>
       </DashboardCard>
     </section>

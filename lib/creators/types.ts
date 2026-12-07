@@ -2,13 +2,15 @@ export type CreatorStatus = "pending" | "approved" | "rejected";
 /** Owner decision on a submitted design. Missing on older records; derive it with designReviewStatus. */
 export type DesignReviewStatus = "pending" | "approved" | "declined";
 export type PayoutMethod = "paypal" | "wise";
+/** How an owner-recorded payment was sent. A designer's own preference stays PayPal or Wise. */
+export type RecordedPayoutMethod = "bank" | "other" | "paypal" | "wise";
 export type TierOverride = "auto" | "standard" | "top";
 
 /** One payout the owner recorded after paying a designer. Amounts are USD. */
 export interface CreatorPayout {
   amountUsd: number;
   id: string;
-  method: PayoutMethod;
+  method: RecordedPayoutMethod;
   /** Calendar date the payment was sent, YYYY-MM-DD. */
   paidAt: string;
   recordedAt: string;

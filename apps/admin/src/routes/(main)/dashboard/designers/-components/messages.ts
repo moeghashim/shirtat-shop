@@ -34,6 +34,8 @@ export function actionMessage(result: AdminActionResult, locale: DesignLocale = 
   if (result.code === "method") return text(locale, "methodMsg");
   if (result.code === "amount") return text(locale, "amountMsg");
   if (result.code === "date") return text(locale, "dateMsg");
+  if (result.code === "over") return text(locale, "overMsg", { amount: result.detail ?? "" });
+  if (result.code === "sales") return text(locale, "salesMsg");
   if (result.code === "code") {
     return result.ok
       ? `Follower code ${result.detail ?? ""} is ready.`.replace(/\s{2,}/g, " ")

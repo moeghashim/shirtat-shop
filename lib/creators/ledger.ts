@@ -1,5 +1,5 @@
 import { CREATOR_TERMS } from "./terms";
-import type { CreatorPayout, PayoutMethod } from "./types";
+import type { CreatorPayout, RecordedPayoutMethod } from "./types";
 
 /** One order line attributed to a designer, in USD, before commission. */
 export interface LedgerSale {
@@ -29,7 +29,7 @@ export interface LedgerEntry {
   held: boolean;
   id: string;
   kind: LedgerEntryKind;
-  method?: PayoutMethod;
+  method?: RecordedPayoutMethod;
   reference?: string;
   title: string;
   units: number;
@@ -142,12 +142,17 @@ export function earningsByDesign(input: {
 
 export interface PayoutDraft {
   amountUsd: number;
-  method: PayoutMethod;
+  method: RecordedPayoutMethod;
   paidAt: string;
   reference: string;
 }
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
+const RECORDED_PAYOUT_METHODS = ["bank", "other", "paypal", "wise"] as const;
+
+export function isRecordedPayoutMethod(value: string): value is RecordedPayoutMethod {
+  return (RECORDED_PAYOUT_METHODS as readonly string[]).includes(value);
+}
 
 export function money(value: number): number {
   if (!Number.isFinite(value)) return 0;
@@ -306,21 +311,26 @@ export function buildDesignerLedger(input: {
 /** Owner form for a payout. Dates are UTC calendar days. Future dates are refused. */
 export function parsePayoutInput(input: {
   amount: string;
+  /** When set, an amount above this balance is refused. */
+  dueUsd?: number;
   method: string;
   paidAt: string;
   reference: string;
   today: string;
-}): { ok: true; payout: PayoutDraft } | { code: "amount" | "date" | "method"; ok: false } {
-  if (input.method !== "paypal" && input.method !== "wise") return { code: "method", ok: false };
+}): { ok: true; payout: PayoutDraft } | { code: "amount" | "date" | "method" | "over"; ok: false } {
+  if (!isRecordedPayoutMethod(input.method)) return { code: "method", ok: false };
   const amount = Number(input.amount);
   if (!Number.isFinite(amount) || amount <= 0 || amount > 1_000_000)
     return { code: "amount", ok: false };
+  const amountUsd = money(amount);
+  if (input.dueUsd !== undefined && amountUsd > money(input.dueUsd))
+    return { code: "over", ok: false };
   if (!DAY.test(input.paidAt) || !DAY.test(input.today) || input.paidAt > input.today)
     return { code: "date", ok: false };
   return {
     ok: true,
     payout: {
-      amountUsd: money(amount),
+      amountUsd,
       method: input.method,
       paidAt: input.paidAt,
       reference: input.reference.trim().slice(0, 500),
