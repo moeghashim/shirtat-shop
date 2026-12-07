@@ -41,12 +41,14 @@ export type DesignerGlance = {
   approved: number;
   balanceUsd: number | null;
   declined: number;
+  designersPaid: number;
   emailsQueued: number;
   live: number;
   newDesigns: number;
   onHoldUsd: number | null;
   paidUsd: number;
   payableUsd: number | null;
+  payoutCount: number;
   pendingApplications: number;
   royalties30Usd: number | null;
   royaltiesRecordedUsd: number | null;
@@ -69,9 +71,14 @@ export function designerGlance(view: DesignersView, asOf: string): DesignerGlanc
   let declined = 0;
   let live = 0;
   let newDesigns = 0;
+  let designersPaid = 0;
   let paidUsd = 0;
+  let payoutCount = 0;
   for (const creator of view.creators) {
-    for (const payout of creator.payouts ?? []) paidUsd = roundMoney(paidUsd + payout.amountUsd);
+    const payouts = creator.payouts ?? [];
+    payoutCount += payouts.length;
+    if (payouts.length > 0) designersPaid += 1;
+    for (const payout of payouts) paidUsd = roundMoney(paidUsd + payout.amountUsd);
     for (const design of creator.designs) {
       const review = designReviewStatus(design);
       if (review === "approved") approved += 1;
@@ -113,12 +120,14 @@ export function designerGlance(view: DesignersView, asOf: string): DesignerGlanc
     approved,
     balanceUsd: salesKnown ? balanceUsd : null,
     declined,
+    designersPaid,
     emailsQueued: view.counts.queuedEmails,
     live,
     newDesigns,
     onHoldUsd: salesKnown ? onHoldUsd : null,
     paidUsd,
     payableUsd: salesKnown ? payableUsd : null,
+    payoutCount,
     pendingApplications: view.counts.pending,
     royalties30Usd: salesKnown ? royalties30Usd : null,
     royaltiesRecordedUsd: salesKnown ? royaltiesRecordedUsd : null,

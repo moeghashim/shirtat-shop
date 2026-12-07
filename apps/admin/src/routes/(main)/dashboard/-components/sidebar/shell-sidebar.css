@@ -38,11 +38,21 @@
   height: calc(100dvh - 16px);
   max-width: calc(100vw - 16px);
 }
+/* The grey fill is the active state. A black focus ring reads as an edge on that pill. */
+.tenboards-shell [data-slot="sidebar-menu-button"]:is(:focus, :focus-visible),
+[data-mobile="true"] [data-slot="sidebar-menu-button"]:is(:focus, :focus-visible) {
+  box-shadow: none;
+  outline: 2px solid var(--text-muted);
+  outline-offset: 2px;
+}
 .tenboards-shell [data-slot="sidebar-menu-button"][data-active],
-[data-mobile="true"] [data-slot="sidebar-menu-button"][data-active] {
+.tenboards-shell [data-slot="sidebar-menu-button"][data-active]:is(:focus, :focus-visible),
+[data-mobile="true"] [data-slot="sidebar-menu-button"][data-active],
+[data-mobile="true"] [data-slot="sidebar-menu-button"][data-active]:is(:focus, :focus-visible) {
   background: var(--surface-raised);
   box-shadow: none;
   font-weight: 500;
+  outline: none;
 }
 .tenboards-shell [data-slot="sidebar-menu-button"],
 [data-mobile="true"] [data-slot="sidebar-menu-button"] {

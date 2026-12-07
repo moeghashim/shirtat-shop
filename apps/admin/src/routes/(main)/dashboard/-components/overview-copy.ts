@@ -24,6 +24,8 @@ const COPY = {
     openDesigns: "Open design review",
     openPayouts: "Open payouts",
     openSeo: "Open the SEO plan",
+    paid: "Royalties paid",
+    paidHelp: "Recorded payments to designers, to date.",
     payable: "Eligible to pay",
     payableHelp: "Balances at or above $25.",
     payableLine: "Payable",
@@ -65,6 +67,8 @@ const COPY = {
     openDesigns: "افتح مراجعة التصاميم",
     openPayouts: "افتح المدفوعات",
     openSeo: "افتح خطة البحث",
+    paid: "العوائد المدفوعة",
+    paidHelp: "دفعات مسجّلة للمصممين، حتى اليوم.",
     payable: "جاهز للدفع",
     payableHelp: "أرصدة بلغت 25 دولارًا أو أكثر.",
     payableLine: "قابل للدفع",
@@ -88,4 +92,15 @@ export type OverviewKey = keyof typeof COPY.en;
 
 export function overviewText(locale: OverviewLocale, key: OverviewKey): string {
   return COPY[locale][key];
+}
+
+export function paidSummary(locale: OverviewLocale, payments: number, designers: number): string {
+  if (locale === "ar") {
+    const payment = payments === 1 ? "دفعة" : "دفعات";
+    const designer = designers === 1 ? "مصمم" : "مصممين";
+    return `${payments} ${payment} · ${designers} ${designer}`;
+  }
+  const payment = payments === 1 ? "payment" : "payments";
+  const designer = designers === 1 ? "designer" : "designers";
+  return `${payments} ${payment} · ${designers} ${designer}`;
 }

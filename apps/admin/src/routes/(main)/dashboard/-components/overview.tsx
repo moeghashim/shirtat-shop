@@ -8,7 +8,7 @@ import type { ChatsView, DesignersView } from "../../../../../../../lib/admin-ap
 import { money } from "../designers/-components/copy";
 import { designerGlance } from "../designers/-components/designer-stats";
 import { LanguageToggle } from "./language-toggle";
-import { type OverviewLocale, overviewText } from "./overview-copy";
+import { type OverviewLocale, overviewText, paidSummary } from "./overview-copy";
 
 function lang(locale: OverviewLocale): { lang: "ar" } | Record<string, never> {
   return locale === "ar" ? { lang: "ar" } : {};
@@ -107,26 +107,44 @@ export function Overview({
           />
         </div>
       ) : null}
-      {glance && !view?.performance.salesUnavailable ? (
-        <div className="grid gap-3 sm:grid-cols-2">
+      {glance ? (
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <StatCard
-            help={t("salesHelp")}
-            label={t("units")}
+            help={
+              <span className="grid gap-1">
+                <span>{t("paidHelp")}</span>
+                <span>{paidSummary(locale, glance.payoutCount, glance.designersPaid)}</span>
+              </span>
+            }
+            label={t("paid")}
             value={
-              <Link className="underline" hash="performance-heading" search={lang(locale)} to="/dashboard/designers">
-                {glance.units30}
+              <Link className="underline" search={lang(locale)} to="/dashboard/payouts">
+                {cash(glance.paidUsd)}
               </Link>
             }
           />
-          <StatCard
-            help={t("salesHelp")}
-            label={t("royalties")}
-            value={
-              <Link className="underline" hash="performance-heading" search={lang(locale)} to="/dashboard/designers">
-                {cash(glance.royalties30Usd)}
-              </Link>
-            }
-          />
+          {view?.performance.salesUnavailable ? null : (
+            <StatCard
+              help={t("salesHelp")}
+              label={t("units")}
+              value={
+                <Link className="underline" hash="performance-heading" search={lang(locale)} to="/dashboard/designers">
+                  {glance.units30}
+                </Link>
+              }
+            />
+          )}
+          {view?.performance.salesUnavailable ? null : (
+            <StatCard
+              help={t("salesHelp")}
+              label={t("royalties")}
+              value={
+                <Link className="underline" hash="performance-heading" search={lang(locale)} to="/dashboard/designers">
+                  {cash(glance.royalties30Usd)}
+                </Link>
+              }
+            />
+          )}
         </div>
       ) : null}
       {view?.performance.salesUnavailable ? (
