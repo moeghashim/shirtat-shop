@@ -1,11 +1,18 @@
 import type {
+  AdminActionResult,
   AdminCreator,
   AdminDesign,
   DesignersView,
   PerformanceRow,
   WaitingReviewItem,
 } from "../../../../../lib/admin-api/types.ts";
-import { buildDesignerLedger, earningsByDesign, parsePayoutInput } from "../../../../../lib/creators/ledger.ts";
+import {
+  buildDesignerLedger,
+  earningsByDesign,
+  matchesRecordedPayout,
+  parsePayoutInput,
+  recordedPayoutCopy,
+} from "../../../../../lib/creators/ledger.ts";
 import { designReviewStatus } from "../../../../../lib/creators/review-status.ts";
 import type { CreatorPayout, DesignReviewStatus } from "../../../../../lib/creators/types.ts";
 
@@ -370,7 +377,7 @@ function waitingRows(creator: AdminCreator): WaitingReviewItem[] {
 }
 
 /** Local sample only. Approve, decline and record a payment without the storefront. */
-export function applyFixtureDesignerAction(op: string, form: FormData): { code: string; detail?: string; ok: boolean } {
+export function applyFixtureDesignerAction(op: string, form: FormData): AdminActionResult {
   if (op === "design") {
     const design = designs.find((item) => item.id === String(form.get("designId") ?? ""));
     if (!design) return { code: "notfound", ok: false };
@@ -399,8 +406,22 @@ export function applyFixtureDesignerAction(op: string, form: FormData): { code: 
   if (op === "payout") {
     if (String(form.get("id") ?? "") !== "creator-fadi") return { code: "notfound", ok: false };
     const requested = String(form.get("payoutId") ?? "");
-    if (PAYOUT_ID.test(requested) && samplePayouts.some((payout) => payout.id === requested)) {
-      return { code: "paid", detail: requested, ok: true };
+    const existing = PAYOUT_ID.test(requested) ? samplePayouts.find((payout) => payout.id === requested) : undefined;
+    if (existing) {
+      const today = new Date().toISOString().slice(0, 10);
+      const replay = parsePayoutInput({
+        amount: String(form.get("amount") ?? ""),
+        method: String(form.get("method") ?? ""),
+        paidAt: String(form.get("paidAt") ?? ""),
+        reference: String(form.get("reference") ?? ""),
+        today,
+      });
+      return {
+        code: replay.ok && matchesRecordedPayout(existing, replay.payout) ? "paid" : "paid-replay",
+        detail: existing.id,
+        ok: true,
+        payout: recordedPayoutCopy(existing),
+      };
     }
     const due = Math.max(fadiLedger().balanceUsd, 0);
     const parsed = parsePayoutInput({

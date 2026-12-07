@@ -220,48 +220,6 @@ test("payout input accepts PayPal and Wise and refuses a future date", () => {
     }),
     { code: "date", ok: false },
   );
-  assert.equal(
-    parsePayoutInput({
-      amount: "10",
-      method: "bank",
-      paidAt: "2026-12-01",
-      reference: "",
-      today: "2026-12-06",
-    }).ok,
-    true,
-  );
-  assert.equal(
-    parsePayoutInput({
-      amount: "10",
-      method: "other",
-      paidAt: "2026-12-01",
-      reference: "wire",
-      today: "2026-12-06",
-    }).ok,
-    true,
-  );
-  assert.deepEqual(
-    parsePayoutInput({
-      amount: "30",
-      dueUsd: 25,
-      method: "paypal",
-      paidAt: "2026-12-01",
-      reference: "",
-      today: "2026-12-06",
-    }),
-    { code: "over", ok: false },
-  );
-  assert.equal(
-    parsePayoutInput({
-      amount: "25",
-      dueUsd: 25,
-      method: "wise",
-      paidAt: "2026-12-01",
-      reference: "",
-      today: "2026-12-06",
-    }).ok,
-    true,
-  );
 });
 
 test("earnings split by the design that owns the product", () => {

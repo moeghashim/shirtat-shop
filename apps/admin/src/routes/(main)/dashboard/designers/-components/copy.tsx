@@ -41,6 +41,7 @@ const COPY = {
     oldest: "Oldest first. Held lines do not move the running balance.",
     paid: "Paid",
     paidMsg: "Payment recorded on the designer ledger.",
+    paidReplay: "This payout was already recorded. The original amount, date, method, and note were kept.",
     paidCopyFailed:
       "The payment is saved on the designer record. Do not record it again. The Neon copy failed, so creator_payout is incomplete. Check the database connection, then copy this payment into Neon.",
     paidCopyTitle: "Payment saved, database copy failed",
@@ -206,6 +207,7 @@ const COPY = {
     oldest: "من الأقدم. البنود قيد الحجز لا تغيّر الرصيد الجاري.",
     paid: "المدفوع",
     paidMsg: "سُجّلت الدفعة في سجل المصمم.",
+    paidReplay: "هذه الدفعة مسجّلة من قبل. بقي المبلغ والتاريخ والطريقة والملاحظة الأصلية.",
     paidCopyFailed:
       "حُفظت الدفعة في سجل المصمم، فلا تسجّلها مرة أخرى. فشلت النسخة على Neon، لذا جدول creator_payout غير مكتمل. تحقق من اتصال قاعدة البيانات ثم انسخ هذه الدفعة إلى Neon.",
     paidCopyTitle: "حُفظت الدفعة، وفشلت نسخة قاعدة البيانات",

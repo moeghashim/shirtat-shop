@@ -337,3 +337,33 @@ export function parsePayoutInput(input: {
     },
   };
 }
+
+/** Fields copied to Neon. A repeat of the same id uses these, not a later edit of the form. */
+export function recordedPayoutCopy(
+  payout: Pick<CreatorPayout, "amountUsd" | "method" | "paidAt" | "reference">,
+): {
+  amount: string;
+  method: RecordedPayoutMethod;
+  paidAt: string;
+  reference: string;
+} {
+  return {
+    amount: money(payout.amountUsd).toFixed(2),
+    method: payout.method,
+    paidAt: payout.paidAt.slice(0, 10),
+    reference: payout.reference ?? "",
+  };
+}
+
+export function matchesRecordedPayout(
+  saved: Pick<CreatorPayout, "amountUsd" | "method" | "paidAt" | "reference">,
+  next: PayoutDraft,
+): boolean {
+  const copy = recordedPayoutCopy(saved);
+  return (
+    copy.amount === next.amountUsd.toFixed(2) &&
+    copy.method === next.method &&
+    copy.paidAt === next.paidAt &&
+    copy.reference === next.reference
+  );
+}

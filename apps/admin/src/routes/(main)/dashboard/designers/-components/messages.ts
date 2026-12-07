@@ -29,6 +29,7 @@ export function actionMessage(result: AdminActionResult, locale: DesignLocale = 
   if (result.code === "approved") return text(locale, "approvedMsg");
   if (result.code === "declined") return text(locale, "declinedMsg");
   if (result.code === "paid") return text(locale, "paidMsg");
+  if (result.code === "paid-replay") return text(locale, "paidReplay");
   if (result.code === "paid-pending-migration") return text(locale, "paidPendingMigration");
   if (result.code === "paid-method-migration") return text(locale, "paidMethodMigration");
   if (result.code === "paid-copy-failed") return text(locale, "paidCopyFailed");

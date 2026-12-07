@@ -10,7 +10,13 @@ import {
 } from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
-import { buildDesignerLedger, earningsByDesign, parsePayoutInput } from "@/lib/creators/ledger";
+import {
+  buildDesignerLedger,
+  earningsByDesign,
+  matchesRecordedPayout,
+  parsePayoutInput,
+  recordedPayoutCopy,
+} from "@/lib/creators/ledger";
 import { salesForLedger } from "@/lib/creators/ledger-records";
 import { PRODUCT_TYPES, designProductTypeIds, getProductType } from "@/lib/creators/product-types";
 import { waitingDesigns } from "@/lib/creators/review-inbox";
@@ -586,11 +592,23 @@ async function recordPayout(form: FormData): Promise<AdminActionResult> {
   const creator = await getCreator(str(form, "id", 80));
   if (!creator || creator.status !== "approved") return fail("notfound");
   const requested = str(form, "payoutId", 80);
-  if (
-    PAYOUT_ID.test(requested) &&
-    (creator.payouts ?? []).some((payout) => payout.id === requested)
-  ) {
-    return ok("paid", requested);
+  const existing = PAYOUT_ID.test(requested)
+    ? (creator.payouts ?? []).find((payout) => payout.id === requested)
+    : undefined;
+  if (existing) {
+    const replay = parsePayoutInput({
+      amount: str(form, "amount", 20),
+      method: str(form, "method", 20),
+      paidAt: str(form, "paidAt", 10),
+      reference: str(form, "reference", 500),
+      today: new Date().toISOString().slice(0, 10),
+    });
+    return {
+      code: replay.ok && matchesRecordedPayout(existing, replay.payout) ? "paid" : "paid-replay",
+      detail: existing.id,
+      ok: true,
+      payout: recordedPayoutCopy(existing),
+    };
   }
   const due = await amountDue(creator);
   if (!due.known) return fail("sales");
