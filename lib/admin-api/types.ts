@@ -3,6 +3,7 @@
  * Type-only: the admin app imports it with `import type`, so no storefront code ships there.
  */
 import type { GradedCheck, ProjectedTurn, TurnFeedback } from "../chat-review";
+import type { DesignEarnings, DesignerLedger } from "../creators/ledger";
 import type { CreatorRecord, DesignRecord } from "../creators/types";
 
 export interface AdminDesign extends DesignRecord {
@@ -70,6 +71,17 @@ export interface AdminProductType {
   retail: string;
 }
 
+export interface DesignerLedgerView extends DesignerLedger {
+  creatorId: string;
+  designs: (DesignEarnings & { creatorId: string })[];
+  handle: string;
+  name: string;
+  /** False when Shopify orders could not be read. Payments are still listed. */
+  salesKnown: boolean;
+  untiedCommissionUsd: number;
+  untiedUnits: number;
+}
+
 export interface DesignersView {
   catalog: {
     categories: { id: string; labelAr: string; labelEn: string }[];
@@ -84,6 +96,7 @@ export interface DesignersView {
     waiting: number;
   };
   creators: AdminCreator[];
+  ledgers: DesignerLedgerView[];
   performance: { rows: PerformanceRow[]; salesUnavailable: boolean };
   storefrontUrl: string;
   /** Submitted designs that are not on a product yet, newest first. */
@@ -102,13 +115,28 @@ export interface WaitingReviewItem {
   typeLabels: string[];
 }
 
-export type DesignerOp = "apply" | "code" | "create" | "delete" | "design" | "resend" | "update";
+export type DesignerOp =
+  | "apply"
+  | "code"
+  | "create"
+  | "delete"
+  | "design"
+  | "payout"
+  | "resend"
+  | "update";
 
 /** Outcome codes mirror the old /admin/creators?flag=… messages. */
 export interface AdminActionResult {
   code: string;
   detail?: string;
   ok: boolean;
+  /** Present when this id was already saved. The copy must use these fields. */
+  payout?: {
+    amount: string;
+    method: string;
+    paidAt: string;
+    reference: string;
+  };
 }
 
 export interface ChatSessionSummary {

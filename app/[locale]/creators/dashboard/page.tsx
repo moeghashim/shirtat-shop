@@ -4,42 +4,57 @@ import { Suspense } from "react";
 
 import { FollowerCodeCard } from "@/components/creators/follower-code";
 import { ChangePasswordForm, AvatarForm, SubmitDesignForm } from "@/components/creators/forms";
+import { PayoutLedger } from "@/components/creators/payout-ledger";
 import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { adminDesignersUrl } from "@/lib/admin-api/urls";
 import { signOutAction } from "@/lib/creators/action";
 import { getSession } from "@/lib/creators/auth";
+import {
+  previewCreator,
+  previewEarnings,
+  previewRequested,
+} from "@/lib/creators/dashboard-preview";
 import { needsDesignerDiscount } from "@/lib/creators/discount-code";
 import { attachCreatorDiscount } from "@/lib/creators/discount-shopify";
-import { getCreatorEarnings } from "@/lib/creators/earnings";
+import { getCreatorEarnings, type CreatorEarnings } from "@/lib/creators/earnings";
+import { ledgerAsOfNow, type LedgerSale } from "@/lib/creators/ledger";
+import { salesForLedger } from "@/lib/creators/ledger-records";
 import { designProductTypeIds, getProductType } from "@/lib/creators/product-types";
+import { designReviewStatus } from "@/lib/creators/review-status";
 import { getCreator, saveCreator } from "@/lib/creators/store";
 import { CREATOR_TERMS } from "@/lib/creators/terms";
 import { siteUrl } from "@/lib/creators/tokens";
+import type { DesignRecord } from "@/lib/creators/types";
 import { formatLocale, localizePath, type Locale, type Translate } from "@/lib/i18n";
 import { getLocale, getT } from "@/lib/i18n/server";
 
-const DESIGN_STATUS = {
-  draft: "In review",
-  published: "Live in the store",
-  rejected: "Not accepted",
-  submitted: "In review",
-} as const;
+function designStatusKey(design: DesignRecord): string {
+  const review = designReviewStatus(design);
+  if (review === "declined") return "Declined";
+  if (review === "approved" && design.status === "published") return "Approved · live in the store";
+  if (review === "approved") return "Approved";
+  return "Pending review";
+}
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return { title: t("Designer dashboard"), robots: { index: false } };
 }
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string | string[] }>;
+}) {
   const t = await getT();
   return (
     <Page>
       <Container className="max-w-4xl">
         <h1 className="text-3xl md:text-5xl font-semibold">{t("Designer dashboard")}</h1>
         <Suspense fallback={<p className="mt-8 text-muted-foreground">{t("Loading…")}</p>}>
-          <DashboardContent />
+          <DashboardContent searchParams={searchParams} />
         </Suspense>
       </Container>
     </Page>
@@ -69,9 +84,28 @@ function SignOut({ locale, t }: { locale: Locale; t: Translate }) {
   );
 }
 
-async function DashboardContent() {
+async function DashboardContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ preview?: string | string[] }>;
+}) {
   const locale = await getLocale();
   const t = await getT();
+  const params = await searchParams;
+  const previewValue = Array.isArray(params.preview) ? params.preview[0] : params.preview;
+  if (previewRequested(previewValue)) {
+    const earnings = previewEarnings();
+    return (
+      <ApprovedDashboard
+        creator={previewCreator()}
+        data={earnings}
+        ledgerSales={earnings.sales}
+        locale={locale}
+        preview
+        t={t}
+      />
+    );
+  }
   const session = await getSession();
   if (!session) redirect(localizePath(locale, "/creators/signin"));
   if (session.isAdmin) redirect(adminDesignersUrl());
@@ -111,6 +145,38 @@ async function DashboardContent() {
   }
 
   const data = await getCreatorEarnings(creator);
+  return (
+    <ApprovedDashboard
+      creator={creator}
+      data={data}
+      ledgerSales={await salesForLedger(creator.id, data?.sales ?? null)}
+      locale={locale}
+      t={t}
+    />
+  );
+}
+
+function ApprovedDashboard({
+  creator,
+  data,
+  ledgerSales,
+  locale,
+  preview = false,
+  t,
+}: {
+  creator: NonNullable<Awaited<ReturnType<typeof getCreator>>>;
+  data: CreatorEarnings | null;
+  ledgerSales: LedgerSale[];
+  locale: Locale;
+  preview?: boolean;
+  t: Translate;
+}) {
+  const ledger = ledgerAsOfNow({
+    payouts: creator.payouts ?? [],
+    rate: data?.rate ?? CREATOR_TERMS.baseRate,
+    sales: ledgerSales,
+    tier: data?.tier ?? "standard",
+  });
   const money = (n: number) =>
     new Intl.NumberFormat(formatLocale(locale), {
       style: "currency",
@@ -183,19 +249,42 @@ async function DashboardContent() {
               })}
             />
             <Stat
-              label={t("Pending")}
-              value={money(data.pending)}
-              hint={t("Orders from the last {days} days, still in the hold period.", {
-                days: CREATOR_TERMS.holdDays,
-              })}
+              label={t("Pending hold")}
+              value={money(ledger.pendingUsd)}
+              hint={t(
+                "Commission on orders from the last {days} days. It is not ready to pay yet.",
+                {
+                  days: CREATOR_TERMS.holdDays,
+                },
+              )}
             />
             <Stat
-              label={t("Payable")}
-              value={money(data.payable)}
-              hint={t("Paid by the {day}th of the month once over ${min}.", {
-                day: CREATOR_TERMS.payoutDayOfMonth,
-                min: CREATOR_TERMS.minimumPayoutUsd,
-              })}
+              label={t("Payable now")}
+              value={money(ledger.payableUsd)}
+              hint={
+                ledger.rollsOver
+                  ? t("Under ${min}, so this balance rolls over to the next month.", {
+                      min: CREATOR_TERMS.minimumPayoutUsd,
+                    })
+                  : t(
+                      "Paid by PayPal or Wise by the {day}th once the balance reaches ${min}. Smaller balances roll over.",
+                      {
+                        day: CREATOR_TERMS.payoutDayOfMonth,
+                        min: CREATOR_TERMS.minimumPayoutUsd,
+                      },
+                    )
+              }
+            />
+            <Stat
+              label={t("Balance")}
+              value={money(ledger.balanceUsd)}
+              hint={
+                ledger.balanceUsd < 0
+                  ? t("This deficit carries forward into the next period.")
+                  : t(
+                      "Available commission minus payments. A deficit carries forward when refunds in a period exceed sales.",
+                    )
+              }
             />
             <Stat
               label={t("Tier")}
@@ -270,45 +359,62 @@ async function DashboardContent() {
           </p>
         </>
       )}
-      <section className="flex flex-col gap-4 rounded-2xl border border-border p-6">
-        <h2 className="text-2xl font-semibold">{t("Submit a new design")}</h2>
-        <SubmitDesignForm />
-        {(creator.designs?.length ?? 0) > 0 && (
-          <div className="mt-2 flex flex-col gap-2">
-            <h3 className="text-lg font-semibold">{t("Your designs")}</h3>
-            <ul className="divide-y divide-border rounded-xl border border-border">
-              {creator.designs!.map((d) => {
-                const labels = designProductTypeIds(d).map((id) => {
-                  const type = getProductType(id);
-                  return type ? (locale === "ar" ? type.labelAr : type.labelEn) : id;
-                });
-                return (
-                  <li
-                    key={d.id}
-                    className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
-                  >
-                    <span>
-                      <span className="font-medium">{d.title}</span>
-                      {labels.length > 0 && (
-                        <span className="text-muted-foreground"> · {labels.join(" · ")}</span>
-                      )}
-                    </span>
+      <PayoutLedger
+        ledger={ledger}
+        locale={locale}
+        salesKnown={data !== null || ledgerSales.length > 0}
+        t={t}
+      />
+      {(creator.designs?.length ?? 0) > 0 && (
+        <div className="mt-2 flex flex-col gap-2">
+          <h3 className="text-lg font-semibold">{t("Your designs")}</h3>
+          <ul className="divide-y divide-border rounded-xl border border-border">
+            {creator.designs!.map((d) => {
+              const labels = designProductTypeIds(d).map((id) => {
+                const type = getProductType(id);
+                return type ? (locale === "ar" ? type.labelAr : type.labelEn) : id;
+              });
+              return (
+                <li
+                  key={d.id}
+                  className="flex flex-wrap items-center justify-between gap-2 px-4 py-3 text-sm"
+                >
+                  <span>
+                    <span className="font-medium">{d.title}</span>
+                    {labels.length > 0 && (
+                      <span className="text-muted-foreground"> · {labels.join(" · ")}</span>
+                    )}
+                  </span>
+                  <span className="flex flex-col items-end gap-1">
                     <span className="rounded-full bg-muted px-3 py-1 text-xs">
-                      {t(DESIGN_STATUS[d.status])}
+                      {t(designStatusKey(d))}
                     </span>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-        )}
-      </section>
-      <details className="rounded-2xl border border-border p-6">
-        <summary className="cursor-pointer text-lg font-semibold">{t("Change password")}</summary>
-        <div className="mt-4 max-w-md">
-          <ChangePasswordForm />
+                    {d.declineReason ? (
+                      <span className="max-w-sm text-end text-muted-foreground" dir="auto">
+                        {d.declineReason}
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
         </div>
-      </details>
+      )}
+      {preview ? null : (
+        <section className="flex flex-col gap-4 rounded-2xl border border-border p-6">
+          <h2 className="text-2xl font-semibold">{t("Submit a new design")}</h2>
+          <SubmitDesignForm />
+        </section>
+      )}
+      {preview ? null : (
+        <details className="rounded-2xl border border-border p-6">
+          <summary className="cursor-pointer text-lg font-semibold">{t("Change password")}</summary>
+          <div className="mt-4 max-w-md">
+            <ChangePasswordForm />
+          </div>
+        </details>
+      )}
     </div>
   );
 }

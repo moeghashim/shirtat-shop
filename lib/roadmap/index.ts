@@ -54,8 +54,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Shop by designer", ar: "تسوّق حسب المصمم" },
     status: "done",
     summary: {
-      en: "Designer pages at /designers in English and Arabic, with each designer's logo or photo, bio and products, laid out like a collection page with filters and sorting.",
-      ar: "صفحات المصممين في /designers بالإنجليزية والعربية، مع شعار كل مصمم أو صورته ونبذته ومنتجاته، بتخطيط يشبه صفحة المجموعة مع عوامل التصفية والترتيب.",
+      en: "Designer pages at /designers in English and Arabic, with each designer's logo or photo, bio and products, laid out like a collection page with filters and sorting. The homepage now has a featured designer section, starting with Nihad Taisir.",
+      ar: "صفحات المصممين في /designers بالإنجليزية والعربية، مع شعار كل مصمم أو صورته ونبذته ومنتجاته، بتخطيط يشبه صفحة المجموعة مع عوامل التصفية والترتيب. وصار في الصفحة الرئيسية قسم «المصمم المميز»، وأول من يظهر فيه Nihad Taisir.",
     },
   },
   {
@@ -116,10 +116,10 @@ export const roadmapPhases: RoadmapPhase[] = [
   },
   {
     title: { en: "Creator payouts", ar: "مدفوعات المصممين" },
-    status: "next",
+    status: "in-progress",
     summary: {
-      en: "Automated or half-automated payouts at 15% or 20%, with a $25 minimum, in USD at the order-day exchange rate.",
-      ar: "مدفوعات آلية أو شبه آلية بنسبة 15% أو 20%، بحدّ أدنى 25 دولارًا، بالدولار الأمريكي بسعر الصرف في يوم الطلب.",
+      en: "A payout ledger now records each designer's sales, refunds and PayPal or Wise payments, with a breakdown per design. Next: automated or half-automated payouts at 15% or 20%, with a $25 minimum, in USD at the order-day exchange rate.",
+      ar: "صار سجلّ المدفوعات يسجّل مبيعات كل مصمم والمبالغ المستردّة ودفعات PayPal أو Wise، مع تفصيل لكل تصميم. والخطوة التالية: مدفوعات آلية أو شبه آلية بنسبة 15% أو 20%، بحدّ أدنى 25 دولارًا، بالدولار الأمريكي بسعر الصرف في يوم الطلب.",
     },
   },
   {
@@ -134,8 +134,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Mobile performance", ar: "أداء الجوال" },
     status: "in-progress",
     summary: {
-      en: "Desktop Lighthouse is near 100; pushing the mobile performance score higher.",
-      ar: "درجة Lighthouse على سطح المكتب قريبة من 100؛ ونعمل على رفع درجة الجوال.",
+      en: "Desktop Lighthouse is near 100; pushing the mobile performance score higher. Product pages now load only two photos up front on phones, so the main photo appears faster.",
+      ar: "درجة Lighthouse على سطح المكتب قريبة من 100؛ ونعمل على رفع درجة الجوال. وصارت صفحات المنتجات تحمّل صورتين فقط في البداية على الهاتف لتظهر الصورة الرئيسية أسرع.",
     },
   },
   {
@@ -206,8 +206,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Chat review", ar: "مراجعة المحادثات" },
     status: "in-progress",
     summary: {
-      en: "An owner-only page is live for reading a shopping chat, freezing a turn, and exporting pass/fail checks. Automatic copies of every chat stay off until the owner turns them on. The export does not train the model.",
-      ar: "صفحة لصاحب المتجر فقط حيّة لقراءة محادثة تسوّق وتثبيت دورة وتصدير فحوص النجاح والفشل. تبقى النسخ التلقائية لكل محادثة متوقفة إلى أن يفعّلها صاحب المتجر. التصدير لا يدرّب النموذج.",
+      en: "An owner-only page is live for reading a shopping chat, freezing a turn, and exporting pass/fail checks. Automatic copies of every chat stay off until the owner turns them on. The export does not train the model. Each assistant reply can now be rated with a thumbs up or down and an optional note.",
+      ar: "صفحة لصاحب المتجر فقط حيّة لقراءة محادثة تسوّق وتثبيت دورة وتصدير فحوص النجاح والفشل. تبقى النسخ التلقائية لكل محادثة متوقفة إلى أن يفعّلها صاحب المتجر. التصدير لا يدرّب النموذج. وصار بالإمكان تقييم كل رد للمساعد بإعجاب أو عدم إعجاب مع ملاحظة اختيارية.",
     },
   },
   {
@@ -235,11 +235,19 @@ export const roadmapPhases: RoadmapPhase[] = [
     },
   },
   {
+    title: { en: "Ramadan and Eid gift guide", ar: "دليل هدايا رمضان والعيد" },
+    status: "next",
+    summary: {
+      en: "A Ramadan and Eid 2027 gift guide in English and Arabic, with hand-picked Shirtat gifts, ready to go live before the season.",
+      ar: "دليل هدايا لرمضان والعيد 2027 بالإنجليزية والعربية، مع هدايا مختارة من Shirtat، يُنشر قبل الموسم.",
+    },
+  },
+  {
     title: { en: "Search visibility", ar: "الظهور في البحث" },
     status: "in-progress",
     summary: {
-      en: "Google Search Console is connected, the sitemap lists every real page in English and Arabic with one clean address per product, and product photos have bilingual descriptions. Product pages carry clear design, script and garment titles, name Shirtat as the brand with each variant's product code and the return rules, and shopper guides, Arabic collection pages and Markdown versions for AI shopping agents are live. Google Merchant Center now uses shirtat.co as the website, with shipping rates and a returns policy set for Google Shopping; next is watching search results and growing search traffic. Each product page has its own search description, and Arabic pages declare their language to search engines.",
-      ar: "ربطنا Google Search Console، وتُدرج خريطة الموقع كل صفحة حقيقية بالإنجليزية والعربية بعنوان واحد واضح لكل منتج، وصارت لصور المنتجات أوصاف بلغتين. وتحمل صفحات المنتجات عناوين واضحة بالتصميم ونوع الخط والقطعة، وتذكر Shirtat علامةً تجارية مع رمز كل نوع وقواعد الإرجاع، وصارت أدلة المتسوقين وصفحات المجموعات العربية ونسخ Markdown لوكلاء التسوق الذكية حيّة. وصار Google Merchant Center يعتمد shirtat.co موقعًا للمتجر، مع ضبط أسعار الشحن وسياسة الإرجاع في Google Shopping؛ والخطوة التالية متابعة نتائج البحث وزيادة الزيارات منه. ولكل صفحة منتج وصفها الخاص في البحث، وتُعلن الصفحات العربية لغتها لمحركات البحث.",
+      en: "Google Search Console is connected, the sitemap lists every real page in English and Arabic with one clean address per product, and product photos have bilingual descriptions. Product pages carry clear design, script and garment titles, name Shirtat as the brand with each variant's product code and the return rules, and shopper guides, Arabic collection pages and Markdown versions for AI shopping agents are live. Google Merchant Center now uses shirtat.co as the website, with shipping rates and a returns policy set for Google Shopping; next is watching search results and growing search traffic. Each product page has its own search description, and Arabic pages declare their language to search engines. Coming next: a cleaner sitemap with only real pages, and a rebuilt Arabic phrase glossary that answers each phrase directly and links to matching products.",
+      ar: "ربطنا Google Search Console، وتُدرج خريطة الموقع كل صفحة حقيقية بالإنجليزية والعربية بعنوان واحد واضح لكل منتج، وصارت لصور المنتجات أوصاف بلغتين. وتحمل صفحات المنتجات عناوين واضحة بالتصميم ونوع الخط والقطعة، وتذكر Shirtat علامةً تجارية مع رمز كل نوع وقواعد الإرجاع، وصارت أدلة المتسوقين وصفحات المجموعات العربية ونسخ Markdown لوكلاء التسوق الذكية حيّة. وصار Google Merchant Center يعتمد shirtat.co موقعًا للمتجر، مع ضبط أسعار الشحن وسياسة الإرجاع في Google Shopping؛ والخطوة التالية متابعة نتائج البحث وزيادة الزيارات منه. ولكل صفحة منتج وصفها الخاص في البحث، وتُعلن الصفحات العربية لغتها لمحركات البحث. وقريبًا: خريطة موقع أنظف لا تُدرج إلا الصفحات الحقيقية، ومسرد عبارات عربية أُعيد بناؤه ليجيب عن كل عبارة مباشرةً ويربطها بالمنتجات المناسبة.",
     },
   },
   {
@@ -286,16 +294,16 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Marketplace expansion", ar: "التوسّع في الأسواق" },
     status: "in-progress",
     summary: {
-      en: "Selling on marketplaces in Europe, the US and Asia to reach more shoppers before the end of the year. Shirtat is connected to Amazon US; products launch there first, then on Amazon UK with UK print partners.",
-      ar: "البيع في أسواق إلكترونية في أوروبا والولايات المتحدة وآسيا للوصول إلى مزيد من المتسوقين قبل نهاية العام. صار Shirtat مرتبطًا بـ Amazon US، وستُطرح المنتجات فيه أولًا ثم في Amazon UK مع شركاء طباعة في المملكة المتحدة.",
+      en: "Selling on marketplaces in Europe, the US and Asia to reach more shoppers before the end of the year. Shirtat is connected to Amazon US; products launch there first, then on Amazon UK with UK print partners. The first five Our Eyes products are set up as Amazon US listings and go live once Amazon approves their product codes.",
+      ar: "البيع في أسواق إلكترونية في أوروبا والولايات المتحدة وآسيا للوصول إلى مزيد من المتسوقين قبل نهاية العام. صار Shirtat مرتبطًا بـ Amazon US، وستُطرح المنتجات فيه أولًا ثم في Amazon UK مع شركاء طباعة في المملكة المتحدة. وجُهّزت أول خمسة منتجات من Our Eyes عروضًا على Amazon US، وستُعرض بعد موافقة Amazon على رموزها.",
     },
   },
   {
     title: { en: "Ads", ar: "الإعلانات" },
     status: "in-progress",
     summary: {
-      en: "Paid ads toward the end-of-year sales goal, tracked daily and weekly and adjusted based on results. Meta ad measurement is live on the site and at checkout, respecting cookie and opt-out choices, and the first Meta campaign, for Ya Kulla in the US and Canada, is running. Google Ads clicks are now carried through to checkout, so sales can be matched to the ads that brought them.",
-      ar: "إعلانات مدفوعة نحو هدف مبيعات نهاية العام، تُتابَع يوميًا وأسبوعيًا وتُعدَّل وفق النتائج. صار قياس إعلانات Meta يعمل على الموقع وعند الدفع مع احترام خيارات ملفات تعريف الارتباط وطلبات عدم المشاركة، وتعمل أول حملة على Meta لتصميم «يا كلّ كلّي» في الولايات المتحدة وكندا. وصارت نقرات إعلانات Google تُنقل حتى صفحة الدفع، فتُطابَق المبيعات مع الإعلانات التي جاءت بها.",
+      en: "Paid ads toward the end-of-year sales goal, tracked daily and weekly and adjusted based on results. Meta ad measurement is live on the site and at checkout, respecting cookie and opt-out choices, and the first Meta campaign, for Ya Kulla in the US and Canada, is running. Google Ads clicks are now carried through to checkout, so sales can be matched to the ads that brought them. Every ad visit now counts as a page view as soon as the page loads, even without a tap.",
+      ar: "إعلانات مدفوعة نحو هدف مبيعات نهاية العام، تُتابَع يوميًا وأسبوعيًا وتُعدَّل وفق النتائج. صار قياس إعلانات Meta يعمل على الموقع وعند الدفع مع احترام خيارات ملفات تعريف الارتباط وطلبات عدم المشاركة، وتعمل أول حملة على Meta لتصميم «يا كلّ كلّي» في الولايات المتحدة وكندا. وصارت نقرات إعلانات Google تُنقل حتى صفحة الدفع، فتُطابَق المبيعات مع الإعلانات التي جاءت بها. وصارت كل زيارة من إعلان تُحتسب مشاهدةً للصفحة بمجرد تحميلها، حتى دون أي لمسة.",
     },
   },
   {
@@ -374,8 +382,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Admin dashboard", ar: "لوحة الإدارة" },
     status: "done",
     summary: {
-      en: "A separate admin space at admin.shirtat.co in Shirtat's colours, with a dark mode. Designer sign-ups and approvals, chat review and the search growth plan with task check-offs all live there, and the old shirtat.co/admin pages redirect to it.",
-      ar: "مساحة إدارة مستقلة على admin.shirtat.co بألوان Shirtat مع وضع داكن. تجتمع فيها طلبات انضمام المصممين واعتمادها ومراجعة المحادثات وخطة النمو في البحث مع تأشير المهام، وتُحوَّل صفحات shirtat.co/admin القديمة إليها.",
+      en: "A separate admin space at admin.shirtat.co in Shirtat's colours, with a dark mode. Designer sign-ups and approvals, chat review and the search growth plan with task check-offs all live there, and the old shirtat.co/admin pages redirect to it. The designers section opens on designs waiting for review, money on hold and balances, with approve or decline on every design.",
+      ar: "مساحة إدارة مستقلة على admin.shirtat.co بألوان Shirtat مع وضع داكن. تجتمع فيها طلبات انضمام المصممين واعتمادها ومراجعة المحادثات وخطة النمو في البحث مع تأشير المهام، وتُحوَّل صفحات shirtat.co/admin القديمة إليها. ويفتح قسم المصممين على التصاميم المنتظرة للمراجعة والمبالغ المعلّقة والأرصدة، مع اعتماد كل تصميم أو رفضه.",
     },
   },
   {

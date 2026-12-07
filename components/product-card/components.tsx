@@ -39,12 +39,15 @@ interface ProductCardImageProps {
   children?: ReactNode;
   className?: string;
   color?: string;
+  fetchPriority?: "auto" | "high" | "low";
+  gallery?: ImageType[];
   height?: number;
   loading?: "eager" | "lazy";
   outOfStock?: boolean;
   outOfStockText?: string;
-  gallery?: ImageType[];
+  sizes?: string;
   src?: string | null;
+  suspended?: boolean;
   title?: string;
   width?: number;
 }
@@ -54,12 +57,15 @@ function ProductCardImage({
   children,
   className,
   color,
+  fetchPriority,
   gallery,
   height,
   loading = "lazy",
   outOfStock = false,
   outOfStockText,
+  sizes,
   src,
+  suspended = false,
   title,
   width,
 }: ProductCardImageProps) {
@@ -68,16 +74,28 @@ function ProductCardImage({
       data-slot="product-card-image"
       className={cn("relative aspect-square overflow-hidden bg-[#ececea]", className)}
     >
-      {gallery && gallery.length > 0 ? (
-        <CardGallery alt={alt} color={color} images={gallery} loading={loading} title={title} />
+      {suspended ? null : gallery && gallery.length > 0 ? (
+        <CardGallery
+          alt={alt}
+          color={color}
+          fetchPriority={fetchPriority}
+          images={gallery}
+          loading={loading}
+          sizes={sizes}
+          title={title}
+        />
       ) : src ? (
         <Image
           src={src}
           alt={alt}
           {...(width && height ? { height, width } : { fill: true })}
           className="absolute inset-0 size-full object-cover mix-blend-multiply"
+          fetchPriority={fetchPriority}
           loading={loading}
-          sizes="(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
+          sizes={
+            sizes ??
+            "(min-width: 1024px) 20vw, (min-width: 768px) 25vw, (min-width: 640px) 33vw, 50vw"
+          }
         />
       ) : (
         <ImagePlaceholder className="size-full" />

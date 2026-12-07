@@ -21,7 +21,7 @@ export function CreateFromDesign({ view, notify }: { view: DesignersView; notify
       />
       <CardContent>
         <details>
-          <summary className="cursor-pointer text-sm font-medium">Open the form</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center text-sm font-medium">Open the form</summary>
           <form className="mt-4 grid gap-3" onSubmit={submit("create")}>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="grid gap-1 text-xs" htmlFor="new-design-file">

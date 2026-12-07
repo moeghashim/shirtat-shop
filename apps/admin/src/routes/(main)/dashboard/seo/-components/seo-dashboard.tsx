@@ -1,6 +1,6 @@
 import { type ReactNode, useState } from "react";
 
-import { Link, useNavigate, useRouter } from "@tanstack/react-router";
+import { useNavigate, useRouter } from "@tanstack/react-router";
 
 import {
   Bar,
@@ -28,7 +28,6 @@ import { CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Progress, ProgressLabel, ProgressValue } from "@/components/ui/progress";
-import { reviewCountLabel } from "@/navigation/review-count";
 import { seoText } from "@/server/seo/copy.ts";
 import type { SeoDashboardData, SeoQuery } from "@/server/seo/read.server";
 
@@ -38,6 +37,7 @@ import type {
   SearchRow,
   SearchSlice,
 } from "../../../../../../../../lib/seo-plan/types.ts";
+import { ReviewInboxLink } from "../../-components/review-count";
 import { SeoChecklist } from "./seo-checklist";
 
 const PHASES = [
@@ -293,15 +293,7 @@ function pageDescription(state: SeoDashboardData["tasks"]["checksState"], locale
   return seoText("pageDemo", locale);
 }
 
-export function SeoDashboard({
-  data,
-  reviewCount = null,
-  search,
-}: {
-  data: SeoDashboardData;
-  reviewCount?: number | null;
-  search: SeoQuery;
-}) {
+export function SeoDashboard({ data, search }: { data: SeoDashboardData; search: SeoQuery & { lang?: "ar" } }) {
   const navigate = useNavigate();
   const router = useRouter();
   const custom = search.window?.includes(":") ? search.window.split(":") : ["", ""];
@@ -313,14 +305,7 @@ export function SeoDashboard({
   const checkedValue = search.checked === "done" || search.checked === "open" ? search.checked : "all";
   return (
     <div className="grid gap-6">
-      {reviewCount && reviewCount > 0 ? (
-        <p className="text-sm">
-          <strong>{reviewCountLabel(reviewCount)}.</strong>{" "}
-          <Link className="underline" hash="waiting-for-review" to="/dashboard/designers">
-            Open the review inbox
-          </Link>
-        </p>
-      ) : null}
+      <ReviewInboxLink />
       <PageHeader
         title="SEO plan"
         description={description}
@@ -345,6 +330,7 @@ export function SeoDashboard({
             search: {
               area: value("area"),
               checked: value("checked"),
+              ...(search.lang === "ar" ? { lang: "ar" as const } : {}),
               owner: value("owner"),
               phase: value("phase"),
               status: value("status"),

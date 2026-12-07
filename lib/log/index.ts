@@ -13,6 +13,53 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-06",
+    entries: [
+      {
+        en: "Reviewing new designs is quicker. We can approve or decline a design from the review list, the design page or the designer's own view, and the designers admin now opens on what is waiting for review, money on hold and each designer's balance, in English and Arabic.",
+        ar: "صارت مراجعة التصاميم الجديدة أسرع. يمكننا اعتماد التصميم أو رفضه من قائمة المراجعة أو صفحة التصميم أو صفحة المصمم نفسه، وصارت إدارة المصممين تفتح على ما ينتظر المراجعة والمبالغ المعلّقة ورصيد كل مصمم، بالإنجليزية والعربية.",
+      },
+      {
+        en: "Designer earnings now have a payout ledger. It records sales, refunds and every payment sent by PayPal or Wise, with a breakdown for each design, so each designer's balance adds up and no payment goes missing.",
+        ar: "صار لأرباح المصممين سجلّ مدفوعات. يسجّل المبيعات والمبالغ المستردّة وكل دفعة تُرسل عبر PayPal أو Wise، مع تفصيل لكل تصميم، ليتطابق رصيد كل مصمم ولا تضيع أي دفعة.",
+      },
+      {
+        en: "Rating the shopping assistant's answers is simpler: a thumbs up or down on each reply, with an optional note.",
+        ar: "صار تقييم إجابات مساعد التسوق أبسط: إعجاب أو عدم إعجاب على كل رد، مع ملاحظة اختيارية.",
+      },
+      {
+        en: "Our first Amazon US listings are set up: the Our Eyes T-shirt, hoodie, sweatshirt, tote bag and mug. They stay offline until Amazon approves the product codes they need.",
+        ar: "جهّزنا أول عروضنا على Amazon US: تيشيرت Our Eyes والهودي والسويتشيرت والحقيبة القماشية والكوب. وتبقى غير معروضة إلى أن توافق Amazon على رموز المنتجات المطلوبة.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-03",
+    entries: [
+      {
+        en: "A new designer joined Shirtat: Bilall, who makes bilingual Arabic and English designs. His designer pages are live in English and Arabic, and his first three designs, a dove, a dhow and a rose, are waiting to be made into products.",
+        ar: "انضم مصمم جديد إلى Shirtat هو Bilall، الذي يصنع تصاميم ثنائية اللغة بالعربية والإنجليزية. صفحته متاحة الآن بالإنجليزية والعربية، وتصاميمه الثلاثة الأولى، الحمامة والمركب الشراعي والوردة، تنتظر تحويلها إلى منتجات.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-02",
+    entries: [
+      {
+        en: "The homepage now has a featured designer section, in English and Arabic. Nihad Taisir is the first, with his bio and his Ya Kulla, Rise Up and Okhfi tees, linking to his designer page. It replaces the old single-product spotlight, which did not always show.",
+        ar: "صار في الصفحة الرئيسية قسم «المصمم المميز» بالإنجليزية والعربية. وأول من يظهر فيه Nihad Taisir، مع نبذته وتيشيرتات «يا كلّا» وRise Up و«أخفي»، ورابط إلى صفحة المصمم. ويحلّ القسم محل بطاقة المنتج الواحد القديمة التي لم تكن تظهر دائمًا.",
+      },
+      {
+        en: "Every visit from an ad now counts as a page view as soon as the page loads, even if the visitor leaves without tapping anything, so our ad results are more accurate. Product pages also load fewer photos up front, two on a phone, so the main photo appears faster.",
+        ar: "صارت كل زيارة قادمة من إعلان تُحتسب مشاهدةً للصفحة بمجرد تحميلها، حتى لو غادر الزائر دون أن يلمس شيئًا، فصارت نتائج إعلاناتنا أدق. وصارت صفحات المنتجات تحمّل صورًا أقل في البداية، صورتين فقط على الهاتف، لتظهر الصورة الرئيسية أسرع.",
+      },
+      {
+        en: "We prepared the next search improvements: a cleaner sitemap that lists only real pages, a rebuilt Arabic phrase glossary that answers each phrase directly and links to matching products, and a Ramadan and Eid 2027 gift guide in English and Arabic. They go live once reviewed.",
+        ar: "جهّزنا التحسينات التالية للظهور في البحث: خريطة موقع أنظف لا تُدرج إلا الصفحات الحقيقية، ومسرد عبارات عربية أُعيد بناؤه ليجيب عن كل عبارة مباشرةً ويربطها بالمنتجات المناسبة، ودليل هدايا رمضان والعيد 2027 بالإنجليزية والعربية. وستُنشر بعد مراجعتها.",
+      },
+    ],
+  },
+  {
     date: "2026-12-01",
     entries: [
       {

@@ -127,6 +127,20 @@
       "when": 1794421833646,
       "tag": "0017_seo_task_check",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794500000000,
+      "tag": "0018_creator_payout",
+      "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794600000000,
+      "tag": "0019_creator_payout_method",
+      "breakpoints": true
     }
   ]
 }

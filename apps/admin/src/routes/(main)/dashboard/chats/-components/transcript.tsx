@@ -1,4 +1,5 @@
 import type { ChatTurnView } from "../../../../../../../../lib/admin-api/types.ts";
+import { useChatText } from "./copy";
 
 function direction(text: string): "ltr" | "rtl" {
   const arabic = text.match(/[\u0600-\u06FF]/g)?.length ?? 0;
@@ -6,7 +7,7 @@ function direction(text: string): "ltr" | "rtl" {
   return arabic > latin ? "rtl" : "ltr";
 }
 
-function Message({ label, text, shopper }: { label: string; text: string; shopper?: boolean }) {
+function Message({ label, shopper, text }: { label: string; shopper?: boolean; text: string }) {
   const dir = direction(text);
   return (
     <div className={shopper ? "grid justify-items-end gap-1" : "grid gap-1"}>
@@ -20,34 +21,18 @@ function Message({ label, text, shopper }: { label: string; text: string; shoppe
         dir={dir}
         lang={dir === "rtl" ? "ar" : "en"}
       >
-        {text || "No text was recorded for this side of the turn."}
+        {text || "—"}
       </p>
     </div>
   );
 }
 
 export function Transcript({ view }: { view: ChatTurnView }) {
-  const { turn, graded } = view;
+  const t = useChatText();
   return (
     <div className="grid gap-4">
-      <header className="text-muted-foreground grid gap-1 text-sm">
-        <p>
-          Turn <span className="text-foreground font-mono">{turn.turnId}</span>
-        </p>
-        <p className="font-mono text-xs break-all">{turn.version}</p>
-        {turn.modelId ? <p>Model recorded on the turn: {turn.modelId}</p> : null}
-      </header>
-      <Message label="Shopper" shopper text={turn.shopper} />
-      <Message label="Assistant" text={turn.assistant} />
-      {graded.length ? (
-        <ul className="grid gap-1 text-sm">
-          {graded.map((check) => (
-            <li key={`${check.kind}:${check.text}`}>
-              {check.kind} “{check.text}”: {check.result === "manual" ? "manual rubric, not graded" : check.result}
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <Message label={t("shopper")} shopper text={view.turn.shopper} />
+      <Message label={t("assistant")} text={view.turn.assistant} />
     </div>
   );
 }

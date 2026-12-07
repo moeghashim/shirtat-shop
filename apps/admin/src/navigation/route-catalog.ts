@@ -1,11 +1,13 @@
 import { sidebarItems } from "./sidebar/sidebar-items.ts";
 
 export const captureRoutes = [
-  { route: "/", path: "/", ready: "SEO plan" },
-  { route: "/dashboard", path: "/dashboard", ready: "SEO plan" },
-  { route: "/dashboard/", path: "/dashboard/", ready: "SEO plan" },
+  { route: "/", path: "/", ready: "Dashboard" },
+  { route: "/dashboard", path: "/dashboard", ready: "Dashboard" },
+  { route: "/dashboard/", path: "/dashboard/", ready: "Dashboard" },
   { route: "/dashboard/seo", path: "/dashboard/seo", ready: "SEO plan" },
   { route: "/dashboard/designers", path: "/dashboard/designers", ready: "Designers" },
+  { route: "/dashboard/designs/", path: "/dashboard/designs", ready: "Design review" },
+  { route: "/dashboard/payouts/", path: "/dashboard/payouts", ready: "Commission ledger" },
   { route: "/dashboard/chats/", path: "/dashboard/chats", ready: "Chat review" },
   { route: "/dashboard/profile", path: "/dashboard/profile", ready: "Profile" },
   { route: "/dashboard/kit/", path: "/dashboard/kit", ready: "Blocks kit" },
@@ -20,9 +22,10 @@ const navRoutes = sidebarItems.flatMap((group) =>
   ),
 );
 const extraLabels: Record<string, string> = {
-  "/": "SEO",
-  "/dashboard": "SEO",
-  "/dashboard/": "SEO",
+  "/": "Dashboard",
+  "/dashboard": "Dashboard",
+  "/dashboard/": "Dashboard",
+  "/dashboard/payouts/": "Payouts",
   "/auth/v2": "Authentication layout",
   "/auth/v2/login": "Login",
   "/unauthorized": "Unauthorized",
