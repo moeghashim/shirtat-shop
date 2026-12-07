@@ -46,6 +46,8 @@ const COPY = {
     paidCopyTitle: "Payment saved, database copy failed",
     paidPendingMigration:
       "Payment recorded for the designer. Run migration 0018 on Neon so creator_payout exists. Until then the designer still sees the payment.",
+    paidMethodMigration:
+      "Payment recorded for the designer. Run migration 0019 on Neon so creator_payout accepts a bank transfer or other method. Until then the designer still sees the payment.",
     payableHelp: "Paid by the 15th once the balance reaches $25. Smaller balances roll over.",
     payableNow: "Payable now",
     payment: "Payment",
@@ -209,6 +211,8 @@ const COPY = {
     paidCopyTitle: "حُفظت الدفعة، وفشلت نسخة قاعدة البيانات",
     paidPendingMigration:
       "سُجّلت الدفعة للمصمم. شغّل الترحيل 0018 على Neon حتى يوجد جدول creator_payout. ويظل المصمم يرى الدفعة قبل ذلك.",
+    paidMethodMigration:
+      "سُجّلت الدفعة للمصمم. شغّل الترحيل 0019 على Neon حتى يقبل جدول creator_payout التحويل البنكي أو طريقة أخرى. ويظل المصمم يرى الدفعة قبل ذلك.",
     payableHelp: "يُدفع بحلول اليوم 15 متى بلغ الرصيد 25 دولارًا. وتُرحَّل الأرصدة الأصغر.",
     payableNow: "المستحق الآن",
     payment: "دفعة",

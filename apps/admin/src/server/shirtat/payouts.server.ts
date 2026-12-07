@@ -3,7 +3,7 @@ import { creatorPayout } from "@/server/db/creator-payout-schema";
 import { runtimeEnvironment } from "@/server/runtime.server";
 
 import { isRecordedPayoutMethod } from "../../../../../lib/creators/ledger.ts";
-import { isMissingPayoutTable } from "./payout-table";
+import { isMissingPayoutTable, isPayoutMethodConstraint } from "./payout-table";
 
 export interface PayoutCopyInput {
   amount: string;
@@ -29,7 +29,7 @@ function databaseConfigured(): boolean {
 /** Writes the same payout the storefront saved. Skips when this app has no database. */
 export async function copyCreatorPayout(
   input: PayoutCopyInput,
-): Promise<"copied" | "failed" | "missing-table" | "skipped"> {
+): Promise<"copied" | "failed" | "method-constraint" | "missing-table" | "skipped"> {
   if (!databaseConfigured()) return "skipped";
   if (!isRecordedPayoutMethod(input.method)) return "failed";
   const amount = Number(input.amount);
@@ -51,6 +51,7 @@ export async function copyCreatorPayout(
     return "copied";
   } catch (error) {
     if (isMissingPayoutTable(error)) return "missing-table";
+    if (isPayoutMethodConstraint(error)) return "method-constraint";
     return "failed";
   }
 }
