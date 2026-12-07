@@ -98,6 +98,7 @@ type CachedRead = { at: number; value: unknown };
 
 const readCache = new Map<string, CachedRead>();
 const readInflight = new Map<string, Promise<unknown>>();
+let readGeneration = 0;
 
 function cacheableRead(call: StorefrontCall): boolean {
   const method = call.method ?? "GET";
@@ -106,7 +107,9 @@ function cacheableRead(call: StorefrontCall): boolean {
 }
 
 function clearStorefrontReads(): void {
+  readGeneration += 1;
   readCache.clear();
+  readInflight.clear();
 }
 
 async function readStorefrontJson<T>(call: StorefrontCall): Promise<{ ok: boolean; value: T }> {
@@ -119,22 +122,28 @@ async function readStorefrontJson<T>(call: StorefrontCall): Promise<{ ok: boolea
 
 /** JSON read or write; a non-JSON answer becomes a visible error instead of empty data. */
 export async function storefrontJson<T>(call: StorefrontCall): Promise<T> {
+  await requireOwnerActor();
   if (!cacheableRead(call)) {
     clearStorefrontReads();
-    return (await readStorefrontJson<T>(call)).value;
+    try {
+      return (await readStorefrontJson<T>(call)).value;
+    } finally {
+      clearStorefrontReads();
+    }
   }
   const hit = readCache.get(call.path);
   if (hit && Date.now() - hit.at < READ_TTL_MS) return hit.value as T;
   const pending = readInflight.get(call.path);
   if (pending !== undefined) return pending as Promise<T>;
+  const generation = readGeneration;
   const request = readStorefrontJson<T>(call)
     .then((result) => {
-      if (result.ok) readCache.set(call.path, { at: Date.now(), value: result.value });
-      readInflight.delete(call.path);
+      if (result.ok && generation === readGeneration) readCache.set(call.path, { at: Date.now(), value: result.value });
+      if (readInflight.get(call.path) === request) readInflight.delete(call.path);
       return result.value;
     })
     .catch((error: unknown) => {
-      readInflight.delete(call.path);
+      if (readInflight.get(call.path) === request) readInflight.delete(call.path);
       throw error;
     });
   readInflight.set(call.path, request);
