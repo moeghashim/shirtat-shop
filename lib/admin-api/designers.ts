@@ -10,7 +10,13 @@ import {
 } from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
-import { buildDesignerLedger, earningsByDesign, parsePayoutInput } from "@/lib/creators/ledger";
+import {
+  buildDesignerLedger,
+  earningsByDesign,
+  matchesRecordedPayout,
+  parsePayoutInput,
+  recordedPayoutCopy,
+} from "@/lib/creators/ledger";
 import { salesForLedger } from "@/lib/creators/ledger-records";
 import { PRODUCT_TYPES, designProductTypeIds, getProductType } from "@/lib/creators/product-types";
 import { waitingDesigns } from "@/lib/creators/review-inbox";
@@ -561,20 +567,64 @@ async function create(form: FormData): Promise<AdminActionResult> {
   return warning ? fail("images", warning.slice(0, 500)) : ok("created", String(results.length));
 }
 
+const PAYOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Mature commission still unpaid. Unknown when Shopify and the stored sales are both missing. */
+async function amountDue(creator: CreatorRecord): Promise<{ dueUsd: number; known: boolean }> {
+  const lines = await getOrderLines().catch(() => null);
+  const earnings = lines ? await getCreatorEarnings(creator, lines).catch(() => null) : null;
+  const sales = await salesForLedger(
+    creator.id,
+    lines === null || !earnings ? null : earnings.sales,
+  );
+  const known = (lines !== null && earnings !== null) || sales.length > 0;
+  const ledger = buildDesignerLedger({
+    now: new Date(),
+    payouts: creator.payouts ?? [],
+    rate: earnings?.rate || CREATOR_TERMS.baseRate,
+    sales,
+    tier: earnings?.tier === "top" ? "top" : "standard",
+  });
+  return { dueUsd: known ? Math.max(ledger.balanceUsd, 0) : 0, known };
+}
+
 async function recordPayout(form: FormData): Promise<AdminActionResult> {
   const creator = await getCreator(str(form, "id", 80));
   if (!creator || creator.status !== "approved") return fail("notfound");
+  const requested = str(form, "payoutId", 80);
+  const existing = PAYOUT_ID.test(requested)
+    ? (creator.payouts ?? []).find((payout) => payout.id === requested)
+    : undefined;
+  if (existing) {
+    const replay = parsePayoutInput({
+      amount: str(form, "amount", 20),
+      method: str(form, "method", 20),
+      paidAt: str(form, "paidAt", 10),
+      reference: str(form, "reference", 500),
+      today: new Date().toISOString().slice(0, 10),
+    });
+    return {
+      code: replay.ok && matchesRecordedPayout(existing, replay.payout) ? "paid" : "paid-replay",
+      detail: existing.id,
+      ok: true,
+      payout: recordedPayoutCopy(existing),
+    };
+  }
+  const due = await amountDue(creator);
+  if (!due.known) return fail("sales");
   const parsed = parsePayoutInput({
     amount: str(form, "amount", 20),
+    dueUsd: due.dueUsd,
     method: str(form, "method", 20),
     paidAt: str(form, "paidAt", 10),
     reference: str(form, "reference", 500),
     today: new Date().toISOString().slice(0, 10),
   });
-  if (!parsed.ok) return fail(parsed.code);
+  if (!parsed.ok)
+    return fail(parsed.code, parsed.code === "over" ? due.dueUsd.toFixed(2) : undefined);
   const payout: CreatorPayout = {
     ...parsed.payout,
-    id: newId(),
+    id: PAYOUT_ID.test(requested) ? requested : newId(),
     recordedAt: new Date().toISOString(),
   };
   await savePayoutRecord(creator.id, payout);

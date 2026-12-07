@@ -130,6 +130,13 @@ export interface AdminActionResult {
   code: string;
   detail?: string;
   ok: boolean;
+  /** Present when this id was already saved. The copy must use these fields. */
+  payout?: {
+    amount: string;
+    method: string;
+    paidAt: string;
+    reference: string;
+  };
 }
 
 export interface ChatSessionSummary {

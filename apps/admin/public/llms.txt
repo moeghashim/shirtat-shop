@@ -41,7 +41,7 @@ The blocks kit still documents the assistant composition path. Shirtat's signed-
 - [Dashboard](/dashboard): what is waiting, on hold, and owed.
 - [Designers](/dashboard/designers): applications, records, and sales.
 - [Design review](/dashboard/designs): approve or decline a design. Nothing is emailed.
-- [Payouts](/dashboard/payouts): commission ledger.
+- [Payouts](/dashboard/payouts): pending payouts and the commission ledger.
 - [Chat review](/dashboard/chats): rate each assistant reply.
 - [SEO plan](/dashboard/seo): the Shirtat search plan.
 - [Live block kit](/dashboard/kit): examples, source and installation commands.

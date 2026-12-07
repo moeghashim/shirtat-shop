@@ -12,6 +12,7 @@ import { type DesignLocale, DesignLocaleProvider, text } from "../designers/-com
 import { loadDesigners } from "../designers/-components/functions";
 import { LedgerPanel } from "../designers/-components/ledger-panel";
 import type { ActionNotice } from "../designers/-components/use-designer-action";
+import { PendingPayouts } from "./-components/pending-payouts";
 
 export const Route = createFileRoute("/(main)/dashboard/payouts/")({
   validateSearch: (search: Record<string, unknown>): { lang?: "ar" } => (search.lang === "ar" ? { lang: "ar" } : {}),
@@ -67,7 +68,10 @@ function PayoutsPage() {
           </p>
         ) : null}
         {designers?.data ? (
-          <LedgerPanel ledgers={designers.data.ledgers} notify={setNotice} sample={designers.sample} />
+          <>
+            <PendingPayouts ledgers={designers.data.ledgers} notify={setNotice} />
+            <LedgerPanel ledgers={designers.data.ledgers} sample={designers.sample} />
+          </>
         ) : (
           <Alert variant="destructive">
             <AlertTitle>Payouts did not load</AlertTitle>

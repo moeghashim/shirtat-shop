@@ -12,7 +12,10 @@ function money(locale: Locale, value: number): string {
 function entryKind(t: Translate, entry: LedgerEntry): string {
   if (entry.kind === "earning") return t("Earning");
   if (entry.kind === "refund") return t("Refund");
-  return entry.method === "wise" ? t("Wise") : t("PayPal");
+  if (entry.method === "bank") return t("Bank transfer");
+  if (entry.method === "other") return t("Other");
+  if (entry.method === "wise") return t("Wise");
+  return t("PayPal");
 }
 
 function entryDetail(t: Translate, entry: LedgerEntry): string {

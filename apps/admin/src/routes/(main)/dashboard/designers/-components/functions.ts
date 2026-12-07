@@ -50,16 +50,18 @@ export const runDesignersAction = createServerFn({ method: "POST" })
       });
       if (op === "payout" && result.ok && result.detail) {
         const { copyCreatorPayout } = await import("@/server/shirtat/payouts.server");
+        const saved = result.payout;
         const copy = await copyCreatorPayout({
-          amount: String(data.get("amount") ?? ""),
+          amount: saved?.amount ?? String(data.get("amount") ?? ""),
           creatorId: String(data.get("id") ?? ""),
           id: result.detail,
-          method: String(data.get("method") ?? ""),
-          paidAt: String(data.get("paidAt") ?? ""),
+          method: saved?.method ?? String(data.get("method") ?? ""),
+          paidAt: saved?.paidAt ?? String(data.get("paidAt") ?? ""),
           recordedBy: null,
-          reference: String(data.get("reference") ?? ""),
+          reference: saved?.reference ?? String(data.get("reference") ?? ""),
         });
         if (copy === "missing-table") return { ...result, code: "paid-pending-migration" };
+        if (copy === "method-constraint") return { ...result, code: "paid-method-migration" };
         if (copy === "failed") return { ...result, code: "paid-copy-failed" };
       }
       return result;

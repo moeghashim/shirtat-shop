@@ -29,11 +29,15 @@ export function actionMessage(result: AdminActionResult, locale: DesignLocale = 
   if (result.code === "approved") return text(locale, "approvedMsg");
   if (result.code === "declined") return text(locale, "declinedMsg");
   if (result.code === "paid") return text(locale, "paidMsg");
+  if (result.code === "paid-replay") return text(locale, "paidReplay");
   if (result.code === "paid-pending-migration") return text(locale, "paidPendingMigration");
+  if (result.code === "paid-method-migration") return text(locale, "paidMethodMigration");
   if (result.code === "paid-copy-failed") return text(locale, "paidCopyFailed");
   if (result.code === "method") return text(locale, "methodMsg");
   if (result.code === "amount") return text(locale, "amountMsg");
   if (result.code === "date") return text(locale, "dateMsg");
+  if (result.code === "over") return text(locale, "overMsg", { amount: result.detail ?? "" });
+  if (result.code === "sales") return text(locale, "salesMsg");
   if (result.code === "code") {
     return result.ok
       ? `Follower code ${result.detail ?? ""} is ready.`.replace(/\s{2,}/g, " ")

@@ -1,9 +1,9 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useRef, useState } from "react";
 
 import { useRouter } from "@tanstack/react-router";
 
 import type { AdminActionResult, DesignerOp } from "../../../../../../../../lib/admin-api/types.ts";
-import { useDesignLocale } from "./copy";
+import { text, useDesignLocale } from "./copy";
 import { runDesignersAction } from "./functions";
 import { actionMessage } from "./messages";
 
@@ -19,9 +19,11 @@ export function useDesignerAction(onDone: (notice: ActionNotice) => void) {
   const router = useRouter();
   const locale = useDesignLocale();
   const [pending, setPending] = useState(false);
+  const lock = useRef(false);
   const submit = (op: DesignerOp, extra?: Record<string, string>) => (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (pending) return;
+    if (pending || lock.current) return;
+    lock.current = true;
     const form = new FormData(event.currentTarget);
     form.set("_op", op);
     for (const [key, value] of Object.entries(extra ?? {})) form.set(key, value);
@@ -35,8 +37,11 @@ export function useDesignerAction(onDone: (notice: ActionNotice) => void) {
         });
         return router.invalidate();
       })
-      .catch(() => onDone({ ok: false, text: "The change did not go through. Try again." }))
-      .finally(() => setPending(false));
+      .catch(() => onDone({ ok: false, text: text(locale, "tryAgain") }))
+      .finally(() => {
+        lock.current = false;
+        setPending(false);
+      });
   };
   return { pending, submit };
 }
