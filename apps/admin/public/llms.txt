@@ -12,7 +12,7 @@ URLs beginning with / are relative to the origin serving this file. Resolve them
 
 ## Generative dashboards
 
-The blocks kit still documents the assistant composition path. Shirtat's signed-in home is the SEO plan. See /agent-docs/docs/assistant.md for the inherited assistant notes.
+The blocks kit still documents the assistant composition path. Shirtat's signed-in home is the dashboard. The SEO plan stays on its own page. See /agent-docs/docs/assistant.md for the inherited assistant notes.
 
 ## Blocks
 
@@ -38,8 +38,12 @@ The blocks kit still documents the assistant composition path. Shirtat's signed-
 
 ## Documentation
 
-- [SEO plan](/dashboard/seo): owner dashboard for the Shirtat search plan.
-- [Designers](/dashboard/designers): placeholder for the designer role.
+- [Dashboard](/dashboard): what is waiting, on hold, and owed.
+- [Designers](/dashboard/designers): applications, records, and sales.
+- [Design review](/dashboard/designs): approve or decline a design. Nothing is emailed.
+- [Payouts](/dashboard/payouts): commission ledger.
+- [Chat review](/dashboard/chats): rate each assistant reply.
+- [SEO plan](/dashboard/seo): the Shirtat search plan.
 - [Live block kit](/dashboard/kit): examples, source and installation commands.
 - [AGENTS.md](/agent-docs/AGENTS.md)
 - [DESIGN.md](/agent-docs/DESIGN.md)

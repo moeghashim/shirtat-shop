@@ -91,11 +91,52 @@ export async function storefrontRequest(call: StorefrontCall): Promise<Response>
   return response;
 }
 
-/** JSON read or write; a non-JSON answer becomes a visible error instead of empty data. */
-export async function storefrontJson<T>(call: StorefrontCall): Promise<T> {
+/** Repeated section loads share one storefront read for a few seconds. A write drops it. */
+const READ_TTL_MS = 20_000;
+
+type CachedRead = { at: number; value: unknown };
+
+const readCache = new Map<string, CachedRead>();
+const readInflight = new Map<string, Promise<unknown>>();
+
+function cacheableRead(call: StorefrontCall): boolean {
+  const method = call.method ?? "GET";
+  if (method !== "GET" || call.form) return false;
+  return !call.path.startsWith("/file") && !call.path.startsWith("/chat-export");
+}
+
+function clearStorefrontReads(): void {
+  readCache.clear();
+}
+
+async function readStorefrontJson<T>(call: StorefrontCall): Promise<{ ok: boolean; value: T }> {
   const response = await storefrontRequest(call);
   const type = response.headers.get("content-type") ?? "";
   if (!type.includes("application/json"))
     throw new StorefrontUnavailableError(`The storefront answered ${response.status} without data.`);
-  return (await response.json()) as T;
+  return { ok: response.ok, value: (await response.json()) as T };
+}
+
+/** JSON read or write; a non-JSON answer becomes a visible error instead of empty data. */
+export async function storefrontJson<T>(call: StorefrontCall): Promise<T> {
+  if (!cacheableRead(call)) {
+    clearStorefrontReads();
+    return (await readStorefrontJson<T>(call)).value;
+  }
+  const hit = readCache.get(call.path);
+  if (hit && Date.now() - hit.at < READ_TTL_MS) return hit.value as T;
+  const pending = readInflight.get(call.path);
+  if (pending !== undefined) return pending as Promise<T>;
+  const request = readStorefrontJson<T>(call)
+    .then((result) => {
+      if (result.ok) readCache.set(call.path, { at: Date.now(), value: result.value });
+      readInflight.delete(call.path);
+      return result.value;
+    })
+    .catch((error: unknown) => {
+      readInflight.delete(call.path);
+      throw error;
+    });
+  readInflight.set(call.path, request);
+  return request as Promise<T>;
 }

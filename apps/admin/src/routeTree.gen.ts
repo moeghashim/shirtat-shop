@@ -29,6 +29,7 @@ import { Route as mainDashboardChatsIndexRouteImport } from './routes/(main)/das
 import { Route as mainDashboardChatsSessionIdRouteImport } from './routes/(main)/dashboard/chats/$sessionId'
 import { Route as mainDashboardDesignsIndexRouteImport } from './routes/(main)/dashboard/designs/index'
 import { Route as mainDashboardKitIndexRouteImport } from './routes/(main)/dashboard/kit/index'
+import { Route as mainDashboardPayoutsIndexRouteImport } from './routes/(main)/dashboard/payouts/index'
 import { Route as mainDashboardDesignersCreatorIdIndexRouteImport } from './routes/(main)/dashboard/designers/$creatorId/index'
 import { Route as mainDashboardDesignersCreatorIdReviewRouteImport } from './routes/(main)/dashboard/designers/$creatorId/review'
 import { Route as mainDashboardDesignsCreatorIdDesignIdRouteImport } from './routes/(main)/dashboard/designs/$creatorId/$designId'
@@ -137,6 +138,12 @@ const mainDashboardKitIndexRoute = mainDashboardKitIndexRouteImport.update({
   path: '/kit/',
   getParentRoute: () => mainDashboardRouteRoute,
 } as any)
+const mainDashboardPayoutsIndexRoute =
+  mainDashboardPayoutsIndexRouteImport.update({
+    id: '/payouts/',
+    path: '/payouts/',
+    getParentRoute: () => mainDashboardRouteRoute,
+  } as any)
 const mainDashboardDesignersCreatorIdIndexRoute =
   mainDashboardDesignersCreatorIdIndexRouteImport.update({
     id: '/$creatorId/',
@@ -177,6 +184,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/chats/': typeof mainDashboardChatsIndexRoute
   '/dashboard/designs/': typeof mainDashboardDesignsIndexRoute
   '/dashboard/kit/': typeof mainDashboardKitIndexRoute
+  '/dashboard/payouts/': typeof mainDashboardPayoutsIndexRoute
   '/dashboard/designers/$creatorId/review': typeof mainDashboardDesignersCreatorIdReviewRoute
   '/dashboard/designs/$creatorId/$designId': typeof mainDashboardDesignsCreatorIdDesignIdRoute
   '/dashboard/designers/$creatorId/': typeof mainDashboardDesignersCreatorIdIndexRoute
@@ -201,6 +209,7 @@ export interface FileRoutesByTo {
   '/dashboard/chats': typeof mainDashboardChatsIndexRoute
   '/dashboard/designs': typeof mainDashboardDesignsIndexRoute
   '/dashboard/kit': typeof mainDashboardKitIndexRoute
+  '/dashboard/payouts': typeof mainDashboardPayoutsIndexRoute
   '/dashboard/designers/$creatorId/review': typeof mainDashboardDesignersCreatorIdReviewRoute
   '/dashboard/designs/$creatorId/$designId': typeof mainDashboardDesignsCreatorIdDesignIdRoute
   '/dashboard/designers/$creatorId': typeof mainDashboardDesignersCreatorIdIndexRoute
@@ -227,6 +236,7 @@ export interface FileRoutesById {
   '/(main)/dashboard/chats/': typeof mainDashboardChatsIndexRoute
   '/(main)/dashboard/designs/': typeof mainDashboardDesignsIndexRoute
   '/(main)/dashboard/kit/': typeof mainDashboardKitIndexRoute
+  '/(main)/dashboard/payouts/': typeof mainDashboardPayoutsIndexRoute
   '/(main)/dashboard/designers/$creatorId/review': typeof mainDashboardDesignersCreatorIdReviewRoute
   '/(main)/dashboard/designs/$creatorId/$designId': typeof mainDashboardDesignsCreatorIdDesignIdRoute
   '/(main)/dashboard/designers/$creatorId/': typeof mainDashboardDesignersCreatorIdIndexRoute
@@ -254,6 +264,7 @@ export interface FileRouteTypes {
     | '/dashboard/chats/'
     | '/dashboard/designs/'
     | '/dashboard/kit/'
+    | '/dashboard/payouts/'
     | '/dashboard/designers/$creatorId/review'
     | '/dashboard/designs/$creatorId/$designId'
     | '/dashboard/designers/$creatorId/'
@@ -278,6 +289,7 @@ export interface FileRouteTypes {
     | '/dashboard/chats'
     | '/dashboard/designs'
     | '/dashboard/kit'
+    | '/dashboard/payouts'
     | '/dashboard/designers/$creatorId/review'
     | '/dashboard/designs/$creatorId/$designId'
     | '/dashboard/designers/$creatorId'
@@ -303,6 +315,7 @@ export interface FileRouteTypes {
     | '/(main)/dashboard/chats/'
     | '/(main)/dashboard/designs/'
     | '/(main)/dashboard/kit/'
+    | '/(main)/dashboard/payouts/'
     | '/(main)/dashboard/designers/$creatorId/review'
     | '/(main)/dashboard/designs/$creatorId/$designId'
     | '/(main)/dashboard/designers/$creatorId/'
@@ -462,6 +475,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainDashboardKitIndexRouteImport
       parentRoute: typeof mainDashboardRouteRoute
     }
+    '/(main)/dashboard/payouts/': {
+      id: '/(main)/dashboard/payouts/'
+      path: '/payouts'
+      fullPath: '/dashboard/payouts/'
+      preLoaderRoute: typeof mainDashboardPayoutsIndexRouteImport
+      parentRoute: typeof mainDashboardRouteRoute
+    }
     '/(main)/dashboard/designers/$creatorId/': {
       id: '/(main)/dashboard/designers/$creatorId/'
       path: '/$creatorId'
@@ -514,6 +534,7 @@ interface mainDashboardRouteRouteChildren {
   mainDashboardChatsIndexRoute: typeof mainDashboardChatsIndexRoute
   mainDashboardDesignsIndexRoute: typeof mainDashboardDesignsIndexRoute
   mainDashboardKitIndexRoute: typeof mainDashboardKitIndexRoute
+  mainDashboardPayoutsIndexRoute: typeof mainDashboardPayoutsIndexRoute
   mainDashboardDesignsCreatorIdDesignIdRoute: typeof mainDashboardDesignsCreatorIdDesignIdRoute
 }
 
@@ -528,6 +549,7 @@ const mainDashboardRouteRouteChildren: mainDashboardRouteRouteChildren = {
   mainDashboardChatsIndexRoute: mainDashboardChatsIndexRoute,
   mainDashboardDesignsIndexRoute: mainDashboardDesignsIndexRoute,
   mainDashboardKitIndexRoute: mainDashboardKitIndexRoute,
+  mainDashboardPayoutsIndexRoute: mainDashboardPayoutsIndexRoute,
   mainDashboardDesignsCreatorIdDesignIdRoute:
     mainDashboardDesignsCreatorIdDesignIdRoute,
 }

@@ -4,9 +4,8 @@ import { DashboardCard, PageHeader, SectionHeader } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { CardContent } from "@/components/ui/card";
 import { isOwner } from "@/lib/auth/roles";
-import { getAuthState } from "@/lib/auth/server-functions";
-import { loadReviewInboxPreview } from "@/server/shirtat/review-inbox";
 
+import { SectionPending } from "../-components/section-pending";
 import type { DesignLocale } from "./-components/copy";
 import { DesignersAdmin } from "./-components/designers-admin";
 import { loadDesigners } from "./-components/functions";
@@ -21,27 +20,22 @@ export const Route = createFileRoute("/(main)/dashboard/designers")({
     if (lang) next.lang = lang;
     return next;
   },
-  loader: async () => {
-    const auth = await getAuthState();
-    const demo = auth.mode === "demo";
+  loader: async ({ context }) => {
+    const auth = context.app?.auth;
+    const demo = !auth || auth.mode === "demo";
     const owner = demo || Boolean(auth.user && isOwner(auth.user));
-    const asOf = new Date().toISOString();
-    if (!owner) return { asOf, demo, designers: null, owner, sample: false };
+    if (!owner) return { demo, designers: null, owner, sample: false };
     const designers = await loadDesigners();
-    return {
-      asOf,
-      demo,
-      designers,
-      owner,
-      sample: Boolean(designers.data) && (await loadReviewInboxPreview()) !== null,
-    };
+    return { demo, designers, owner, sample: designers.sample };
   },
+  pendingComponent: SectionPending,
+  pendingMs: 150,
   component: DesignersPage,
 });
 
 function DesignersPage() {
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const { asOf, demo, designers, owner, sample } = Route.useLoaderData();
+  const { demo, designers, owner, sample } = Route.useLoaderData();
   const navigate = useNavigate();
   const { lang, show } = Route.useSearch();
   const locale: DesignLocale = lang === "ar" ? "ar" : "en";
@@ -69,7 +63,6 @@ function DesignersPage() {
     <div className="grid gap-6">
       {designers?.data ? (
         <DesignersAdmin
-          asOf={asOf}
           locale={locale}
           onLocale={(next) => {
             void navigate({
@@ -89,7 +82,7 @@ function DesignersPage() {
         />
       ) : (
         <>
-          <PageHeader title="Designers" description="Applications, approvals and designer sales from shirtat.co." />
+          <PageHeader title="Designers" description="Applications, records, and sales." />
           <Alert variant="destructive">
             <AlertTitle>Designer data did not load</AlertTitle>
             <AlertDescription>{designers?.error ?? "The storefront could not be reached."}</AlertDescription>
