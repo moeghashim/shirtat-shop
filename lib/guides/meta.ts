@@ -4,12 +4,12 @@ import type { Locale } from "@/lib/i18n";
 import { localizePath } from "@/lib/i18n";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
-import { pick } from "./types";
+import { guideMetaDescription, guideMetaTitle } from "./fields";
 import type { Guide } from "./types";
 
 export function guideMetadata(guide: Guide, locale: Locale): Metadata {
-  const description = pick(guide.seoDescription, locale);
-  const title = pick(guide.seoTitle, locale);
+  const description = guideMetaDescription(guide, locale);
+  const title = guideMetaTitle(guide, locale);
   return {
     alternates: buildAlternates({ locale, markdown: true, pathname: guide.path }),
     description,
