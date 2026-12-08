@@ -13,6 +13,23 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-08",
+    entries: [
+      {
+        en: "The Ramadan and Eid 2027 gift guide is live in English and Arabic. It groups hand-picked Shirtat pieces by budget and by who the gift is for, including him, her, kids and babies, gives the expected dates for Ramadan and both Eids, and shows a price only when the shop has a current one.",
+        ar: "صار دليل هدايا رمضان والعيد 2027 متاحًا بالإنجليزية والعربية. يجمع قطعًا مختارة من Shirtat حسب الميزانية وحسب من تُهدى إليه، له أو لها أو للأطفال أو للرضّع، ويذكر التواريخ المتوقعة لرمضان والعيدين، ولا يعرض السعر إلا إذا كان للمتجر سعر حالي له.",
+      },
+      {
+        en: "The Arabic phrase glossary now answers each phrase directly, in English and Arabic: habibi, yalla, inshallah, yalla habibi, khalas and mashallah. Each phrase page lists a product only when that word is actually written in its design, so the matches are accurate.",
+        ar: "صار مسرد العبارات العربية يجيب عن كل عبارة مباشرةً بالإنجليزية والعربية: حبيبي ويلّا وإن شاء الله ويلّا حبيبي وخلاص وما شاء الله. ولا تعرض صفحة العبارة منتجًا إلا إذا كانت الكلمة مكتوبة فعلًا في تصميمه، فتأتي النتائج دقيقة.",
+      },
+      {
+        en: "We reviewed two weeks of ad results, from the first visit to checkout. Most visitors leave a product page before adding anything to the cart, so the next steps are counting every sale against the ad that brought it and making product pages on phones quicker to buy from.",
+        ar: "راجعنا نتائج الإعلانات خلال أسبوعين، من أول زيارة حتى الدفع. ويغادر معظم الزوار صفحة المنتج قبل أن يضيفوا شيئًا إلى السلة، لذا فالخطوات التالية هي ربط كل عملية بيع بالإعلان الذي جاء بها، وتسهيل الشراء من صفحات المنتجات على الهاتف.",
+      },
+    ],
+  },
+  {
     date: "2026-12-07",
     entries: [
       {
