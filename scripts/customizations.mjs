@@ -73,7 +73,7 @@ const NOTES = {
     "lib/shirtat/sitemap.ts",
   ],
   "app/sitemap/[shard]/route.ts": [
-    "Drops custom products, the contact duplicate, and empty blogs. Locale URLs stay.",
+    "Drops custom products, the contact duplicate, empty blogs, and Markdown URLs. HTML locale URLs stay.",
     "lib/shirtat/sitemap.ts",
   ],
   "components/collections/browse.tsx": ["Collection grid and Arabic copy.", "in this file"],
@@ -123,7 +123,7 @@ const NOTES = {
     "in this file",
   ],
   "app/api/webhooks/shopify/route.ts": [
-    "Print-on-demand routing and the paid-order webhook.",
+    "Print-on-demand routing, the paid-order webhook, and IndexNow pings.",
     "app/api/webhooks/shopify/",
   ],
   "lib/collections/server.ts": [
