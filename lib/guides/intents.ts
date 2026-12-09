@@ -81,6 +81,14 @@ export const INTENT_GUIDES: Guide[] = [
       },
     ],
     match: { kind: "occasions" },
+    metaDescription: {
+      ar: "هدايا العيد بخط عربي: اكتب اسمًا أو تحية قصيرة على تيشيرت أو هودي أو كوب. في مجموعة المناسبات قطع جاهزة أيضًا، والسعر يظهر قبل أن تطلب الهدية.",
+      en: "Eid gifts in Arabic calligraphy: a name or short greeting on a t-shirt, hoodie or mug, and ready-made pieces already in the occasions collection.",
+    },
+    metaTitle: {
+      ar: "هدايا العيد بخط عربي على تيشيرت أو على هودي | شيرتات",
+      en: "Eid Gifts in Arabic Calligraphy to Order | Shirtat",
+    },
     path: "/eid-gift-t-shirt",
     sections: [
       {

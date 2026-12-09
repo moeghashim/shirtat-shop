@@ -2,13 +2,7 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  guideDefinedTerm,
-  guideDirectAnswer,
-  guideFaq,
-  guideMetaDescription,
-  guideShop,
-} from "@/lib/guides/fields";
+import { guideDefinedTerm, guideDirectAnswer, guideFaq, guideShop } from "@/lib/guides/fields";
 import { FAQ, PATH, PICKS, picksForHeading } from "@/lib/guides/ramadan-eid";
 import type { GuidePick } from "@/lib/guides/ramadan-eid";
 import { guideRails } from "@/lib/guides/select";
@@ -130,7 +124,7 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
     : guideFaq(guide, locale);
   const productPicks = ramadan ? PICKS.filter((item) => item.href.startsWith("/products/")) : [];
   const term = guideDefinedTerm(guide, locale);
-  const description = guideMetaDescription(guide, locale);
+  const description = pick(guide.seoDescription, locale);
   const home = locale === "ar" ? "الرئيسية" : "Home";
 
   return (
