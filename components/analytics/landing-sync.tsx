@@ -14,7 +14,7 @@ import {
   unsealCartAttributeWrites,
   writeCartAttributes,
 } from "@/lib/analytics/client";
-import { useCart, useCartActions } from "@/lib/cart/client";
+import { useCart } from "@/lib/cart/client";
 
 const EMPTY_ATTRIBUTES: ReadonlyArray<{ key: string; value?: string | null }> = [];
 const FBP_WAIT_MS = 2000;
@@ -25,7 +25,6 @@ export function LandingAttributeSync() {
   const busy = useCart(
     (state) => state.loading || Boolean(state.pending.attributes) || state.pending.lines.size > 0,
   );
-  const { refresh } = useCartActions();
   const sent = useRef<string | null>(null);
 
   useEffect(() => {
@@ -39,9 +38,9 @@ export function LandingAttributeSync() {
       const fingerprint = JSON.stringify(next);
       if (sent.current === fingerprint) return;
       sent.current = fingerprint;
+      // Do not refresh the cart store. Revalidating it cancels an in-flight checkout.
       void writeCartAttributes(next).then((ok) => {
-        if (ok) refresh();
-        else sent.current = null;
+        if (!ok) sent.current = null;
       });
     };
     const release = () => {
@@ -56,7 +55,7 @@ export function LandingAttributeSync() {
       window.removeEventListener("pageshow", release);
       window.clearTimeout(timer);
     };
-  }, [attributes, busy, cartId, refresh]);
+  }, [attributes, busy, cartId]);
 
   return null;
 }
