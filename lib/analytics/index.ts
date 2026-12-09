@@ -15,7 +15,8 @@ const CLICK_ID_PATTERN = /^[A-Za-z0-9._~-]{1,512}$/;
 const FBCLID_PATTERN = /^[A-Za-z0-9._~-]{1,200}$/;
 const GL_PATTERN = /^[A-Za-z0-9*._~-]{1,2048}$/;
 const META_BROWSER_ID_PATTERN = /^fb\.\d+\.[^\s;]{1,240}$/;
-const UTM_PATTERN = /^[^\s;]{1,200}$/;
+// A space is a real campaign character. A semicolon or a line break would break the cookie.
+const UTM_PATTERN = /^[^;\n\r\t\f\v]{1,200}$/;
 
 const LANDING_ATTRIBUTE_KEYS = [
   "_fbc",
@@ -455,7 +456,7 @@ try {
   function utm(value) {
     if (!value) return "";
     var trimmed = String(value).trim();
-    if (!trimmed || trimmed.length > 200 || /[\\s;]/.test(trimmed)) return "";
+    if (!trimmed || trimmed.length > 200 || /[;\\n\\r\\t\\f\\v]/.test(trimmed)) return "";
     return trimmed;
   }
   var gclid = clickId(params.get("gclid"));
