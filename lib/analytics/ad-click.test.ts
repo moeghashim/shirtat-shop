@@ -272,14 +272,18 @@ test("the page configures GA4 once and Ads once", () => {
   assert.equal(configCount(configs, GA_MEASUREMENT_ID), 1);
   assert.equal(configCount(configs, GOOGLE_ADS_ID), 1);
   assert.equal(source.includes("cookie_domain"), true);
-  assert.equal(source.includes('"domains":["shirtat.co"]'), true);
+  assert.equal(source.includes('"domains":["shirtat.co","checkout.shirtat.co"]'), true);
 
   const shirtat = runConfig("shirtat.co");
   const gaConfig = shirtat.find((entry) => entry[0] === "config" && entry[1] === GA_MEASUREMENT_ID);
+  const adsConfig = shirtat.find((entry) => entry[0] === "config" && entry[1] === GOOGLE_ADS_ID);
   assert.equal(
-    (gaConfig?.[2] as { cookie_domain?: string } | undefined)?.cookie_domain,
+    (gaConfig?.[2] as { cookie_domain?: string; send_page_view?: boolean } | undefined)
+      ?.cookie_domain,
     "shirtat.co",
   );
+  assert.equal((adsConfig?.[2] as { send_page_view?: boolean } | undefined)?.send_page_view, false);
+  assert.equal(source.includes("checkout.shirtat.co"), true);
   const preview = runConfig("shirtat-shop-abc.vercel.app");
   const previewConfig = preview.find(
     (entry) => entry[0] === "config" && entry[1] === GA_MEASUREMENT_ID,

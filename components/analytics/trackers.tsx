@@ -1,6 +1,11 @@
 "use client";
 
-import type { AnalyticsCart, CollectionViewPayload, ProductPayload } from "@shopify/hydrogen";
+import type {
+  AnalyticsCart,
+  CollectionViewPayload,
+  ProductPayload,
+  StorefrontAnalytics,
+} from "@shopify/hydrogen";
 import type { MoneyV2 } from "@shopify/hydrogen/storefront-api-types";
 import { usePathname, useSearchParams } from "next/navigation";
 import { use, useEffect, useRef } from "react";
@@ -17,18 +22,49 @@ export function CartViewedTracker() {
 
   useEffect(() => {
     if (cartState.loading) return;
+    let stopShopify = () => {};
     if (!trackedRef.current) {
       const cart = isAnalyticsCart(cartState.data) ? cartState.data : null;
-      getAnalytics()?.publish(AnalyticsEvent.CART_VIEWED, { cart });
-      trackedRef.current = true;
+      stopShopify = publishWhenReady((bus) => {
+        if (trackedRef.current) return;
+        bus.publish(AnalyticsEvent.CART_VIEWED, { cart });
+        trackedRef.current = true;
+      });
     }
-    if (ga4SentRef.current) return;
-    const params = ga4ParamsForCart(cartState.data);
-    if (!params) return;
-    return ga4EventOnce("view_cart", params, () => {
-      ga4SentRef.current = true;
-    });
+    let stopGa4 = () => {};
+    if (!ga4SentRef.current) {
+      const params = ga4ParamsForCart(cartState.data);
+      if (params) {
+        stopGa4 = ga4EventOnce("view_cart", params, () => {
+          ga4SentRef.current = true;
+        });
+      }
+    }
+    return () => {
+      stopShopify();
+      stopGa4();
+    };
   }, [cartState.data, cartState.loading]);
+  return null;
+}
+
+export function CartDrawerViewedTracker({ open }: { open: boolean }) {
+  const cartState = useCart((state) => state);
+  const trackedRef = useRef(false);
+
+  useEffect(() => {
+    if (!open) {
+      trackedRef.current = false;
+      return;
+    }
+    if (cartState.loading || trackedRef.current) return;
+    const cart = isAnalyticsCart(cartState.data) ? cartState.data : null;
+    return publishWhenReady((bus) => {
+      if (trackedRef.current) return;
+      bus.publish(AnalyticsEvent.CART_VIEWED, { cart });
+      trackedRef.current = true;
+    });
+  }, [cartState.data, cartState.loading, open]);
   return null;
 }
 
@@ -39,7 +75,9 @@ export function CollectionViewedTracker({
 }) {
   const { handle, id } = collection;
   useEffect(() => {
-    getAnalytics()?.publish(AnalyticsEvent.COLLECTION_VIEWED, { collection: { handle, id } });
+    return publishWhenReady((bus) => {
+      bus.publish(AnalyticsEvent.COLLECTION_VIEWED, { collection: { handle, id } });
+    });
   }, [handle, id]);
   return null;
 }
@@ -50,8 +88,9 @@ export function PageViewedTracker() {
   const search = searchParams.toString();
 
   useEffect(() => {
-    getAnalytics()?.publish(AnalyticsEvent.PAGE_VIEWED, {
-      url: `${window.location.origin}${pathname}${search ? `?${search}` : ""}`,
+    const url = `${window.location.origin}${pathname}${search ? `?${search}` : ""}`;
+    return publishWhenReady((bus) => {
+      bus.publish(AnalyticsEvent.PAGE_VIEWED, { url });
     });
   }, [pathname, search]);
   return null;
@@ -65,52 +104,85 @@ export function ProductViewedTracker({
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
   const variant = use(variantPromise);
-  const ga4HandleRef = useRef<string | null>(null);
-  const trackedHandleRef = useRef<string | null>(null);
+  const ga4VariantRef = useRef<string | null>(null);
+  const trackedVariantRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (!variant) return;
-    if (trackedHandleRef.current !== product.handle) {
+    const variantId = variant.id;
+    let stopShopify = () => {};
+    if (trackedVariantRef.current !== variantId) {
       const payload: ProductPayload = {
         id: product.id,
         price: variant.price as MoneyV2,
         quantity: 1,
         title: product.title,
-        variantId: variant.id,
+        variantId,
         variantTitle: variant.title,
         vendor: product.vendor ?? "",
       };
-      getAnalytics()?.publish(AnalyticsEvent.PRODUCT_VIEWED, { products: [payload] });
-      trackedHandleRef.current = product.handle;
+      stopShopify = publishWhenReady((bus) => {
+        if (trackedVariantRef.current === variantId) return;
+        bus.publish(AnalyticsEvent.PRODUCT_VIEWED, { products: [payload] });
+        trackedVariantRef.current = variantId;
+      });
     }
-    if (ga4HandleRef.current === product.handle) return;
-    const params = ga4EcommerceParams({
-      currency: variant.price.currencyCode,
-      items: [
-        {
-          id: variant.id,
-          name: variant.productTitle,
-          price: variant.price.amount,
-          productId: variant.productId,
-          quantity: 1,
-          variant: variant.title,
-        },
-      ],
-    });
-    if (!params) return;
-    const handle = product.handle;
-    return ga4EventOnce("view_item", params, () => {
-      ga4HandleRef.current = handle;
-    });
+    let stopGa4 = () => {};
+    if (ga4VariantRef.current !== variantId) {
+      const params = ga4EcommerceParams({
+        currency: variant.price.currencyCode,
+        items: [
+          {
+            id: variant.id,
+            name: variant.productTitle,
+            price: variant.price.amount,
+            productId: variant.productId,
+            quantity: 1,
+            variant: variant.title,
+          },
+        ],
+      });
+      if (params) {
+        stopGa4 = ga4EventOnce("view_item", params, () => {
+          ga4VariantRef.current = variantId;
+        });
+      }
+    }
+    return () => {
+      stopShopify();
+      stopGa4();
+    };
   }, [product, variant]);
   return null;
 }
 
 export function SearchViewedTracker({ searchTerm }: { searchTerm: string }) {
   useEffect(() => {
-    getAnalytics()?.publish(AnalyticsEvent.SEARCH_VIEWED, { searchTerm });
+    const term = searchTerm.trim();
+    if (!term) return;
+    return publishWhenReady((bus) => {
+      bus.publish(AnalyticsEvent.SEARCH_VIEWED, { searchTerm: term });
+    });
   }, [searchTerm]);
   return null;
+}
+
+function publishWhenReady(publish: (bus: StorefrontAnalytics) => void): () => void {
+  const send = () => {
+    const bus = getAnalytics();
+    if (!bus) return false;
+    publish(bus);
+    return true;
+  };
+  if (send()) return () => {};
+  const timer = window.setInterval(() => {
+    if (send()) window.clearInterval(timer);
+  }, 250);
+  const stop = window.setTimeout(() => window.clearInterval(timer), 5000);
+  return () => {
+    window.clearInterval(timer);
+    window.clearTimeout(stop);
+  };
 }
 
 function isAnalyticsCart(cart: Record<string, unknown>): cart is AnalyticsCart {

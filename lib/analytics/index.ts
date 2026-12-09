@@ -376,8 +376,8 @@ export function googleTagConfigScript(
   }
   const ga = JSON.stringify(measurementId);
   const aw = JSON.stringify(adsId);
-  // checkout.shirtat.co shares shirtat.co cookies. The linker covers a hop that leaves the registrable domain.
-  return `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};if(!window.__shirtatGtag){window.__shirtatGtag=1;var cookieDomain="auto";try{var host=String(location.hostname||"").toLowerCase().replace(/\\.$/,"");var root=".shirtat.co";if(host===root.slice(1)||(host.length>root.length&&host.slice(-root.length)===root))cookieDomain="shirtat.co";}catch(e){}window.gtag("js",new Date());window.gtag("set","linker",{"accept_incoming":true,"domains":["shirtat.co"]});window.gtag("config",${ga},{"cookie_domain":cookieDomain,"linker":{"accept_incoming":true,"domains":["shirtat.co"]}});window.gtag("config",${aw},{"cookie_domain":cookieDomain,"linker":{"accept_incoming":true,"domains":["shirtat.co"]}});}`;
+  // The Ads config is the click linker only. Shopify's channel sends page views. GA4 keeps its own page view.
+  return `window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};if(!window.__shirtatGtag){window.__shirtatGtag=1;var cookieDomain="auto";try{var host=String(location.hostname||"").toLowerCase().replace(/\\.$/,"");var root=".shirtat.co";if(host===root.slice(1)||(host.length>root.length&&host.slice(-root.length)===root))cookieDomain="shirtat.co";}catch(e){}window.gtag("js",new Date());window.gtag("set","linker",{"accept_incoming":true,"domains":["shirtat.co","checkout.shirtat.co"]});window.gtag("config",${ga},{"cookie_domain":cookieDomain,"linker":{"accept_incoming":true,"domains":["shirtat.co","checkout.shirtat.co"]}});window.gtag("config",${aw},{"cookie_domain":cookieDomain,"send_page_view":false,"linker":{"accept_incoming":true,"domains":["shirtat.co","checkout.shirtat.co"]}});}`;
 }
 
 export function decorateCheckoutUrl(
