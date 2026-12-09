@@ -29,6 +29,14 @@ export const GIFT_GUIDE: Guide = {
     { href: "/collections/t-shirts", label: { ar: "تيشيرتات", en: "T-shirts" } },
   ],
   match: { kind: "gift" },
+  metaDescription: {
+    ar: "هدايا بخط عربي على تيشيرت أو هودي أو سويتشيرت أو حقيبة أو قبعة أو كوب. اختر عبارة جاهزة من المتجر، أو اكتب اسمًا، والسعر يظهر قبل أن تطلبها.",
+    en: "Arabic gifts on a t-shirt, hoodie, sweatshirt, tote, cap or mug. Pick a ready-made phrase, or put a name on one. The price shows before you order.",
+  },
+  metaTitle: {
+    ar: "هدايا عربية: تيشيرت، هودي، حقيبة أو كوب هدية | شيرتات",
+    en: "Arabic Gifts on Shirts, Hoodies and Mugs | Shirtat",
+  },
   path: "/gift-guide",
   sections: [
     {

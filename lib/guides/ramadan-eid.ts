@@ -243,6 +243,14 @@ export const RAMADAN_EID_GUIDE: Guide = {
       ],
     },
   ],
+  metaDescription: {
+    ar: "هدايا رمضان 2027 بخط عربي: اسم أو تحية قصيرة، وتيشيرتات وهوديز جاهزة، ومقاسات للأطفال والرضّع. التواريخ المتوقعة تتبع رؤية الهلال لا تقويمًا ثابتًا.",
+    en: "Ramadan gifts for 2027 in Arabic calligraphy: a name or greeting, ready-made shirts and hoodies, and kids and baby sizes. Dates follow the moon sighting.",
+  },
+  metaTitle: {
+    ar: "هدايا رمضان 2027 بخط عربي على تيشيرت وهودي | شيرتات",
+    en: "Ramadan Gifts 2027 in Arabic Calligraphy | Shirtat",
+  },
   seoDescription: {
     ar: "هدايا بخط عربي لرمضان والعيد 2027: اسم أو تحية من صفحة التصميم، وقطع جاهزة، وملابس للأطفال والرضّع. التواريخ المتوقعة رهن رؤية الهلال.",
     en: "Arabic calligraphy gifts for Ramadan and Eid 2027: a custom name or greeting, ready-made shirts and hoodies, and kids and baby sizes. Expected dates depend on the moon sighting.",
