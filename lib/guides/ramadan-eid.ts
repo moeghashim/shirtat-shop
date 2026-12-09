@@ -127,6 +127,10 @@ export const RAMADAN_EID_GUIDE: Guide = {
       href: "/collections/occasions",
       label: { ar: "مجموعة المناسبات", en: "Occasions collection" },
     },
+    {
+      href: "/collections/islamic-t-shirts",
+      label: { ar: "تيشيرتات إسلامية", en: "Islamic t-shirts" },
+    },
     { href: "/collections/kids", label: { ar: "أطفال", en: "Kids" } },
     { href: "/collections/baby", label: { ar: "رضّع", en: "Baby" } },
     { href: "/gift-guide", label: { ar: "دليل الهدايا العام", en: "Year-round gift guide" } },

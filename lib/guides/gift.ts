@@ -26,6 +26,10 @@ export const GIFT_GUIDE: Guide = {
     { href: "/collections/baby", label: { ar: "رضّع", en: "Baby" } },
     { href: "/eid-gift-t-shirt", label: { ar: "هدية العيد", en: "Eid gift" } },
     { href: "/ramadan-eid-gifts", label: { ar: "رمضان والعيد 2027", en: "Ramadan and Eid 2027" } },
+    {
+      href: "/collections/islamic-t-shirts",
+      label: { ar: "تيشيرتات إسلامية", en: "Islamic t-shirts" },
+    },
     { href: "/collections/t-shirts", label: { ar: "تيشيرتات", en: "T-shirts" } },
   ],
   match: { kind: "gift" },

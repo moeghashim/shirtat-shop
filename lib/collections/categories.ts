@@ -193,6 +193,32 @@ const BABY: CollectionCopy = {
   seoTitleEn: "Arabic Calligraphy Baby Bodysuits | Shirtat",
 };
 
+const ISLAMIC_T_SHIRTS: CollectionCopy = {
+  descriptionAr:
+    "تيشيرتات إسلامية بالخط العربي: آيات قرآنية، أدعية، البسملة، الحمد لله، ماشاء الله وعبارات إيمانية.",
+  descriptionEn:
+    "Islamic t-shirts in Arabic calligraphy: Quranic verses, duas, Bismillah, Alhamdulillah, Mashallah and phrases of faith.",
+  id: "islamic-t-shirts",
+  labelAr: "تيشيرتات إسلامية",
+  labelEn: "Islamic t-shirts",
+  leadAr: [
+    "تيشيرتات إسلامية بالخط العربي: عبارات من القرآن، وأدعية، والبسملة، والحمد لله، وماشاء الله، وعبارات إيمانية أخرى.",
+    "كل تيشيرت مطبوع بعد الطلب، والسعر على البطاقة هو السعر الحالي من Shopify.",
+    "المقاسات والألوان مذكورة في صفحة المنتج، والعبارة الظاهرة على القطعة موضحة هناك.",
+  ],
+  leadEn: [
+    "Islamic t-shirts in Arabic calligraphy: phrases from the Quran, duas, Bismillah, Alhamdulillah, Mashallah, and other expressions of faith.",
+    "Each shirt is printed on demand, and the price on the card is the current Shopify price.",
+    "Sizes and colours are listed on the product page, and the phrase shown on the piece is explained there.",
+  ],
+  seoDescriptionAr:
+    "تيشيرتات إسلامية بخط عربي: آيات، أدعية، البسملة، الحمد لله، ماشاء الله. السعر على البطاقة هو سعر الكتالوج الحالي.",
+  seoDescriptionEn:
+    "Islamic t-shirts in Arabic calligraphy: Quranic verses, duas, Bismillah, Alhamdulillah, Mashallah. Card prices are live from the catalog.",
+  seoTitleAr: "تيشيرتات إسلامية بالخط العربي | شيرتات",
+  seoTitleEn: "Islamic T-Shirts in Arabic Calligraphy | Shirtat",
+};
+
 const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
   {
     descriptionAr: "تيشيرتات بخط عربي: كلمة، أو بيت، أو اسم.",
@@ -341,6 +367,7 @@ const THEME_COLLECTIONS: readonly CollectionCopy[] = [
   POLITICS,
   KIDS,
   BABY,
+  ISLAMIC_T_SHIRTS,
 ];
 
 function asCategory(copy: CollectionCopy): CategoryConfig {
@@ -407,7 +434,16 @@ const PRODUCT_SUFFIXES = PRODUCT_COLLECTIONS.flatMap((collection) =>
   collection.suffixes.map((suffix) => ({ id: collection.id, suffix })),
 ).sort((a, b) => b.suffix.length - a.suffix.length || a.suffix.localeCompare(b.suffix));
 
-const COLLECTION_ORDER = ["poetry", "humor", "occasions", "politics", "cultures", "kids", "baby"];
+const COLLECTION_ORDER = [
+  "poetry",
+  "humor",
+  "occasions",
+  "politics",
+  "cultures",
+  "kids",
+  "baby",
+  "islamic-t-shirts",
+];
 const PRODUCT_ORDER = PRODUCT_COLLECTIONS.map((collection) => collection.id);
 
 export function collectionLabel(id: string): { labelAr: string; labelEn: string } | undefined {
