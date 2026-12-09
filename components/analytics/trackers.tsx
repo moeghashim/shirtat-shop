@@ -96,6 +96,17 @@ export function PageViewedTracker() {
   return null;
 }
 
+export function publishProductViewed(
+  product: Omit<ProductPayload, "price"> & { price: { amount: string; currencyCode: string } },
+): () => void {
+  if (!product.id || !product.variantId || !product.variantTitle || !product.vendor)
+    return () => {};
+  const payload: ProductPayload = { ...product, price: product.price as MoneyV2 };
+  return publishWhenReady((bus) => {
+    bus.publish(AnalyticsEvent.PRODUCT_VIEWED, { products: [payload] });
+  });
+}
+
 export function ProductViewedTracker({
   product,
   variantPromise,
