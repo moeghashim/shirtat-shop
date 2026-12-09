@@ -5,19 +5,24 @@ import vm from "node:vm";
 import {
   AD_CLICK_COOKIE,
   AD_CLICK_MAX_AGE_SECONDS,
+  ATTRIBUTION_COOKIE,
   GA_MEASUREMENT_ID,
+  GCL_AW_COOKIE,
   GOOGLE_ADS_ID,
   adClickCaptureScript,
   adClickCookieDomain,
   adClickStorageAllowed,
   adClicksFromSearch,
+  cartAttributesEqual,
   decorateCheckoutUrl,
   explicitTrackingDenial,
   googleTagConfigScript,
   googleTagScriptSrc,
+  landingFromCookie,
   landingHasAdClick,
   readAdClicks,
   serializeAdClicks,
+  withLandingAttributes,
   type AdClickIds,
 } from "@/lib/analytics";
 
@@ -110,6 +115,9 @@ test("checkout urls keep their query and gain the click id", () => {
   assert.equal(shopPayUrl.searchParams.get("attributes[_ga_cid]"), "555.666");
   assert.equal(shopPayUrl.searchParams.get("attributes[_ga_sid]"), "1690001111");
   assert.equal(shopPayUrl.searchParams.has("attributes[gclid]"), false);
+  assert.equal(shopPayUrl.searchParams.get("attributes[_gclid]"), "TEST123");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_gbraid]"), "BR1");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_wbraid]"), "WB1");
 
   const shopApp = decorateCheckoutUrl("https://shop.app/pay/checkout?token=abc&payment=shop_pay", {
     clicks: clicks({ gclid: "TEST123" }),
@@ -263,6 +271,113 @@ test("the page configures GA4 once and Ads once", () => {
   const configs = runConfig();
   assert.equal(configCount(configs, GA_MEASUREMENT_ID), 1);
   assert.equal(configCount(configs, GOOGLE_ADS_ID), 1);
+  assert.equal(source.includes("cookie_domain"), true);
+  assert.equal(source.includes('"domains":["shirtat.co"]'), true);
+
+  const shirtat = runConfig("shirtat.co");
+  const gaConfig = shirtat.find((entry) => entry[0] === "config" && entry[1] === GA_MEASUREMENT_ID);
+  assert.equal(
+    (gaConfig?.[2] as { cookie_domain?: string } | undefined)?.cookie_domain,
+    "shirtat.co",
+  );
+  const preview = runConfig("shirtat-shop-abc.vercel.app");
+  const previewConfig = preview.find(
+    (entry) => entry[0] === "config" && entry[1] === GA_MEASUREMENT_ID,
+  );
+  assert.equal(
+    (previewConfig?.[2] as { cookie_domain?: string } | undefined)?.cookie_domain,
+    "auto",
+  );
+});
+
+test("a landing stores last touch, first touch, and the Google click cookie", () => {
+  const meta = runCapture({
+    hostname: "shirtat.co",
+    protocol: "https:",
+    search:
+      "?utm_source=meta&utm_medium=paid_social&utm_campaign=ya_kulla&utm_content=closeup&fbclid=IwAR0test",
+  });
+  const fbc = meta.writes.find((value) => value.startsWith("_fbc="));
+  assert.ok(fbc);
+  assert.match(fbc, /Domain=\.shirtat\.co/);
+  assert.match(fbc, /^_fbc=fb\.1\.\d+\.IwAR0test;/);
+  const first = landingFromCookie(meta.jar);
+  assert.equal(first.last.utmSource, "meta");
+  assert.equal(first.last.utmContent, "closeup");
+  assert.equal(first.last.fbclid, "IwAR0test");
+  assert.equal(first.first.utmSource, "meta");
+  assert.equal(first.first.fbclid, "IwAR0test");
+  assert.equal(first.fbc?.startsWith("fb.1."), true);
+  assert.equal(
+    meta.writes.some((value) => value.startsWith(`${GCL_AW_COOKIE}=`)),
+    false,
+  );
+
+  const google = runCapture({
+    cookie: meta.jar,
+    hostname: "shirtat.co",
+    protocol: "https:",
+    search: "?gclid=TEST123&utm_source=google&utm_medium=cpc",
+  });
+  const gcl = google.writes.find((value) => value.startsWith(`${GCL_AW_COOKIE}=`));
+  assert.ok(gcl);
+  assert.match(gcl, /^_gcl_aw=GCL\.\d+\.TEST123;/);
+  assert.match(gcl, /Domain=\.shirtat\.co/);
+  assert.match(gcl, /SameSite=Lax/);
+  assert.match(gcl, /Secure/);
+  const last = landingFromCookie(google.jar);
+  assert.equal(last.last.gclid, "TEST123");
+  assert.equal(last.last.utmSource, "google");
+  assert.equal(last.last.utmMedium, "cpc");
+  assert.equal(last.last.utmCampaign, null);
+  assert.equal(last.last.fbclid, "IwAR0test");
+  assert.equal(last.first.utmSource, "meta");
+  assert.equal(last.first.utmCampaign, "ya_kulla");
+  assert.equal(last.first.fbclid, "IwAR0test");
+  assert.equal(last.first.gclid, null);
+
+  const shopPay = decorateCheckoutUrl("/cart/555:1?payment=shop_pay", {
+    clicks: readAdClicks(google.jar),
+    landing: last,
+  });
+  const shopPayUrl = new URL(shopPay, "https://shirtat.co");
+  assert.equal(shopPayUrl.searchParams.get("payment"), "shop_pay");
+  assert.equal(shopPayUrl.searchParams.get("gclid"), "TEST123");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_gclid]"), "TEST123");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_utm_source]"), "google");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_ft_utm_source]"), "meta");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_fbclid]"), "IwAR0test");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_fbc]"), last.fbc);
+
+  const kept = runCapture({
+    cookie: google.jar,
+    hostname: "checkout.shirtat.co",
+    protocol: "https:",
+    search: "",
+  });
+  assert.equal(kept.writes.length, 0);
+  assert.equal(landingFromCookie(kept.jar).last.gclid, "TEST123");
+  assert.equal(landingFromCookie(kept.jar).first.utmSource, "meta");
+
+  const attributes = withLandingAttributes(
+    [
+      { key: "_meta_consent", value: "granted" },
+      { key: "_utm_source", value: "old" },
+    ],
+    last,
+  );
+  assert.equal(attributes.find((attribute) => attribute.key === "_meta_consent")?.value, "granted");
+  assert.equal(attributes.find((attribute) => attribute.key === "_utm_source")?.value, "google");
+  assert.equal(
+    attributes.find((attribute) => attribute.key === "_ft_utm_campaign")?.value,
+    "ya_kulla",
+  );
+  assert.equal(cartAttributesEqual(attributes, withLandingAttributes(attributes, last)), true);
+  assert.equal(
+    withLandingAttributes(attributes, null).some((attribute) => attribute.key === "_gclid"),
+    false,
+  );
+  assert.equal(google.jar.includes(ATTRIBUTION_COOKIE), true);
 });
 
 function runCapture(input: {
@@ -338,10 +453,11 @@ function configCount(configs: unknown[][], id: string): number {
   return configs.filter((entry) => entry[0] === "config" && entry[1] === id).length;
 }
 
-function runConfig(): unknown[][] {
+function runConfig(hostname?: string): unknown[][] {
   const configs: unknown[][] = [];
   const sandbox = vm.createContext({
     Date,
+    location: hostname ? { hostname } : undefined,
     window: {
       dataLayer: {
         push(entry: unknown) {
