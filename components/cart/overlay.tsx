@@ -3,6 +3,7 @@
 import { Loader2, XIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 
+import { CartDrawerViewedTracker } from "@/components/analytics/trackers";
 import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +44,7 @@ export function CartOverlay({ description, title }: CartOverlayProps) {
 
   return (
     <Sheet open={isOverlayOpen} onOpenChange={setOverlayOpen}>
+      <CartDrawerViewedTracker open={isOverlayOpen} />
       <SheetContent
         closeButton={false}
         overlay={false}

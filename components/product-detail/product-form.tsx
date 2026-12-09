@@ -3,8 +3,10 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 
+import { publishProductViewed } from "@/components/analytics/trackers";
 import { ProductInfoOptions } from "@/components/product-detail/product-info";
 import { ProductPrice } from "@/components/product-detail/product-price";
+import { ga4EcommerceParams, ga4EventOnce } from "@/lib/analytics/ga4-events";
 import { localizeHref } from "@/lib/i18n";
 import { useLocale } from "@/lib/i18n/client";
 import { enqueueMeta } from "@/lib/meta/queue";
@@ -45,43 +47,99 @@ export function ProductForm({
         replaceProductSelectionUrl(href);
       }}
     >
-      <SelectedVariantView productId={product.id} title={product.title} />
+      <SelectedVariantView
+        productId={product.id}
+        title={product.title}
+        vendor={product.vendor ?? ""}
+      />
       {children}
     </ProductProvider>
   );
 }
 
 // The first variant is already reported from the server payload. Later picks stay on this page, so report them here.
-function SelectedVariantView({ productId, title }: { productId: string; title: string }) {
+function SelectedVariantView({
+  productId,
+  title,
+  vendor,
+}: {
+  productId: string;
+  title: string;
+  vendor: string;
+}) {
   const { selectedVariant } = useProduct();
-  const skipInitial = useRef(true);
+  const seenVariant = useRef<string | null>(null);
   const variantId = selectedVariant?.id;
   const amount = selectedVariant?.price.amount;
   const currency = selectedVariant?.price.currencyCode;
+  const variantTitle = selectedVariant?.title ?? "";
+  const viewedProductId = selectedVariant?.product.id ?? productId;
+  const viewedTitle = selectedVariant?.product.title ?? title;
 
   useEffect(() => {
     if (!variantId) return;
-    if (skipInitial.current) {
-      skipInitial.current = false;
+    if (seenVariant.current === null) {
+      seenVariant.current = variantId;
       return;
     }
-    if (!process.env.NEXT_PUBLIC_META_PIXEL_ID) return;
-    const eventTime = Math.floor(Date.now() / 1000);
-    const sourceUrl = window.location.href;
-    enqueueMeta(`view:${variantId}`, () => {
-      void import("@/lib/meta/client").then((mod) => {
-        mod.trackViewContent({
-          currency,
-          eventTime,
+    if (seenVariant.current === variantId) return;
+    if (!amount || !currency || !variantTitle) return;
+    seenVariant.current = variantId;
+    const stopShopify = publishProductViewed({
+      id: viewedProductId,
+      price: { amount, currencyCode: currency },
+      quantity: 1,
+      title: viewedTitle,
+      variantId,
+      variantTitle,
+      vendor,
+    });
+    const params = ga4EcommerceParams({
+      currency,
+      items: [
+        {
+          id: variantId,
+          name: viewedTitle,
           price: amount,
-          productId,
-          sourceUrl,
-          title,
-          variantId,
+          productId: viewedProductId,
+          quantity: 1,
+          variant: variantTitle,
+        },
+      ],
+    });
+    const stopGa4 = params ? ga4EventOnce("view_item", params) : () => {};
+    if (process.env.NEXT_PUBLIC_META_PIXEL_ID) {
+      const eventTime = Math.floor(Date.now() / 1000);
+      const sourceUrl = window.location.href;
+      enqueueMeta(`view:${variantId}`, () => {
+        void import("@/lib/meta/client").then((mod) => {
+          mod.trackViewContent({
+            currency,
+            eventTime,
+            price: amount,
+            productId,
+            sourceUrl,
+            title,
+            variantId,
+          });
         });
       });
-    });
-  }, [amount, currency, productId, title, variantId]);
+    }
+    return () => {
+      stopShopify();
+      stopGa4();
+    };
+  }, [
+    amount,
+    currency,
+    productId,
+    title,
+    variantId,
+    variantTitle,
+    vendor,
+    viewedProductId,
+    viewedTitle,
+  ]);
   return null;
 }
 

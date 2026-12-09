@@ -36,7 +36,9 @@ Checkout finishes on `checkout.shirtat.co`, so the storefront never sees the pai
 
 Before the browser leaves for checkout, the storefront reads Shopify Customer Privacy and the browser's Global Privacy Control signal. It writes a hidden cart attribute, `_meta_consent`, so the paid order carries the same choice. The value is `granted` when analytics, marketing, and sale of data are all allowed, and `denied` when any of those is refused or Global Privacy Control is on. Shop Pay permalinks include the same attribute. The webhook does not send Purchase when `_meta_consent` or `meta_consent` is `denied`; a denial wins if both are present. It sends Purchase when either attribute is `granted`, including an order in the EEA, the UK, Switzerland, or Brazil. With neither attribute, orders outside that list are still sent, and orders inside it are not. A US shopper who has not opted out is sent as before. A US shopper who opted out of sale or sharing is not sent. Writing the attribute does not block checkout, and a Conversions API failure does not change print-on-demand routing.
 
-The Purchase payload hashes email, phone, name, city, state, postal code, country, and Shopify customer id when the order includes them. It also sends `browser_ip` and the order's user agent. It does not send a raw address.
+The Purchase payload hashes email, phone, name, city, state, postal code, country, and Shopify customer id when the order includes them. It also sends `browser_ip`, the order's user agent, and `_fbp` / `_fbc` when those note attributes are on the order. The storefront writes the note attributes from the browser cookies (`docs/ad-attribution.md`). It does not send a raw address.
+
+The Facebook & Instagram channel sends its own Purchase when data sharing is on. That event does not use `purchase_<order id>`, so Meta cannot dedupe it against the webhook. Turn data sharing off and keep this custom pixel as the only browser Purchase. The channel can stay installed for the catalog.
 
 ```javascript
 var PIXEL_ID = "YOUR_PIXEL_ID";
@@ -56,12 +58,18 @@ function numericId(id) {
   return match ? match[1] : null;
 }
 
-analytics.subscribe("checkout_completed", function (event) {
+analytics.subscribe("checkout_completed", async function (event) {
   if (!allowed()) return;
   var checkout = event.data.checkout;
   var orderNumber = numericId(checkout.order && checkout.order.id);
   if (!orderNumber) return;
   var eventId = "purchase_" + orderNumber;
+  var fbp = "";
+  var fbc = "";
+  try {
+    fbp = (await browser.cookie.get("_fbp")) || "";
+    fbc = (await browser.cookie.get("_fbc")) || "";
+  } catch (err) {}
   if (!window.fbq) {
     !(function (f, b, e, v, n, t, s) {
       if (f.fbq) return;
@@ -79,8 +87,11 @@ analytics.subscribe("checkout_completed", function (event) {
       s = b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t, s);
     })(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
-    window.fbq("init", PIXEL_ID);
   }
+  var userData = {};
+  if (fbp) userData.fbp = fbp;
+  if (fbc) userData.fbc = fbc;
+  window.fbq("init", PIXEL_ID, userData);
   var contents = [];
   var ids = [];
   checkout.lineItems.forEach(function (line) {

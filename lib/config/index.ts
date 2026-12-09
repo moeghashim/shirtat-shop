@@ -20,7 +20,9 @@ export const shopConfig = {
         isEnabled: false,
         mode: "default-banner",
       },
-      isEnabled: false,
+      // shirtat: storefront customer events for the Google & YouTube and Meta channels. The banner shows only where a choice is required.
+      isEnabled: true,
+      // end shirtat
     },
     speedInsights: {
       isEnabled: false,
