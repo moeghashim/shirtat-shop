@@ -13,6 +13,27 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-09",
+    entries: [
+      {
+        en: "Search titles and descriptions now speak to what shoppers type when they are ready to buy: Arabic t-shirts, Arabic hoodies, Eid gifts and Ramadan gifts, in English and Arabic. This covers the homepage, the t-shirt and hoodie collections, the gift guide, the Eid page, the occasions collection, the Ramadan guide and the most-visited product pages. The Eid and occasions descriptions no longer say the collection is empty.",
+        ar: "صارت عناوين البحث وأوصافه تخاطب ما يكتبه المتسوقون حين يكونون مستعدين للشراء: تيشيرتات عربية وهوديز عربية وهدايا العيد وهدايا رمضان، بالإنجليزية والعربية. ويشمل ذلك الصفحة الرئيسية ومجموعتي التيشيرتات والهوديز ودليل الهدايا وصفحة العيد ومجموعة المناسبات ودليل رمضان وأكثر صفحات المنتجات زيارة. ولم تعد أوصاف العيد والمناسبات تقول إن المجموعة فارغة.",
+      },
+      {
+        en: "The sitemap now lists only real pages in English and Arabic, and old account and checkout addresses that reach the storefront send visitors to shirtat.co. Adding, updating or removing a product now tells Bing through IndexNow right away, so changes show up in search within minutes or hours. Bing accepted all 540 pages in the sitemap.",
+        ar: "صارت خريطة الموقع لا تُدرج إلا الصفحات الحقيقية بالإنجليزية والعربية، وتُحوِّل عناوين الحساب والدفع القديمة التي تصل إلى المتجر زوارها إلى shirtat.co. وصار إضافة منتج أو تحديثه أو حذفه يُبلغ Bing فورًا عبر IndexNow، فتظهر التغييرات في البحث خلال دقائق أو ساعات. وقبل Bing صفحات خريطة الموقع كلها وعددها 540 صفحة.",
+      },
+      {
+        en: "Every order now keeps the ad click and campaign that brought the shopper, from the first visit and the last, all the way through Shop Pay and checkout. The shop reports page, product, collection, search and cart views once for each real action, and picking a colour or size reports that exact variant, so sales can be matched to the ads behind them.",
+        ar: "صار كل طلب يحتفظ بنقرة الإعلان والحملة التي جاءت بالمتسوق، من أول زيارة وآخرها، حتى Shop Pay وصفحة الدفع. ويُبلغ المتجر عن مشاهدات الصفحات والمنتجات والمجموعات والبحث والسلة مرة واحدة لكل إجراء حقيقي، واختيار لون أو مقاس يُبلغ عن ذلك النوع بعينه، فتُطابَق المبيعات مع الإعلانات التي وراءها.",
+      },
+      {
+        en: "The storefront now runs on Next.js 16.5.",
+        ar: "صار المتجر يعمل على Next.js 16.5.",
+      },
+    ],
+  },
+  {
     date: "2026-12-08",
     entries: [
       {
