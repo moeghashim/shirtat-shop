@@ -3,7 +3,7 @@ import { commerceLocale, localizePath, type Locale } from "@/lib/i18n";
 import { localizeProductTitle } from "@/lib/i18n/product";
 import { escapeMarkdown } from "@/lib/markdown";
 
-import { guideDirectAnswer, guideShop } from "./fields";
+import { guideDirectAnswer, guideShop, guideVisibleFaqs } from "./fields";
 import { guidePrice } from "./index";
 import { FAQ, PATH, picksForHeading } from "./ramadan-eid";
 import { guideRails } from "./select";
@@ -64,7 +64,10 @@ export async function guideToMarkdown(guide: Guide, locale: Locale): Promise<str
           `## ${escapeMarkdown(pick(item.question, locale))}`,
           escapeMarkdown(pick(item.answer, locale)),
         ])
-      : []),
+      : guideVisibleFaqs(guide, locale).flatMap((item) => [
+          `## ${escapeMarkdown(item.question)}`,
+          escapeMarkdown(item.answer),
+        ])),
     ...rails.flatMap((rail) => {
       const lines = [`## ${escapeMarkdown(pick(rail.heading, locale))}`];
       if (rail.note) lines.push(escapeMarkdown(pick(rail.note, locale)));

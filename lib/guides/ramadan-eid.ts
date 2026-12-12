@@ -6,12 +6,9 @@
  * Every product href was HTTP 200 on that date.
  */
 
-import type { Guide, LocalText } from "./types";
+import type { Guide, GuideFaq, LocalText } from "./types";
 
-export interface GuideFaq {
-  answer: LocalText;
-  question: LocalText;
-}
+export type { GuideFaq };
 
 export interface GuidePick {
   blurb: LocalText;
@@ -113,8 +110,8 @@ export const RAMADAN_EID_GUIDE: Guide = {
       en: "Shirtat gifts for Ramadan and Eid are Arabic calligraphy on a t-shirt, hoodie, sweatshirt, tote, cap or mug. You can give a ready-made phrase, or write a name or a short greeting on the design page.",
     },
     {
-      ar: "رمضان 1448 متوقع أن يبدأ الاثنين 8 فبراير 2027، وعيد الفطر الثلاثاء 9 مارس أو الأربعاء 10 مارس 2027، بحسب رؤية الهلال في بلدك. هذه تواريخ متوقعة، لا إعلانًا.",
-      en: "Ramadan 1448 is expected to begin on Monday 8 February 2027, and Eid al-Fitr on Tuesday 9 March or Wednesday 10 March 2027, depending on the moon sighting in your country. These are expected dates, not an announcement.",
+      ar: "رمضان 1448 متوقع أن يبدأ الاثنين 8 فبراير 2027، وعيد الفطر الثلاثاء 9 مارس أو الأربعاء 10 مارس 2027، بحسب رؤية الهلال في بلدك. هذه تواريخ متوقعة، لا إعلانًا. للشحن إلى الولايات المتحدة اطلب قبل العيد بأسابيع، وإلى المملكة المتحدة أبكر من ذلك.",
+      en: "Ramadan 1448 is expected to begin on Monday 8 February 2027, and Eid al-Fitr on Tuesday 9 March or Wednesday 10 March 2027, depending on the moon sighting in your country. These are expected dates, not an announcement. For US shipping order weeks before Eid; for the UK, order earlier still.",
     },
     {
       ar: "لا نعرض قطعة جاهزة على أنها «تيشيرت عيد» إلا إذا كانت في مجموعة المناسبات. العبارات الأخرى هدايا ممكنة لمعناها، لا لوسم الموسم. السعر المعروض «يبدأ من» أقل سعر حالي في Shopify في 2 ديسمبر 2026 (منطقة أوروبا/لندن)، ويتبدّل مع الكتالوج. صفحة المنتج هي المرجع.",
@@ -169,15 +166,37 @@ export const RAMADAN_EID_GUIDE: Guide = {
       ],
     },
     {
-      heading: { ar: "له أو لها", en: "For him or for her" },
+      heading: { ar: "له", en: "For him" },
       paragraphs: [
         {
-          ar: "القطع الجاهزة في المتجر ليست مقسومة إلى رجالي ونسائي. التيشيرت القياسي Bella+Canvas 3001 بقصة للجنسين، والهودي القياسي Gildan 18500، والسويتشيرت القياسي Gildan 18000. بعض القطع خامات أخرى، وصفحة المنتج هي المرجع. إن كان المقاس أو القصة مهمين، فصفحة التصميم فيها التيشيرت بقصتين.",
-          en: "Ready-made pieces in the shop are not divided into men's and women's. The standard t-shirt is the unisex Bella+Canvas 3001, the standard hoodie is the unisex Gildan 18500, and the standard sweatshirt is the unisex Gildan 18000. Some pieces use other blanks, and the product page is the source. When fit matters, the design page has the t-shirt in two fits.",
+          ar: "الهوديز والسويتشيرتات والتيشيرتات ذات المعنى هدية واضحة له في رمضان أو العيد. القطع الجاهزة بقصة للجنسين؛ للقصة الرجالية الأوضح افتح التيشيرت الرجالي في صفحة التصميم، أو هوديًا بقصة واحدة.",
+          en: "Hoodies, sweatshirts and meaning-led tees are a clear Ramadan or Eid gift for him. Ready-made pieces are unisex fits; for a clearer men's cut, open the men's tee on the design page, or a hoodie in the one unisex fit.",
         },
         {
-          ar: "للمعنى: «الأدب» و«الحب والسلام» و«تفكّر» تيشيرتات جاهزة يبدأ سعرها من 21.99 دولارًا. «قيمة الإنسان ما يحسنه» وبيت «قوت الروح أرواح المعاني» لأبي إسحاق الإلبيري من 33.99 دولارًا. في مجموعة المناسبات الآن تيشيرت «يا كلّ كلّي» بسعر 20.99 دولارًا، وهو شطر صوفي، لا عبارة عيد مكتوبة على القطعة.",
-          en: "For meaning: Al Adab, Al Hubb wal Salam and Tafakkar are ready-made t-shirts from $21.99. “A person's worth is in what they do well,” and the line “the nourishment of the soul lies in the essence of meaning” from Abu Ishaq al-Ilbiri, start from $33.99. The occasions collection currently includes the Ya Kulla t-shirt at $20.99, a Sufi line, not a greeting printed as an Eid slogan.",
+          ar: "للمعنى: «الأدب» و«تفكّر» و«قيمة الإنسان ما يحسنه» وبيت «قوت الروح أرواح المعاني» من التيشيرتات الجاهزة. هودي «الأدب» وهودي «قوت الروح» إن أردت قطعة أثقل.",
+          en: "For meaning: Al Adab, Tafakkar, “a person's worth is in what they do well,” and the “nourishment of the soul” line are ready-made tees. The Al Adab hoodie and the “nourishment of the soul” hoodie if you want a heavier piece.",
+        },
+      ],
+    },
+    {
+      heading: { ar: "لها", en: "For her" },
+      paragraphs: [
+        {
+          ar: "التيشيرت بقصة نسائية في صفحة التصميم، والحقائب القماشية، والأكواب، والتيشيرتات الجاهزة بقصة للجنسين حين يوافق المقاس. «الحب والسلام» و«يا كلّ كلّي» وحقيبة «الأدب» هدايا واضحة.",
+          en: "The women's-fit tee on the design page, tote bags, mugs, and ready-made unisex tees when the size works. Al Hubb wal Salam, Ya Kulla and the Al Adab tote are clear gifts.",
+        },
+      ],
+    },
+    {
+      heading: { ar: "له أو لها — قطع جاهزة", en: "For him or for her" },
+      paragraphs: [
+        {
+          ar: "القطع الجاهزة في المتجر ليست مقسومة إلى رجالي ونسائي. التيشيرت القياسي Bella+Canvas 3001 بقصة للجنسين، والهودي القياسي Gildan 18500، والسويتشيرت القياسي Gildan 18000. بعض القطع خامات أخرى، وصفحة المنتج هي المرجع.",
+          en: "Ready-made pieces in the shop are not divided into men's and women's. The standard t-shirt is the unisex Bella+Canvas 3001, the standard hoodie is the unisex Gildan 18500, and the standard sweatshirt is the unisex Gildan 18000. Some pieces use other blanks, and the product page is the source.",
+        },
+        {
+          ar: "«الأدب» و«الحب والسلام» و«تفكّر» تيشيرتات جاهزة يبدأ سعرها من 21.99 دولارًا. «قيمة الإنسان ما يحسنه» وبيت «قوت الروح أرواح المعاني» لأبي إسحاق الإلبيري من 33.99 دولارًا. في مجموعة المناسبات الآن تيشيرت «يا كلّ كلّي» بسعر 20.99 دولارًا، وهو شطر صوفي، لا عبارة عيد مكتوبة على القطعة.",
+          en: "Al Adab, Al Hubb wal Salam and Tafakkar are ready-made t-shirts from $21.99. “A person's worth is in what they do well,” and the line “the nourishment of the soul lies in the essence of meaning” from Abu Ishaq al-Ilbiri, start from $33.99. The occasions collection currently includes the Ya Kulla t-shirt at $20.99, a Sufi line, not a greeting printed as an Eid slogan.",
         },
       ],
     },
@@ -185,8 +204,8 @@ export const RAMADAN_EID_GUIDE: Guide = {
       heading: { ar: "للأطفال", en: "For kids" },
       paragraphs: [
         {
-          ar: "تيشيرتات الأطفال في المتجر Bella+Canvas 3001Y بمقاس الناشئة، والعبارات هي نفسها التي على قطع البالغين. السعر الحالي 22.99 دولارًا. مقاس العمر مكتوب في صفحة المنتج.",
-          en: "The kids' t-shirts in the shop are Bella+Canvas 3001Y youth tees, with the same phrases as the adult pieces. The current price is $22.99. The age size is on the product page.",
+          ar: "تيشيرتات الأطفال في المتجر Bella+Canvas 3001Y بمقاس الناشئة، والعبارات هي نفسها التي على قطع البالغين. السعر الحالي 22.99 دولارًا. مقاس العمر مكتوب في صفحة المنتج. مناسبة لعيد أول أو لهدية تطابق العائلة.",
+          en: "The kids' t-shirts in the shop are Bella+Canvas 3001Y youth tees, with the same phrases as the adult pieces. The current price is $22.99. The age size is on the product page. They suit a first Eid outfit or a gift that matches the family.",
         },
       ],
     },
@@ -226,30 +245,33 @@ export const RAMADAN_EID_GUIDE: Guide = {
       ],
     },
     {
-      heading: { ar: "متى تطلب حتى يصل", en: "When to order so it can arrive" },
+      heading: {
+        ar: "متى تطلب للولايات المتحدة والمملكة المتحدة",
+        en: "When to order for the US and the UK",
+      },
       paragraphs: [
         {
-          ar: "شيرتات لم تنشر موعدًا نهائيًا خاصًا برمضان أو العيد. ما يلي من صفحة سياسة الشحن، وهي تقديرات لا ضمانات ليوم التسليم.",
-          en: "Shirtat has not published a Ramadan or Eid cutoff date. What follows is from the shipping policy page. The times are estimates, not a promise of a delivery day.",
+          ar: "شيرتات لم تنشر موعدًا نهائيًا خاصًا برمضان أو العيد. ما يلي نوافذ مقترحة من صفحة سياسة الشحن، وهي تقديرات لا ضمانات ليوم التسليم.",
+          en: "Shirtat has not published a Ramadan or Eid cutoff date. What follows are suggested windows from the shipping policy page. The times are estimates, not a promise of a delivery day.",
         },
         {
           ar: "تُطبع الطلبات وتُشحن عادةً خلال 2 إلى 5 أيام عمل، وقد تطول المدة قليلًا في أوقات الذروة. بعد الشحن، يستغرق التوصيل عادةً من 3 إلى 7 أيام عمل للمسارات المحلية، ومن 7 إلى 20 يوم عمل للوجهات الدولية. العمل المخصص يضيف يومًا إلى يومين قبل الطباعة. الطلبات الدولية قد تخضع لرسوم جمركية يتحملها المستلم ما لم يُذكر خلاف ذلك عند الدفع.",
-          en: "Orders are usually printed and dispatched within 2–5 business days. Busy periods may take a little longer. After dispatch, delivery usually takes 3–7 business days for domestic routes and 7–20 business days for international destinations. A custom piece adds 1 to 2 days before printing. International orders may be subject to import duties, which are the recipient’s responsibility unless stated otherwise at checkout.",
+          en: "Orders are usually printed and dispatched within 2–5 business days. Busy periods may take a little longer. After dispatch, delivery usually takes 3–7 business days for domestic routes and 7–20 business days for international destinations. A personalised piece adds 1 to 2 days before printing. International orders may be subject to import duties, which are the recipient’s responsibility unless stated otherwise at checkout.",
         },
         {
-          ar: "بحساب هذه المدد فقط، قد يستغرق الطلب المحلي المعتاد نحو أسبوعين عمل في الطرف الأطول، والدولي نحو خمسة أسابيع عمل، وأطول من ذلك في الذروة أو مع التصميم المخصص. إن أردت القطعة قبل أول أيام رمضان أو لعيد الفطر، فاطلب مبكرًا، ولا سيما للشحن الدولي. راجع سياسة الشحن عند الطلب، فالنصوص هناك هي المعتمدة.",
-          en: "Using only those windows, a usual domestic order can take up to about two weeks of business days at the long end, and an international order up to about five, and longer in a busy period or with a custom design. If you want the piece before the first days of Ramadan or for Eid al-Fitr, order early, especially for international shipping. Re-read the shipping policy when you order; that page is the source.",
+          ar: "لهدايا رمضان (متوقع من 8 فبراير 2027): اطلب للولايات المتحدة في منتصف يناير تقريبًا، وللمملكة المتحدة في أوائل يناير أو أواخر ديسمبر. لعيد الفطر (متوقع 9 أو 10 مارس 2027): اطلب للولايات المتحدة في أواخر فبراير، وللمملكة المتحدة في أوائل فبراير أو قبله. راجع سياسة الشحن عند الطلب، فالنصوص هناك هي المعتمدة.",
+          en: "For Ramadan gifts (expected from 8 February 2027): order for the US by mid-January, and for the UK by early January or late December. For Eid al-Fitr (expected 9 or 10 March 2027): order for the US by late February, and for the UK by early February or earlier. Re-read the shipping policy when you order; that page is the source.",
         },
       ],
     },
   ],
   metaDescription: {
-    ar: "هدايا رمضان 2027 بخط عربي: اسم أو تحية قصيرة، وتيشيرتات وهوديز جاهزة، ومقاسات للأطفال والرضّع. التواريخ المتوقعة تتبع رؤية الهلال لا تقويمًا ثابتًا.",
-    en: "Ramadan gifts for 2027 in Arabic calligraphy: a name or greeting, ready-made shirts and hoodies, and kids and baby sizes. Dates follow the moon sighting.",
+    ar: "هدايا رمضان والعيد 2027 بخط عربي له ولها وللأطفال. اطلب للولايات المتحدة في أواخر فبراير للعيد؛ وللمملكة المتحدة أبكر. التواريخ رهن الهلال.",
+    en: "Ramadan gifts & Eid gifts 2027 in Arabic calligraphy for him, her and kids. Order by late Feb (US) or early Feb (UK) for Eid. Dates follow the moon.",
   },
   metaTitle: {
-    ar: "هدايا رمضان 2027 بخط عربي على تيشيرت وهودي | شيرتات",
-    en: "Ramadan Gifts 2027 in Arabic Calligraphy | Shirtat",
+    ar: "هدايا رمضان والعيد 2027 بخط عربي | شيرتات",
+    en: "Ramadan Gifts & Eid Gifts 2027: Arabic Calligraphy | Shirtat",
   },
   seoDescription: {
     ar: "هدايا بخط عربي لرمضان والعيد 2027: اسم أو تحية من صفحة التصميم، وقطع جاهزة، وملابس للأطفال والرضّع. التواريخ المتوقعة رهن رؤية الهلال.",
@@ -308,8 +330,8 @@ export const FAQ: GuideFaq[] = [
       en: "How long does shipping take, and when should I order?",
     },
     answer: {
-      ar: "حسب سياسة الشحن: الإنتاج والشحن عادةً خلال 2 إلى 5 أيام عمل، ثم 3 إلى 7 أيام عمل للتوصيل المحلي، و7 إلى 20 يوم عمل للدولي. هذه تقديرات لا ضمانات. العمل المخصص يضيف يومًا إلى يومين. لا يوجد موعد نهائي منشور لرمضان؛ فاطلب مبكرًا إذا أردت القطعة قبل بداية الشهر أو للعيد، ولا سيما للشحن الدولي.",
-      en: "From the shipping policy: production and dispatch usually take 2–5 business days, then 3–7 business days for domestic delivery and 7–20 for international. These are estimates, not guarantees. A custom piece adds 1 to 2 days. There is no published Ramadan cutoff; order early if you want the piece before the month begins or for Eid, especially for international shipping.",
+      ar: "حسب سياسة الشحن: الإنتاج والشحن عادةً خلال 2 إلى 5 أيام عمل، ثم 3 إلى 7 أيام عمل للتوصيل المحلي، و7 إلى 20 يوم عمل للدولي. هذه تقديرات لا ضمانات. العمل المخصص يضيف يومًا إلى يومين. للعيد المتوقع في 9 أو 10 مارس 2027: اطلب للولايات المتحدة في أواخر فبراير، وللمملكة المتحدة في أوائل فبراير أو قبله. لرمضان اطلب أبكر.",
+      en: "From the shipping policy: production and dispatch usually take 2–5 business days, then 3–7 business days for domestic delivery and 7–20 for international. These are estimates, not guarantees. A personalised piece adds 1 to 2 days. For Eid expected on 9 or 10 March 2027: order for the US by late February, and for the UK by early February or earlier. For Ramadan, order earlier still.",
     },
   },
   {

@@ -12,8 +12,8 @@ export const GIFT_GUIDE: Guide = {
       en: "Shirtat gifts are Arabic calligraphy on a t-shirt, hoodie, sweatshirt, tote, cap or mug. A price shown here is “from” the current Shopify minimum, and it changes with the catalog.",
     },
     {
-      ar: "التيشيرت القياسي Bella+Canvas 3001 بقصة للجنسين، والهودي القياسي Gildan 18500، والسويتشيرت القياسي Gildan 18000. بعض القطع خامات أخرى. التيشيرت المخصص فيه قصة للرجال وقصة للنساء، ولا تقسّم هذه الصفحة المتجر إلى هدايا له وهدايا لها.",
-      en: "The standard t-shirt is the unisex Bella+Canvas 3001, the standard hoodie is the unisex Gildan 18500, and the standard sweatshirt is the unisex Gildan 18000. Some pieces use other blanks. The custom t-shirt has a men's fit and a women's fit. This page does not sort the shop into gifts for him and gifts for her.",
+      ar: "التيشيرت القياسي Bella+Canvas 3001 بقصة للجنسين، والهودي القياسي Gildan 18500، والسويتشيرت القياسي Gildan 18000. بعض القطع خامات أخرى. التيشيرت المخصص فيه قصة للرجال وقصة للنساء، فتختار القصة لمن تُهدي.",
+      en: "The standard t-shirt is the unisex Bella+Canvas 3001, the standard hoodie is the unisex Gildan 18500, and the standard sweatshirt is the unisex Gildan 18000. Some pieces use other blanks. The custom t-shirt has a men's fit and a women's fit, so you can match the gift to him or to her.",
     },
     {
       ar: "تيشيرت الأطفال الذي يصفه المتجر هو Bella+Canvas 3001Y بمقاس الناشئة. مقاس العمر مكتوب في صفحة المنتج، وكذلك بدلة الرضّع.",
@@ -27,11 +27,12 @@ export const GIFT_GUIDE: Guide = {
     { href: "/eid-gift-t-shirt", label: { ar: "هدية العيد", en: "Eid gift" } },
     { href: "/ramadan-eid-gifts", label: { ar: "رمضان والعيد 2027", en: "Ramadan and Eid 2027" } },
     { href: "/collections/t-shirts", label: { ar: "تيشيرتات", en: "T-shirts" } },
+    { href: "/arabic-calligraphy-hoodie", label: { ar: "هوديز الخط", en: "Calligraphy hoodies" } },
   ],
   match: { kind: "gift" },
   metaDescription: {
-    ar: "هدايا بخط عربي على تيشيرت أو هودي أو سويتشيرت أو حقيبة أو قبعة أو كوب. اختر عبارة جاهزة من المتجر، أو اكتب اسمًا، والسعر يظهر قبل أن تطلبها.",
-    en: "Arabic gifts on a t-shirt, hoodie, sweatshirt, tote, cap or mug. Pick a ready-made phrase, or put a name on one. The price shows before you order.",
+    ar: "هدايا بخط عربي على تيشيرت أو هودي أو سويتشيرت أو حقيبة أو كوب: له، ولها، وللأطفال. اختر عبارة جاهزة أو اكتب اسمًا، مع إرشاد للشحن إلى الولايات المتحدة والمملكة المتحدة.",
+    en: "Arabic gifts on a t-shirt, hoodie, sweatshirt, tote, cap or mug: for him, for her, and for kids. Pick a ready-made phrase, or a personalised name. Ships to the US and UK.",
   },
   metaTitle: {
     ar: "هدايا عربية: تيشيرت، هودي، حقيبة أو كوب هدية | شيرتات",
@@ -40,16 +41,38 @@ export const GIFT_GUIDE: Guide = {
   path: "/gift-guide",
   sections: [
     {
-      heading: { ar: "له أو لها", en: "For him or for her" },
+      heading: { ar: "له", en: "For him" },
       paragraphs: [
         {
-          ar: "القطع الجاهزة في الشبكة ليست مقسومة إلى رجالي ونسائي. إن كان المقاس أو القصة مهمين، فصفحة التصميم فيها التيشيرت بقصتين، والهودي بقصة واحدة.",
-          en: "Ready-made pieces in the grid are not divided into men's and women's. When fit matters, the design page has the t-shirt in two fits and the hoodie in one.",
+          ar: "الهوديز والسويتشيرتات والتيشيرتات ذات المعنى هدية رجالية يومية واضحة. القطع الجاهزة بقصة للجنسين؛ إن أردت قصة رجالية أوضح فافتح صفحة التصميم على التيشيرت الرجالي، أو هوديًا بقصة واحدة.",
+          en: "Hoodies, sweatshirts and meaning-led tees make a clear everyday gift for him. Ready-made pieces are unisex fits; for a clearer men's cut, open the design page on the men's tee, or a hoodie in the one unisex fit.",
+        },
+        {
+          ar: "ابدأ من مجموعة الهوديز أو من دليل هودي الخط العربي، أو اكتب اسمًا من صفحة التصميم.",
+          en: "Start from the hoodies collection or the Arabic calligraphy hoodie guide, or write a name on the design page.",
         },
       ],
     },
     {
-      heading: { ar: "اسم", en: "A name" },
+      heading: { ar: "لها", en: "For her" },
+      paragraphs: [
+        {
+          ar: "التيشيرت بقصة نسائية في صفحة التصميم، والحقائب القماشية، والأكواب، والتيشيرتات الجاهزة بقصة للجنسين تناسبها إن وافق المقاس. الاسم أو التحية القصيرة تُكتب من المصمّم.",
+          en: "The women's-fit tee on the design page, tote bags, mugs, and ready-made unisex tees when the size works. A name or short greeting is written in the builder.",
+        },
+      ],
+    },
+    {
+      heading: { ar: "للأطفال والعائلة", en: "For kids and family" },
+      paragraphs: [
+        {
+          ar: "تيشيرتات الأطفال Bella+Canvas 3001Y بمقاس الناشئة، وبدلات الرضّع بنفس العبارات التي على قطع البالغين. مقاس العمر في صفحة المنتج. مناسبة لعيد أول أو لهدية تطابق العائلة.",
+          en: "Kids' tees are Bella+Canvas 3001Y youth sizes, and baby bodysuits carry the same phrases as the adult pieces. The age size is on the product page. They suit a first Eid outfit or a gift that matches the family.",
+        },
+      ],
+    },
+    {
+      heading: { ar: "اسم مخصّص", en: "A personalised name" },
       paragraphs: [
         {
           ar: "الاسم أو الجملة القصيرة تُكتب في صفحة التصميم على تيشيرت أو هودي أو كوب. السعر ظاهر قبل السلة، ولا يُطلب حساب قبل ذلك. الكوب المخصص يُشحن إلى الولايات المتحدة وأوروبا والمملكة المتحدة فقط.",
@@ -58,7 +81,26 @@ export const GIFT_GUIDE: Guide = {
       ],
     },
     {
-      heading: { ar: "مواعيد الشحن المقترحة للعيد", en: "Suggested holiday shipping dates" },
+      heading: {
+        ar: "متى تطلب للشحن إلى الولايات المتحدة والمملكة المتحدة",
+        en: "When to order for US and UK shipping",
+      },
+      paragraphs: [
+        {
+          ar: "من سياسة الشحن: الإنتاج عادةً 2 إلى 5 أيام عمل، ثم 3 إلى 7 للتوصيل المحلي، و7 إلى 20 للشحن الدولي. العمل المخصص يضيف يومًا إلى يومين. هذه تقديرات لا ضمانات.",
+          en: "From the shipping policy: production usually takes 2–5 business days, then 3–7 for domestic delivery and 7–20 for international. A personalised piece adds 1 to 2 days. These are estimates, not guarantees.",
+        },
+        {
+          ar: "لهدايا العيد 2027 (متوقع 9 أو 10 مارس): اطلب للولايات المتحدة في أواخر فبراير تقريبًا، وللمملكة المتحدة في أوائل فبراير أو قبله. لرمضان (متوقع من 8 فبراير) اطلب قبل ذلك بأسابيع، ولا سيما للشحن الدولي. راجع دليل رمضان والعيد للتواريخ المتوقعة.",
+          en: "For Eid 2027 gifts (expected 9 or 10 March): order for the US by late February, and for the UK by early February or earlier. For Ramadan (expected from 8 February), order weeks ahead, especially for international shipping. See the Ramadan and Eid guide for expected dates.",
+        },
+      ],
+    },
+    {
+      heading: {
+        ar: "مواعيد الشحن المقترحة لنهاية السنة",
+        en: "Suggested year-end shipping dates",
+      },
       paragraphs: [
         {
           ar: "التواريخ أدناه مواعيد تقترحها Printify لتقديم الطلب ليصل قبل 24 ديسمبر 2026. الخانة الفارغة في صفحتهم تعني أن الخدمة غير معروضة. الناقل قد يتأخر. ليست وعدًا من شيرتات بيوم تسليم.",
@@ -88,8 +130,8 @@ export const GIFT_GUIDE: Guide = {
     },
   ],
   seoDescription: {
-    ar: "دليل هدايا الخط العربي: له ولها بلا تقسيم مصطنع، وللأطفال والرضّع، وبالاسم، مع أسعار Shopify ومواعيد Printify المقترحة.",
-    en: "An Arabic calligraphy gift guide: unisex pieces, kids and baby, a custom name, live Shopify prices, and Printify's suggested holiday dates.",
+    ar: "دليل هدايا الخط العربي: له ولها وللأطفال والرضّع، وبالاسم المخصّص، مع أسعار Shopify ومواعيد الشحن المقترحة.",
+    en: "An Arabic calligraphy gift guide: for him, for her, kids and baby, a personalised name, live Shopify prices, and suggested shipping windows.",
   },
   seoTitle: {
     ar: "دليل هدايا الخط العربي | شيرتات",

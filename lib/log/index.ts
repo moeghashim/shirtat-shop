@@ -13,6 +13,19 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-12",
+    entries: [
+      {
+        en: "The Arabic calligraphy hoodie page now leads with buying copy for Arabic hoodies, hoodies with Arabic writing and personalised Arabic hoodies, with short buyer FAQs, in English and Arabic. The hoodies collection links to that page, and the t-shirt, name-shirt, Eid and gift guides speak to UK spelling and US/UK shipping windows without dropping US relevance.",
+        ar: "صارت صفحة هودي الخط العربي تقدّم نصًا للشراء عن الهوديز العربية والهوديز بكتابة عربية والهوديز المخصّصة، مع أسئلة قصيرة للمشترين، بالإنجليزية والعربية. وتربط مجموعة الهوديز بتلك الصفحة، وتتحدّث صفحات التيشيرت وقميص الاسم والعيد ودليل الهدايا بتهجئة بريطانية ونوافذ الشحن إلى الولايات المتحدة والمملكة المتحدة من دون إضعاف الصلة بالسوق الأمريكية.",
+      },
+      {
+        en: "The Ramadan and Eid 2027 gift guide and the year-round gift guide now open with clear sections for him, for her, and for kids and family, plus suggested order-by dates for the United States and the UK.",
+        ar: "صار دليل هدايا رمضان والعيد 2027 ودليل الهدايا العام يفتحان بأقسام واضحة له ولها وللأطفال والعائلة، مع مواعيد مقترحة للطلب إلى الولايات المتحدة والمملكة المتحدة.",
+      },
+    ],
+  },
+  {
     date: "2026-12-09",
     entries: [
       {

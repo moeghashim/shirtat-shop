@@ -47,12 +47,32 @@ export function guideShop(
   return { heading, links };
 }
 
-/** FAQPage entries. The question is the visible h1; the answer is `directAnswer`. */
+/**
+ * FAQPage entries. Prefer authored `faqs`; otherwise the visible h1 plus `directAnswer`
+ * (glossary and other short guides).
+ */
 export function guideFaq(guide: Guide, locale: Locale): { answer: string; question: string }[] {
+  if (guide.faqs?.length) {
+    return guide.faqs
+      .map((item) => ({
+        answer: localeText(item.answer, locale),
+        question: localeText(item.question, locale),
+      }))
+      .filter((item) => item.answer && item.question);
+  }
   const answer = guideDirectAnswer(guide, locale);
   const question = pick(guide.h1, locale).trim();
   if (!answer || !question) return [];
   return [{ answer, question }];
+}
+
+/** Visible FAQ blocks. Authored `faqs` only; the h1/`directAnswer` pair stays in the header. */
+export function guideVisibleFaqs(
+  guide: Guide,
+  locale: Locale,
+): { answer: string; question: string }[] {
+  if (!guide.faqs?.length) return [];
+  return guideFaq(guide, locale);
 }
 
 /**

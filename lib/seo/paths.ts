@@ -19,4 +19,4 @@ export const SITEMAP_STATIC_PATHS = [
   ...GUIDE_PATHS,
 ] as const;
 
-export const GUIDE_LASTMOD = "2026-12-02";
+export const GUIDE_LASTMOD = "2026-12-12";
