@@ -21,6 +21,11 @@ export interface GuideSection {
   paragraphs: LocalText[];
 }
 
+export interface GuideFaq {
+  answer: LocalText;
+  question: LocalText;
+}
+
 export type GuideMatch =
   | { groups: readonly (readonly string[])[]; kind: "all" }
   | { kind: "gift" }
@@ -32,6 +37,7 @@ export type GuideMatch =
 export interface Guide {
   directAnswer?: LocalText;
   empty: LocalText;
+  faqs?: GuideFaq[];
   h1: LocalText;
   intro: LocalText[];
   links: GuideLink[];

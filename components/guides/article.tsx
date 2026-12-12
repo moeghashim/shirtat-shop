@@ -2,7 +2,13 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
-import { guideDefinedTerm, guideDirectAnswer, guideFaq, guideShop } from "@/lib/guides/fields";
+import {
+  guideDefinedTerm,
+  guideDirectAnswer,
+  guideFaq,
+  guideShop,
+  guideVisibleFaqs,
+} from "@/lib/guides/fields";
 import { FAQ, PATH, PICKS, picksForHeading } from "@/lib/guides/ramadan-eid";
 import type { GuidePick } from "@/lib/guides/ramadan-eid";
 import { guideRails } from "@/lib/guides/select";
@@ -122,6 +128,7 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
         question: pick(item.question, locale),
       }))
     : guideFaq(guide, locale);
+  const visibleFaqs = ramadan ? faqs : guideVisibleFaqs(guide, locale);
   const productPicks = ramadan ? PICKS.filter((item) => item.href.startsWith("/products/")) : [];
   const term = guideDefinedTerm(guide, locale);
   const description = pick(guide.seoDescription, locale);
@@ -229,9 +236,9 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
               </section>
             );
           })}
-          {faqs.length > 0 && ramadan ? (
+          {visibleFaqs.length > 0 ? (
             <section className="grid gap-6">
-              {faqs.map((item) => (
+              {visibleFaqs.map((item) => (
                 <div className="grid gap-2" key={item.question}>
                   <h2 className="text-2xl font-semibold">{item.question}</h2>
                   <p className="max-w-3xl leading-7">{item.answer}</p>
