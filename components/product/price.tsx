@@ -5,7 +5,8 @@ import type { ComponentProps } from "react";
 
 import { formatLocale } from "@/lib/i18n";
 import { useLocale } from "@/lib/i18n/client";
-import { formatPrice } from "@/lib/money";
+import { formatPrice, formatUnitPrice } from "@/lib/money";
+import type { UnitPrice as UnitPriceValue } from "@/lib/money/types";
 
 interface PriceProps extends ComponentProps<"span"> {
   amount: string;
@@ -27,6 +28,25 @@ export function Price({
       {...props}
     >
       {formatPrice({ amount, currencyCode }, localeOverride ?? formatLocale(locale))}
+    </span>
+  );
+}
+
+interface UnitPriceProps extends ComponentProps<"span"> {
+  unitPrice: UnitPriceValue;
+}
+
+export function UnitPrice({ className, unitPrice, ...props }: UnitPriceProps) {
+  const locale = useLocale();
+  return (
+    <span
+      className={cn(
+        "font-mono text-xs text-muted-foreground tabular-nums tracking-tight",
+        className,
+      )}
+      {...props}
+    >
+      {formatUnitPrice(unitPrice, formatLocale(locale))}
     </span>
   );
 }

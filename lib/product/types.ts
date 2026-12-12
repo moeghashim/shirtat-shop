@@ -1,7 +1,7 @@
 import type { ProductInput } from "@shopify/hydrogen";
 
-import type { Image, Video } from "@/lib/media/types";
-import type { Money } from "@/lib/money/types";
+import type { ExternalVideo, Image, Video } from "@/lib/media/types";
+import type { Money, UnitPrice } from "@/lib/money/types";
 import type { PageInfo } from "@/lib/pagination/types";
 import type { SEO } from "@/lib/seo/types";
 
@@ -14,10 +14,13 @@ export type ProductFormVariant = Pick<
   | "id"
   | "image"
   | "price"
+  | "quantityPriceBreaks"
+  | "quantityRule"
   | "requiresSellingPlan"
   | "selectedOptions"
   | "sellingPlanAllocations"
   | "title"
+  | "unitPrice"
 > & {
   product: { handle: string; id: string; title: string };
   requiresBundleConfiguration: boolean;
@@ -108,7 +111,9 @@ export interface ProductDetails extends ProductCard {
   descriptionHtml: string;
   encodedVariantAvailability?: string;
   encodedVariantExistence?: string;
+  externalVideos: ExternalVideo[];
   hasUniformPricing: boolean;
+  hasUniformUnitPricing: boolean;
   images: Image[];
   options: ProductOption[];
   priceRange: {
@@ -127,9 +132,11 @@ export interface ProductDetails extends ProductCard {
 
 export interface ProductVariant {
   availableForSale: boolean;
-  bundleParents: ProductVariantReference[];
   compareAtPrice?: Money;
-  components: ProductVariantComponent[];
+  /** The variant is a fixed bundle; `ProductBundleRelationships` lists its components. */
+  hasBundleComponents: boolean;
+  /** The variant is a component of fixed bundles; `ProductBundleRelationships` lists them. */
+  hasBundleParents: boolean;
   id: string;
   image: Image | null;
   price: Money;
@@ -137,12 +144,26 @@ export interface ProductVariant {
   productHandle: string;
   productId: string;
   productTitle: string;
+  quantityPriceBreaks: QuantityPriceBreak[];
+  quantityRule?: QuantityRule;
   requiresComponents: boolean;
   requiresSellingPlan: boolean;
   selectedOptions: SelectedOption[];
   // Only the first 100 allocations are loaded.
   sellingPlanAllocations: SellingPlanAllocation[];
   title: string;
+  unitPrice?: UnitPrice;
+}
+
+export interface QuantityPriceBreak {
+  minimumQuantity: number;
+  price: Money;
+}
+
+export interface QuantityRule {
+  increment: number;
+  maximum?: number;
+  minimum: number;
 }
 
 export interface SellingPlanAllocation {
@@ -154,6 +175,11 @@ export interface SellingPlanAllocation {
     name: string;
     recurringDeliveries: boolean;
   };
+}
+
+export interface ProductBundleRelationships {
+  components: ProductVariantComponent[];
+  parents: ProductVariantReference[];
 }
 
 export interface ProductVariantComponent {

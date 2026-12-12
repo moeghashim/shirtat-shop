@@ -38,6 +38,11 @@ export const shopConfig = {
     checkLevel: "basic",
     isEnabled: false,
   },
+  cart: {
+    orderNote: {
+      isEnabled: true,
+    },
+  },
   localization: {
     country: "US",
     language: "EN",
@@ -69,6 +74,13 @@ export const shopConfig = {
     isEnabled: true,
   },
   shopify: {
+    events: {
+      isEnabled: false,
+    },
+    // shirtat: Printify fulfillment and IndexNow run on every verified webhook. The route does not read this flag.
+    webhooks: {
+      isEnabled: true,
+    },
     webmcp: {
       // shirtat: on by itself. Folding this into isShopifyScriptsEnabled would also load the privacy banner.
       isEnabled: true,

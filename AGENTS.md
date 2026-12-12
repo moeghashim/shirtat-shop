@@ -61,6 +61,7 @@ Read the installed Hydrogen README and bundled skills before changing an SDK int
 - Presentation uses domain models, never raw Shopify responses.
 - Render Shopify HTML (`body`, `contentHtml`, `descriptionHtml`) only after its `fetch*` operation passes it through `sanitizeShopifyHtml` from `lib/shopify/html/server.ts`, under an `oxlint-disable-next-line react/no-danger -- … pass through sanitizeShopifyHtml when fetched.` directive.
 - `storefront.request` injects `$country: CountryCode`/`$language: LanguageCode` from its optional `locale: { country, language }` commerce context, defaulting to `shopConfig.localization`; this is not the formatting locale string. Same-named variables of other types are the caller's to pass.
+- Build Hydrogen request contexts with `getShopifyI18n(locale)` from `lib/shopify/i18n/index.ts`. Pass the request commerce locale for Markets; the default is `shopConfig.localization`.
 
 ### GraphQL
 
@@ -172,3 +173,11 @@ Every change to website code must keep Lighthouse scores **>= 99 in all four cat
 - Never lower the thresholds in `lighthouserc.json`, remove URLs, or disable the workflow to get a change through. Fix the regression instead.
 
 <!-- end shirtat -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

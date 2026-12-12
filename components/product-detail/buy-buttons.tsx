@@ -2,7 +2,7 @@
 
 import { getShopPayButtonUrl } from "@shopify/hydrogen";
 import { cn } from "cn";
-import { Loader2, MinusIcon, PlusIcon } from "lucide-react";
+import { CheckIcon, Loader2, MinusIcon, PlusIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useCartDrawer } from "@/components/cart/context";
@@ -15,9 +15,20 @@ import { formatLocale } from "@/lib/i18n";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { formatPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
-import { getProductPurchaseOptions } from "@/lib/product";
+import {
+  clampQuantityToRule,
+  getActiveVolumeTierIndex,
+  getProductPurchaseOptions,
+  getQuantityConstraints,
+  getVolumePricingTiers,
+  type QuantityConstraints,
+} from "@/lib/product";
 import { useProductForm } from "@/lib/product/client";
-import type { ProductFormVariant, SellingPlanAllocation } from "@/lib/product/types";
+import type {
+  ProductFormVariant,
+  QuantityPriceBreak,
+  SellingPlanAllocation,
+} from "@/lib/product/types";
 
 import { BuyWithShopLogo } from "./buy-with-shop-logo";
 
@@ -42,7 +53,28 @@ export function BuyButtons({
   const selectedVariant = storeVariant ?? fallbackVariant;
   const isSelectionUnresolved = !storeVariant;
   const [isBuyingNow, setIsBuyingNow] = useState(false);
-  const [quantity, setQuantity] = useState(1);
+  const constraints = getQuantityConstraints(selectedVariant);
+  const volumeTiers = getVolumePricingTiers(selectedVariant);
+  const variantRuleKey = `${selectedVariant?.id ?? ""}:${constraints.min}:${constraints.increment}:${constraints.max}`;
+  const [quantityState, setQuantityState] = useState({
+    key: variantRuleKey,
+    value: constraints.min,
+  });
+  if (quantityState.key !== variantRuleKey) {
+    setQuantityState({
+      key: variantRuleKey,
+      value: clampQuantityToRule(quantityState.value, constraints),
+    });
+  }
+  const quantity =
+    quantityState.key === variantRuleKey
+      ? quantityState.value
+      : clampQuantityToRule(quantityState.value, constraints);
+  const setQuantity = (next: number) =>
+    setQuantityState({
+      key: variantRuleKey,
+      value: clampQuantityToRule(next, constraints),
+    });
   const [purchaseOption, setPurchaseOption] = useState("");
   const { plans, selectedPlan } = getProductPurchaseOptions(selectedVariant, purchaseOption);
   const missingRequiredPlan = Boolean(selectedVariant?.requiresSellingPlan && !selectedPlan);
@@ -124,6 +156,13 @@ export function BuyButtons({
         requiresSellingPlan={selectedVariant.requiresSellingPlan}
         selectedPlan={selectedPlan}
       />
+      <VolumePricing
+        constraints={constraints}
+        disabled={pending || isSelectionUnresolved}
+        onSelectQuantity={quantityPicker ? setQuantity : undefined}
+        quantity={quantity}
+        tiers={volumeTiers}
+      />
       <input type="hidden" name="sellingPlanId" value={selectedPlan?.sellingPlan.id ?? ""} />
       <input type="hidden" {...register("merchandiseId", {})} />
       <input type="hidden" {...register("quantity", { value: quantity })} />
@@ -138,8 +177,8 @@ export function BuyButtons({
               type="button"
               aria-label={t("Decrease quantity")}
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity === 1}
-              onClick={() => setQuantity((currentQuantity) => Math.max(1, currentQuantity - 1))}
+              disabled={quantity <= constraints.min}
+              onClick={() => setQuantity(quantity - constraints.increment)}
             >
               <MinusIcon className="size-4 shrink-0" />
             </button>
@@ -154,8 +193,8 @@ export function BuyButtons({
               type="button"
               aria-label={t("Increase quantity")}
               className="flex size-12 cursor-pointer items-center justify-center p-0 disabled:cursor-not-allowed disabled:opacity-50"
-              disabled={quantity === 99}
-              onClick={() => setQuantity((currentQuantity) => Math.min(99, currentQuantity + 1))}
+              disabled={quantity >= constraints.max}
+              onClick={() => setQuantity(quantity + constraints.increment)}
             >
               <PlusIcon className="size-4 shrink-0" />
             </button>
@@ -352,5 +391,91 @@ export function PurchaseOptions({
         </p>
       ) : null}
     </fieldset>
+  );
+}
+
+interface VolumePricingProps {
+  constraints: QuantityConstraints;
+  disabled?: boolean;
+  onSelectQuantity?: (quantity: number) => void;
+  quantity: number;
+  tiers: QuantityPriceBreak[];
+}
+
+export function VolumePricing({
+  constraints,
+  disabled = false,
+  onSelectQuantity,
+  quantity,
+  tiers,
+}: VolumePricingProps) {
+  const t = useT();
+  const locale = useLocale();
+  if (!constraints.hasCustomRules && tiers.length === 0) return null;
+
+  const rules: string[] = [];
+  if (constraints.increment > 1) rules.push(t("Increments of {n}", { n: constraints.increment }));
+  if (constraints.min > 1) rules.push(t("Min {n}", { n: constraints.min }));
+  if (constraints.maximum !== undefined) rules.push(t("Max {n}", { n: constraints.maximum }));
+
+  const activeTierIndex = getActiveVolumeTierIndex(tiers, quantity);
+
+  return (
+    <div
+      className="overflow-hidden rounded-lg border border-border text-sm"
+      data-slot="volume-pricing"
+    >
+      <div className="grid gap-0.5 bg-muted/40 px-4 py-2.5">
+        <p className="font-medium text-foreground">
+          {tiers.length > 0 ? t("Volume pricing") : t("Quantity rules")}
+        </p>
+        {rules.length > 0 ? (
+          <p className="text-xs text-muted-foreground">{rules.join(" · ")}</p>
+        ) : null}
+      </div>
+      {tiers.length > 0 ? (
+        <ul className="grid divide-y divide-border border-t border-border">
+          {tiers.map((tier, index) => {
+            const isActive = index === activeTierIndex;
+            const rowClasses = cn(
+              "flex w-full items-center justify-between gap-2.5 px-4 py-2 text-start transition-colors",
+              isActive
+                ? "bg-muted/50 font-medium text-foreground"
+                : "text-muted-foreground hover:bg-muted/30 hover:text-foreground",
+            );
+            const content = (
+              <>
+                <span className="tabular-nums">{`${tier.minimumQuantity}+`}</span>
+                <span className="flex items-center gap-1.5 font-mono tabular-nums tracking-tight">
+                  {isActive ? <CheckIcon aria-hidden="true" className="size-3.5 shrink-0" /> : null}
+                  <span>
+                    {t("{price} / ea", {
+                      price: formatPrice(tier.price, formatLocale(locale)),
+                    })}
+                  </span>
+                </span>
+              </>
+            );
+            return (
+              <li key={tier.minimumQuantity}>
+                {onSelectQuantity ? (
+                  <button
+                    aria-current={isActive ? "true" : undefined}
+                    className={cn(rowClasses, "cursor-pointer disabled:cursor-not-allowed")}
+                    disabled={disabled}
+                    onClick={() => onSelectQuantity(tier.minimumQuantity)}
+                    type="button"
+                  >
+                    {content}
+                  </button>
+                ) : (
+                  <div className={rowClasses}>{content}</div>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
   );
 }

@@ -1,6 +1,12 @@
 import crypto from "node:crypto";
 
 import { CACHE_TAGS } from "@/lib/cache-tags";
+import {
+  getCollectionChangeTags,
+  getMetaobjectChangeTags,
+  getProductChangeTags,
+} from "@/lib/cache-tags/server";
+import type { ResourceAction } from "@/lib/cache-tags/types";
 import { getNumericShopifyId } from "@/lib/shopify/id/server";
 
 const PUBLISH_WINDOW_MS = 2 * 60 * 1000;
@@ -26,53 +32,50 @@ export function shopifyWebhookTags(topic: string, payload: unknown): string[] {
 }
 
 function productTags(topic: string, payload: unknown): string[] {
-  const tags: string[] = [];
   const record = asRecord(payload);
-
-  if (
-    topic === "products/create" ||
-    topic === "products/delete" ||
-    (topic === "products/update" && justPublished(record))
-  ) {
-    tags.push(CACHE_TAGS.productsIndex);
+  const action = resourceAction(topic);
+  const tags = getProductChangeTags({
+    action,
+    handle: record ? stringField(record, "handle") : null,
+    id: gidFor(record, "Product"),
+  });
+  // A publish is a listing change even when the webhook does not list changed fields.
+  if (action === "update" && justPublished(record) && !tags.includes(CACHE_TAGS.productsIndex)) {
+    tags.unshift(CACHE_TAGS.productsIndex);
   }
-
-  const handle = record ? stringField(record, "handle") : null;
-  if (handle) {
-    tags.push(CACHE_TAGS.product(handle));
-    tags.push(CACHE_TAGS.recommendations(handle));
-  }
-
-  const numericId = record ? entityNumericId(record) : null;
-  if (numericId) tags.push(CACHE_TAGS.product(numericId));
-
   return tags;
 }
 
 function collectionTags(topic: string, payload: unknown): string[] {
-  const tags: string[] = [];
   const record = asRecord(payload);
-
-  if (topic === "collections/create" || topic === "collections/delete") {
-    tags.push(CACHE_TAGS.collectionsIndex);
-  }
-
-  const handle = record ? stringField(record, "handle") : null;
-  if (handle) tags.push(CACHE_TAGS.collection(handle));
-
-  const numericId = record ? entityNumericId(record) : null;
-  if (numericId) tags.push(CACHE_TAGS.collection(numericId));
-
-  return tags;
+  return getCollectionChangeTags({
+    action: resourceAction(topic),
+    handle: record ? stringField(record, "handle") : null,
+    id: gidFor(record, "Collection"),
+  });
 }
 
 function metaobjectTags(payload: unknown): string[] {
-  // Low-cardinality, so the broad tag refreshes aggregate reads.
-  const tags: string[] = [CACHE_TAGS.metaobjects];
   const record = asRecord(payload);
-  const handle = record ? stringField(record, "handle") : null;
-  if (handle) tags.push(CACHE_TAGS.metaobject(handle));
-  return tags;
+  return getMetaobjectChangeTags({
+    handle: record ? stringField(record, "handle") : null,
+    id: gidFor(record, "Metaobject"),
+    type: record ? stringField(record, "type") : null,
+  });
+}
+
+function resourceAction(topic: string): ResourceAction {
+  if (topic.endsWith("/create")) return "create";
+  if (topic.endsWith("/delete")) return "delete";
+  return "update";
+}
+
+function gidFor(record: Record<string, unknown> | null, type: string): string | null {
+  if (!record) return null;
+  const gid = stringField(record, "admin_graphql_api_id");
+  if (gid) return gid;
+  const numericId = entityNumericId(record);
+  return numericId ? `gid://shopify/${type}/${numericId}` : null;
 }
 
 function justPublished(record: Record<string, unknown> | null): boolean {
