@@ -2,7 +2,7 @@ import Image from "next/image";
 
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
-import { getT } from "@/lib/i18n/server";
+import { getCommerceLocale, getT } from "@/lib/i18n/server";
 import { getBundleRelationships } from "@/lib/product/server";
 import type { ProductVariantComponent, ProductVariantReference } from "@/lib/product/types";
 
@@ -13,7 +13,11 @@ interface BundleRelationshipsProps {
 
 export async function BundleRelationships({ productId, variantId }: BundleRelationshipsProps) {
   const t = await getT();
-  const { components, parents } = await getBundleRelationships({ productId, variantId });
+  const { components, parents } = await getBundleRelationships({
+    locale: await getCommerceLocale(),
+    productId,
+    variantId,
+  });
   if (components.length === 0 && parents.length === 0) return null;
   return (
     <div className="grid gap-5">

@@ -44,6 +44,7 @@ export const BUNDLE_SIGNAL_FRAGMENT = gql(`#graphql
 export const BUNDLE_RELATIONSHIPS_FRAGMENT = gql(
   `#graphql
   fragment BundleRelationshipFields on ProductVariant {
+    requiresComponents
     groupedBy(first: 10) {
       nodes {
         ...BundleComponentVariantFields
