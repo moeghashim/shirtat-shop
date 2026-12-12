@@ -19,8 +19,8 @@ function image(url: string, altText: string): Image {
 function variant(id: string, color: string, size: string): ProductVariant {
   return {
     availableForSale: true,
-    bundleParents: [],
-    components: [],
+    hasBundleComponents: false,
+    hasBundleParents: false,
     id,
     image: image(`https://cdn.example/${id}.jpg`, `${color} ${size}`),
     price: { amount: size === "XL" ? "58.99" : "51.99", currencyCode: "USD" },
@@ -33,6 +33,7 @@ function variant(id: string, color: string, size: string): ProductVariant {
       { name: "Color", value: color },
       { name: "Size", value: size },
     ],
+    quantityPriceBreaks: [],
     sellingPlanAllocations: [],
     title: `${color} / ${size}`,
   };

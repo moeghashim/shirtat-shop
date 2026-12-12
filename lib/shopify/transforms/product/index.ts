@@ -1,19 +1,26 @@
 import { flattenConnection } from "@shopify/hydrogen";
 
-import type { Image, Video } from "@/lib/media/types";
+import { getExternalVideoEmbedUrl } from "@/lib/media";
+import type { ExternalVideo, Image, Video } from "@/lib/media/types";
+import { isUnitPriceUnit } from "@/lib/money";
+import type { Money, UnitPrice } from "@/lib/money/types";
 import type {
   Category,
   OptionValue,
   OptionValueSwatch,
+  ProductBundleRelationships,
   ProductCard,
   ProductDetails,
   ProductOption,
   ProductVariant,
   ProductVariantComponent,
   ProductVariantReference,
+  QuantityPriceBreak,
+  QuantityRule,
 } from "@/lib/product/types";
 import type {
   ShopifyBundleComponentVariant,
+  ShopifyBundleRelationships,
   ShopifyCategory,
   ShopifyImage,
   ShopifyMediaNode,
@@ -35,9 +42,11 @@ export function transformImage(image: ShopifyImage | null | undefined): Image | 
 }
 
 function extractMediaFromProduct(product: ShopifyProduct): {
+  externalVideos: ExternalVideo[];
   images: Image[];
   videos: Video[];
 } {
+  const externalVideos: ExternalVideo[] = [];
   const images: Image[] = [];
   const videos: Video[] = [];
 
@@ -45,6 +54,17 @@ function extractMediaFromProduct(product: ShopifyProduct): {
     if (node.__typename === "MediaImage") {
       const img = transformImage(node.image);
       if (img) images.push(img);
+    } else if (node.__typename === "ExternalVideo") {
+      if (getExternalVideoEmbedUrl({ embedUrl: node.embedUrl, host: node.host })) {
+        externalVideos.push({
+          alt: node.alt ?? "",
+          embedUrl: node.embedUrl,
+          host: node.host,
+          id: node.id,
+          originUrl: node.originUrl,
+          previewImage: transformImage(node.previewImage),
+        });
+      }
     } else if (node.__typename === "Video") {
       const mp4Sources = node.sources.filter((s) => s.mimeType.startsWith("video/mp4"));
       const bestSource = mp4Sources.sort((a, b) => b.width - a.width)[0] ?? node.sources[0];
@@ -59,7 +79,7 @@ function extractMediaFromProduct(product: ShopifyProduct): {
     }
   }
 
-  return { images, videos };
+  return { externalVideos, images, videos };
 }
 
 function transformCategory(category: ShopifyCategory | null | undefined): Category | null {
@@ -102,6 +122,64 @@ function transformBundleComponent(component: {
   };
 }
 
+export function transformBundleRelationships(
+  variant: ShopifyBundleRelationships | null | undefined,
+): ProductBundleRelationships {
+  return {
+    components: variant?.components.nodes.map(transformBundleComponent) ?? [],
+    parents: variant?.groupedBy.nodes.map(transformVariantReference) ?? [],
+  };
+}
+
+export function transformUnitPrice(
+  unitPrice: Money | null | undefined,
+  measurement:
+    | {
+        referenceUnit?: string | null;
+        referenceValue: number;
+      }
+    | null
+    | undefined,
+): UnitPrice | undefined {
+  if (!unitPrice || !measurement?.referenceUnit) return undefined;
+  if (measurement.referenceValue <= 0 || !isUnitPriceUnit(measurement.referenceUnit)) {
+    return undefined;
+  }
+  return {
+    price: unitPrice,
+    referenceUnit: measurement.referenceUnit,
+    referenceValue: measurement.referenceValue,
+  };
+}
+
+function transformQuantityRule(
+  rule: { increment: number; maximum?: number | null; minimum: number } | null | undefined,
+): QuantityRule | undefined {
+  if (!rule) return undefined;
+  const increment = Math.max(1, rule.increment);
+  const minimum = Math.max(1, rule.minimum);
+  const maximum =
+    typeof rule.maximum === "number" && rule.maximum >= minimum ? rule.maximum : undefined;
+  if (increment === 1 && minimum === 1 && maximum === undefined) return undefined;
+  return { increment, maximum, minimum };
+}
+
+function transformQuantityPriceBreaks(
+  breaks: Array<{ minimumQuantity: number; price: Money }> | null | undefined,
+): QuantityPriceBreak[] {
+  if (!breaks?.length) return [];
+  const sorted = [...breaks]
+    .filter((entry) => entry.minimumQuantity > 0)
+    .sort((a, b) => a.minimumQuantity - b.minimumQuantity);
+  const deduped: QuantityPriceBreak[] = [];
+  for (const entry of sorted) {
+    if (deduped.at(-1)?.minimumQuantity !== entry.minimumQuantity) {
+      deduped.push({ minimumQuantity: entry.minimumQuantity, price: entry.price });
+    }
+  }
+  return deduped;
+}
+
 export function transformVariant(variant: ShopifyVariant): ProductVariant {
   return {
     id: variant.id,
@@ -114,8 +192,11 @@ export function transformVariant(variant: ShopifyVariant): ProductVariant {
     productTitle: variant.product.title,
     selectedOptions: variant.selectedOptions,
     image: transformImage(variant.image),
-    bundleParents: variant.groupedBy?.nodes.map(transformVariantReference) ?? [],
-    components: variant.components?.nodes.map(transformBundleComponent) ?? [],
+    hasBundleComponents: Boolean(variant.components?.nodes.length),
+    hasBundleParents: Boolean(variant.groupedBy?.nodes.length),
+    quantityPriceBreaks: transformQuantityPriceBreaks(variant.quantityPriceBreaks?.nodes),
+    quantityRule: transformQuantityRule(variant.quantityRule),
+    unitPrice: transformUnitPrice(variant.unitPrice, variant.unitPriceMeasurement),
     requiresComponents: variant.requiresComponents ?? false,
     requiresSellingPlan: variant.product.requiresSellingPlan,
     sellingPlanAllocations: variant.sellingPlanAllocations.nodes.map((allocation) => {
@@ -219,6 +300,11 @@ export function transformShopifyProductCard(product: ShopifyProductCard): Produc
   return transformProductCard(product);
 }
 
+function unitPriceKey(unitPrice: UnitPrice | undefined): string {
+  if (!unitPrice) return "";
+  return `${unitPrice.price.amount}:${unitPrice.price.currencyCode}:${unitPrice.referenceValue}:${unitPrice.referenceUnit}`;
+}
+
 function hasUniformPriceRange(product: ShopifyProduct): boolean {
   const { compareAtPriceRange, priceRange } = product;
   if (priceRange.minVariantPrice.amount !== priceRange.maxVariantPrice.amount) return false;
@@ -228,6 +314,20 @@ function hasUniformPriceRange(product: ShopifyProduct): boolean {
   return compareAtPriceRange.minVariantPrice.amount === compareAtPriceRange.maxVariantPrice.amount;
 }
 
+function hasUniformUnitPrice(
+  knownVariants: Array<ProductVariant | undefined>,
+  defaultVariant: ProductVariant | undefined,
+  variantsComplete: boolean,
+): boolean {
+  const variants = knownVariants.filter((variant): variant is ProductVariant => Boolean(variant));
+  const hasAnyUnitPrice = variants.some((variant) => Boolean(variant.unitPrice));
+  // Known limitation: past 250 variants, a product with no unit prices in the loaded sample stays static to avoid suspending every large product.
+  if (!hasAnyUnitPrice) return true;
+  if (!variantsComplete) return false;
+  const baseline = unitPriceKey(defaultVariant?.unitPrice);
+  return variants.every((variant) => unitPriceKey(variant.unitPrice) === baseline);
+}
+
 export function transformShopifyProductDetails(product: ShopifyProduct): ProductDetails {
   const variants = product.variants
     ? flattenConnection(product.variants).map(transformVariant)
@@ -235,6 +335,23 @@ export function transformShopifyProductDetails(product: ShopifyProduct): Product
   const defaultVariant = product.selectedOrFirstAvailableVariant
     ? transformVariant(product.selectedOrFirstAvailableVariant)
     : (variants?.find((v) => v.availableForSale) ?? variants?.[0]);
+  const variantsComplete = Boolean(
+    variants?.length && product.variants?.pageInfo?.hasNextPage === false,
+  );
+  const knownVariants = variantsComplete
+    ? (variants ?? [])
+    : [
+        ...(variants ?? []),
+        defaultVariant,
+        ...product.adjacentVariants.map(transformVariant),
+        ...product.options.flatMap((option) =>
+          option.optionValues.map((value) =>
+            value.firstSelectableVariant
+              ? transformVariant(value.firstSelectableVariant)
+              : undefined,
+          ),
+        ),
+      ];
   return {
     id: product.id,
     handle: product.handle,
@@ -251,6 +368,7 @@ export function transformShopifyProductDetails(product: ShopifyProduct): Product
       !product.encodedVariantExistence ||
       product.encodedVariantExistence === product.encodedVariantAvailability,
     hasUniformPricing: hasUniformPriceRange(product),
+    hasUniformUnitPricing: hasUniformUnitPrice(knownVariants, defaultVariant, variantsComplete),
     variantsCount: product.variantsCount?.count ?? variants?.length ?? 0,
     defaultVariant,
     defaultVariantSelectedOptions: defaultVariant?.selectedOptions ?? [],
@@ -269,9 +387,7 @@ export function transformShopifyProductDetails(product: ShopifyProduct): Product
     tags: product.tags ?? [],
     category: transformCategory(product.category),
     updatedAt: product.updatedAt,
-    variantsComplete: Boolean(
-      variants?.length && product.variants?.pageInfo?.hasNextPage === false,
-    ),
+    variantsComplete,
     priceRange: product.priceRange,
     compareAtPriceRange: product.compareAtPriceRange,
     currencyCode: product.priceRange.minVariantPrice.currencyCode,

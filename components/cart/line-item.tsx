@@ -5,6 +5,7 @@ import { MinusIcon, PlusIcon, Trash2Icon } from "lucide-react";
 import Image from "next/image";
 
 import { T } from "@/components/i18n/t";
+import { UnitPrice } from "@/components/product/price";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { Link } from "@/components/ui/link";
 import { useCart } from "@/lib/cart/client";
@@ -12,7 +13,8 @@ import type { CartLine } from "@/lib/cart/types";
 import { formatLocale } from "@/lib/i18n";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { localizeAnyOptionValue, localizeProductTitle } from "@/lib/i18n/product";
-import { formatPrice } from "@/lib/money";
+import { formatPrice, isUnitPriceUnit } from "@/lib/money";
+import type { UnitPrice as UnitPriceValue } from "@/lib/money/types";
 
 import { CartLineForm } from "./line-form";
 import { CartWarnings } from "./warnings";
@@ -107,6 +109,7 @@ function CartLineItem({ item }: CartLineItemProps) {
   );
   const price = (amount: number) =>
     formatPrice({ amount: String(amount), currencyCode }, formatLocale(locale));
+  const unitPrice = getCartLineUnitPrice(merchandise);
 
   return (
     <li className="flex gap-2.5" aria-busy={isPending || undefined} aria-label={title}>
@@ -231,7 +234,26 @@ function CartLineItem({ item }: CartLineItemProps) {
             {price(originalUnitPrice)}
           </span>
         ) : null}
+        {!isCostPending && unitPrice ? <UnitPrice unitPrice={unitPrice} /> : null}
       </div>
     </li>
   );
+}
+
+function getCartLineUnitPrice(merchandise: CartLine["merchandise"]): UnitPriceValue | undefined {
+  const unitPrice = merchandise?.unitPrice;
+  const measurement = merchandise?.unitPriceMeasurement;
+  if (!unitPrice || !measurement?.referenceUnit) return undefined;
+  if (
+    typeof measurement.referenceValue !== "number" ||
+    measurement.referenceValue <= 0 ||
+    !isUnitPriceUnit(measurement.referenceUnit)
+  ) {
+    return undefined;
+  }
+  return {
+    price: unitPrice,
+    referenceUnit: measurement.referenceUnit,
+    referenceValue: measurement.referenceValue,
+  };
 }

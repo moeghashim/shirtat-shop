@@ -11,6 +11,7 @@ Google Search Console shows that Google has indexed product pages on `checkout.s
 ## Solution
 
 You need to modify the Shopify Online Store theme to either:
+
 - **Option A (Recommended)**: Add noindex tags and canonical URLs pointing to shirtat.co
 - **Option B**: Redirect all product/collection pages to shirtat.co
 
@@ -36,7 +37,7 @@ Prevent indexing of checkout.shirtat.co and set canonical to shirtat.co
 {%- if request.host contains 'checkout.shirtat.co' or request.host contains 'myshopify.com' -%}
   {%- comment -%}Prevent Google from indexing the Shopify-hosted theme{%- endcomment -%}
   <meta name="robots" content="noindex,nofollow">
-  
+
   {%- comment -%}Set canonical URL to the headless storefront{%- endcomment -%}
   {%- if template.name == 'product' -%}
     <link rel="canonical" href="https://shirtat.co/products/{{ product.handle }}">
@@ -112,14 +113,14 @@ Redirect checkout.shirtat.co pages to shirtat.co
 <script>
 (function() {
   var path = window.location.pathname;
-  
+
   // Don't redirect checkout, cart, or account pages
-  if (path.indexOf('/checkouts/') === 0 || 
-      path.indexOf('/cart') === 0 || 
+  if (path.indexOf('/checkouts/') === 0 ||
+      path.indexOf('/cart') === 0 ||
       path.indexOf('/account') === 0) {
     return;
   }
-  
+
   // Redirect to shirtat.co
   var newUrl = 'https://shirtat.co' + path + window.location.search + window.location.hash;
   window.location.replace(newUrl);
@@ -151,6 +152,7 @@ After implementing the fix:
 ## Related Files in This Repo
 
 This Next.js app already correctly sets:
+
 - Canonical URLs via `lib/seo/index.ts` → `buildAlternates()`
 - Sitemap at `/sitemap.xml` (only includes shirtat.co URLs)
 - Robots.txt at `/robots.ts` (doesn't reference checkout.shirtat.co)
@@ -167,6 +169,7 @@ Before implementing the Shopify theme fix, verify that the Next.js app is correc
 On Vercel, ensure that `VERCEL_PROJECT_PRODUCTION_URL` is set to `shirtat.co` (Vercel sets this automatically for production deployments).
 
 You can verify by checking:
+
 ```bash
 # In Vercel dashboard
 Project Settings → Environment Variables → Check that the production domain is shirtat.co
@@ -189,6 +192,7 @@ Visit a few product pages on shirtat.co and check the HTML source:
 ### 3. Check Sitemap
 
 Visit `https://shirtat.co/sitemap.xml` and verify:
+
 - All URLs point to `shirtat.co` (not checkout.shirtat.co)
 - Both English and Arabic product URLs are included
 - No duplicate entries

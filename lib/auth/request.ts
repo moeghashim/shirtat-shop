@@ -9,6 +9,7 @@ import {
 
 import { shopConfig } from "@/lib/config";
 import type { CommerceLocale } from "@/lib/config/types";
+import { getShopifyI18n } from "@/lib/shopify/i18n";
 
 import type { SessionData } from "./types";
 
@@ -228,10 +229,7 @@ export function createCustomerRequestContext(
   locale: CommerceLocale = shopConfig.localization,
 ): ShopifyRequestContext {
   return createShopifyRequestContext({
-    i18n: {
-      country: locale.country,
-      language: locale.language,
-    },
+    i18n: getShopifyI18n(locale),
     request,
   });
 }

@@ -10,6 +10,7 @@ import { shopConfig } from "@/lib/config";
 import type { CommerceLocale } from "@/lib/config/types";
 import { localizeCard, localizeDetails } from "@/lib/i18n/product";
 import type {
+  ProductBundleRelationships,
   ProductCard,
   ProductDetails,
   ProductPage,
@@ -17,7 +18,10 @@ import type {
   SelectedOption,
 } from "@/lib/product/types";
 import { assertStorefrontOk } from "@/lib/shopify/errors/server";
-import { BUNDLE_RELATIONSHIPS_FRAGMENT } from "@/lib/shopify/fragments/bundle";
+import {
+  BUNDLE_RELATIONSHIPS_FRAGMENT,
+  BUNDLE_SIGNAL_FRAGMENT,
+} from "@/lib/shopify/fragments/bundle";
 import { FILTER_FRAGMENT } from "@/lib/shopify/fragments/filters";
 import {
   FILTERABLE_PRODUCT_CARD_FRAGMENT,
@@ -47,6 +51,7 @@ import {
   transformShopifyFilters,
 } from "@/lib/shopify/transforms/filters";
 import {
+  transformBundleRelationships,
   transformFilteredShopifyProductCard,
   transformShopifyProductCard,
   transformShopifyProductDetails,
@@ -101,12 +106,12 @@ const GET_PRODUCT_BY_HANDLE_WITH_BUNDLES_QUERY = gql(
       }
       # Sparse variants resolve client-side, so they need the bundle gate too.
       adjacentVariants {
-        ...BundleRelationshipFields
+        ...BundleSignalFields
       }
       options {
         optionValues {
           firstSelectableVariant {
-            ...BundleRelationshipFields
+            ...BundleSignalFields
           }
         }
       }
@@ -125,7 +130,7 @@ const GET_PRODUCT_BY_HANDLE_WITH_BUNDLES_QUERY = gql(
     }
   }
 `,
-  [BUNDLE_RELATIONSHIPS_FRAGMENT, PRODUCT_FRAGMENT],
+  [BUNDLE_RELATIONSHIPS_FRAGMENT, BUNDLE_SIGNAL_FRAGMENT, PRODUCT_FRAGMENT],
 );
 
 export async function fetchProduct({
@@ -155,6 +160,36 @@ export async function fetchProduct({
     },
     locale,
   );
+}
+
+const GET_BUNDLE_RELATIONSHIPS_QUERY = gql(
+  `#graphql
+  query getBundleRelationships($id: ID!, $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
+    node(id: $id) {
+      __typename
+      ... on ProductVariant {
+        ...BundleRelationshipFields
+      }
+    }
+  }
+`,
+  [BUNDLE_RELATIONSHIPS_FRAGMENT],
+);
+
+export async function fetchBundleRelationships({
+  locale = shopConfig.localization,
+  variantId,
+}: {
+  locale?: CommerceLocale;
+  variantId: string;
+}): Promise<ProductBundleRelationships> {
+  const response = await storefront.request(GET_BUNDLE_RELATIONSHIPS_QUERY, {
+    locale,
+    variables: { id: variantId },
+  });
+  assertStorefrontOk(response, "getBundleRelationships");
+  const { node } = response.data;
+  return transformBundleRelationships(node?.__typename === "ProductVariant" ? node : null);
 }
 
 const GET_PRODUCT_VARIANT_QUERY = gql(
@@ -530,6 +565,7 @@ const COLLECTION_PRODUCTS_QUERY = gql(
   `#graphql
   query collectionProducts($handle: String!, $first: Int!, $after: String, $sortKey: ProductCollectionSortKeys, $reverse: Boolean, $filters: [ProductFilter!], $country: CountryCode, $language: LanguageCode) @inContext(country: $country, language: $language) {
     collection(handle: $handle) {
+      id
       products(first: $first, after: $after, sortKey: $sortKey, reverse: $reverse, filters: $filters) {
         filters {
           ...FilterFields
@@ -580,6 +616,7 @@ export async function fetchCollectionProducts(
   const { data } = response;
   if (!data.collection) {
     return {
+      collectionId: null,
       facets: { filters: [] },
       pageInfo: { hasNextPage: false, hasPreviousPage: false, startCursor: null, endCursor: null },
       products: [],
@@ -591,6 +628,7 @@ export async function fetchCollectionProducts(
     localizeCard(transformFilteredShopifyProductCard(product, selectedColor), locale),
   );
   return {
+    collectionId: data.collection.id,
     facets: transformShopifyFilters(data.collection.products.filters, {
       activeFilters: filters,
       currencyCode: products[0]?.price.currencyCode,

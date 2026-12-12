@@ -67,6 +67,7 @@ export function expandForm(compact: CompactForm): ProductFormInput {
       image: null,
       price: { amount: row[2], currencyCode: compact.currency },
       product: { handle: compact.handle, id: compact.productId, title: compact.title },
+      quantityPriceBreaks: [],
       requiresBundleConfiguration: false,
       requiresSellingPlan: false,
       selectedOptions,

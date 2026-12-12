@@ -8,6 +8,7 @@ import {
   serializeCollectionParams,
 } from "@shopify/hydrogen";
 import { useCollection, useCollectionActions } from "@shopify/hydrogen/react";
+import { cn } from "cn";
 import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
 import {
   type KeyboardEvent,
@@ -25,11 +26,56 @@ import { parseFilterInput } from "@/lib/collections";
 import { shopConfig } from "@/lib/config";
 import { getActiveFilterBadges } from "@/lib/filters";
 import type { Filter, PriceRange } from "@/lib/filters/types";
-import { formatLocale } from "@/lib/i18n";
+import { formatLocale, localizeHref } from "@/lib/i18n";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { formatCurrencySymbol, formatPrice } from "@/lib/money";
 
-import { usePublishedFacets } from "./collection-browse-provider";
+import { useBrowseLocation, usePublishedFacets } from "./collection-browse-provider";
+
+interface ClearFiltersLinkProps {
+  className?: string;
+  label: string;
+}
+
+export function ClearFiltersLink({ className, label }: ClearFiltersLinkProps) {
+  const locale = useLocale();
+  const { path, urlSearch } = useBrowseLocation();
+  const activeCount = useCollection((state) => state.filters.length);
+  const { setFilters } = useCollectionActions();
+  if (activeCount === 0) return null;
+
+  const nextParams = new URLSearchParams(urlSearch);
+  for (const key of [...nextParams.keys()]) {
+    if (key.startsWith("filter.")) nextParams.delete(key);
+  }
+  const query = nextParams.toString();
+  const href = localizeHref(locale, query ? `${path}?${query}` : path);
+
+  return (
+    <Link
+      className={cn(
+        "cursor-pointer text-sm text-muted-foreground underline underline-offset-4 transition-colors hover:text-foreground",
+        className,
+      )}
+      href={href}
+      onClick={(event) => {
+        if (
+          event.metaKey ||
+          event.ctrlKey ||
+          event.shiftKey ||
+          event.altKey ||
+          event.button !== 0
+        ) {
+          return;
+        }
+        event.preventDefault();
+        setFilters([]);
+      }}
+    >
+      {label}
+    </Link>
+  );
+}
 
 interface FilterSheetProps {
   children: ReactNode;
@@ -139,6 +185,7 @@ export function CollectionFilterSidebar({ filters, priceRange }: CollectionFilte
               onRemove={() => applyPrice(null, null)}
             />
           ) : null}
+          <ClearFiltersLink className="ms-1 text-xs" label={t("Clear all")} />
         </div>
       ) : null}
 

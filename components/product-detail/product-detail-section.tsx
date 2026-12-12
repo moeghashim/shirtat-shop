@@ -3,8 +3,12 @@ import { MinusIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, Suspense } from "react";
 
 import { T } from "@/components/i18n/t";
-import { BundleComponents, BundleParents } from "@/components/product-detail/bundle-components";
-import { BuyButtons, PurchaseOptions } from "@/components/product-detail/buy-buttons";
+import { BundleRelationships } from "@/components/product-detail/bundle-components";
+import {
+  BuyButtons,
+  PurchaseOptions,
+  VolumePricing,
+} from "@/components/product-detail/buy-buttons";
 import { BuyWithShopLogo } from "@/components/product-detail/buy-with-shop-logo";
 import { ComplementaryProducts } from "@/components/product-detail/complementary-products";
 import { GiftCardPurchaseForm } from "@/components/product-detail/gift-card-purchase-form";
@@ -23,6 +27,7 @@ import {
   ProductForm,
   ProductFormOptions,
   ProductFormPrice,
+  ProductFormUnitPrice,
 } from "@/components/product-detail/product-form";
 import {
   ProductInfoDescription,
@@ -47,9 +52,11 @@ import { type Locale } from "@/lib/i18n";
 import { getCommerceLocale, getLocale, getT } from "@/lib/i18n/server";
 import {
   defaultSelectedOptions,
-  getProductPurchaseOptions,
   getColorImagesOrdered,
   getNonColorImages,
+  getProductPurchaseOptions,
+  getQuantityConstraints,
+  getVolumePricingTiers,
   hasColorImagePartitioning,
   imageColorNames,
   toProductFormInput,
@@ -97,6 +104,7 @@ function ProductMediaArea({
     return (
       <ProductMedia
         colors={colors}
+        externalVideos={product.externalVideos}
         otherImages={product.images}
         videos={product.videos}
         title={product.title}
@@ -109,6 +117,7 @@ function ProductMediaArea({
   return (
     <ProductMedia
       colors={colors}
+      externalVideos={product.externalVideos}
       otherImages={getNonColorImages(product.images, product.options)}
       videos={product.videos}
       title={product.title}
@@ -250,6 +259,9 @@ async function ProductInfoArea({
               amount={product.priceRange.minVariantPrice.amount}
               currencyCode={product.priceRange.minVariantPrice.currencyCode}
               compareAtAmount={product.compareAtPriceRange?.minVariantPrice.amount}
+              unitPrice={
+                product.hasUniformUnitPricing ? product.defaultVariant?.unitPrice : undefined
+              }
             />
           ) : null}
         </div>
@@ -258,7 +270,14 @@ async function ProductInfoArea({
           <ProductInfoContent
             priceSlot={
               !product.hasUniformPricing ? (
-                <Suspense fallback={<div className="h-7" aria-hidden />}>
+                <Suspense
+                  fallback={
+                    <div
+                      className={product.defaultVariant?.unitPrice ? "h-12.5" : "h-7"}
+                      aria-hidden
+                    />
+                  }
+                >
                   <ResolvedProductPrice variantPromise={variantPromise} />
                 </Suspense>
               ) : undefined
@@ -286,12 +305,20 @@ async function ProductInfoArea({
         </Suspense>
       </div>
 
-      {!product.isGiftCard && shopConfig.pdp.bundles.isEnabled ? (
-        <BundleRelationships variant={product.defaultVariant} />
+      {!product.isGiftCard &&
+      shopConfig.pdp.bundles.isEnabled &&
+      product.defaultVariant &&
+      (product.defaultVariant.hasBundleComponents || product.defaultVariant.hasBundleParents) ? (
+        <BundleRelationships productId={product.id} variantId={product.defaultVariant.id} />
       ) : null}
 
       {!product.isGiftCard && shopConfig.pdp.complementaryProducts.isEnabled ? (
-        <ComplementaryProducts handle={handle} limit={4} title={t("Pairs Well With")} />
+        <ComplementaryProducts
+          handle={handle}
+          limit={4}
+          productId={product.id}
+          title={t("Pairs Well With")}
+        />
       ) : null}
 
       <PdpTrustAndDetails
@@ -335,7 +362,13 @@ async function ResolvedProductPrice({
   return (
     <ProductFormPrice
       fallbackVariant={
-        variant ? { compareAtPrice: variant.compareAtPrice, price: variant.price } : undefined
+        variant
+          ? {
+              compareAtPrice: variant.compareAtPrice,
+              price: variant.price,
+              unitPrice: variant.unitPrice,
+            }
+          : undefined
       }
     />
   );
@@ -372,6 +405,8 @@ function ProductInfoContent({
           <div data-slot="product-info-price">
             {priceSlot ?? <ProductFormPrice fallbackVariant={fallbackVariant} />}
           </div>
+        ) : !product.hasUniformUnitPricing ? (
+          <ProductFormUnitPrice fallbackVariant={fallbackVariant} />
         ) : null}
         {hasOptions ? <ProductFormOptions handle={product.handle} /> : null}
         {product.isGiftCard ? (
@@ -404,7 +439,11 @@ function ProductInfoFallback({
 }) {
   return (
     <div className="grid gap-6">
-      {!product.hasUniformPricing ? <div className="h-7" aria-hidden /> : null}
+      {!product.hasUniformPricing ? (
+        <div className={product.defaultVariant?.unitPrice ? "h-12.5" : "h-7"} aria-hidden />
+      ) : !product.hasUniformUnitPricing && product.defaultVariant?.unitPrice ? (
+        <div className="h-5.5" aria-hidden />
+      ) : null}
       {hasOptions ? (
         <ProductInfoOptions options={toStaticOptionGroups(product)} hideImages locale={locale} />
       ) : null}
@@ -417,19 +456,6 @@ function ProductInfoFallback({
           variant={product.defaultVariant}
         />
       )}
-    </div>
-  );
-}
-
-// Bundle relationships are product-level, so keep them in the static shell.
-async function BundleRelationships({ variant }: { variant: ProductVariant | undefined }) {
-  const t = await getT();
-  if (!variant) return null;
-  if (variant.components.length === 0 && variant.bundleParents.length === 0) return null;
-  return (
-    <div className="grid gap-5">
-      <BundleComponents components={variant.components} title={t("Bundle Includes")} />
-      <BundleParents variants={variant.bundleParents} title={t("Available in Bundles")} />
     </div>
   );
 }
@@ -474,7 +500,7 @@ async function GiftCardPurchaseFormFallback() {
   );
 }
 
-function QuantityPickerFallback() {
+function QuantityPickerFallback({ value = 1 }: { value?: number }) {
   return (
     <div
       aria-hidden="true"
@@ -484,7 +510,7 @@ function QuantityPickerFallback() {
         <MinusIcon className="size-4 shrink-0" />
       </span>
       <span className="flex h-12 w-8 items-center justify-center text-sm font-medium tabular-nums">
-        1
+        {value}
       </span>
       <span className="flex size-12 items-center justify-center">
         <PlusIcon className="size-4 shrink-0" />
@@ -504,19 +530,31 @@ async function BuyButtonsFallback({
 }) {
   const t = await getT();
   const { plans, selectedPlan } = getProductPurchaseOptions(variant);
+  const constraints = getQuantityConstraints(variant);
+  const volumeTiers = getVolumePricingTiers(variant);
   return (
     <div className="grid gap-2.5">
       {variant ? (
-        <PurchaseOptions
-          disabled
-          plans={plans}
-          price={variant.price}
-          requiresSellingPlan={variant.requiresSellingPlan}
-          selectedPlan={selectedPlan}
-        />
+        <>
+          <PurchaseOptions
+            disabled
+            plans={plans}
+            price={variant.price}
+            requiresSellingPlan={variant.requiresSellingPlan}
+            selectedPlan={selectedPlan}
+          />
+          <VolumePricing
+            constraints={constraints}
+            disabled
+            quantity={constraints.min}
+            tiers={volumeTiers}
+          />
+        </>
       ) : null}
       <div className="flex flex-wrap gap-2.5">
-        {shopConfig.pdp.quantityPicker.isEnabled ? <QuantityPickerFallback /> : null}
+        {shopConfig.pdp.quantityPicker.isEnabled ? (
+          <QuantityPickerFallback value={constraints.min} />
+        ) : null}
         <div className="flex h-12 min-w-40 flex-1 items-center justify-center rounded-lg bg-primary text-sm font-medium text-primary-foreground">
           {showLabel ? (allInStock ? t("Add to Cart") : t("Out of Stock")) : null}
         </div>

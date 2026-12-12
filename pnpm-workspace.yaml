@@ -1,2 +1,5 @@
 allowBuilds:
   "@openuidev/lang-core": false
+ignoredOptionalDependencies:
+  - "@mongodb-js/zstd"
+  - node-liblzma

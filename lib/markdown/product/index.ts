@@ -1,7 +1,7 @@
 import { formatLocale, type Locale, localizePath } from "@/lib/i18n";
 import { describeProductImage, localizeOptionName, localizeOptionValue } from "@/lib/i18n/product";
 import { escapeMarkdown, markdownFrontmatter } from "@/lib/markdown";
-import { formatPrice } from "@/lib/money";
+import { formatPrice, formatUnitPrice } from "@/lib/money";
 import type { Money } from "@/lib/money/types";
 import { imageColorNames, isMarkedDown } from "@/lib/product";
 import type { PrintMethod, ProductSpecs } from "@/lib/product/specs";
@@ -104,6 +104,13 @@ function priceLine(product: ProductDetails, locale: Locale): string {
         `عبر ${product.variantsCount} خيارًا`,
       ),
     );
+  }
+  if (
+    product.hasUniformPricing &&
+    product.hasUniformUnitPricing &&
+    product.defaultVariant?.unitPrice
+  ) {
+    parts.push(formatUnitPrice(product.defaultVariant.unitPrice, formatLocale(locale)));
   }
   if (product.compareAtPrice && isMarkedDown(product.price.amount, product.compareAtPrice.amount)) {
     parts.push(

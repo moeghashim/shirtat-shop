@@ -122,7 +122,9 @@ function withBuyerCountry<T extends { post: { method: string; pathname: string }
   return handlers;
 }
 
-export const cartHandlers = withBuyerCountry(createCartServerHandlers({ fragment: CART_FRAGMENT }));
+export const cartHandlers = withBuyerCountry(
+  createCartServerHandlers({ fragment: CART_FRAGMENT, rateLimitHandling: "response" }),
+);
 
 export function createCustomerCartHandlers(
   customerSession: Awaited<ReturnType<typeof getHydrogenCustomerSession>>,
@@ -131,6 +133,7 @@ export function createCustomerCartHandlers(
     createCartServerHandlers({
       customerSession,
       fragment: CART_FRAGMENT,
+      rateLimitHandling: "response",
     }),
   );
 }

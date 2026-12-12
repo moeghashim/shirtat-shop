@@ -6,6 +6,7 @@ import { z } from "zod";
 import { cartHandlers } from "../../lib/cart/request";
 import { shopConfig } from "../../lib/config";
 import type { CommerceLocale } from "../../lib/config/types";
+import { getShopifyI18n } from "../../lib/shopify/i18n";
 import { createRequestStorefrontClient } from "../../lib/shopify/storefront/server";
 
 export const CART_UNCONFIRMED =
@@ -81,7 +82,7 @@ function cartRequestContext(locale: CommerceLocale, cartId: string) {
   const request = new Request(new URL("/api/cart", shopConfig.site.url), {
     headers: { cookie: createCartCookie(cartId).split(";")[0] },
   });
-  const requestContext = createShopifyRequestContext({ i18n: locale, request });
+  const requestContext = createShopifyRequestContext({ i18n: getShopifyI18n(locale), request });
   return { request, storefrontClient: createRequestStorefrontClient(requestContext) };
 }
 
