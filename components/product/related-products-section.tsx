@@ -20,11 +20,20 @@ function RelatedProductsSectionSkeleton({ limit }: { limit: number }) {
   );
 }
 
-async function Render({ handle, limit }: { handle: string; limit: number }) {
+async function Render({
+  handle,
+  limit,
+  productId,
+}: {
+  handle: string;
+  limit: number;
+  productId: string;
+}) {
   const related = await getProductRecommendations({
     handle,
     intent: "RELATED",
     locale: await getCommerceLocale(),
+    productId,
   });
   if (related.length === 0) return null;
   return (
@@ -41,10 +50,18 @@ async function Render({ handle, limit }: { handle: string; limit: number }) {
   );
 }
 
-export function RelatedProductsSection({ handle, limit }: { handle: string; limit: number }) {
+export function RelatedProductsSection({
+  handle,
+  limit,
+  productId,
+}: {
+  handle: string;
+  limit: number;
+  productId: string;
+}) {
   return (
     <Suspense fallback={<RelatedProductsSectionSkeleton limit={limit} />}>
-      <Render handle={handle} limit={limit} />
+      <Render handle={handle} limit={limit} productId={productId} />
     </Suspense>
   );
 }

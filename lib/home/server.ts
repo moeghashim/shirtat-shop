@@ -1,11 +1,12 @@
 import { cacheLife, cacheTag } from "next/cache";
 
+import { CACHE_TAGS } from "@/lib/cache-tags";
 import { shopConfig } from "@/lib/config";
 import type { CommerceLocale } from "@/lib/config/types";
 import { senatorSlots } from "@/lib/home/senator";
 import type { SenatorSlot } from "@/lib/home/senator";
 import { localizeProductTitle } from "@/lib/i18n/product";
-import { tagProducts } from "@/lib/product/server";
+import { tagProductCards } from "@/lib/product/server";
 import { fetchHomeProducts, fetchHomeTypeSamples } from "@/lib/shopify/operations/home/server";
 import { fetchSenatorCampaignProducts } from "@/lib/shopify/operations/products/server";
 
@@ -96,11 +97,11 @@ export async function getSenatorCampaignSlots(
 ): Promise<SenatorSlot<HomeProduct>[]> {
   "use cache: remote";
   cacheLife("max");
-  cacheTag("products", "products-index", "collection-politics");
+  cacheTag(CACHE_TAGS.products, CACHE_TAGS.productsIndex, CACHE_TAGS.collectionHandle("politics"));
 
   const products = await fetchSenatorCampaignProducts({ locale });
   const slots = senatorSlots(products);
-  tagProducts(slots.flatMap((slot) => (slot.product ? [slot.product] : [])));
+  tagProductCards(slots.flatMap((slot) => (slot.product ? [slot.product] : [])));
   const language = locale.language === "AR" ? "ar" : "en";
   return slots.map((slot) => ({
     id: slot.id,

@@ -65,7 +65,7 @@ export function parseClip(url: string): SourceClip | null {
 export async function getProductSource(handle: string): Promise<ProductSource | null> {
   "use cache: remote";
   cacheLife("hours");
-  cacheTag("products", `product-${handle}`);
+  cacheTag("products", `product-handle-${handle}`);
   const domain = process.env.NEXT_PUBLIC_SHOPIFY_STORE_DOMAIN;
   const token = process.env.NEXT_PUBLIC_SHOPIFY_STOREFRONT_ACCESS_TOKEN;
   if (!domain || !token) return null;

@@ -11,6 +11,7 @@ import { getT } from "@/lib/i18n/server";
 
 import { BrowsePublisher, CollectionBrowseProvider } from "./collection-browse-provider";
 import { CollectionFilters } from "./filters";
+import { ClearFiltersLink } from "./filters-client";
 import { InfiniteProductGrid } from "./infinite-product-grid";
 import { BrowseToolbar } from "./toolbar";
 
@@ -91,6 +92,10 @@ async function BrowseResultsGrid({ emptyDescription, results }: BrowseResultsGri
               ? t('We couldn\'t find any products matching "{query}"', { query: query ?? "" })
               : t("No products available")}
         </p>
+        <ClearFiltersLink
+          className="mt-5 inline-flex h-10 items-center justify-center rounded-lg border border-input bg-background px-5 text-sm font-medium text-foreground no-underline hover:bg-accent"
+          label={t("Clear all filters")}
+        />
       </div>
     );
   }

@@ -8,7 +8,7 @@ import type { SortValue } from "@/lib/collections/types";
 import { getT } from "@/lib/i18n/server";
 
 import { CollectionActiveFilterCountBadge } from "./collection-browse-provider";
-import { FilterSheet } from "./filters-client";
+import { ClearFiltersLink, FilterSheet } from "./filters-client";
 import { CollectionsSortSelect } from "./sort-select";
 
 interface BrowseToolbarProps {
@@ -22,23 +22,26 @@ export async function BrowseToolbar({ filters, resultCount, sortExclude }: Brows
   return (
     <ToolbarLayout
       filterSheet={
-        <FilterSheet
-          label={t("Filters")}
-          trigger={
-            <button
-              type="button"
-              className="flex cursor-pointer items-center gap-2 text-sm font-medium"
-            >
-              <SlidersHorizontalIcon className="size-4" />
-              <span>
-                <T k="Filters" />
-              </span>
-              <CollectionActiveFilterCountBadge />
-            </button>
-          }
-        >
-          {filters}
-        </FilterSheet>
+        <div className="flex items-center gap-4">
+          <FilterSheet
+            label={t("Filters")}
+            trigger={
+              <button
+                type="button"
+                className="flex cursor-pointer items-center gap-2 text-sm font-medium"
+              >
+                <SlidersHorizontalIcon className="size-4" />
+                <span>
+                  <T k="Filters" />
+                </span>
+                <CollectionActiveFilterCountBadge />
+              </button>
+            }
+          >
+            {filters}
+          </FilterSheet>
+          <ClearFiltersLink label={t("Clear all")} />
+        </div>
       }
       resultCount={resultCount}
       sortSelect={<CollectionsSortSelect exclude={sortExclude} />}

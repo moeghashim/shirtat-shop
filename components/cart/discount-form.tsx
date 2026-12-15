@@ -1,6 +1,5 @@
 "use client";
 
-import type { CartData } from "@shopify/hydrogen";
 import { cn } from "cn";
 import { Loader2, X } from "lucide-react";
 import { useState } from "react";
@@ -9,10 +8,11 @@ import { T } from "@/components/i18n/t";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCart, useCartForm } from "@/lib/cart/client";
+import type { Cart } from "@/lib/cart/types";
 import { useT } from "@/lib/i18n/client";
 
 interface DiscountFormProps {
-  cart: CartData;
+  cart: Cart;
 }
 
 export function DiscountForm({ cart }: DiscountFormProps) {

@@ -11,7 +11,7 @@ import path from "node:path";
 const ROOT = process.cwd();
 const UPSTREAM = "https://github.com/vercel/shop.git";
 const OUT = path.join(ROOT, "docs/CUSTOMIZATIONS.md");
-const TARGET = "template@2026.11.4";
+const TARGET = "template@2026.12.1";
 
 const MOVED = [
   [
@@ -123,15 +123,19 @@ const NOTES = {
     "in this file",
   ],
   "app/api/webhooks/shopify/route.ts": [
-    "Print-on-demand routing, the paid-order webhook, and IndexNow pings.",
+    "Print-on-demand routing, the paid-order webhook, and IndexNow pings. The route stays on and does not read shopify.webhooks.isEnabled.",
     "app/api/webhooks/shopify/",
+  ],
+  "app/robots.ts": [
+    "Exact disallow paths for cart, account, search, designers, creators, and filtered collections. A /*/ rule would also hide product handles.",
+    "in this file",
   ],
   "lib/collections/server.ts": [
     "Collection loading. Local-currency work also edits this file.",
     "in this file",
   ],
   "lib/config/index.ts": [
-    "Store name, the assistant, WebMCP, and the AI checkout code.",
+    "Store name, the assistant, WebMCP, and the AI checkout code. Shopify webhooks stay on. Shopify events stay off.",
     "in this file",
   ],
   "lib/money/index.ts": [
@@ -171,7 +175,10 @@ const NOTES = {
     "Image sizes, upload limit, and redirects. Redirects live in lib/shirtat/redirects.ts.",
     "lib/shirtat/redirects.ts",
   ],
-  "package.json": ["Shirtat dependencies and scripts. next is 16.4.6.", "in this file"],
+  "package.json": [
+    "Shirtat dependencies and scripts. Node stays 24, eve stays 0.83, and next is 16.5.1.",
+    "in this file",
+  ],
   "pnpm-lock.yaml": ["Lockfile for the Shirtat dependency set.", "in this file"],
   "proxy.ts": [
     "Locale routing and the request boundary. Local-currency work also edits this file.",
@@ -388,7 +395,7 @@ function main() {
     "",
     "Country and presentment currency live in `lib/commerce`. `proxy.ts` rewrites a non-US market onto an internal segment, and `lib/collections/server.ts` loads that market. A template sync should not rewrite those files beyond the template change itself.",
     "",
-    "The column `11.4` is `yes` when `template@2026.11.4` changes that path relative to the pin. It is blank when the pin is that release.",
+    "The column `12.1` is `yes` when `template@2026.12.1` changes that path relative to the pin. It is blank when the pin is that release.",
     "",
     "## Counts",
     "",
@@ -411,7 +418,7 @@ function main() {
     "## Modified template files",
     "",
     table(
-      ["File", "11.4", "Why", "Where the logic lives"],
+      ["File", "12.1", "Why", "Where the logic lives"],
       modifiedRows.map(([file, overlap, why, lives]) => [
         `\`${file}\``,
         overlap,
@@ -423,14 +430,14 @@ function main() {
     "## Renamed template files",
     "",
     table(
-      ["Template path", "Shirtat path", "11.4", "Why"],
+      ["Template path", "Shirtat path", "12.1", "Why"],
       renamedRows.map(([from, to, overlap, why]) => [`\`${from}\``, `\`${to}\``, overlap, why]),
     ),
     "",
     "## Removed template files",
     "",
     table(
-      ["Template path", "11.4", "Why", "Where it went"],
+      ["Template path", "12.1", "Why", "Where it went"],
       removedRows.map(([file, overlap, why, lives]) => [
         `\`${file}\``,
         overlap,

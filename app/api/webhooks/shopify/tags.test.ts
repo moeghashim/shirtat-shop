@@ -20,12 +20,13 @@ function productPayload(overrides: Record<string, unknown> = {}) {
   };
 }
 
-test("product webhook tags are the handle and numeric id, shared by English and Arabic", () => {
+test("product webhook tags are the handle, numeric id, and card, shared by English and Arabic", () => {
   const tags = shopifyWebhookTags("products/update", productPayload());
   assert.deepEqual(tags, [
-    `product-${HANDLE}`,
-    `recommendations-${HANDLE}`,
+    `product-handle-${HANDLE}`,
     `product-${NUMERIC_ID}`,
+    `product-card-${NUMERIC_ID}`,
+    `recommendations-${NUMERIC_ID}`,
   ]);
   assert.equal(
     tags.some((tag) => tag.includes("/ar") || tag.includes("locale") || tag.endsWith("-en")),
@@ -45,7 +46,7 @@ test("creating or deleting a product also expires the catalog index", () => {
   for (const topic of ["products/create", "products/delete"]) {
     const tags = shopifyWebhookTags(topic, productPayload());
     assert.equal(tags[0], "products-index");
-    assert.equal(tags.includes(`product-${HANDLE}`), true);
+    assert.equal(tags.includes(`product-handle-${HANDLE}`), true);
   }
 });
 
@@ -61,7 +62,8 @@ test("publishing a product expires the catalog index; a later image edit does no
 
   const imageEdit = shopifyWebhookTags("products/update", productPayload());
   assert.equal(imageEdit.includes("products-index"), false);
-  assert.equal(imageEdit.includes(`product-${HANDLE}`), true);
+  assert.equal(imageEdit.includes(`product-handle-${HANDLE}`), true);
+  assert.equal(imageEdit.includes(`product-card-${NUMERIC_ID}`), true);
 });
 
 test("a draft update does not expire the catalog index", () => {
@@ -82,12 +84,16 @@ test("collection and metaobject topics keep their own tags", () => {
       admin_graphql_api_id: "gid://shopify/Collection/42",
       handle: "tees",
     }),
-    ["collection-tees", "collection-42"],
+    ["collection-handle-tees", "collection-42"],
   );
-  assert.deepEqual(shopifyWebhookTags("metaobjects/update", { handle: "home" }), [
-    "metaobjects",
-    "metaobject-home",
-  ]);
+  assert.deepEqual(
+    shopifyWebhookTags("metaobjects/update", {
+      admin_graphql_api_id: "gid://shopify/Metaobject/9",
+      handle: "home",
+      type: "homepage",
+    }),
+    ["metaobjects", "metaobject-handle-homepage/home", "metaobject-9"],
+  );
 });
 
 test("create still expires the catalog index when the payload cannot be read", () => {

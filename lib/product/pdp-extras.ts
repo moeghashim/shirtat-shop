@@ -64,7 +64,7 @@ async function storefrontFetch<T>(
 export async function getPdpExtras(handle: string, isArabic: boolean): Promise<PdpExtras> {
   "use cache: remote";
   cacheLife("hours");
-  cacheTag("products", `product-${handle}`);
+  cacheTag("products", `product-handle-${handle}`);
   const data = await storefrontFetch<{
     product: { tags: string[]; story: { value: string } | null } | null;
   }>(

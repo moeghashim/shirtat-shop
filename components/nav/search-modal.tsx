@@ -3,7 +3,7 @@
 import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
 import { getSearchResultUrl } from "@shopify/hydrogen";
 import { cn } from "cn";
-import { Search, X } from "lucide-react";
+import { ChevronRight, Search, X } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
@@ -25,7 +25,11 @@ import { localizeProductTitle } from "@/lib/i18n/product";
 import { useRecentlyViewedProducts } from "@/lib/product/client";
 import { SEARCH_TERM_MAX_LENGTH } from "@/lib/search";
 import { usePredictiveSearch } from "@/lib/search/client";
-import type { PredictiveSearchProduct, SearchSuggestion } from "@/lib/search/types";
+import type {
+  PredictiveSearchCollection,
+  PredictiveSearchProduct,
+  SearchSuggestion,
+} from "@/lib/search/types";
 
 export function SearchModal() {
   const [open, setOpen] = useState(false);
@@ -74,10 +78,11 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
   const locale = useLocale();
   const { query, setQuery, results, isLoading, activeIndex, setActiveIndex, reset } =
     usePredictiveSearch();
-  const recentlyViewed = useRecentlyViewedProducts(open);
+  const { clear: clearRecentlyViewed, products: recentlyViewed } = useRecentlyViewedProducts(open);
   const hasQuery = query.trim().length > 0;
   // An empty query falls back to recently viewed, so both states drive one keyboard list.
   const suggestions = hasQuery ? (results?.queries ?? []) : [];
+  const collections = hasQuery ? (results?.collections ?? []) : [];
   const products = hasQuery ? (results?.products ?? []) : recentlyViewed;
   useEffect(() => {
     requestAnimationFrame(() => inputRef.current?.focus());
@@ -96,7 +101,7 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
     navigate(getSearchResultUrl({ baseUrl: "/search", term: q }));
   }
 
-  const visibleItems = suggestions.length + products.length;
+  const visibleItems = suggestions.length + collections.length + products.length;
   function navigateToActiveItem() {
     if (activeIndex < 0) return;
 
@@ -107,7 +112,14 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
       return;
     }
 
-    const product = products[activeIndex - suggestions.length];
+    const collectionIndex = activeIndex - suggestions.length;
+    if (collectionIndex < collections.length) {
+      const collection = collections[collectionIndex];
+      if (collection) navigate(`/collections/${collection.handle}`);
+      return;
+    }
+
+    const product = products[collectionIndex - collections.length];
     if (product) {
       navigate(`/products/${product.handle}`);
     }
@@ -202,6 +214,7 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                         {suggestions.map((suggestion, i) => (
                           <SuggestionChip
                             key={suggestion.text}
+                            id={`search-modal-item-${i}`}
                             suggestion={suggestion}
                             active={activeIndex === i}
                             onClick={() => {
@@ -213,16 +226,50 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
                       </div>
                     )}
 
-                    {products.length > 0 && (
+                    {collections.length > 0 && (
                       <div>
                         <div className="px-4 pt-3 pb-1.5 text-xs font-medium text-foreground/50 uppercase tracking-wider">
-                          {hasQuery ? t("Products") : t("Recently viewed")}
+                          {t("Collections")}
+                        </div>
+                        {collections.map((collection, i) => (
+                          <CollectionResult
+                            key={collection.id}
+                            id={`search-modal-item-${suggestions.length + i}`}
+                            collection={collection}
+                            active={activeIndex === suggestions.length + i}
+                            onNavigate={navigate}
+                          />
+                        ))}
+                      </div>
+                    )}
+
+                    {products.length > 0 && (
+                      <div>
+                        <div className="flex items-center justify-between gap-2 px-4 pt-3 pb-1.5">
+                          <span className="text-xs font-medium text-foreground/50 uppercase tracking-wider">
+                            {hasQuery ? t("Products") : t("Recently viewed")}
+                          </span>
+                          {!hasQuery ? (
+                            <button
+                              type="button"
+                              aria-label={t("Clear recently viewed products")}
+                              onClick={() => {
+                                clearRecentlyViewed();
+                                setActiveIndex(-1);
+                                inputRef.current?.focus();
+                              }}
+                              className="cursor-pointer text-xs text-foreground/60 transition-colors hover:text-foreground"
+                            >
+                              <T k="Clear" />
+                            </button>
+                          ) : null}
                         </div>
                         {products.map((product, i) => (
                           <ProductResult
                             key={product.id}
+                            id={`search-modal-item-${suggestions.length + collections.length + i}`}
                             product={product}
-                            active={activeIndex === suggestions.length + i}
+                            active={activeIndex === suggestions.length + collections.length + i}
                             onNavigate={navigate}
                           />
                         ))}
@@ -261,15 +308,18 @@ function SearchDialogContent({ onClose, open }: { onClose: () => void; open: boo
 
 function SuggestionChip({
   suggestion,
+  id,
   active,
   onClick,
 }: {
   suggestion: SearchSuggestion;
+  id: string;
   active: boolean;
   onClick: () => void;
 }) {
   return (
     <button
+      id={id}
       type="button"
       role="option"
       aria-selected={active}
@@ -287,18 +337,51 @@ function SuggestionChip({
   );
 }
 
+function CollectionResult({
+  active,
+  collection,
+  id,
+  onNavigate,
+}: {
+  active: boolean;
+  collection: PredictiveSearchCollection;
+  id: string;
+  onNavigate: (href: string) => void;
+}) {
+  return (
+    <button
+      id={id}
+      type="button"
+      role="option"
+      aria-selected={active}
+      data-active={active}
+      onClick={() => onNavigate(`/collections/${collection.handle}`)}
+      className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-2 text-start text-sm text-foreground transition-colors hover:bg-accent/50 data-[active=true]:bg-accent/50"
+    >
+      <span className="truncate">{collection.title}</span>
+      <ChevronRight
+        aria-hidden="true"
+        className="size-4 shrink-0 text-foreground/40 rtl:rotate-180"
+      />
+    </button>
+  );
+}
+
 function ProductResult({
   product,
+  id,
   active,
   onNavigate,
 }: {
   product: PredictiveSearchProduct;
+  id: string;
   active: boolean;
   onNavigate: (href: string) => void;
 }) {
   const locale = useLocale();
   return (
     <button
+      id={id}
       type="button"
       role="option"
       aria-selected={active}

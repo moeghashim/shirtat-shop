@@ -168,7 +168,7 @@ export async function getFeaturedDesigner(handle: string): Promise<{
   if (products.length === 0) return null;
   for (const product of products) {
     const id = getNumericShopifyId(product.id);
-    if (id) cacheTag(CACHE_TAGS.product(id));
+    if (id) cacheTag(CACHE_TAGS.productCard(id));
   }
   return { designer, products };
 }

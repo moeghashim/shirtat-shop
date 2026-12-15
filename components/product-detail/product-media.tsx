@@ -1,6 +1,7 @@
 "use client";
 
 import { cn } from "cn";
+import { PlayIcon } from "lucide-react";
 import Image from "next/image";
 import {
   createContext,
@@ -16,7 +17,7 @@ import { AutoPlayVideo } from "@/components/ui/auto-play-video";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { describeProductImage } from "@/lib/i18n/product";
-import type { Image as ImageType, Video } from "@/lib/media/types";
+import type { ExternalVideo, Image as ImageType, Video } from "@/lib/media/types";
 import {
   type ColorGalleryProduct,
   getColorImagesOrdered,
@@ -32,7 +33,7 @@ import {
 } from "@/lib/product/client";
 import type { SelectedOptions } from "@/lib/product/types";
 
-import { Lightbox, LightboxTrigger } from "./lightbox";
+import { Lightbox, LightboxTrigger, LightboxVideoTrigger } from "./lightbox";
 
 const ProductImageContext = createContext<{ colors: Record<string, string>; title: string }>({
   colors: {},
@@ -51,11 +52,13 @@ function useImageCaption(image: ImageType): string {
 }
 
 type MediaItem =
-  | { type: "image"; image: ImageType }
+  | { externalVideo: ExternalVideo; type: "externalVideo" }
+  | { image: ImageType; type: "image" }
   | { type: "placeholder" }
   | { type: "video"; video: Video };
 
 function mediaKey(item: MediaItem) {
+  if (item.type === "externalVideo") return item.externalVideo.id;
   if (item.type === "image") return item.image.url;
   if (item.type === "video") return item.video.url;
   return "placeholder";
@@ -138,6 +141,60 @@ function MediaImage({
       decoding={priority ? "sync" : "async"}
       draggable={false}
     />
+  );
+}
+
+function isShopifyCdnUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname === "cdn.shopify.com";
+  } catch {
+    return false;
+  }
+}
+
+function MediaExternalVideo({
+  className,
+  item,
+  priority,
+  title,
+}: {
+  className?: string;
+  item: Extract<MediaItem, { type: "externalVideo" }>;
+  priority: boolean;
+  title: string;
+}) {
+  const t = useT();
+  const { alt, previewImage } = item.externalVideo;
+  const label = alt || title;
+  return (
+    <LightboxVideoTrigger
+      ariaLabel={t("Play video: {label}", { label })}
+      video={item.externalVideo}
+    >
+      {previewImage ? (
+        <Image
+          alt={previewImage.altText || label}
+          className={cn("absolute inset-0 size-full object-cover", className)}
+          draggable={false}
+          height={previewImage.height}
+          sizes="100vw"
+          src={previewImage.url}
+          unoptimized={!isShopifyCdnUrl(previewImage.url)}
+          width={previewImage.width}
+          {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
+        />
+      ) : (
+        <ImagePlaceholder className="size-full" />
+      )}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center bg-black/15 transition-colors group-hover:bg-black/25"
+      >
+        <span className="flex size-14 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm transition-transform group-hover:scale-105">
+          <PlayIcon className="size-5 translate-x-0.5 fill-current" />
+        </span>
+      </span>
+    </LightboxVideoTrigger>
   );
 }
 
@@ -256,19 +313,7 @@ function Carousel({
               className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square"
             >
               <SlideFrame active={priority}>
-                {item.type === "video" ? (
-                  <MediaVideo item={item} priority={priority} />
-                ) : item.type === "placeholder" ? (
-                  <ImagePlaceholder className="size-full" />
-                ) : (
-                  <MediaImage
-                    item={item}
-                    title={title}
-                    idx={idx}
-                    priority={priority}
-                    slot="mobile"
-                  />
-                )}
+                <MediaBody item={item} title={title} idx={idx} priority={priority} slot="mobile" />
               </SlideFrame>
             </div>
           );
@@ -314,19 +359,7 @@ function GridItem({
   return (
     <div className="relative w-full overflow-hidden aspect-square">
       <SlideFrame active={priority}>
-        {item.type === "video" ? (
-          <MediaVideo item={item} priority={priority} />
-        ) : item.type === "placeholder" ? (
-          <ImagePlaceholder className="size-full" />
-        ) : (
-          <CaptionedLightbox
-            item={item}
-            title={title}
-            idx={idx}
-            priority={priority}
-            slot="desktop"
-          />
-        )}
+        <MediaBody item={item} title={title} idx={idx} priority={priority} slot="desktop" />
       </SlideFrame>
     </div>
   );
@@ -362,6 +395,32 @@ function Grid({
   );
 
   return interactive ? <Lightbox label={title}>{grid}</Lightbox> : grid;
+}
+
+function MediaBody({
+  idx,
+  item,
+  priority,
+  slot,
+  title,
+}: {
+  idx: number;
+  item: MediaItem;
+  priority: boolean;
+  slot: "desktop" | "mobile";
+  title: string;
+}) {
+  if (item.type === "video") return <MediaVideo item={item} priority={priority} />;
+  if (item.type === "externalVideo") {
+    return <MediaExternalVideo item={item} priority={priority} title={title} />;
+  }
+  if (item.type === "placeholder") return <ImagePlaceholder className="size-full" />;
+  if (slot === "desktop") {
+    return (
+      <CaptionedLightbox item={item} title={title} idx={idx} priority={priority} slot={slot} />
+    );
+  }
+  return <MediaImage item={item} title={title} idx={idx} priority={priority} slot={slot} />;
 }
 
 function CaptionedLightbox({
@@ -467,6 +526,7 @@ export function ProductMedia({
   title,
   className,
   desktopSlot,
+  externalVideos = [],
   mobileSlot,
 }: {
   colors?: Record<string, string>;
@@ -475,11 +535,13 @@ export function ProductMedia({
   title: string;
   className?: string;
   desktopSlot?: ReactNode;
+  externalVideos?: ExternalVideo[];
   mobileSlot?: ReactNode;
 }) {
   const sharedMediaItems: MediaItem[] = [
     ...videos.map((video): MediaItem => ({ type: "video", video })),
-    ...otherImages.map((image): MediaItem => ({ type: "image", image })),
+    ...otherImages.map((image): MediaItem => ({ image, type: "image" })),
+    ...externalVideos.map((externalVideo): MediaItem => ({ externalVideo, type: "externalVideo" })),
   ];
 
   const hasColorSlot = !!mobileSlot || !!desktopSlot;
@@ -490,14 +552,16 @@ export function ProductMedia({
     <ProductImageContext.Provider value={{ colors, title }}>
       <div className={className}>
         <div className="lg:hidden">
-          <Carousel
-            key={mediaItems.map(mediaKey).join(",")}
-            mediaItems={mediaItems}
-            title={title}
-            hasColorSlot={hasColorSlot}
-          >
-            {mobileSlot}
-          </Carousel>
+          <Lightbox label={title}>
+            <Carousel
+              key={mediaItems.map(mediaKey).join(",")}
+              mediaItems={mediaItems}
+              title={title}
+              hasColorSlot={hasColorSlot}
+            >
+              {mobileSlot}
+            </Carousel>
+          </Lightbox>
         </div>
         <div className="hidden lg:block">
           <Grid
