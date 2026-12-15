@@ -32,9 +32,10 @@ test("progress counts follow the effective status", () => {
   const checked = applyTaskChecks(seoPlan.tasks, [{ done: true, taskId: "1" }]);
   const progress = progressOf(checked, "en");
   assert.equal(progress.done, baseline.done + 1);
-  assert.equal(progress.notStarted, baseline.notStarted - 1);
+  assert.equal(progress.inProgress, baseline.inProgress - 1);
+  assert.equal(progress.notStarted, baseline.notStarted);
   assert.equal(progress.total, baseline.total);
-  assert.equal(checked.find((task) => task.id === "2")?.status, "not-started");
+  assert.equal(checked.find((task) => task.id === "2")?.status, "done");
 
   const unchecked = applyTaskChecks(seoPlan.tasks, [{ done: false, taskId: "hreflang" }]);
   const afterUncheck = progressOf(unchecked, "en");

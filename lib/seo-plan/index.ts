@@ -169,33 +169,42 @@ export const seoPlan: SeoPlan = {
     },
     {
       id: "merchant-center",
-      meta: null,
-      state: "pending",
-      text: text(
-        "Create a Google Merchant Center account and install Shopify's Google & YouTube channel, which shares product data with Google",
-        "إنشاء حساب Google Merchant Center وتثبيت قناة Google & YouTube في Shopify، وهي التي تشارك بيانات المنتجات مع Google",
+      meta: text(
+        "Account already existed (5911719011). GSC 4 Nov–1 Dec 2026 shows sag_organic free-listing URLs, but they still land on checkout.shirtat.co. Feed landing URLs still need to point at shirtat.co.",
+        "الحساب كان موجودًا أصلًا (5911719011). Search Console من 4 نوفمبر إلى 1 ديسمبر 2026 يُظهر روابط الإدراج المجاني sag_organic، لكنها ما زالت تهبط على checkout.shirtat.co. ما زال يجب أن تشير روابط الخلاصة إلى shirtat.co.",
       ),
-      updated: null,
+      state: "granted",
+      text: text(
+        "Google Merchant Center account 5911719011 and Shopify's Google & YouTube channel, which shares product data with Google",
+        "حساب Google Merchant Center رقم 5911719011 وقناة Google & YouTube في Shopify، وهي التي تشارك بيانات المنتجات مع Google",
+      ),
+      updated: "2026-12-02",
     },
     {
       id: "product-type-collections",
-      meta: null,
-      state: "pending",
+      meta: text(
+        "Granted 2 Dec 2026. Eight product-type collections are live in EN and AR; the homepage links to them, not /search. Prints were removed from the catalogue in pull request 67.",
+        "مُنح في 2 ديسمبر 2026. ثماني مجموعات لأنواع المنتجات حيّة بالإنجليزية والعربية؛ والصفحة الرئيسية تربط إليها لا إلى /search. أُزيلت المطبوعات من الكتالوج في طلب السحب 67.",
+      ),
+      state: "granted",
       text: text(
         "The 9 product-type collections in English and Arabic, and the homepage link change",
         "مجموعات أنواع المنتجات التسع بالإنجليزية والعربية، وتغيير روابط الصفحة الرئيسية",
       ),
-      updated: null,
+      updated: "2026-12-02",
     },
     {
       id: "title-templates",
-      meta: null,
-      state: "pending",
+      meta: text(
+        "Granted 2 Dec 2026. Homepage, collection, /design and typical product titles shipped in EN and AR. Residual: some product meta descriptions still repeat the design name.",
+        "مُنح في 2 ديسمبر 2026. عناوين الصفحة الرئيسية والمجموعات و/design ومعظم صفحات المنتج نُشرت بالإنجليزية والعربية. متبقٍ: بعض أوصاف المنتج ما زالت تكرر اسم التصميم.",
+      ),
+      state: "granted",
       text: text(
         "Title and description templates, answer capsules, and first-viewport product facts, using the samples below",
         "قوالب العناوين والأوصاف، وفقرة الإجابة، وحقائق المنتج في أول الشاشة، باستخدام النماذج أدناه",
       ),
-      updated: null,
+      updated: "2026-12-02",
     },
     {
       id: "sitemap-cleanup",
@@ -435,8 +444,8 @@ export const seoPlan: SeoPlan = {
   kpis: [
     {
       baseline: text(
-        "Sitemap API reports 0 indexed, with the caveat that this figure is often incomplete; only 4 URLs have web impressions",
-        "واجهة خرائط الموقع تُبلغ عن 0 مفهرسة، مع أن هذا الرقم غالبًا ناقص؛ و4 روابط فقط لها ظهور في بحث الويب",
+        "Sitemap API still reports 0 indexed (often incomplete). Domain-property web search 4 Nov–1 Dec 2026: 980 impressions, 6 clicks, CTR 0.61%, average position 22.9, including account. and checkout. hosts.",
+        "واجهة خرائط الموقع ما زالت تُبلغ عن 0 مفهرسة (والرقم غالبًا ناقص). بحث الويب على خاصية النطاق من 4 نوفمبر إلى 1 ديسمبر 2026: 980 ظهورًا و6 نقرات ونسبة نقر 0.61٪ ومتوسط ترتيب 22.9، بما في ذلك مضيفي account و checkout.",
       ),
       cadence: text("Weekly", "أسبوعيًا"),
       checkpoint: text(
@@ -452,8 +461,8 @@ export const seoPlan: SeoPlan = {
     },
     {
       baseline: text(
-        "3 impressions, 0 clicks, average position 4; no query rows. 10 Aug–9 Nov 2026",
-        "3 ظهورات، 0 نقرات، متوسط ترتيب 4؛ ولا صفوف استعلامات. 10 أغسطس–9 نوفمبر 2026",
+        "Earlier baseline was 3 impressions and 0 clicks (10 Aug–9 Nov 2026). Latest domain-property total 4 Nov–1 Dec 2026: 980 impressions, 6 clicks, CTR 0.61%, average position 22.9 (includes account. and checkout. hosts).",
+        "الخط الأساس السابق كان 3 ظهورات و0 نقرات (10 أغسطس–9 نوفمبر 2026). أحدث إجمالي لخاصية النطاق من 4 نوفمبر إلى 1 ديسمبر 2026: 980 ظهورًا و6 نقرات ونسبة نقر 0.61٪ ومتوسط ترتيب 22.9 (يشمل مضيفي account و checkout).",
       ),
       cadence: text("Weekly", "أسبوعيًا"),
       checkpoint: text(
@@ -482,7 +491,10 @@ export const seoPlan: SeoPlan = {
       source: text("Search Console, image search", "Search Console، بحث الصور"),
     },
     {
-      baseline: text("Not live", "غير متاح"),
+      baseline: text(
+        "Listings appear live, but GSC 4 Nov–1 Dec 2026 shows sag_organic URLs landing on checkout.shirtat.co, not shirtat.co. Clicks and orders are not yet read from Merchant Center.",
+        "يبدو أن الإدراج يعمل، لكن Search Console من 4 نوفمبر إلى 1 ديسمبر 2026 يُظهر روابط sag_organic تهبط على checkout.shirtat.co لا على shirtat.co. النقرات والطلبات لم تُقرأ بعد من Merchant Center.",
+      ),
       cadence: text("Weekly", "أسبوعيًا"),
       checkpoint: text("Live and receiving clicks", "يعمل ويتلقى نقرات"),
       id: "free-listings",
@@ -592,8 +604,8 @@ export const seoPlan: SeoPlan = {
       approvalNeeded: false,
       area: "Technical",
       evidence: text(
-        "buildAlternates in lib/seo/index.ts sets en, ar and x-default. app/sitemap/[shard]/route.ts repeats those xhtml:link alternates. Arabic titles are still task 3.",
-        "buildAlternates في lib/seo/index.ts يضبط en و ar و x-default. و app/sitemap/[shard]/route.ts يكرر روابط xhtml:link نفسها. العناوين العربية ما زالت المهمة 3.",
+        "buildAlternates in lib/seo/index.ts sets en, ar and x-default. A 15 Dec 2026 curl of the live sitemap found xhtml:link alternates on all 542 URLs. The homepage, /ar, a collection and a product emit reciprocal en, ar and x-default the same day.",
+        "buildAlternates في lib/seo/index.ts يضبط en و ar و x-default. طلب curl في 15 ديسمبر 2026 لخريطة الموقع الحية وجد روابط xhtml:link على كل الروابط الـ542. والصفحة الرئيسية و/ar ومجموعة ومنتج تُصدر بدائل en و ar و x-default المتبادلة في اليوم نفسه.",
       ),
       id: "hreflang",
       link: null,
@@ -604,7 +616,7 @@ export const seoPlan: SeoPlan = {
       owner: "bot",
       phase: "foundation",
       status: "done",
-      updated: "2026-11-10",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -615,8 +627,8 @@ export const seoPlan: SeoPlan = {
       approvalNeeded: false,
       area: "Technical",
       evidence: text(
-        "buildAlternates sets the canonical. Product option URLs are canonicalized in lib/product/index.ts before Shopify sees them. account.shirtat.co and checkout.shirtat.co still serve the Shopify theme.",
-        "buildAlternates يضبط العنوان الأساسي. وتُوحَّد روابط خيارات المنتج في lib/product/index.ts قبل أن تراها Shopify. وما زال account.shirtat.co و checkout.shirtat.co يعرضان قالب Shopify.",
+        "buildAlternates sets the canonical. Product option URLs are canonicalized in lib/product/index.ts before Shopify sees them. On 15 Dec 2026, account.shirtat.co and checkout.shirtat.co product pages still serve the Shopify theme, with noindex,nofollow and a canonical on shirtat.co (checked /products/al-zulm-t-shirt).",
+        "buildAlternates يضبط العنوان الأساسي. وتُوحَّد روابط خيارات المنتج في lib/product/index.ts قبل أن تراها Shopify. وفي 15 ديسمبر 2026 ما زالت صفحات المنتج على account.shirtat.co و checkout.shirtat.co تعرض قالب Shopify، مع noindex,nofollow وعنوان أساسي على shirtat.co (فُحص /products/al-zulm-t-shirt).",
       ),
       id: "canonicals",
       link: null,
@@ -627,7 +639,7 @@ export const seoPlan: SeoPlan = {
       owner: "bot",
       phase: "foundation",
       status: "done",
-      updated: "2026-11-10",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -638,8 +650,8 @@ export const seoPlan: SeoPlan = {
       approvalNeeded: false,
       area: "Technical",
       evidence: text(
-        "app/sitemap.xml/route.ts is the index. Each child urlset emits both locales. After pull request 19 the live sitemap lists 200 final URLs.",
-        "app/sitemap.xml/route.ts هو الفهرس. وكل urlset فرعي يُصدر اللغتين. بعد طلب السحب 19 تعرض خريطة الموقع الحية 200 رابطًا نهائيًا.",
+        "app/sitemap.xml/route.ts is the index, with children static, products-1, products-2 and collections-1. A 15 Dec 2026 curl lists 542 URLs: static 96, products-1 248, products-2 170, collections-1 28. None end in .md. Every URL has en, ar and x-default alternates. Product shards still share one lastmod per shard (both were 2026-12-15T17:24:30Z on this fetch). Pull request 74 removed Markdown URLs from the sitemap.",
+        "app/sitemap.xml/route.ts هو الفهرس، وفروعه static و products-1 و products-2 و collections-1. طلب curl في 15 ديسمبر 2026 يعرض 542 رابطًا: static ‏96 و products-1 ‏248 و products-2 ‏170 و collections-1 ‏28. لا رابط ينتهي بـ .md. ولكل رابط بدائل en و ar و x-default. شرائح المنتجات ما زالت تشارك طابع lastmod واحدًا لكل شريحة (كلاهما 2026-12-15T17:24:30Z في هذا الجلب). طلب السحب 74 أزال روابط Markdown من خريطة الموقع.",
       ),
       id: "sitemap",
       link: null,
@@ -650,17 +662,23 @@ export const seoPlan: SeoPlan = {
       owner: "bot",
       phase: "foundation",
       status: "done",
-      updated: "2026-11-10",
+      updated: "2026-12-15",
     },
     {
       action: text(
         "Turn on Google Merchant Center free listings via Shopify's Google & YouTube channel (POD items: identifier_exists = no). Title, image, price, size availability and stock in the feed must match the site.",
         "تشغيل الإدراج المجاني في Google Merchant Center عبر قناة Google & YouTube في Shopify (منتجات الطباعة عند الطلب: identifier_exists = no). يجب أن يطابق العنوان والصورة والسعر وتوفر المقاس والمخزون في الخلاصة ما يظهر في الموقع.",
       ),
-      approval: text("Yes, new account", "نعم، حساب جديد"),
+      approval: text(
+        "Account 5911719011 exists; feed landing URLs still need shirtat.co",
+        "الحساب 5911719011 موجود؛ روابط الهبوط ما زالت تحتاج shirtat.co",
+      ),
       approvalNeeded: true,
       area: "Shopping",
-      evidence: null,
+      evidence: text(
+        "The Merchant Center account was already on file as 5911719011. GSC 4 Nov–1 Dec 2026 showed checkout.shirtat.co product URLs with utm_source=google&utm_campaign=sag_organic. On 15 Dec 2026 those host pages send noindex,nofollow and a canonical on shirtat.co. Feed landing URLs, identifier_exists and feed-to-site matching were not re-read inside Merchant Center.",
+        "حساب Merchant Center كان مسجلاً أصلًا برقم 5911719011. وSearch Console من 4 نوفمبر إلى 1 ديسمبر 2026 أظهر روابط منتجات على checkout.shirtat.co مع utm_source=google وutm_campaign=sag_organic. وفي 15 ديسمبر 2026 ترسل صفحات هذين المضيفين noindex,nofollow وعنوانًا أساسيًا على shirtat.co. لم تُعد قراءة روابط هبوط الخلاصة ولا identifier_exists ولا تطابق الخلاصة مع الموقع داخل Merchant Center.",
+      ),
       id: "1",
       link: null,
       measure: text(
@@ -669,8 +687,8 @@ export const seoPlan: SeoPlan = {
       ),
       owner: "moe",
       phase: "now",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "in-progress",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -680,17 +698,20 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes", "نعم"),
       approvalNeeded: true,
       area: "On-page",
-      evidence: null,
+      evidence: text(
+        "Eight product-type collections are live in English and Arabic: t-shirts, hoodies, sweatshirts, tote-bags, caps-beanies, mugs, kids and baby. The homepage Shop-by-product block links to those eight, not /search (curl of https://shirtat.co/ and /ar, 15 Dec 2026). Prints were removed in pull request 67; /collections/prints 308s to /collections/all. /collections/islamic-t-shirts is also live (pull request 86), alongside the theme collections. GSC 4 Nov–1 Dec 2026 recorded impressions on /collections/t-shirts (53) and /collections/sweatshirts (6); that window was not repeated.",
+        "ثماني مجموعات لأنواع المنتجات حيّة بالإنجليزية والعربية: t-shirts وhoodies وsweatshirts وtote-bags وcaps-beanies وmugs وkids وbaby. فقرة التسوّق حسب المنتج في الصفحة الرئيسية تربط إلى هذه الثماني لا إلى /search (curl لـ https://shirtat.co/ و/ar في 15 ديسمبر 2026). أُزيلت المطبوعات في طلب السحب 67؛ و/collections/prints يعيد التوجيه 308 إلى /collections/all. و/collections/islamic-t-shirts حيّة أيضًا (طلب السحب 86)، إلى جانب مجموعات الموضوعات. وSearch Console من 4 نوفمبر إلى 1 ديسمبر 2026 سجّل ظهورًا على /collections/t-shirts (53) و/collections/sweatshirts (6)؛ ولم تُكرر تلك النافذة.",
+      ),
       id: "2",
-      link: null,
+      link: "https://shirtat.co/collections/t-shirts",
       measure: text(
         "Impressions on garment queries (GSC)",
         "الظهور في استعلامات الملابس (Search Console)",
       ),
       owner: "moe",
       phase: "now",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -700,17 +721,20 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes, copy", "نعم، النص"),
       approvalNeeded: true,
       area: "On-page",
-      evidence: null,
+      evidence: text(
+        "Homepage title on 15 Dec 2026 is 'Shop Arabic T-Shirts, Hoodies, and Gifts | Shirtat'; Arabic is 'تسوق تيشيرتات وهوديز عربية وهدايا تُهدى لك | شيرتات'. Collection example: 'تيشيرتات بالخط العربي للرجال والنساء | شيرتات' on /ar/collections/t-shirts. /design title is 'Custom Arabic Name & Calligraphy Shirts | Shirtat'. Residual: some product meta descriptions still repeat the design name (e.g. '100% Human 100% Human Design by Fadi Amroush.' was not rechecked this pass).",
+        "عنوان الصفحة الرئيسية في 15 ديسمبر 2026 هو «Shop Arabic T-Shirts, Hoodies, and Gifts | Shirtat»؛ والعربي «تسوق تيشيرتات وهوديز عربية وهدايا تُهدى لك | شيرتات». مثال المجموعات: «تيشيرتات بالخط العربي للرجال والنساء | شيرتات» على /ar/collections/t-shirts. عنوان /design هو «Custom Arabic Name & Calligraphy Shirts | Shirtat». متبقٍ: بعض أوصاف المنتج ما زالت تكرر اسم التصميم (مثل «100% Human 100% Human Design by Fadi Amroush.» ولم يُعد فحصه في هذه الجولة).",
+      ),
       id: "3",
-      link: null,
+      link: "https://shirtat.co/ar",
       measure: text(
         "CTR by page (GSC); /ar titles in the index",
         "نسبة النقر حسب الصفحة (Search Console)؛ وعناوين /ar في الفهرس",
       ),
       owner: "moe",
       phase: "now",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -720,17 +744,20 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes, template", "نعم، القالب"),
       approvalNeeded: true,
       area: "On-page",
-      evidence: null,
+      evidence: text(
+        "Typical PDPs use a design + garment + Arabic calligraphy title (e.g. 'Al Adab (الأدب) Arabic Calligraphy Hoodie | Shirtat'). First-viewport HTML includes material, print method, fit, sizes, price, stock, shipping and returns, and the JSON-LD Offer carries matching sku, shippingDetails and hasMerchantReturnPolicy (curl of /products/al-adab-hoodie and /products/100-human-t-shirt, 2 Dec 2026). Residual doubled description on some products. Landed with the merchant-listings JSON-LD work (pull request 37) and SKU branding (pull request 44).",
+        "صفحات المنتج النموذجية تستخدم عنوانًا من التصميم + القطعة + الخط العربي (مثل «Al Adab (الأدب) Arabic Calligraphy Hoodie | Shirtat»). HTML أول الشاشة يشمل الخامة وطريقة الطباعة والقصة والمقاسات والسعر والمخزون والشحن والإرجاع، وOffer في JSON-LD يحمل sku وshippingDetails وhasMerchantReturnPolicy المطابقة (curl لـ /products/al-adab-hoodie و/products/100-human-t-shirt في 2 ديسمبر 2026). متبقٍ تكرار في وصف بعض المنتجات. وصل مع عمل بيانات إدراج التاجر (طلب السحب 37) ووسم SKU (طلب السحب 44).",
+      ),
       id: "4",
-      link: null,
+      link: "https://shirtat.co/products/al-adab-hoodie",
       measure: text(
         "CTR and impressions on product URLs; an agent can read a usable offer without executing apps",
         "نسبة النقر والظهور على روابط المنتجات؛ ويستطيع الوكيل قراءة عرض قابل للاستخدام من دون تشغيل التطبيقات",
       ),
       owner: "moe",
       phase: "now",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-02",
     },
     {
       action: text(
@@ -741,8 +768,8 @@ export const seoPlan: SeoPlan = {
       approvalNeeded: true,
       area: "Technical",
       evidence: text(
-        "Pull request 19 dropped the six custom-calligraphy URLs (they 308 to /design), the empty news blog, and /pages/contact (noindex, 308 to /contact). Product cards link to the clean product URL, and the live sitemap lists 200 URLs. account.shirtat.co and checkout.shirtat.co still serve the Shopify theme.",
-        "طلب السحب 19 أسقط روابط الخط المخصص الستة (تعيد التوجيه 308 إلى /design)، ومدونة الأخبار الفارغة، و /pages/contact (noindex، و308 إلى /contact). بطاقات المنتجات تربط بالرابط النظيف، وخريطة الموقع الحية تعرض 200 رابطًا. وما زال account.shirtat.co و checkout.shirtat.co يعرضان قالب Shopify.",
+        "Pull request 74 lists HTML URLs only. On 15 Dec 2026 the live sitemap has 542 URLs and none end in .md. /pages/contact 308s to /contact. Empty /blogs/news is 200 with noindex, follow and is not in the sitemap. Custom-calligraphy product pages are not in the sitemap, but https://shirtat.co/products/custom-calligraphy-t-shirt still returns 200 and self-canonicalizes. account.shirtat.co and checkout.shirtat.co product pages return 200 with robots noindex,nofollow and a canonical on shirtat.co (checked /products/al-zulm-t-shirt). Variant and Size/Color image-search URLs were not rechecked.",
+        "طلب السحب 74 يعرض روابط HTML فقط. وفي 15 ديسمبر 2026 لخريطة الموقع الحية 542 رابطًا ولا واحد ينتهي بـ .md. و/pages/contact يعيد التوجيه 308 إلى /contact. و/blogs/news الفارغة تُرجع 200 مع noindex, follow وليست في خريطة الموقع. صفحات منتج الخط المخصص ليست في الخريطة، لكن https://shirtat.co/products/custom-calligraphy-t-shirt ما زالت تُرجع 200 وتوحّد نفسها. وصفحات المنتج على account.shirtat.co و checkout.shirtat.co تُرجع 200 مع noindex,nofollow وعنوان أساسي على shirtat.co (فُحص /products/al-zulm-t-shirt). ولم تُعد مراجعة روابط بحث الصور ذات variant و Size/Color.",
       ),
       id: "5",
       link: "https://github.com/moeghashim/shirtat-shop/pull/19",
@@ -752,8 +779,8 @@ export const seoPlan: SeoPlan = {
       ),
       owner: "bot",
       phase: "now",
-      status: "done",
-      updated: "2026-11-10",
+      status: "in-progress",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -763,14 +790,17 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes, copy", "نعم، النص"),
       approvalNeeded: true,
       area: "Content",
-      evidence: null,
+      evidence: text(
+        "https://shirtat.co/gift-guide and /ar/gift-guide return 200, are in the sitemap, and are linked from the homepage. The English title on 15 Dec 2026 is 'Arabic Gifts on Shirts, Hoodies and Mugs | Shirtat'. Sections still cover him, her, kids and family, a personalised name, price bands (Under $35, $35 to $60, $60 and over) and year-end shipping dates.",
+        "https://shirtat.co/gift-guide و/ar/gift-guide يُرجعان 200، وهما في خريطة الموقع ومربوطان من الصفحة الرئيسية. العنوان الإنجليزي في 15 ديسمبر 2026 هو «Arabic Gifts on Shirts, Hoodies and Mugs | Shirtat». والأقسام ما زالت تغطي له ولها والأطفال والعائلة والاسم المخصص وشرائح السعر (أقل من 35 دولارًا، ومن 35 إلى 60، و60 فأكثر) ومواعيد الشحن لنهاية السنة.",
+      ),
       id: "6",
-      link: null,
+      link: "https://shirtat.co/gift-guide",
       measure: text("Sessions and orders from the guide", "الجلسات والطلبات القادمة من الدليل"),
       owner: "moe",
       phase: "now",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -780,14 +810,17 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes", "نعم"),
       approvalNeeded: true,
       area: "On-page",
-      evidence: null,
+      evidence: text(
+        "/design and /ar/design return 200 with intro copy, builder examples, FAQPage JSON-LD and Product/AggregateOffer schema. Visible text states the price is on the page and no account is required to add to the cart (curl 2 Dec 2026).",
+        "/design و/ar/design يُرجعان 200 مع نص مقدمة وأمثلة من الأداة وJSON-LD من نوع FAQPage وProduct/AggregateOffer. والنص الظاهر يقول إن السعر على الصفحة ولا يُطلب حساب لإضافة القطعة إلى السلة (curl في 2 ديسمبر 2026).",
+      ),
       id: "7",
-      link: null,
+      link: "https://shirtat.co/design",
       measure: text("Impressions on custom name queries", "الظهور في استعلامات الاسم المخصص"),
       owner: "moe",
       phase: "now",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-02",
     },
     {
       action: text(
@@ -823,17 +856,20 @@ export const seoPlan: SeoPlan = {
       approval: text("Moe signs in to Bing", "Moe يسجّل الدخول إلى Bing"),
       approvalNeeded: true,
       area: "Measurement",
-      evidence: null,
+      evidence: text(
+        "IndexNow is in the repo (pull request 74): lib/indexnow, a proxy response for /<INDEXNOW_KEY>.txt, and product-webhook pings to api.indexnow.org. On 15 Dec 2026 the production key file at https://shirtat.co/<INDEXNOW_KEY>.txt returned HTTP 200 and its body matched the configured key. https://shirtat.co/.well-known/indexnow.txt is 404, and /indexnow-key.txt still returns the homepage. Bing Webmaster Tools reports https://shirtat.co/ verified (IsVerified true); verification is by DNS. /BingSiteAuth.xml is 404 with an empty body and the homepage has no msvalidate.01 tag; those are the unused HTML methods. Bing lists https://shirtat.co/sitemap.xml as a sitemap index, Status Success, submitted 2026-12-09, last crawled 2026-12-14, UrlCount 542.",
+        "IndexNow موجود في المستودع (طلب السحب 74): lib/indexnow، ورد الوكيل لـ /<INDEXNOW_KEY>.txt، وإشعارات webhook للمنتجات إلى api.indexnow.org. وفي 15 ديسمبر 2026 أعاد ملف المفتاح في الإنتاج على https://shirtat.co/<INDEXNOW_KEY>.txt رمز HTTP 200 وطابق جسمه المفتاح المضبوط. وhttps://shirtat.co/.well-known/indexnow.txt يعيد 404، و/indexnow-key.txt ما زال يعيد الصفحة الرئيسية. وتُظهر Bing Webmaster Tools أن https://shirtat.co/ موثّق (IsVerified true)، والتحقق عبر DNS. و/BingSiteAuth.xml يعيد 404 بجسم فارغ والصفحة الرئيسية بلا وسم msvalidate.01، وهما طريقتا HTML غير المستخدمتين. وتدرج Bing https://shirtat.co/sitemap.xml كفهرس خريطة موقع، والحالة Success، أُرسلت في 2026-12-09، وآخر زحف 2026-12-14، وUrlCount ‏542.",
+      ),
       id: "9",
-      link: null,
+      link: "https://github.com/moeghashim/shirtat-shop/pull/74",
       measure: text(
         "Indexed URLs out of the sitemap",
         "الروابط المفهرسة من أصل روابط خريطة الموقع",
       ),
       owner: "moe",
       phase: "now",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -843,17 +879,20 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes", "نعم"),
       approvalNeeded: true,
       area: "Technical",
-      evidence: null,
+      evidence: text(
+        "On 15 Dec 2026, JSON-LD on https://shirtat.co/products/100-human-t-shirt still includes sku, shippingDetails, hasMerchantReturnPolicy and BreadcrumbList. Collection ItemList and Organization.alternateName were not rechecked this pass. The GSC merchant listing error count was not re-checked.",
+        "في 15 ديسمبر 2026 ما زال JSON-LD على https://shirtat.co/products/100-human-t-shirt يشمل sku وshippingDetails وhasMerchantReturnPolicy وBreadcrumbList. ولم تُعد مراجعة ItemList للمجموعات ولا Organization.alternateName في هذه الجولة. ولم يُعد فحص عدد أخطاء تقرير إدراج التاجر في Search Console.",
+      ),
       id: "10",
-      link: null,
+      link: "https://shirtat.co/products/100-human-t-shirt",
       measure: text(
         "Rich Results Test pass; GSC merchant listing report errors = 0",
         "اجتياز اختبار النتائج المنسّقة؛ وأخطاء تقرير إدراج التاجر في Search Console = 0",
       ),
       owner: "moe",
       phase: "dec",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -864,11 +903,11 @@ export const seoPlan: SeoPlan = {
       approvalNeeded: true,
       area: "Content",
       evidence: text(
-        "Pull request 19 links Thuluth and Diwani to /design#thuluth and /design#diwani, which the builder reads, and Kufic to search (كوفي in Arabic). The bilingual script-guide pages are not in that pull request.",
-        "طلب السحب 19 يربط الثلث والديواني بـ /design#thuluth و /design#diwani، والأداة تقرأ ذلك الرابط، والكوفي ببحث (كوفي بالعربية). صفحات أدلة الخطوط الثنائية ليست في ذلك الطلب.",
+        "Bilingual script guides are live at /scripts/thuluth, /scripts/kufic, /scripts/diwani and the /ar/scripts/... equivalents, and the homepage script cards link to them (curl 2 Dec 2026). They have been in the sitemap since 11 Nov 2026 (pull request 27). Earlier evidence that only hash links shipped in pull request 19 is stale.",
+        "أدلة الخطوط الثنائية حيّة على /scripts/thuluth و/scripts/kufic و/scripts/diwani وما يقابلها في /ar/scripts/...، وبطاقات الخطوط في الصفحة الرئيسية تربط إليها (curl في 2 ديسمبر 2026). وهي في خريطة الموقع منذ 11 نوفمبر 2026 (طلب السحب 27). الدليل السابق بأن طلب السحب 19 شحن روابط التجزئة فقط قديم.",
       ),
       id: "11",
-      link: "https://github.com/moeghashim/shirtat-shop/pull/19",
+      link: "https://shirtat.co/scripts/thuluth",
       measure: text(
         "Impressions on script queries; clicks to products",
         "الظهور في استعلامات الخطوط؛ والنقرات إلى المنتجات",
@@ -876,7 +915,7 @@ export const seoPlan: SeoPlan = {
       owner: "bot",
       phase: "dec",
       status: "done",
-      updated: "2026-11-10",
+      updated: "2026-12-02",
     },
     {
       action: text(
@@ -886,17 +925,20 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes, glossary set and copy", "نعم، مجموعة المعجم والنص"),
       approvalNeeded: true,
       area: "Content",
-      evidence: null,
+      evidence: text(
+        "Six glossary pages are live and in the sitemap. On 15 Dec 2026, /glossary/habibi is titled 'Habibi Meaning in Arabic & English, Explained | Shirtat'. Pull request 75 rewrote the phrase pages. Clicks were not remeasured; the 4 Nov–1 Dec 2026 window had impressions and 0 clicks. Meaning blocks on every product page were not rechecked.",
+        "ست صفحات معجم حيّة وفي خريطة الموقع. وفي 15 ديسمبر 2026 عنوان /glossary/habibi هو «Habibi Meaning in Arabic & English, Explained | Shirtat». طلب السحب 75 أعاد كتابة صفحات العبارات. ولم تُعد قياس النقرات؛ ونافذة 4 نوفمبر إلى 1 ديسمبر 2026 كان فيها ظهور و0 نقرات. ولم تُعد مراجعة كتل المعنى في كل صفحة منتج.",
+      ),
       id: "12",
-      link: null,
+      link: "https://shirtat.co/glossary/habibi",
       measure: text(
         "Impressions on ‘meaning’ queries; clicks through to products",
         "الظهور في استعلامات «المعنى»؛ والنقرات إلى المنتجات",
       ),
       owner: "moe",
       phase: "dec",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "in-progress",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -906,14 +948,17 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes, copy", "نعم، النص"),
       approvalNeeded: true,
       area: "Content",
-      evidence: null,
+      evidence: text(
+        "Intent pages are live in English and Arabic: /custom-arabic-name-shirt, /eid-gift-t-shirt and /arabic-calligraphy-hoodie (and /ar/...). GSC 4 Nov–1 Dec 2026 already records 11 impressions on /arabic-calligraphy-hoodie. In the sitemap since 11 Nov 2026 (pull request 27). Rechecked 2 Dec 2026.",
+        "صفحات النية حيّة بالإنجليزية والعربية: /custom-arabic-name-shirt و/eid-gift-t-shirt و/arabic-calligraphy-hoodie (و/ar/...). وSearch Console من 4 نوفمبر إلى 1 ديسمبر 2026 يسجّل أصلًا 11 ظهورًا على /arabic-calligraphy-hoodie. في خريطة الموقع منذ 11 نوفمبر 2026 (طلب السحب 27). أُعيد التحقق في 2 ديسمبر 2026.",
+      ),
       id: "13",
-      link: null,
+      link: "https://shirtat.co/custom-arabic-name-shirt",
       measure: text("Impressions and clicks on those queries", "الظهور والنقرات على تلك الاستعلامات"),
       owner: "moe",
       phase: "dec",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "done",
+      updated: "2026-12-02",
     },
     {
       action: text(
@@ -923,17 +968,20 @@ export const seoPlan: SeoPlan = {
       approval: text("Yes", "نعم"),
       approvalNeeded: true,
       area: "Content",
-      evidence: null,
+      evidence: text(
+        "The Ramadan and Eid 2027 gift guide is live at https://shirtat.co/ramadan-eid-gifts and /ar/ramadan-eid-gifts (200, in the sitemap, FAQPage; pull request 75). Titles on 15 Dec 2026: 'Ramadan Gifts & Eid Gifts 2027: Arabic Calligraphy | Shirtat' and 'هدايا رمضان والعيد 2027 بخط عربي | شيرتات'. /ramadan, /ramadan-2027 and /gift-guide/ramadan still 404. There is no separate Ramadan 2027 collection. /collections/islamic-t-shirts (pull request 86) is a standing Islamic collection.",
+        "دليل هدايا رمضان والعيد 2027 حي على https://shirtat.co/ramadan-eid-gifts و/ar/ramadan-eid-gifts (200، وفي خريطة الموقع، وFAQPage؛ طلب السحب 75). العناوين في 15 ديسمبر 2026: «Ramadan Gifts & Eid Gifts 2027: Arabic Calligraphy | Shirtat» و«هدايا رمضان والعيد 2027 بخط عربي | شيرتات». و/ramadan و/ramadan-2027 و/gift-guide/ramadan ما زالت 404. لا مجموعة مستقلة لرمضان 2027. و/collections/islamic-t-shirts (طلب السحب 86) مجموعة إسلامية دائمة.",
+      ),
       id: "14",
-      link: null,
+      link: "https://shirtat.co/ramadan-eid-gifts",
       measure: text(
         "Indexed by mid-January; seasonal impressions",
         "مفهرسة بحلول منتصف يناير؛ وظهور موسمي",
       ),
       owner: "moe",
       phase: "dec",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "in-progress",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -943,17 +991,20 @@ export const seoPlan: SeoPlan = {
       approval: text("No, low risk", "لا، خطر منخفض"),
       approvalNeeded: false,
       area: "Linking",
-      evidence: null,
+      evidence: text(
+        "On 15 Dec 2026 the homepage links to /gift-guide, /glossary, /scripts, /design and /collections/islamic-t-shirts. It does not link /ramadan-eid-gifts. Making-of still links only three product URLs (ana-ibn-jala-t-shirt, bayni-wa-baynak-t-shirt, habibi-call-me-senator-t-shirt). Shop-this-script modules and systematic making-of and roadmap product links are still incomplete.",
+        "في 15 ديسمبر 2026 تربط الصفحة الرئيسية إلى /gift-guide و/glossary و/scripts و/design و/collections/islamic-t-shirts. ولا تربط إلى /ramadan-eid-gifts. وكواليس الصنع ما زالت تربط إلى ثلاثة روابط منتج فقط (ana-ibn-jala-t-shirt وbayni-wa-baynak-t-shirt وhabibi-call-me-senator-t-shirt). وحدات «تسوّق هذا الخط» والربط المنهجي من كواليس الصنع وخارطة الطريق إلى المنتجات ما زالت ناقصة.",
+      ),
       id: "15",
-      link: null,
+      link: "https://shirtat.co/making-of",
       measure: text(
         "Crawl depth; clicks from content to products",
         "عمق الزحف؛ والنقرات من المحتوى إلى المنتجات",
       ),
       owner: "bot",
       phase: "dec",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "in-progress",
+      updated: "2026-12-15",
     },
     {
       action: text(
@@ -963,7 +1014,10 @@ export const seoPlan: SeoPlan = {
       approval: text("No, low risk", "لا، خطر منخفض"),
       approvalNeeded: false,
       area: "Technical",
-      evidence: null,
+      evidence: text(
+        "Product hero images are still preloaded with fetchPriority=high (curl of /products/100-human-t-shirt, 15 Dec 2026). Lab LCP and the GSC CWV report were not re-measured, so the 2.5 s target is unverified.",
+        "صور بطل صفحة المنتج ما زالت تُحمَّل مسبقًا مع fetchPriority=high (curl لـ /products/100-human-t-shirt في 15 ديسمبر 2026). لم يُعد قياس LCP المختبري ولا تقرير CWV في Search Console، لذا هدف 2.5 ث غير مُتحقق منه.",
+      ),
       id: "16",
       link: null,
       measure: text(
@@ -972,8 +1026,8 @@ export const seoPlan: SeoPlan = {
       ),
       owner: "bot",
       phase: "dec",
-      status: "not-started",
-      updated: "2026-11-10",
+      status: "in-progress",
+      updated: "2026-12-15",
     },
     {
       action: text(
