@@ -25,6 +25,24 @@ export interface SitemapIndexReading {
   warnings?: number;
 }
 
+export interface SearchPoint {
+  clicks: number;
+  date: string;
+  impressions: number;
+  position: number;
+}
+
+export interface SearchBreakdown {
+  clicks: number;
+  ctr: number;
+  daily: SearchPoint[];
+  impressions: number;
+  pages: SearchRow[];
+  position: number;
+  queries: SearchRow[];
+  state: "error" | "no-data" | "not-connected" | "ok";
+}
+
 export interface GscReading {
   code?: "invalid-window";
   end?: string;
