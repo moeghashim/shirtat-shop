@@ -13,6 +13,23 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-15",
+    entries: [
+      {
+        en: "A new Islamic t-shirts collection page is live in English and Arabic, gathering Arabic calligraphy shirts with Quranic verses, duas, Bismillah, Alhamdulillah, Mashallah and other phrases of faith. The gift guide and the Ramadan and Eid 2027 guide now link to it.",
+        ar: "صارت صفحة جديدة لمجموعة التيشيرتات الإسلامية متاحة بالإنجليزية والعربية، تجمع تيشيرتات الخط العربي التي تحمل آيات قرآنية وأدعية والبسملة والحمد لله وما شاء الله وعبارات إيمانية أخرى. ويربط بها الآن دليل الهدايا ودليل رمضان والعيد 2027.",
+      },
+      {
+        en: "The storefront was brought up to the latest version of its underlying shop code. Shoppers can add a note to their order in the cart, reorder past purchases with a Buy again button in their account, and get an improved search box, product photo viewer and price display.",
+        ar: "حُدِّثت واجهة المتجر إلى أحدث إصدار من الشيفرة التي يقوم عليها المتجر. صار بإمكان المتسوقين إضافة ملاحظة إلى طلبهم في سلة التسوق، وإعادة طلب مشترياتهم السابقة بزر «اشترِ مجددًا» في حسابهم، مع تحسين مربع البحث وعارض صور المنتجات وطريقة عرض الأسعار.",
+      },
+      {
+        en: "A standalone ads performance page for the owner now shows ad spend, sales and search results together in one place, so each campaign can be judged against the orders it brought.",
+        ar: "صارت صفحة مستقلة لأداء الإعلانات خاصة بالمالك تعرض الإنفاق على الإعلانات والمبيعات ونتائج البحث معًا في مكان واحد، ليُقيَّم كل إعلان مقابل الطلبات التي جاء بها.",
+      },
+    ],
+  },
+  {
     date: "2026-12-12",
     entries: [
       {
