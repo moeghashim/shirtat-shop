@@ -381,10 +381,10 @@ async function readBing(start: string, end: string) {
   const key = process.env.BING_WEBMASTER_API_KEY?.trim();
   if (!key) return { clicks: null, impressions: null, state: "not-configured" as const };
   try {
-    const response = await fetch(
-      `https://ssl.bing.com/webmaster/api.svc/json/GetRankAndTrafficStats?siteUrl=${encodeURIComponent("https://shirtat.co/")}`,
-      { cache: "no-store", headers: { apikey: key } },
-    );
+    const url = new URL("https://ssl.bing.com/webmaster/api.svc/json/GetRankAndTrafficStats");
+    url.searchParams.set("siteUrl", "https://shirtat.co/");
+    url.searchParams.set("apikey", key);
+    const response = await fetch(url, { cache: "no-store" });
     if (!response.ok) return { clicks: null, impressions: null, state: "error" as const };
     const json = (await response.json()) as {
       d?: { Clicks?: number; Date?: string; Impressions?: number }[];

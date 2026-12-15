@@ -1,8 +1,8 @@
 import type { AdsChannel } from "./types";
 
 /**
- * Last saved cart attributes win. Shopify's visit record has dropped utm_source
- * on paid orders, so it is used only when those attributes are absent.
+ * Last saved cart attributes win. A retained click id does not override a later
+ * saved campaign. Shopify's visit record is used only when those attributes are absent.
  */
 
 const META_SOURCES = new Set(["facebook", "fb", "ig", "instagram", "meta"]);
@@ -95,19 +95,38 @@ export function classifyAttribution(input: OrderAttributionInput): ClassifiedOrd
   const paidSocial = medium === "paid_social" || medium === "paidsocial";
   const paidClick =
     medium === "cpc" || medium === "ppc" || medium === "paid" || medium === "shopping";
-  const meta = META_SOURCES.has(source ?? "") || paidSocial || (fbclid && source !== "google");
+  const savedNamesChannel = Boolean(
+    saved &&
+    (META_SOURCES.has(saved.source ?? "") ||
+      saved.medium === "paid_social" ||
+      saved.medium === "paidsocial" ||
+      saved.medium === "cpc" ||
+      saved.medium === "ppc" ||
+      saved.medium === "paid" ||
+      saved.medium === "shopping" ||
+      saved.medium === "organic" ||
+      saved.medium === "organic_search" ||
+      saved.medium === "direct" ||
+      SEARCH_SOURCES.has(saved.source ?? "") ||
+      saved.source === "direct" ||
+      saved.source === "(direct)"),
+  );
+  const meta =
+    META_SOURCES.has(source ?? "") ||
+    paidSocial ||
+    (fbclid && !savedNamesChannel && source !== "google");
   const google =
     !meta &&
-    (gclid ||
-      (source === "google" && (paidClick || medium === "paid_social")) ||
-      (medium === "shopping" && source !== "bing"));
+    ((source === "google" && (paidClick || medium === "paid_social")) ||
+      (medium === "shopping" && source !== "bing") ||
+      (gclid && !savedNamesChannel));
 
   if (meta) return { channel: "meta", tag: tagFor("meta", content, campaign, null) };
   if (google) return { channel: "google", tag: tagFor("google", content, campaign, "google") };
 
   const engine = engineFrom(source, host);
   const organicMedium = medium === "organic" || medium === "organic_search";
-  const visitOrganic = visit?.sourceType?.toUpperCase() === "ORGANIC";
+  const visitOrganic = visit?.sourceType?.toUpperCase() === "SEO";
   if (organicMedium || visitOrganic || (SEARCH_SOURCES.has(source ?? "") && !gclid && !fbclid)) {
     return { channel: "organic", tag: tagFor("organic", null, null, engine) };
   }

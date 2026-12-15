@@ -182,8 +182,11 @@ export function assembleAds(input: AssembleInput): AdsDashboard {
     organic: ordersFor(orders, "organic"),
     unrecorded: ordersFor(orders, "unrecorded"),
   };
-  const revenue = input.orders.state === "live" ? revenueOf(orders, currency) : null;
-  const organicRevenue = revenueOf(byChannel.organic, currency);
+  const ordersLive = input.orders.state === "live";
+  const revenue = ordersLive ? revenueOf(orders, currency) : null;
+  const channelAmount = (rows: AttributedOrder[]) =>
+    ordersLive ? revenueOf(rows, currency) : null;
+  const organicRevenue = channelAmount(byChannel.organic);
 
   const spendLines: Money[] = [];
   if (meta.native !== null && meta.currency !== "USD")
@@ -193,9 +196,9 @@ export function assembleAds(input: AssembleInput): AdsDashboard {
   const spendUsd = spendKnown ? (meta.usd ?? 0) + (google.usd ?? 0) : null;
   const roas = spendUsd && spendUsd > 0 && revenue !== null ? revenue / spendUsd : null;
 
-  const metaRevenue = revenueOf(byChannel.meta, currency);
-  const googleRevenue = revenueOf(byChannel.google, currency);
-  const directRevenue = revenueOf(byChannel.direct, currency);
+  const metaRevenue = channelAmount(byChannel.meta);
+  const googleRevenue = channelAmount(byChannel.google);
+  const directRevenue = channelAmount(byChannel.direct);
 
   const channels: ChannelRow[] = [
     channelRow({
