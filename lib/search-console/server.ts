@@ -1,6 +1,7 @@
 import { SEARCH_CONSOLE_SITE, resolveSearchWindow, type SearchWindow } from "./index";
 import type {
   GscReading,
+  SearchBreakdown,
   SearchRow,
   SearchSlice,
   SearchTotals,
@@ -26,6 +27,11 @@ export function searchConsoleConfigured(): boolean {
 
 function sitePath(): string {
   return `https://www.googleapis.com/webmasters/v3/sites/${encodeURIComponent(SEARCH_CONSOLE_SITE)}`;
+}
+
+export async function searchConsoleAccessToken(signal: AbortSignal): Promise<string | null> {
+  if (!searchConsoleConfigured()) return null;
+  return accessToken(signal);
 }
 
 async function accessToken(signal: AbortSignal): Promise<string> {
@@ -190,6 +196,92 @@ async function sitemapIndex(token: string, signal: AbortSignal): Promise<Sitemap
     submitted: sawSubmitted ? submitted : undefined,
     warnings: numberField(match.warnings) ?? undefined,
   };
+}
+
+function ranked(rows: SearchRow[], limit: number): SearchRow[] {
+  return [...rows]
+    .sort((a, b) => b.clicks - a.clicks || a.key.localeCompare(b.key))
+    .slice(0, limit);
+}
+
+/** Daily, query, and page rows for one window. Read-only. */
+export async function fetchSearchBreakdown(window: {
+  end: string;
+  start: string;
+}): Promise<SearchBreakdown> {
+  if (!searchConsoleConfigured()) {
+    return {
+      clicks: 0,
+      ctr: 0,
+      daily: [],
+      impressions: 0,
+      pages: [],
+      position: 0,
+      queries: [],
+      state: "not-connected",
+    };
+  }
+  const signal = AbortSignal.timeout(20_000);
+  try {
+    const token = await accessToken(signal);
+    const [totals, daily, queries, pages] = await Promise.all([
+      queryAnalytics(token, window, "web", undefined, signal),
+      queryAnalytics(token, window, "web", ["date"], signal),
+      queryAnalytics(token, window, "web", ["query"], signal),
+      queryAnalytics(token, window, "web", ["page"], signal),
+    ]);
+    if (!totals || !daily || !queries || !pages) {
+      return {
+        clicks: 0,
+        ctr: 0,
+        daily: [],
+        impressions: 0,
+        pages: [],
+        position: 0,
+        queries: [],
+        state: "error",
+      };
+    }
+    const summary = totalsFrom(totals[0]);
+    if (!summary) {
+      return {
+        clicks: 0,
+        ctr: 0,
+        daily: [],
+        impressions: 0,
+        pages: [],
+        position: 0,
+        queries: [],
+        state: "no-data",
+      };
+    }
+    return {
+      clicks: summary.clicks,
+      ctr: summary.ctr,
+      daily: rowsFrom(daily).map((row) => ({
+        clicks: row.clicks,
+        date: row.key,
+        impressions: row.impressions,
+        position: row.position,
+      })),
+      impressions: summary.impressions,
+      pages: ranked(rowsFrom(pages), 8),
+      position: summary.position,
+      queries: ranked(rowsFrom(queries), 8),
+      state: "ok",
+    };
+  } catch {
+    return {
+      clicks: 0,
+      ctr: 0,
+      daily: [],
+      impressions: 0,
+      pages: [],
+      position: 0,
+      queries: [],
+      state: "error",
+    };
+  }
 }
 
 export async function fetchSearchConsole(windowArg: string | null): Promise<GscReading> {

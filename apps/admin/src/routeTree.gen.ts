@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AdsRouteRouteImport } from './routes/ads/route'
 import { Route as externalIndexRouteImport } from './routes/(external)/index'
 import { Route as mainDashboardRouteRouteImport } from './routes/(main)/dashboard/route'
 import { Route as mainUnauthorizedRouteImport } from './routes/(main)/unauthorized'
@@ -34,6 +35,11 @@ import { Route as mainDashboardDesignersCreatorIdIndexRouteImport } from './rout
 import { Route as mainDashboardDesignersCreatorIdReviewRouteImport } from './routes/(main)/dashboard/designers/$creatorId/review'
 import { Route as mainDashboardDesignsCreatorIdDesignIdRouteImport } from './routes/(main)/dashboard/designs/$creatorId/$designId'
 
+const AdsRouteRoute = AdsRouteRouteImport.update({
+  id: '/ads',
+  path: '/ads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const externalIndexRoute = externalIndexRouteImport.update({
   id: '/(external)/',
   path: '/',
@@ -164,6 +170,7 @@ const mainDashboardDesignsCreatorIdDesignIdRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
+  '/ads': typeof AdsRouteRoute
   '/dashboard': typeof mainDashboardRouteRouteWithChildren
   '/unauthorized': typeof mainUnauthorizedRoute
   '/': typeof externalIndexRoute
@@ -190,6 +197,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/designers/$creatorId/': typeof mainDashboardDesignersCreatorIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/ads': typeof AdsRouteRoute
   '/unauthorized': typeof mainUnauthorizedRoute
   '/': typeof externalIndexRoute
   '/auth/v2': typeof mainAuthV2RouteRouteWithChildren
@@ -216,6 +224,7 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/ads': typeof AdsRouteRoute
   '/(main)/dashboard': typeof mainDashboardRouteRouteWithChildren
   '/(main)/unauthorized': typeof mainUnauthorizedRoute
   '/(external)/': typeof externalIndexRoute
@@ -244,6 +253,7 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/ads'
     | '/dashboard'
     | '/unauthorized'
     | '/'
@@ -270,6 +280,7 @@ export interface FileRouteTypes {
     | '/dashboard/designers/$creatorId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/ads'
     | '/unauthorized'
     | '/'
     | '/auth/v2'
@@ -295,6 +306,7 @@ export interface FileRouteTypes {
     | '/dashboard/designers/$creatorId'
   id:
     | '__root__'
+    | '/ads'
     | '/(main)/dashboard'
     | '/(main)/unauthorized'
     | '/(external)/'
@@ -322,6 +334,7 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AdsRouteRoute: typeof AdsRouteRoute
   mainDashboardRouteRoute: typeof mainDashboardRouteRouteWithChildren
   mainUnauthorizedRoute: typeof mainUnauthorizedRoute
   externalIndexRoute: typeof externalIndexRoute
@@ -335,6 +348,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/ads': {
+      id: '/ads'
+      path: '/ads'
+      fullPath: '/ads'
+      preLoaderRoute: typeof AdsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(external)/': {
       id: '/(external)/'
       path: '/'
@@ -572,6 +592,7 @@ const mainAuthV2RouteRouteWithChildren = mainAuthV2RouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  AdsRouteRoute: AdsRouteRoute,
   mainDashboardRouteRoute: mainDashboardRouteRouteWithChildren,
   mainUnauthorizedRoute: mainUnauthorizedRoute,
   externalIndexRoute: externalIndexRoute,
