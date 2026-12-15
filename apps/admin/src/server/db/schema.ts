@@ -91,6 +91,7 @@ export * from "./auth-schema.ts";
 export * from "./commerce-schema.ts";
 export * from "./communications-schema.ts";
 export * from "./core-entity-schema.ts";
+export * from "./creator-payout-schema.ts";
 export * from "./ecommerce-schema.ts";
 export * from "./operational-schema.ts";
 export * from "./people-schema.ts";

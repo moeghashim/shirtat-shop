@@ -12,7 +12,7 @@ URLs beginning with / are relative to the origin serving this file. Resolve them
 
 ## Generative dashboards
 
-The blocks kit still documents the assistant composition path. Shirtat's signed-in home is the SEO plan. See /agent-docs/docs/assistant.md for the inherited assistant notes.
+The blocks kit still documents the assistant composition path. Shirtat's signed-in home is the dashboard. The SEO plan stays on its own page. See /agent-docs/docs/assistant.md for the inherited assistant notes.
 
 ## Blocks
 
@@ -38,8 +38,12 @@ The blocks kit still documents the assistant composition path. Shirtat's signed-
 
 ## Documentation
 
-- [SEO plan](/dashboard/seo): owner dashboard for the Shirtat search plan.
-- [Designers](/dashboard/designers): placeholder for the designer role.
+- [Dashboard](/dashboard): what is waiting, on hold, and owed.
+- [Designers](/dashboard/designers): applications, records, and sales.
+- [Design review](/dashboard/designs): approve or decline a design. Nothing is emailed.
+- [Payouts](/dashboard/payouts): pending payouts and the commission ledger.
+- [Chat review](/dashboard/chats): rate each assistant reply.
+- [SEO plan](/dashboard/seo): the Shirtat search plan.
 - [Live block kit](/dashboard/kit): examples, source and installation commands.
 - [AGENTS.md](/agent-docs/AGENTS.md)
 - [DESIGN.md](/agent-docs/DESIGN.md)
@@ -60,7 +64,7 @@ Run npm run build, npm run check, npm run typecheck and npm run verify:page -- /
 
 This app lives in `apps/admin` and deploys to its own Vercel project. Read `docs/deploy.md` for the root directory, build, and env vars. The storefront is a separate Next.js app; do not import its React tree or apply this theme outside `apps/admin`. Shared SEO plan data is imported from the shop `lib/seo-plan` module through the `@shop/*` alias.
 
-`/` redirects to `/dashboard/seo` after the auth check. Designers have no SEO access. New designer dashboards start with `npm run new:dashboard`.
+`/` redirects to `/dashboard` after the auth check. Owners see the dashboard. Designers have no SEO access and land on Designers. New designer dashboards start with `npm run new:dashboard`.
 
 # Building with tenboards
 
@@ -684,6 +688,8 @@ Designer applications, approvals, Shopify drafts, the email queue and chat trans
 - Set the same random `SHIRTAT_ADMIN_API_SECRET` (48+ characters) on **both** Vercel projects. `SHIRTAT_STOREFRONT_URL` on this project overrides the storefront origin (default `https://shirtat.co`); storefront previews sit behind Vercel Authentication, so previews of this app read production data unless that is set.
 
 The storefront's old `/admin/*` and `/ar/admin/*` pages now redirect here (`/dashboard/designers`, `/dashboard/chats`, `/dashboard/seo`). Set `SHIRTAT_ADMIN_URL` on the storefront only to point those redirects at another origin.
+
+Ads performance is a standalone page at `/ads`. It is not in the dashboard sidebar or shell. The same owner sign-in as the rest of this app protects it: unsigned visitors go to the login page, and a signed-in designer is unauthorized. The page is `noindex`. Numbers are read on the storefront, where the Shopify Admin and Search Console secrets already live. These variables belong on the storefront project, not on shirtat-admin: `META_ADS_ACCESS_TOKEN`, `META_AD_ACCOUNT_ID`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID`, `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`, `GA4_PROPERTY_ID`, and `BING_WEBMASTER_API_KEY`. Each one left unset shows Unavailable for that source. A local admin with no `SHIRTAT_ADMIN_API_SECRET` shows the approved sample, labelled as sample. On Vercel, a failed storefront read shows Unavailable and does not fall back to the sample.
 
 ## Local demo
 

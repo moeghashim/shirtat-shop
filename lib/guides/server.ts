@@ -2,8 +2,10 @@ import { cacheLife, cacheTag } from "next/cache";
 
 import { getCollectionResults } from "@/lib/collections/server";
 import type { CommerceLocale } from "@/lib/config/types";
+import type { Locale } from "@/lib/i18n";
 import { fetchGuideCatalogPage } from "@/lib/shopify/operations/products/server";
 
+import { guidePrice } from "./index";
 import type { GuideMatch, GuideProduct, RailProduct } from "./types";
 
 function frame(
@@ -56,6 +58,16 @@ export async function getGuideCatalog(
   } catch {
     return { ok: false, products: [] };
   }
+}
+
+/** Shopify prices by handle. Empty when the catalog cannot be read, so callers omit the price. */
+export async function guidePrices(
+  commerce: CommerceLocale,
+  locale: Locale,
+): Promise<Map<string, string>> {
+  const priced = await getGuideCatalog(commerce);
+  if (!priced.ok) return new Map();
+  return new Map(priced.products.map((product) => [product.handle, guidePrice(product, locale)]));
 }
 
 export async function getOccasionRail(

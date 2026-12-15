@@ -71,6 +71,8 @@ Designer applications, approvals, Shopify drafts, the email queue and chat trans
 
 The storefront's old `/admin/*` and `/ar/admin/*` pages now redirect here (`/dashboard/designers`, `/dashboard/chats`, `/dashboard/seo`). Set `SHIRTAT_ADMIN_URL` on the storefront only to point those redirects at another origin.
 
+Ads performance is a standalone page at `/ads`. It is not in the dashboard sidebar or shell. The same owner sign-in as the rest of this app protects it: unsigned visitors go to the login page, and a signed-in designer is unauthorized. The page is `noindex`. Numbers are read on the storefront, where the Shopify Admin and Search Console secrets already live. These variables belong on the storefront project, not on shirtat-admin: `META_ADS_ACCESS_TOKEN`, `META_AD_ACCOUNT_ID`, `GOOGLE_ADS_DEVELOPER_TOKEN`, `GOOGLE_ADS_CUSTOMER_ID`, `GOOGLE_ADS_LOGIN_CUSTOMER_ID`, `GOOGLE_ADS_CLIENT_ID`, `GOOGLE_ADS_CLIENT_SECRET`, `GOOGLE_ADS_REFRESH_TOKEN`, `GA4_PROPERTY_ID`, and `BING_WEBMASTER_API_KEY`. Each one left unset shows Unavailable for that source. A local admin with no `SHIRTAT_ADMIN_API_SECRET` shows the approved sample, labelled as sample. On Vercel, a failed storefront read shows Unavailable and does not fall back to the sample.
+
 ## Local demo
 
 ```sh

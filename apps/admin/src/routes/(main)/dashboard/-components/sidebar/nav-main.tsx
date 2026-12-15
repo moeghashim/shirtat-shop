@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 import { Link, useRouterState } from "@tanstack/react-router";
 
 import { cn } from "cn";
@@ -36,10 +34,12 @@ import type {
 } from "@/navigation/sidebar/sidebar-items";
 
 interface NavMainProps {
+  readonly arabic?: boolean;
   readonly items: readonly NavGroup[];
 }
 
 interface NavItemProps {
+  readonly arabic: boolean;
   readonly item: NavMainItem;
   readonly isItemActive: (item: NavMainItem) => boolean;
   readonly isSubItemActive: (url: AppPath) => boolean;
@@ -47,6 +47,7 @@ interface NavItemProps {
 }
 
 interface NavLinkItemProps {
+  readonly arabic: boolean;
   readonly item: NavMainLinkItem;
   readonly isActive: boolean;
   readonly showIconFallback: boolean;
@@ -82,38 +83,35 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
   return Boolean(item.subItems?.length);
 }
 
-export function NavMain({ items }: NavMainProps) {
+function pathMatches(url: string, path: string) {
+  const current = path.length > 1 ? path.replace(/\/$/, "") : path;
+  const target = url.length > 1 ? url.replace(/\/$/, "") : url;
+  if (target === "/dashboard") return current === "/dashboard";
+  return current === target || current.startsWith(`${target}/`);
+}
+
+export function NavMain({ arabic = false, items }: NavMainProps) {
   const path = useRouterState({ select: (state) => state.location.pathname });
 
   const isItemActive = (item: NavMainItem) => {
-    if (hasSubItems(item)) {
-      return item.subItems.some((sub) => path.startsWith(sub.url));
-    }
-
-    return path === item.url;
+    if (hasSubItems(item)) return item.subItems.some((sub) => pathMatches(sub.url, path));
+    return pathMatches(item.url, path);
   };
 
-  const isSubItemActive = (url: AppPath) => {
-    return path === url;
-  };
+  const isSubItemActive = (url: AppPath) => pathMatches(url, path);
 
-  const isSubmenuOpen = (item: NavMainParentItem) => {
-    return item.subItems.some((sub) => path.startsWith(sub.url));
-  };
+  const isSubmenuOpen = (item: NavMainParentItem) => item.subItems.some((sub) => pathMatches(sub.url, path));
 
   return (
     <>
       {items.map((group) => (
         <SidebarGroup key={group.id} className="p-0 py-0.5">
-          <NavSection
-            key={`${group.id}-${path}`}
-            label={group.label ?? "More"}
-            defaultOpen={group.items.some(isItemActive)}
-          >
+          <NavSection label={group.label ?? "More"}>
             <SidebarGroupContent>
               <SidebarMenu>
                 {group.items.map((item) => (
                   <NavItem
+                    arabic={arabic}
                     key={item.id}
                     item={item}
                     isItemActive={isItemActive}
@@ -130,37 +128,27 @@ export function NavMain({ items }: NavMainProps) {
   );
 }
 
-function NavSection({
-  label,
-  children,
-  defaultOpen,
-}: {
-  label: string;
-  children: React.ReactNode;
-  defaultOpen: boolean;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
+function NavSection({ label, children }: { label: string; children: React.ReactNode }) {
   const { state, isMobile } = useSidebar();
   const collapsed = state === "collapsed" && !isMobile;
   return (
-    <Collapsible open={collapsed || open} onOpenChange={setOpen} className="group/nav-section">
-      {!collapsed && (
-        <CollapsibleTrigger className="text-muted-foreground flex h-9 w-full items-center gap-2 rounded-lg px-3 text-[13px]">
-          {label}
-          <ChevronRight className={cn("size-3 transition-transform", open && "rotate-90")} />
-        </CollapsibleTrigger>
+    <div>
+      {collapsed ? null : (
+        <div className="text-muted-foreground flex h-8 items-center px-3 text-xs font-medium">{label}</div>
       )}
-      <CollapsibleContent>{children}</CollapsibleContent>
-    </Collapsible>
+      {children}
+    </div>
   );
 }
 
-function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItemProps) {
+function NavItem({ arabic, item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItemProps) {
   const { state, isMobile } = useSidebar();
   const isCollapsedDesktop = state === "collapsed" && !isMobile;
 
   if (!hasSubItems(item)) {
-    return <NavLinkItem item={item} isActive={isItemActive(item)} showIconFallback={isCollapsedDesktop} />;
+    return (
+      <NavLinkItem arabic={arabic} item={item} isActive={isItemActive(item)} showIconFallback={isCollapsedDesktop} />
+    );
   }
 
   if (isCollapsedDesktop) {
@@ -177,12 +165,13 @@ function NavItem({ item, isItemActive, isSubItemActive, isSubmenuOpen }: NavItem
   );
 }
 
-function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
+function NavLinkItem({ arabic, item, isActive, showIconFallback }: NavLinkItemProps) {
   const { isMobile, setOpenMobile } = useSidebar();
   const count = item.count && item.count > 0 ? item.count : 0;
+  const locale = arabic ? "ar" : "en";
   let waiting = "";
-  if (count > 99) waiting = "99 or more designs waiting for review";
-  else if (count) waiting = reviewCountLabel(count);
+  if (count > 99) waiting = arabic ? "٩٩ تصميماً أو أكثر بانتظار المراجعة" : "99 or more designs waiting for review";
+  else if (count) waiting = reviewCountLabel(count, locale);
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -193,6 +182,8 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
             onClick={() => {
               if (isMobile) setOpenMobile(false);
             }}
+            preload="intent"
+            search={arabic ? { lang: "ar" } : {}}
             target={item.newTab ? "_blank" : undefined}
             rel={item.newTab ? "noreferrer" : undefined}
           />
@@ -204,9 +195,7 @@ function NavLinkItem({ item, isActive, showIconFallback }: NavLinkItemProps) {
       >
         <NavLinkIcon item={item} showFallback={showIconFallback} />
         <span>{item.title}</span>
-        {count ? (
-          <span className="sr-only">, {count > 99 ? "99 or more designs waiting for review" : waiting}</span>
-        ) : null}
+        {count ? <span className="sr-only">, {waiting}</span> : null}
       </SidebarMenuButton>
       {count ? (
         <SidebarMenuBadge aria-hidden className="bg-primary text-primary-foreground">
@@ -291,7 +280,7 @@ function NavCollapsibleItem({ item, isActive, defaultOpen, isSubItemActive }: Na
       >
         {Icon && <Icon />}
         <span>{item.title}</span>
-        <ChevronRight className="ml-auto transition-transform duration-200 group-data-panel-open/menu-button:rotate-90" />
+        <ChevronRight className="ms-auto transition-transform duration-200 group-data-panel-open/menu-button:rotate-90" />
       </CollapsibleTrigger>
       <NavItemBadge badge={item.badge} />
 

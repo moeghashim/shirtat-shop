@@ -51,4 +51,5 @@ export const arCustom = {
   "Selected style": "النمط المختار",
   Enlarge: "تكبير",
   "Your text in this style": "نصّك بهذا النمط",
+  "Islamic t-shirts": "تيشيرتات إسلامية",
 } as const;

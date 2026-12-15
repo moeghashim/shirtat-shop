@@ -13,6 +13,121 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-12",
+    entries: [
+      {
+        en: "The Arabic calligraphy hoodie page now leads with buying copy for Arabic hoodies, hoodies with Arabic writing and personalised Arabic hoodies, with short buyer FAQs, in English and Arabic. The hoodies collection links to that page, and the t-shirt, name-shirt, Eid and gift guides speak to UK spelling and US/UK shipping windows without dropping US relevance.",
+        ar: "صارت صفحة هودي الخط العربي تقدّم نصًا للشراء عن الهوديز العربية والهوديز بكتابة عربية والهوديز المخصّصة، مع أسئلة قصيرة للمشترين، بالإنجليزية والعربية. وتربط مجموعة الهوديز بتلك الصفحة، وتتحدّث صفحات التيشيرت وقميص الاسم والعيد ودليل الهدايا بتهجئة بريطانية ونوافذ الشحن إلى الولايات المتحدة والمملكة المتحدة من دون إضعاف الصلة بالسوق الأمريكية.",
+      },
+      {
+        en: "The Ramadan and Eid 2027 gift guide and the year-round gift guide now open with clear sections for him, for her, and for kids and family, plus suggested order-by dates for the United States and the UK.",
+        ar: "صار دليل هدايا رمضان والعيد 2027 ودليل الهدايا العام يفتحان بأقسام واضحة له ولها وللأطفال والعائلة، مع مواعيد مقترحة للطلب إلى الولايات المتحدة والمملكة المتحدة.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-09",
+    entries: [
+      {
+        en: "Search titles and descriptions now speak to what shoppers type when they are ready to buy: Arabic t-shirts, Arabic hoodies, Eid gifts and Ramadan gifts, in English and Arabic. This covers the homepage, the t-shirt and hoodie collections, the gift guide, the Eid page, the occasions collection, the Ramadan guide and the most-visited product pages. The Eid and occasions descriptions no longer say the collection is empty.",
+        ar: "صارت عناوين البحث وأوصافه تخاطب ما يكتبه المتسوقون حين يكونون مستعدين للشراء: تيشيرتات عربية وهوديز عربية وهدايا العيد وهدايا رمضان، بالإنجليزية والعربية. ويشمل ذلك الصفحة الرئيسية ومجموعتي التيشيرتات والهوديز ودليل الهدايا وصفحة العيد ومجموعة المناسبات ودليل رمضان وأكثر صفحات المنتجات زيارة. ولم تعد أوصاف العيد والمناسبات تقول إن المجموعة فارغة.",
+      },
+      {
+        en: "The sitemap now lists only real pages in English and Arabic, and old account and checkout addresses that reach the storefront send visitors to shirtat.co. Adding, updating or removing a product now tells Bing through IndexNow right away, so changes show up in search within minutes or hours. Bing accepted all 540 pages in the sitemap.",
+        ar: "صارت خريطة الموقع لا تُدرج إلا الصفحات الحقيقية بالإنجليزية والعربية، وتُحوِّل عناوين الحساب والدفع القديمة التي تصل إلى المتجر زوارها إلى shirtat.co. وصار إضافة منتج أو تحديثه أو حذفه يُبلغ Bing فورًا عبر IndexNow، فتظهر التغييرات في البحث خلال دقائق أو ساعات. وقبل Bing صفحات خريطة الموقع كلها وعددها 540 صفحة.",
+      },
+      {
+        en: "Every order now keeps the ad click and campaign that brought the shopper, from the first visit and the last, all the way through Shop Pay and checkout. The shop reports page, product, collection, search and cart views once for each real action, and picking a colour or size reports that exact variant, so sales can be matched to the ads behind them.",
+        ar: "صار كل طلب يحتفظ بنقرة الإعلان والحملة التي جاءت بالمتسوق، من أول زيارة وآخرها، حتى Shop Pay وصفحة الدفع. ويُبلغ المتجر عن مشاهدات الصفحات والمنتجات والمجموعات والبحث والسلة مرة واحدة لكل إجراء حقيقي، واختيار لون أو مقاس يُبلغ عن ذلك النوع بعينه، فتُطابَق المبيعات مع الإعلانات التي وراءها.",
+      },
+      {
+        en: "The storefront now runs on Next.js 16.5.",
+        ar: "صار المتجر يعمل على Next.js 16.5.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-08",
+    entries: [
+      {
+        en: "The Ramadan and Eid 2027 gift guide is live in English and Arabic. It groups hand-picked Shirtat pieces by budget and by who the gift is for, including him, her, kids and babies, gives the expected dates for Ramadan and both Eids, and shows a price only when the shop has a current one.",
+        ar: "صار دليل هدايا رمضان والعيد 2027 متاحًا بالإنجليزية والعربية. يجمع قطعًا مختارة من Shirtat حسب الميزانية وحسب من تُهدى إليه، له أو لها أو للأطفال أو للرضّع، ويذكر التواريخ المتوقعة لرمضان والعيدين، ولا يعرض السعر إلا إذا كان للمتجر سعر حالي له.",
+      },
+      {
+        en: "The Arabic phrase glossary now answers each phrase directly, in English and Arabic: habibi, yalla, inshallah, yalla habibi, khalas and mashallah. Each phrase page lists a product only when that word is actually written in its design, so the matches are accurate.",
+        ar: "صار مسرد العبارات العربية يجيب عن كل عبارة مباشرةً بالإنجليزية والعربية: حبيبي ويلّا وإن شاء الله ويلّا حبيبي وخلاص وما شاء الله. ولا تعرض صفحة العبارة منتجًا إلا إذا كانت الكلمة مكتوبة فعلًا في تصميمه، فتأتي النتائج دقيقة.",
+      },
+      {
+        en: "We reviewed two weeks of ad results, from the first visit to checkout. Most visitors leave a product page before adding anything to the cart, so the next steps are counting every sale against the ad that brought it and making product pages on phones quicker to buy from.",
+        ar: "راجعنا نتائج الإعلانات خلال أسبوعين، من أول زيارة حتى الدفع. ويغادر معظم الزوار صفحة المنتج قبل أن يضيفوا شيئًا إلى السلة، لذا فالخطوات التالية هي ربط كل عملية بيع بالإعلان الذي جاء بها، وتسهيل الشراء من صفحات المنتجات على الهاتف.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-07",
+    entries: [
+      {
+        en: "The admin now opens on one dashboard that shows what is waiting for review, what is on hold, what designers are owed and the royalties paid to date. Designers, design review, payouts, chat review and the search plan each have their own page in the sidebar and load faster, and in Arabic the sidebar sits on the right.",
+        ar: "صارت لوحة الإدارة تفتح على لوحة واحدة تعرض ما ينتظر المراجعة وما هو معلّق وما يستحقه المصممون وإجمالي حقوق التصميم المدفوعة حتى الآن. ولكل من المصممين ومراجعة التصاميم والمدفوعات ومراجعة المحادثات وخطة البحث صفحته الخاصة في الشريط الجانبي، وصارت تُحمَّل أسرع، وفي العربية يظهر الشريط الجانبي على اليمين.",
+      },
+      {
+        en: "A new payouts page lists what each designer is owed and records each payment on the payout ledger. Saving the same payment twice keeps a single record, so no designer is paid or counted twice.",
+        ar: "صفحة مدفوعات جديدة تعرض ما يستحقه كل مصمم وتسجّل كل دفعة في سجلّ المدفوعات. وإذا حُفظت الدفعة نفسها مرتين يبقى سجلّ واحد فقط، فلا يُدفع لأي مصمم أو يُحتسب له مرتين.",
+      },
+      {
+        en: "We checked the site's speed again: accessibility and search scores are at 100, desktop performance is close to 100, and mobile performance is in the mid-80s, with the remaining slowdown traced for the next round of fixes. The Ramadan and Eid 2027 gift guide was brought up to date and is ready for review.",
+        ar: "فحصنا سرعة الموقع من جديد: درجتا سهولة الوصول والظهور في البحث 100، وأداء سطح المكتب قريب من 100، وأداء الجوال في منتصف الثمانينات، وحدّدنا مصدر البطء المتبقي للجولة التالية من الإصلاحات. كما حدّثنا دليل هدايا رمضان والعيد 2027 وصار جاهزًا للمراجعة.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-06",
+    entries: [
+      {
+        en: "Reviewing new designs is quicker. We can approve or decline a design from the review list, the design page or the designer's own view, and the designers admin now opens on what is waiting for review, money on hold and each designer's balance, in English and Arabic.",
+        ar: "صارت مراجعة التصاميم الجديدة أسرع. يمكننا اعتماد التصميم أو رفضه من قائمة المراجعة أو صفحة التصميم أو صفحة المصمم نفسه، وصارت إدارة المصممين تفتح على ما ينتظر المراجعة والمبالغ المعلّقة ورصيد كل مصمم، بالإنجليزية والعربية.",
+      },
+      {
+        en: "Designer earnings now have a payout ledger. It records sales, refunds and every payment sent by PayPal or Wise, with a breakdown for each design, so each designer's balance adds up and no payment goes missing.",
+        ar: "صار لأرباح المصممين سجلّ مدفوعات. يسجّل المبيعات والمبالغ المستردّة وكل دفعة تُرسل عبر PayPal أو Wise، مع تفصيل لكل تصميم، ليتطابق رصيد كل مصمم ولا تضيع أي دفعة.",
+      },
+      {
+        en: "Rating the shopping assistant's answers is simpler: a thumbs up or down on each reply, with an optional note.",
+        ar: "صار تقييم إجابات مساعد التسوق أبسط: إعجاب أو عدم إعجاب على كل رد، مع ملاحظة اختيارية.",
+      },
+      {
+        en: "Our first Amazon US listings are set up: the Our Eyes T-shirt, hoodie, sweatshirt, tote bag and mug. They stay offline until Amazon approves the product codes they need.",
+        ar: "جهّزنا أول عروضنا على Amazon US: تيشيرت Our Eyes والهودي والسويتشيرت والحقيبة القماشية والكوب. وتبقى غير معروضة إلى أن توافق Amazon على رموز المنتجات المطلوبة.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-03",
+    entries: [
+      {
+        en: "A new designer joined Shirtat: Bilall, who makes bilingual Arabic and English designs. His designer pages are live in English and Arabic, and his first three designs, a dove, a dhow and a rose, are waiting to be made into products.",
+        ar: "انضم مصمم جديد إلى Shirtat هو Bilall، الذي يصنع تصاميم ثنائية اللغة بالعربية والإنجليزية. صفحته متاحة الآن بالإنجليزية والعربية، وتصاميمه الثلاثة الأولى، الحمامة والمركب الشراعي والوردة، تنتظر تحويلها إلى منتجات.",
+      },
+    ],
+  },
+  {
+    date: "2026-12-02",
+    entries: [
+      {
+        en: "The homepage now has a featured designer section, in English and Arabic. Nihad Taisir is the first, with his bio and his Ya Kulla, Rise Up and Okhfi tees, linking to his designer page. It replaces the old single-product spotlight, which did not always show.",
+        ar: "صار في الصفحة الرئيسية قسم «المصمم المميز» بالإنجليزية والعربية. وأول من يظهر فيه Nihad Taisir، مع نبذته وتيشيرتات «يا كلّا» وRise Up و«أخفي»، ورابط إلى صفحة المصمم. ويحلّ القسم محل بطاقة المنتج الواحد القديمة التي لم تكن تظهر دائمًا.",
+      },
+      {
+        en: "Every visit from an ad now counts as a page view as soon as the page loads, even if the visitor leaves without tapping anything, so our ad results are more accurate. Product pages also load fewer photos up front, two on a phone, so the main photo appears faster.",
+        ar: "صارت كل زيارة قادمة من إعلان تُحتسب مشاهدةً للصفحة بمجرد تحميلها، حتى لو غادر الزائر دون أن يلمس شيئًا، فصارت نتائج إعلاناتنا أدق. وصارت صفحات المنتجات تحمّل صورًا أقل في البداية، صورتين فقط على الهاتف، لتظهر الصورة الرئيسية أسرع.",
+      },
+      {
+        en: "We prepared the next search improvements: a cleaner sitemap that lists only real pages, a rebuilt Arabic phrase glossary that answers each phrase directly and links to matching products, and a Ramadan and Eid 2027 gift guide in English and Arabic. They go live once reviewed.",
+        ar: "جهّزنا التحسينات التالية للظهور في البحث: خريطة موقع أنظف لا تُدرج إلا الصفحات الحقيقية، ومسرد عبارات عربية أُعيد بناؤه ليجيب عن كل عبارة مباشرةً ويربطها بالمنتجات المناسبة، ودليل هدايا رمضان والعيد 2027 بالإنجليزية والعربية. وستُنشر بعد مراجعتها.",
+      },
+    ],
+  },
+  {
     date: "2026-12-01",
     entries: [
       {

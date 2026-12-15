@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { Link } from "@tanstack/react-router";
+
 import { DashboardCard, SectionHeader } from "@/components/blocks";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -9,10 +11,23 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 
 import type { AdminCreator, AdminDesign, DesignersView } from "../../../../../../../../lib/admin-api/types.ts";
+import { designReviewStatus } from "../../../../../../../../lib/creators/review-status.ts";
+import { useText } from "./copy";
+import { DesignDecision } from "./design-decision";
+import { pendingDesignCount } from "./designer-review";
 import { CategorySelect, ProductPicks, SupplierNote } from "./product-picks";
 import { type ActionNotice, fileUrl, shopifyAdminUrl, stamp, useDesignerAction } from "./use-designer-action";
 
 type Notify = (notice: ActionNotice) => void;
+
+function reviewPresentation(review: ReturnType<typeof designReviewStatus>): {
+  label: "approved" | "declined" | "pendingReview";
+  variant: "default" | "destructive" | "secondary";
+} {
+  if (review === "declined") return { label: "declined", variant: "destructive" };
+  if (review === "approved") return { label: "approved", variant: "default" };
+  return { label: "pendingReview", variant: "secondary" };
+}
 
 function statusVariant(status: string) {
   if (status === "approved" || status === "published") return "default" as const;
@@ -49,6 +64,8 @@ export function CreatorCard({
   notify: Notify;
 }) {
   const { pending, submit } = useDesignerAction(notify);
+  const t = useText();
+  const waiting = pendingDesignCount(c.designs);
   const titleId = `creator-${c.id}`;
   return (
     <DashboardCard aria-labelledby={titleId}>
@@ -61,12 +78,27 @@ export function CreatorCard({
               <AvatarFallback>{c.initials}</AvatarFallback>
             </Avatar>
             <span className="min-w-0">
-              {c.name} <span className="text-muted-foreground text-sm font-normal break-all">{c.email}</span>
+              <Link className="underline" params={{ creatorId: c.id }} to="/dashboard/designers/$creatorId">
+                {c.name}
+              </Link>{" "}
+              <span className="text-muted-foreground text-sm font-normal break-all">{c.email}</span>
             </span>
           </span>
         }
         description={avatarNote(c)}
-        actions={<Badge variant={statusVariant(c.status)}>{c.status}</Badge>}
+        actions={
+          <span className="flex flex-wrap items-center gap-2">
+            <Badge>{t("pendingCount", { count: waiting })}</Badge>
+            <Link
+              className="text-sm font-medium underline"
+              params={{ creatorId: c.id }}
+              to="/dashboard/designers/$creatorId/review"
+            >
+              {t("reviewDesigns")}
+            </Link>
+            <Badge variant={statusVariant(c.status)}>{c.status}</Badge>
+          </span>
+        }
       />
       <CardContent className="grid gap-4 text-sm">
         <p className="text-muted-foreground">
@@ -303,16 +335,27 @@ function DesignPanel({
   design: AdminDesign;
   notify: Notify;
 }) {
+  const t = useText();
   const { pending, submit } = useDesignerAction(notify);
+  const review = reviewPresentation(designReviewStatus(d));
   const canPublish = (d.shopifyProductId || d.applied?.some((a) => a.status === "draft")) && d.status === "draft";
   return (
     <div className="grid scroll-mt-24 gap-2 rounded-lg border p-3" id={`design-${d.id}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <span className="font-medium" dir="auto">
+        <Link
+          className="font-medium underline"
+          dir="auto"
+          params={{ creatorId: c.id, designId: d.id }}
+          to="/dashboard/designs/$creatorId/$designId"
+        >
           {d.title}
+        </Link>
+        <span className="flex flex-wrap gap-1">
+          <Badge variant={review.variant}>{t(review.label)}</Badge>
+          {d.status === "published" ? <Badge variant="outline">{t("live")}</Badge> : null}
         </span>
-        <Badge variant={statusVariant(d.status)}>{d.status}</Badge>
       </div>
+      <DesignDecision creatorId={c.id} design={d} notify={notify} />
       <p className="text-muted-foreground">
         Designer hint:{" "}
         <strong className="text-foreground">{d.typeLabels.length > 0 ? d.typeLabels.join(", ") : "none"}</strong>
@@ -335,6 +378,11 @@ function DesignPanel({
           </a>
         ) : null}
       </p>
+      {d.declineReason ? (
+        <p className="text-sm" dir="auto">
+          {d.declineReason}
+        </p>
+      ) : null}
       {d.error ? <p className="text-destructive">Shopify: {d.error}</p> : null}
       {d.applied?.length ? (
         <ul className="text-xs">
@@ -366,7 +414,7 @@ function DesignPanel({
           id={`apply-${d.id}`}
           open={!d.applied?.length && !d.shopifyProductId}
         >
-          <summary className="cursor-pointer font-medium">Apply design to products</summary>
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium">Apply design to products</summary>
           <form className="mt-2 grid gap-2" onSubmit={submit("apply", { designId: d.id, id: c.id })}>
             <label className="grid gap-1 text-xs" htmlFor={`${d.id}-title`}>
               Title
@@ -393,13 +441,6 @@ function DesignPanel({
           <form onSubmit={submit("design", { designId: d.id, id: c.id, op: "publish" })}>
             <Button disabled={pending} type="submit">
               Publish to store
-            </Button>
-          </form>
-        ) : null}
-        {d.status !== "rejected" && d.status !== "published" ? (
-          <form onSubmit={submit("design", { designId: d.id, id: c.id, op: "reject" })}>
-            <Button disabled={pending} type="submit" variant="outline">
-              Reject
             </Button>
           </form>
         ) : null}

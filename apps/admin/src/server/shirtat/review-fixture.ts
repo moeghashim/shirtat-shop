@@ -1,4 +1,20 @@
-import type { AdminCreator, AdminDesign, DesignersView, PerformanceRow } from "../../../../../lib/admin-api/types.ts";
+import type {
+  AdminActionResult,
+  AdminCreator,
+  AdminDesign,
+  DesignersView,
+  PerformanceRow,
+  WaitingReviewItem,
+} from "../../../../../lib/admin-api/types.ts";
+import {
+  buildDesignerLedger,
+  earningsByDesign,
+  matchesRecordedPayout,
+  parsePayoutInput,
+  recordedPayoutCopy,
+} from "../../../../../lib/creators/ledger.ts";
+import { designReviewStatus } from "../../../../../lib/creators/review-status.ts";
+import type { CreatorPayout, DesignReviewStatus } from "../../../../../lib/creators/types.ts";
 
 function thumb(label: string): string {
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><rect width="128" height="128" fill="#f3efe6"/><text x="64" y="78" text-anchor="middle" font-size="40" font-family="serif" fill="#1c1917">${label}</text></svg>`;
@@ -17,6 +33,7 @@ function design(
     categoryId: partial.categoryId ?? "poetry",
     colors: partial.colors ?? ["Black"],
     createdAt: partial.createdAt,
+    declineReason: partial.declineReason,
     descriptionAr: partial.descriptionAr ?? "",
     descriptionEn: partial.descriptionEn ?? "",
     file: partial.file ?? {
@@ -28,6 +45,8 @@ function design(
     id: partial.id,
     productTypeId: partial.productTypeId,
     productTypeIds: partial.productTypeIds,
+    reviewStatus: partial.reviewStatus,
+    shopifyProductId: partial.shopifyProductId,
     status: partial.status,
     suggestedCategoryId: partial.suggestedCategoryId ?? "poetry",
     suggestedFrom: partial.suggestedFrom ?? [],
@@ -43,6 +62,7 @@ const designs: AdminDesign[] = [
   design({
     createdAt: "2026-11-30T10:40:00.000Z",
     descriptionAr: "تصميم جديد بانتظار التطبيق.",
+    descriptionEn: "Calligraphy for a shirt, waiting for a product.",
     id: "ya-kulla",
     productTypeId: "t-shirt",
     productTypeIds: ["t-shirt", "hoodie"],
@@ -52,6 +72,8 @@ const designs: AdminDesign[] = [
   }),
   design({
     createdAt: "2026-11-30T10:12:00.000Z",
+    descriptionAr: "ملصق من أعمال أقدم.",
+    descriptionEn: "A poster pulled from older work.",
     id: "archive-poster",
     productTypeId: "Poster",
     productTypeIds: ["Poster"],
@@ -61,6 +83,8 @@ const designs: AdminDesign[] = [
   }),
   design({
     createdAt: "2026-11-30T09:05:00.000Z",
+    descriptionAr: "حقيبة للسوق.",
+    descriptionEn: "A tote for the market.",
     id: "tote-hint",
     productTypeId: "mug",
     productTypeIds: ["tote-bag"],
@@ -71,6 +95,8 @@ const designs: AdminDesign[] = [
   design({
     applied: [{ colors: ["Black"], price: "29.99", status: "published", typeId: "t-shirt" }],
     createdAt: "2026-11-01T08:00:00.000Z",
+    descriptionAr: "معروض للبيع.",
+    descriptionEn: "Already selling.",
     id: "already-live",
     productTypeId: "t-shirt",
     productTypeIds: ["t-shirt"],
@@ -81,77 +107,163 @@ const designs: AdminDesign[] = [
   }),
 ];
 
-const waiting = designs
-  .filter((item) => item.status === "submitted" && !item.shopifyProductId)
-  .map((item) => ({
-    createdAt: item.createdAt,
-    creatorId: "creator-fadi",
-    designId: item.id,
-    designerHandle: "fadi",
-    designerName: "Fadi",
-    filePath: item.file.pathname,
-    productTypeIds: item.productTypeIds,
-    title: item.title,
-    typeLabels: item.typeLabels,
-  }));
+const samplePayouts: CreatorPayout[] = [
+  {
+    amountUsd: 25,
+    id: "pay-nov",
+    method: "paypal",
+    paidAt: "2026-11-15",
+    recordedAt: "2026-11-15T16:00:00.000Z",
+    reference: "November payout",
+  },
+];
 
-const creator: AdminCreator = {
-  agreedToTermsAt: "2026-06-01T00:00:00.000Z",
-  avatarPath: null,
-  bio: "Sample designer for the review inbox.",
-  codeNet60: 0,
-  codeUses60: 0,
-  country: "PS",
-  createdAt: "2026-06-01T00:00:00.000Z",
-  designs,
-  detailsTokenExpiresAt: null,
-  discountAdminUrl: null,
-  discountCode: "FADI15",
-  discountUsageCount: 0,
-  email: "fadi@example.com",
-  handle: "fadi",
-  hiddenFromDirectory: true,
-  id: "creator-fadi",
-  initials: "FA",
-  latestEmail: null,
-  locale: "ar",
-  name: "Fadi",
-  payoutMethod: "paypal",
-  portfolioLinks: [],
-  reviewedAt: "2026-06-02T00:00:00.000Z",
-  status: "approved",
-  submissions: [],
-  tierOverride: "auto",
-  updatedAt: "2026-11-30T10:40:00.000Z",
-};
+const sampleSales = [
+  {
+    grossUsd: 200,
+    id: "sale-tee",
+    orderId: "order-tee",
+    orderedAt: "2026-10-01T12:00:00.000Z",
+    productId: "gid://shopify/Product/1",
+    productTitle: "Already on the shop",
+    refundUsd: 0,
+    refundedUnits: 0,
+    units: 4,
+  },
+  {
+    grossUsd: 40,
+    id: "sale-mug",
+    orderId: "order-mug",
+    orderedAt: "2026-10-20T12:00:00.000Z",
+    productId: "gid://shopify/Product/2",
+    productTitle: "Mug",
+    refundUsd: 50,
+    refundedUnits: 2,
+    units: 2,
+  },
+  {
+    grossUsd: 80,
+    id: "sale-hoodie",
+    orderId: "order-hoodie",
+    orderedAt: "2026-11-20T12:00:00.000Z",
+    productId: "gid://shopify/Product/3",
+    productTitle: "Hoodie",
+    refundUsd: 0,
+    refundedUnits: 0,
+    units: 1,
+  },
+  {
+    grossUsd: 220,
+    id: "sale-poster",
+    orderId: "order-poster",
+    orderedAt: "2026-09-15T12:00:00.000Z",
+    productId: "gid://shopify/Product/9",
+    productTitle: "Poster",
+    refundUsd: 0,
+    refundedUnits: 0,
+    units: 2,
+  },
+];
 
-const performance: PerformanceRow = {
-  code: "FADI15",
-  codeNet: 0,
-  codeUses: 0,
-  designsLive: 1,
-  designsRejected: 0,
-  designsSubmitted: designs.length,
-  earnings: 0,
-  handle: "fadi",
-  id: "creator-fadi",
-  lastSignIn: "2026-11-30",
-  lastUpload: "2026-11-30",
-  name: "Fadi",
-  net60: 0,
-  netQtd: 0,
-  payable: 0,
-  pending: 0,
-  rate: 0.15,
-  refunds: 0,
-  status: "approved",
-  tier: "standard",
-  units60: 0,
-  unitsQtd: 0,
-};
+const PAYOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+function fadiLedger() {
+  return buildDesignerLedger({
+    now: new Date(),
+    payouts: samplePayouts.map((payout) => ({ ...payout })),
+    rate: 0.15,
+    sales: sampleSales,
+    tier: "standard",
+  });
+}
+
+function creatorRecord(): AdminCreator {
+  return {
+    agreedToTermsAt: "2026-06-01T00:00:00.000Z",
+    avatarPath: null,
+    bio: "Sample designer for the review inbox.",
+    codeNet60: 0,
+    codeUses60: 0,
+    country: "PS",
+    createdAt: "2026-06-01T00:00:00.000Z",
+    designs,
+    detailsTokenExpiresAt: null,
+    discountAdminUrl: null,
+    discountCode: "FADI15",
+    discountUsageCount: 0,
+    email: "fadi@example.com",
+    handle: "fadi",
+    hiddenFromDirectory: true,
+    id: "creator-fadi",
+    initials: "FA",
+    latestEmail: null,
+    locale: "ar",
+    name: "Fadi",
+    payoutMethod: "paypal",
+    payouts: samplePayouts.map((payout) => ({ ...payout })),
+    portfolioLinks: [],
+    reviewedAt: "2026-06-02T00:00:00.000Z",
+    status: "approved",
+    submissions: [],
+    tierOverride: "auto",
+    updatedAt: "2026-11-30T10:40:00.000Z",
+  };
+}
 
 /** Sample designers page. Not written to Blob and not served when VERCEL_ENV is set. */
 export function reviewInboxFixture(): DesignersView {
+  const creator = creatorRecord();
+  const ledger = fadiLedger();
+  const byDesign = earningsByDesign({
+    designs: creator.designs,
+    rate: ledger.rate,
+    sales: sampleSales,
+  });
+  const waiting = waitingRows(creator);
+  const settled = buildDesignerLedger({
+    now: new Date(),
+    payouts: [],
+    rate: 0.15,
+    sales: [],
+    tier: "standard",
+  });
+  const hana: AdminCreator = {
+    ...creator,
+    bio: "Sample designer with nothing left to pay.",
+    designs: [],
+    discountCode: "HANA15",
+    email: "hana@example.com",
+    handle: "hana",
+    id: "creator-hana",
+    initials: "HA",
+    locale: "en",
+    name: "Hana",
+    payouts: [],
+  };
+  const performance: PerformanceRow = {
+    code: "FADI15",
+    codeNet: 0,
+    codeUses: 0,
+    designsLive: designs.filter((item) => item.status === "published").length,
+    designsRejected: designs.filter((item) => item.status === "rejected").length,
+    designsSubmitted: designs.length,
+    earnings: ledger.earnedUsd,
+    handle: "fadi",
+    id: "creator-fadi",
+    lastSignIn: "2026-11-30",
+    lastUpload: "2026-11-30",
+    name: "Fadi",
+    net60: 270,
+    netQtd: 270,
+    payable: ledger.payableUsd,
+    pending: ledger.pendingUsd,
+    rate: 0.15,
+    refunds: ledger.refundsUsd,
+    status: "approved",
+    tier: "standard",
+    units60: 7,
+    unitsQtd: 7,
+  };
   return {
     catalog: {
       categories: [{ id: "poetry", labelAr: "شعر", labelEn: "Poetry" }],
@@ -182,15 +294,154 @@ export function reviewInboxFixture(): DesignersView {
       supplierName: "Printify",
     },
     counts: {
-      approved: 1,
+      approved: 2,
       pending: 0,
       queuedEmails: 0,
-      total: 1,
+      total: 2,
       waiting: waiting.length,
     },
-    creators: [creator],
-    performance: { rows: [performance], salesUnavailable: true },
+    creators: [creator, hana],
+    ledgers: [
+      {
+        ...ledger,
+        creatorId: creator.id,
+        designs: byDesign.rows.map((row) => ({ ...row, creatorId: creator.id })),
+        handle: creator.handle ?? "",
+        name: creator.name,
+        salesKnown: true,
+        untiedCommissionUsd: byDesign.untiedCommissionUsd,
+        untiedUnits: byDesign.untiedUnits,
+      },
+      {
+        ...settled,
+        creatorId: hana.id,
+        designs: [],
+        handle: hana.handle ?? "",
+        name: hana.name,
+        salesKnown: true,
+        untiedCommissionUsd: 0,
+        untiedUnits: 0,
+      },
+    ],
+    performance: {
+      rows: [
+        performance,
+        {
+          ...performance,
+          code: "HANA15",
+          designsLive: 0,
+          designsRejected: 0,
+          designsSubmitted: 0,
+          earnings: 0,
+          handle: "hana",
+          id: "creator-hana",
+          name: "Hana",
+          net60: 0,
+          netQtd: 0,
+          payable: 0,
+          pending: 0,
+          refunds: 0,
+          units60: 0,
+          unitsQtd: 0,
+        },
+      ],
+      salesUnavailable: false,
+    },
     storefrontUrl: "https://shirtat.co",
     waiting,
   };
+}
+
+const ON_A_PRODUCT = new Set(["draft", "published"]);
+
+/** Same rule as the storefront inbox, without importing the catalog module. */
+function waitingRows(creator: AdminCreator): WaitingReviewItem[] {
+  const rows: WaitingReviewItem[] = [];
+  for (const design of creator.designs) {
+    if (designReviewStatus(design) !== "pending" || design.status !== "submitted") continue;
+    if (design.shopifyProductId?.trim()) continue;
+    if ((design.applied ?? []).some((item) => item.status && ON_A_PRODUCT.has(item.status))) continue;
+    rows.push({
+      createdAt: design.createdAt,
+      creatorId: creator.id,
+      designId: design.id,
+      designerHandle: creator.handle,
+      designerName: creator.name,
+      filePath: design.file.pathname,
+      productTypeIds: design.productTypeIds,
+      title: design.title,
+      typeLabels: design.typeLabels,
+    });
+  }
+  return rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt) || b.designId.localeCompare(a.designId));
+}
+
+/** Local sample only. Approve, decline and record a payment without the storefront. */
+export function applyFixtureDesignerAction(op: string, form: FormData): AdminActionResult {
+  if (op === "design") {
+    const design = designs.find((item) => item.id === String(form.get("designId") ?? ""));
+    if (!design) return { code: "notfound", ok: false };
+    const action = String(form.get("op") ?? "");
+    const now = new Date().toISOString();
+    if (action === "approve") {
+      design.reviewStatus = "approved" satisfies DesignReviewStatus;
+      design.declineReason = undefined;
+      design.reviewedAt = now;
+      design.updatedAt = now;
+      return { code: "approved", ok: true };
+    }
+    if (action === "decline" || action === "reject") {
+      const reason = String(form.get("reason") ?? "")
+        .trim()
+        .slice(0, 500);
+      design.declineReason = reason || undefined;
+      design.reviewStatus = "declined";
+      design.reviewedAt = now;
+      design.status = "rejected";
+      design.updatedAt = now;
+      return { code: "declined", ok: true };
+    }
+    return { code: "invalid", ok: false };
+  }
+  if (op === "payout") {
+    if (String(form.get("id") ?? "") !== "creator-fadi") return { code: "notfound", ok: false };
+    const requested = String(form.get("payoutId") ?? "");
+    const existing = PAYOUT_ID.test(requested) ? samplePayouts.find((payout) => payout.id === requested) : undefined;
+    if (existing) {
+      const today = new Date().toISOString().slice(0, 10);
+      const replay = parsePayoutInput({
+        amount: String(form.get("amount") ?? ""),
+        method: String(form.get("method") ?? ""),
+        paidAt: String(form.get("paidAt") ?? ""),
+        reference: String(form.get("reference") ?? ""),
+        today,
+      });
+      return {
+        code: replay.ok && matchesRecordedPayout(existing, replay.payout) ? "paid" : "paid-replay",
+        detail: existing.id,
+        ok: true,
+        payout: recordedPayoutCopy(existing),
+      };
+    }
+    const due = Math.max(fadiLedger().balanceUsd, 0);
+    const parsed = parsePayoutInput({
+      amount: String(form.get("amount") ?? ""),
+      dueUsd: due,
+      method: String(form.get("method") ?? ""),
+      paidAt: String(form.get("paidAt") ?? ""),
+      reference: String(form.get("reference") ?? ""),
+      today: new Date().toISOString().slice(0, 10),
+    });
+    if (!parsed.ok) {
+      return { code: parsed.code, detail: parsed.code === "over" ? due.toFixed(2) : undefined, ok: false };
+    }
+    const id = PAYOUT_ID.test(requested) ? requested : crypto.randomUUID();
+    samplePayouts.push({
+      ...parsed.payout,
+      id,
+      recordedAt: new Date().toISOString(),
+    });
+    return { code: "paid", detail: id, ok: true };
+  }
+  return { code: "invalid", ok: false };
 }

@@ -28,13 +28,6 @@
     "reason": "Viewport-relative pane height subtracts existing shell geometry or bounds local scrolling."
   },
   {
-    "file": "src/routes/(main)/dashboard/-components/sidebar/nav-main.tsx",
-    "rule": "arbitrary-value",
-    "value": "text-[13px]",
-    "count": 1,
-    "reason": "Inherited explicit label size matches the approved compact scale; preserved to avoid changing contextual typography."
-  },
-  {
     "file": "src/routes/(main)/dashboard/profile/-components/profile-header.tsx",
     "rule": "page-header",
     "value": "<h1>",

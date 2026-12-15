@@ -1,12 +1,11 @@
 import Image from "next/image";
 
 import { Link } from "@/components/ui/link";
+import { guidePrice } from "@/lib/guides";
 import type { ProductRail } from "@/lib/guides/types";
 import { pick } from "@/lib/guides/types";
 import type { Locale } from "@/lib/i18n";
-import { formatLocale } from "@/lib/i18n";
 import { localizeProductTitle } from "@/lib/i18n/product";
-import { formatPrice } from "@/lib/money";
 
 export function GuideRails({ locale, rails }: { locale: Locale; rails: ProductRail[] }) {
   const visible = rails.filter((rail) => rail.products.length > 0 || rail.note);
@@ -23,8 +22,6 @@ export function GuideRails({ locale, rails }: { locale: Locale; rails: ProductRa
             <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
               {rail.products.map((product) => {
                 const title = localizeProductTitle(product.title, locale);
-                const price = formatPrice(product.price, formatLocale(locale));
-                const ranged = product.maxPrice.amount !== product.price.amount;
                 return (
                   <li key={product.handle}>
                     <Link className="grid gap-2" href={`/products/${product.handle}`}>
@@ -40,7 +37,7 @@ export function GuideRails({ locale, rails }: { locale: Locale; rails: ProductRa
                       ) : null}
                       <span className="font-medium">{title}</span>
                       <span className="text-sm text-muted-foreground">
-                        {ranged ? (locale === "ar" ? `من ${price}` : `From ${price}`) : price}
+                        {guidePrice(product, locale)}
                       </span>
                     </Link>
                   </li>

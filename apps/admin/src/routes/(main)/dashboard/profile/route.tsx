@@ -37,7 +37,8 @@ const profileTabs = ["overview", "personal", "employment", "compensation", "time
 type ProfileTab = (typeof profileTabs)[number];
 
 export const Route = createFileRoute("/(main)/dashboard/profile")({
-  validateSearch: (search: Record<string, unknown>): { tab?: ProfileTab } => ({
+  validateSearch: (search: Record<string, unknown>): { lang?: "ar"; tab?: ProfileTab } => ({
+    lang: search.lang === "ar" ? "ar" : undefined,
     tab: profileTabs.includes(search.tab as ProfileTab) ? (search.tab as ProfileTab) : undefined,
   }),
   loader: () => loadProfile(),

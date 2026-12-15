@@ -32,6 +32,7 @@ import { isShopifyScriptsEnabled, shopConfig } from "@/lib/config";
 import { locales, localeDir, translate } from "@/lib/i18n";
 import { LocaleProvider } from "@/lib/i18n/client";
 import { getCommerceCountry, getLocale } from "@/lib/i18n/server";
+import { bingVerificationCode } from "@/lib/indexnow";
 import { ogLocale, siteOgImages } from "@/lib/seo";
 
 export const ensureStatic = "prefetch";
@@ -122,6 +123,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const locale = await getLocale();
+  const bing = bingVerificationCode();
   return {
     description: translate(locale, shopConfig.site.description),
     generator: shopConfig.site.name,
@@ -152,6 +154,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
       description: translate(locale, shopConfig.site.description),
       images: siteOgImages(locale).map((image) => image.url),
     },
+    ...(bing ? { verification: { other: { "msvalidate.01": bing } } } : {}),
     title: {
       default: shopConfig.site.name,
       template: `%s | ${shopConfig.site.name}`,

@@ -2,7 +2,7 @@ import "./-components/sidebar/shell-sidebar.css";
 
 import type { CSSProperties } from "react";
 
-import { createFileRoute, Outlet } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
 import { cn } from "cn";
@@ -12,7 +12,6 @@ import { requireAppRoute } from "@/lib/auth/app-route";
 import { isOwner } from "@/lib/auth/roles";
 import { useSessionRefresh } from "@/lib/auth/use-session-refresh";
 import { getDashboardLayout } from "@/server/server-actions";
-import { loadReviewCount } from "@/server/shirtat/review-inbox";
 
 import { ShellHeader } from "./-components/header/shell-header";
 import { AppSidebar } from "./-components/sidebar/app-sidebar";
@@ -32,20 +31,21 @@ export const Route = createFileRoute("/(main)/dashboard")({
   loader: async ({ context }) => {
     if (!context.app) return null;
     const { auth } = context.app;
-    const layout = await getDashboardLayout();
-    const identity =
+    const identityPromise =
       auth.mode === "auth" && auth.user
-        ? { mode: "auth" as const, user: auth.user }
-        : { mode: "demo" as const, accounts: await getAccounts() };
+        ? Promise.resolve({ mode: "auth" as const, user: auth.user })
+        : getAccounts().then((accounts) => ({ mode: "demo" as const, accounts }));
+    const [layout, identity] = await Promise.all([getDashboardLayout(), identityPromise]);
     const owner = identity.mode === "demo" || isOwner(identity.user);
-    const reviewCount = owner ? await loadReviewCount() : null;
-    return { ...layout, identity, owner, reviewCount };
+    return { ...layout, identity, owner };
   },
   component: DashboardLayout,
 });
 
 function DashboardLayout() {
   const data = Route.useLoaderData();
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
   useSessionRefresh(data?.identity.mode === "auth");
   if (!data) return <Outlet />;
   const { defaultOpen, variant, collapsible, identity } = data;
@@ -54,6 +54,8 @@ function DashboardLayout() {
     <SidebarProvider
       className="tenboards-shell"
       defaultOpen={defaultOpen}
+      dir={arabic ? "rtl" : "ltr"}
+      lang={arabic ? "ar" : "en"}
       style={
         {
           "--sidebar-width": "18rem",
@@ -63,10 +65,11 @@ function DashboardLayout() {
     >
       <AppSidebar
         authenticated={identity.mode === "auth"}
-        owner={data.owner}
-        reviewCount={data.reviewCount}
-        variant={variant}
         collapsible={collapsible}
+        dir={arabic ? "rtl" : "ltr"}
+        owner={data.owner}
+        side={arabic ? "right" : "left"}
+        variant={variant}
       />
       <SidebarInset
         className={cn(
@@ -80,7 +83,7 @@ function DashboardLayout() {
       >
         <ShellHeader identity={identity} />
         {/* Pages can set data-content-padding="false" to render full-bleed app layouts. */}
-        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">
+        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0 [&>*]:max-w-full [&>*]:min-w-0">
           <Outlet />
         </div>
       </SidebarInset>

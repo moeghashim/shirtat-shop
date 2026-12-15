@@ -20,11 +20,34 @@ import { SignedInAccount } from "./signed-in-account";
 
 type ShellIdentity = { mode: "demo"; accounts: DemoAccount[] } | { mode: "auth"; user: NonNullable<AuthState["user"]> };
 
+function shellTitle(path: string, arabic: boolean): string {
+  if (arabic) {
+    if (path === "/dashboard" || path === "/dashboard/") return "لوحة المتابعة";
+    if (/^\/dashboard\/chats\/[^/]+\/?$/.test(path)) return "نص المحادثة";
+    if (/^\/dashboard\/designers\/[^/]+\/review\/?$/.test(path)) return "مراجعة التصاميم";
+    if (/^\/dashboard\/designers\/[^/]+\/?$/.test(path)) return "المصمم";
+    if (/^\/dashboard\/designs\/[^/]+\/[^/]+\/?$/.test(path)) return "التصميم";
+    if (path.startsWith("/dashboard/payouts")) return "المدفوعات";
+    if (path.startsWith("/dashboard/designers")) return "المصممون";
+    if (path.startsWith("/dashboard/designs")) return "مراجعة التصاميم";
+    if (path.startsWith("/dashboard/chats")) return "مراجعة المحادثات";
+    if (path.startsWith("/dashboard/seo")) return "خطة البحث";
+    if (path.startsWith("/dashboard/profile")) return "الملف";
+    if (path.startsWith("/dashboard/kit")) return "مكوّنات الواجهة";
+  }
+  if (/^\/dashboard\/chats\/[^/]+\/?$/.test(path)) return "Chat transcript";
+  if (/^\/dashboard\/designers\/[^/]+\/review\/?$/.test(path)) return "Review designs";
+  if (/^\/dashboard\/designers\/[^/]+\/?$/.test(path)) return "Designer";
+  if (/^\/dashboard\/designs\/[^/]+\/[^/]+\/?$/.test(path)) return "Design";
+  const normalized = path.length > 1 ? path.replace(/\/$/, "") : path;
+  return routeCatalog.find((item) => item.path.replace(/\/$/, "") === normalized)?.label ?? "Page not found";
+}
+
 export function ShellHeader({ identity }: { identity: ShellIdentity }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
-  const title = /^\/dashboard\/chats\/[^/]+\/?$/.test(path)
-    ? "Chat transcript"
-    : (routeCatalog.find((item) => item.path === path)?.label ?? "Page not found");
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
+  const title = shellTitle(path, arabic);
   const { open, isMobile } = useSidebar();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const toggleHadFocus = useRef(false);
@@ -58,7 +81,7 @@ export function ShellHeader({ identity }: { identity: ShellIdentity }) {
         <BrandMark className="h-6" />
       </Link>
       <div className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-        <span className="text-muted-foreground hidden shrink-0 sm:inline">Workspace</span>
+        <span className="text-muted-foreground hidden shrink-0 sm:inline">{arabic ? "مساحة العمل" : "Workspace"}</span>
         <span className="text-muted-foreground hidden sm:inline" aria-hidden="true">
           /
         </span>

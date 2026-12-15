@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-import { Link, useRouter } from "@tanstack/react-router";
+import { Link, useRouter, useRouterState } from "@tanstack/react-router";
 
 import { BookOpen, CircleHelp, MessageCircle } from "lucide-react";
 import { useShallow } from "zustand/react/shallow";
@@ -21,30 +21,58 @@ import { OWNER_ONLY_ITEMS, sidebarItems } from "@/navigation/sidebar/sidebar-ite
 import { usePreferencesStore } from "@/stores/preferences/preferences-provider";
 
 import { LayoutControls } from "../header/layout-controls";
+import { useReviewCount } from "../review-count";
 import { NavMain } from "./nav-main";
 import { SupportCard } from "./support-card";
+
+const AR_GROUPS: Record<string, string> = {
+  Account: "الحساب",
+  Overview: "نظرة عامة",
+  Shop: "المتجر",
+  Studio: "الاستوديو",
+};
+
+const AR_TITLES: Record<string, string> = {
+  chats: "مراجعة المحادثات",
+  dashboard: "لوحة المتابعة",
+  designers: "المصممون",
+  designs: "مراجعة التصاميم",
+  kit: "مكوّنات الواجهة",
+  payouts: "المدفوعات",
+  profile: "الملف",
+  seo: "خطة البحث",
+};
 
 export function AppSidebar({
   authenticated = false,
   owner = false,
-  reviewCount = null,
   ...props
 }: React.ComponentProps<typeof Sidebar> & {
   authenticated?: boolean;
   owner?: boolean;
-  reviewCount?: number | null;
 }) {
   const router = useRouter();
-  const items = sidebarItems.map((group) => ({
-    ...group,
-    items: group.items
-      .filter((item) => (owner ?? false) || !OWNER_ONLY_ITEMS.has(item.id))
-      .map((item) =>
-        "url" in item && item.id === "designers" && reviewCount && reviewCount > 0
-          ? { ...item, count: reviewCount }
-          : item,
-      ),
-  }));
+  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const searchStr = useRouterState({ select: (state) => state.location.searchStr });
+  const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
+  const reviewCount = useReviewCount(owner, pathname);
+  const items = sidebarItems
+    .map((group) => ({
+      ...group,
+      label: arabic ? (AR_GROUPS[group.label ?? ""] ?? group.label) : group.label,
+      items: group.items
+        .filter((item) => {
+          if (owner) return true;
+          return !OWNER_ONLY_ITEMS.has(item.id);
+        })
+        .map((item) => {
+          const titled = arabic ? { ...item, title: AR_TITLES[item.id] ?? item.title } : item;
+          return "url" in titled && titled.id === "designs" && reviewCount && reviewCount > 0
+            ? { ...titled, count: reviewCount }
+            : titled;
+        }),
+    }))
+    .filter((group) => group.items.length > 0);
   const { setOpenMobile } = useSidebar();
   useEffect(() => router.subscribe("onResolved", () => setOpenMobile(false)), [router, setOpenMobile]);
   const { sidebarVariant, sidebarCollapsible, isSynced } = usePreferencesStore(
@@ -74,15 +102,15 @@ export function AppSidebar({
         <SearchTrigger sidebar />
       </SidebarHeader>
       <SidebarContent className="gap-1 px-3">
-        <nav aria-label="Main navigation">
-          <NavMain items={items} />
+        <nav aria-label={arabic ? "التنقل الرئيسي" : "Main navigation"}>
+          <NavMain arabic={arabic} items={items} />
         </nav>
       </SidebarContent>
       <SidebarFooter className="gap-3 p-3">
         <SupportCard authenticated={authenticated} />
         <div className="flex items-center gap-1 group-data-[collapsible=icon]:flex-col">
           <LayoutControls sidebar />
-          <div className="ml-auto flex group-data-[collapsible=icon]:hidden">
+          <div className="ms-auto flex group-data-[collapsible=icon]:hidden">
             {[
               { title: "Help", href: "https://shirtat.co", icon: CircleHelp },
               {

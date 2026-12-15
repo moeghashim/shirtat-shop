@@ -19,6 +19,6 @@ export async function loadCustomProduct(handle: string, locale: CommerceLocale) 
 async function readCustomProduct(handle: string, locale: CommerceLocale) {
   "use cache: remote";
   cacheLife("hours");
-  cacheTag("products", `product-${handle}`);
+  cacheTag("products", `product-handle-${handle}`);
   return fetchProductWithVariants({ handle, locale });
 }

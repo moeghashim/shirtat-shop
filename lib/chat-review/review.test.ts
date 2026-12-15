@@ -3,6 +3,7 @@ import test from "node:test";
 
 import {
   buildExport,
+  ratingFeedback,
   chatReviewCaptureEnabled,
   freezeTurn,
   gradeChecks,
@@ -97,6 +98,7 @@ test("export stays tied to the frozen version and does not judge manual lines", 
   assert.equal(exported.executable, "pass");
   assert.equal(exported.checks.find((check) => check.kind === "manual")?.result, "manual");
   assert.equal(exported.ownerVerdict, "pass");
+  assert.equal(exported.note, "");
   assert.equal(exported.shopper.includes("sam@shop.test"), false);
   assert.equal(exported.shopper.includes("gid://shopify"), false);
   assert.equal(buildExport(turn, { ...feedback, turnVersion: "a".repeat(64) }), null);
@@ -109,6 +111,25 @@ test("export stays tied to the frozen version and does not judge manual lines", 
   assert.equal(body.turnVersion, turn.version);
   assert.equal(body.judging.modelJudge.includes("does not run an LLM judge"), true);
   assert.equal(JSON.stringify(body).includes("sam@shop.test"), false);
+});
+
+test("a thumbs-down keeps the note and a thumbs-up clears it", () => {
+  const existing = {
+    checks: [{ kind: "manual" as const, text: "Names one product" }],
+    expected: "Name a price.",
+  };
+  const down = ratingFeedback({
+    existing,
+    note: "  It suggested a product we do not sell.  ",
+    rating: "down",
+  });
+  assert.equal(down.verdict, "fail");
+  assert.equal(down.note, "It suggested a product we do not sell.");
+  assert.equal(down.expected, "Name a price.");
+  assert.equal(down.checks.length, 1);
+  const up = ratingFeedback({ existing, note: "ignored", rating: "up" });
+  assert.equal(up.verdict, "pass");
+  assert.equal(up.note, "");
 });
 
 test("a failed includes check does not become a model judgment", () => {

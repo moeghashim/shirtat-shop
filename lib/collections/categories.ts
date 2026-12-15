@@ -114,11 +114,11 @@ const OCCASIONS: CollectionCopy = {
     "You can still order a greeting or a name on a t-shirt from the design page, which shows the price before you add it to the cart.",
   ],
   seoDescriptionAr:
-    "خط عربي للعيد والأعراس والمناسبات. إن خلت المجموعة، اكتب التحية من صفحة التصميم والسعر ظاهر قبل السلة.",
+    "خط عربي للعيد والأعراس وأعياد الميلاد وليلة الخطوبة والتخرّج. الشبكة تعرض ما وُسم بمناسبة، والسعر على كل قطعة، والطباعة تبدأ بعد الطلب الآن.",
   seoDescriptionEn:
-    "Calligraphy for Eid, weddings and other celebrations. If the collection is empty, write a greeting on the design page.",
-  seoTitleAr: "خط عربي للعيد والأعراس والمناسبات | شيرتات",
-  seoTitleEn: "Eid, Wedding & Celebration Calligraphy | Shirtat",
+    "Arabic calligraphy for Eid, weddings, birthdays and graduations. This grid is what is tagged for an occasion, and the price is on each piece.",
+  seoTitleAr: "هدايا العيد والأعراس والتخرّج بخط عربي أصيل | شيرتات",
+  seoTitleEn: "Eid Gifts and Wedding Calligraphy Pieces | Shirtat",
 };
 
 const POLITICS: CollectionCopy = {
@@ -193,53 +193,82 @@ const BABY: CollectionCopy = {
   seoTitleEn: "Arabic Calligraphy Baby Bodysuits | Shirtat",
 };
 
+const ISLAMIC_T_SHIRTS: CollectionCopy = {
+  descriptionAr:
+    "تيشيرتات إسلامية بالخط العربي: آيات قرآنية، أدعية، البسملة، الحمد لله، ماشاء الله وعبارات إيمانية.",
+  descriptionEn:
+    "Islamic t-shirts in Arabic calligraphy: Quranic verses, duas, Bismillah, Alhamdulillah, Mashallah and phrases of faith.",
+  id: "islamic-t-shirts",
+  labelAr: "تيشيرتات إسلامية",
+  labelEn: "Islamic t-shirts",
+  leadAr: [
+    "تيشيرتات إسلامية بالخط العربي: عبارات من القرآن، وأدعية، والبسملة، والحمد لله، وماشاء الله، وعبارات إيمانية أخرى.",
+    "كل تيشيرت مطبوع بعد الطلب، والسعر على البطاقة هو السعر الحالي من Shopify.",
+    "المقاسات والألوان مذكورة في صفحة المنتج، والعبارة الظاهرة على القطعة موضحة هناك.",
+  ],
+  leadEn: [
+    "Islamic t-shirts in Arabic calligraphy: phrases from the Quran, duas, Bismillah, Alhamdulillah, Mashallah, and other expressions of faith.",
+    "Each shirt is printed on demand, and the price on the card is the current Shopify price.",
+    "Sizes and colours are listed on the product page, and the phrase shown on the piece is explained there.",
+  ],
+  seoDescriptionAr:
+    "تيشيرتات إسلامية بخط عربي: آيات، أدعية، البسملة، الحمد لله، ماشاء الله. السعر على البطاقة هو سعر الكتالوج الحالي.",
+  seoDescriptionEn:
+    "Islamic t-shirts in Arabic calligraphy: Quranic verses, duas, Bismillah, Alhamdulillah, Mashallah. Card prices are live from the catalog.",
+  seoTitleAr: "تيشيرتات إسلامية بالخط العربي | شيرتات",
+  seoTitleEn: "Islamic T-Shirts in Arabic Calligraphy | Shirtat",
+};
+
 const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
   {
     descriptionAr: "تيشيرتات بخط عربي: كلمة، أو بيت، أو اسم.",
     descriptionEn: "T-shirts with Arabic calligraphy: a word, a verse, or a name.",
     id: "t-shirts",
-    labelAr: "تيشيرتات",
-    labelEn: "T-shirts",
+    labelAr: "تيشيرتات بالخط العربي",
+    labelEn: "Arabic calligraphy t-shirts",
     leadAr: [
-      "هذه صفحة تيشيرتات شيرتات: خط عربي على تيشيرت، من كلمة واحدة إلى بيت شعر.",
-      "كل تيشيرت يُطبع عند الطلب، والسعر على البطاقة هو سعر Shopify الحالي.",
-      "المقاسات والألوان مذكورة في صفحة المنتج.",
-      "اسمك أنت يمكن أن يُرسم على تيشيرت من أداة التصميم، والسعر يظهر قبل الإضافة إلى السلة.",
+      "هذه صفحة تيشيرتات شيرتات بالخط العربي: من كلمة واحدة إلى بيت شعر، بخط يُلبس.",
+      "كل تيشيرت يُطبع عند الطلب، والسعر على البطاقة هو سعر Shopify الحالي، مع شحن إلى الولايات المتحدة والمملكة المتحدة ووجهات أخرى يغطيها شركاء الطباعة.",
+      "المقاسات والألوان مذكورة في صفحة المنتج. التيشيرت المخصص في صفحة التصميم بقصة للرجال وقصة للنساء.",
+      "اسمك أو عبارة قصيرة يمكن أن تُرسم على تيشيرت من أداة التصميم، والسعر يظهر قبل الإضافة إلى السلة — هدية مناسبة للأعياد وأعياد الميلاد.",
     ],
     leadEn: [
-      "This page is Shirtat's t-shirts: Arabic calligraphy on a tee, from a single word to a line of poetry.",
-      "Each shirt is printed on demand, and the price on the card is the current Shopify price.",
-      "Sizes and colours are listed on the product page.",
-      "Your own name can go on a tee from the design builder, which shows its price before you add it to the cart.",
+      "This page is Shirtat's Arabic calligraphy t-shirts: from a single word to a line of poetry, in a hand you can wear.",
+      "Each shirt is printed on demand, and the price on the card is the current Shopify price, with shipping to the United States, the UK and other destinations our print partners cover.",
+      "Sizes and colours are listed on the product page. The custom tee on the design page has a men's fit and a women's fit.",
+      "Your own name or a short phrase can go on a personalised tee from the design builder, which shows its price before you add it to the cart — a gift for Eid, birthdays or everyday wear.",
     ],
     seoDescriptionAr:
-      "تيشيرتات بخط عربي، من كلمة إلى بيت شعر. السعر على البطاقة مباشر، واسمك يُرسم من صفحة التصميم.",
+      "تيشيرتات بخط عربي حقيقي، من كلمة إلى بيت شعر. قصّة رجالي ونسائي، واكتب اسمك بالعربي من صفحة التصميم. تُطبع بعد الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة.",
     seoDescriptionEn:
-      "T-shirts in Arabic calligraphy, from one word to a line of poetry. Card prices are live. Put your name on one from the design page.",
-    seoTitleAr: "تيشيرتات بالخط العربي | شيرتات",
-    seoTitleEn: "Arabic Calligraphy T-Shirts | Shirtat",
+      "Arabic t-shirts with real calligraphy, from one word to a line of poetry. Men's and women's fits, S–3XL. Add your own name on the design page. Ships to the US and UK.",
+    seoTitleAr: "تيشيرتات بالخط العربي للرجال والنساء | شيرتات",
+    seoTitleEn: "Arabic T-Shirts with Calligraphy, Men's & Women's | Shirtat",
   },
   {
     descriptionAr: "هوديز بخط عربي.",
     descriptionEn: "Hoodies with Arabic calligraphy.",
     id: "hoodies",
-    labelAr: "هوديز",
-    labelEn: "Hoodies",
+    labelAr: "هوديز عربية",
+    labelEn: "Arabic hoodies",
     leadAr: [
-      "هوديز شيرتات تحمل خطًا عربيًا، ومنها تصاميم بالكوفي الهندسي والكوفي المربّع وأيدٍ أخرى.",
-      "الشبكة كل هودي ينشره المتجر الآن، بالسعر المباشر.",
-      "جملتك يمكن أن تُرسم على هودي من صفحة التصميم.",
+      "هوديز شيرتات تحمل خطًا عربيًا مرسومًا، ومنها تصاميم بالكوفي الهندسي والكوفي المربّع وأيدٍ أخرى.",
+      "الشبكة كل هودي ينشره المتجر الآن، بالسعر المباشر. تُطبع عند الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة.",
+      "جملتك أو اسمك يمكن أن يُرسما على هودي مخصّص من صفحة التصميم.",
+      "لأساليب الخط والأسئلة الشائعة والهودي بكتابة عربية، افتح [[/arabic-calligraphy-hoodie|دليل هودي الخط العربي]].",
     ],
     leadEn: [
-      "Shirtat hoodies carry Arabic calligraphy, including geometric and square Kufic on some designs and other hands on the rest.",
-      "The grid is every hoodie the shop is publishing now, with the live price.",
-      "A sentence of your own can be drawn on a hoodie from the design page.",
+      "Shirtat Arabic hoodies carry calligraphy drawn by Arab designers, including geometric and square Kufic on some designs and other hands on the rest.",
+      "The grid is every hoodie the shop is publishing now, with the live price. Printed on demand, with shipping to the United States and the UK.",
+      "A sentence or name of your own can be drawn on a personalised Arabic hoodie from the design page.",
+      "For scripts, buyer FAQs and hoodies with Arabic writing, open the [[/arabic-calligraphy-hoodie|Arabic calligraphy hoodie guide]].",
     ],
-    seoDescriptionAr: "هوديز بخط عربي، ومنها الكوفي. السعر مباشر، ويمكن رسم جملتك من صفحة التصميم.",
+    seoDescriptionAr:
+      "هوديز عربية بخط مرسوم، ومنها الكوفي. أو اكتب اسمك بالعربي. تُطبع بعد الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة.",
     seoDescriptionEn:
-      "Hoodies in Arabic calligraphy, including Kufic on some designs. Prices are live. Draw your own sentence from the design page.",
-    seoTitleAr: "هوديز بالخط العربي | شيرتات",
-    seoTitleEn: "Arabic Calligraphy Hoodies | Shirtat",
+      "Arabic hoodies with calligraphy drawn by Arab designers, including Kufic. Or write your own name in Arabic. Printed on demand, ships to the US and UK.",
+    seoTitleAr: "هوديز عربية: خط وأسماء مخصّصة | شيرتات",
+    seoTitleEn: "Arabic Hoodies: Calligraphy & Custom Names | Shirtat",
   },
   {
     descriptionAr: "سويتشيرتات بخط عربي للارتداء اليومي.",
@@ -341,6 +370,7 @@ const THEME_COLLECTIONS: readonly CollectionCopy[] = [
   POLITICS,
   KIDS,
   BABY,
+  ISLAMIC_T_SHIRTS,
 ];
 
 function asCategory(copy: CollectionCopy): CategoryConfig {
@@ -407,7 +437,16 @@ const PRODUCT_SUFFIXES = PRODUCT_COLLECTIONS.flatMap((collection) =>
   collection.suffixes.map((suffix) => ({ id: collection.id, suffix })),
 ).sort((a, b) => b.suffix.length - a.suffix.length || a.suffix.localeCompare(b.suffix));
 
-const COLLECTION_ORDER = ["poetry", "humor", "occasions", "politics", "cultures", "kids", "baby"];
+const COLLECTION_ORDER = [
+  "poetry",
+  "humor",
+  "occasions",
+  "politics",
+  "cultures",
+  "kids",
+  "baby",
+  "islamic-t-shirts",
+];
 const PRODUCT_ORDER = PRODUCT_COLLECTIONS.map((collection) => collection.id);
 
 export function collectionLabel(id: string): { labelAr: string; labelEn: string } | undefined {
@@ -478,11 +517,16 @@ export function collectionDocument(
     : { description: copy.seoDescriptionEn, title: copy.seoTitleEn };
 }
 
+/** Turn [[/path|label]] lead markers into the visible label for plain-text description fields. */
+function plainLead(sentence: string): string {
+  return sentence.replace(/\[\[(?:\/[^\]|]+)\|([^\]]+)\]\]/g, "$1");
+}
+
 function presented(copy: CollectionCopy, language?: string) {
   const arabic = language === "ar" || language === "AR";
   const lead = arabic ? copy.leadAr : copy.leadEn;
   return {
-    description: lead.join(" "),
+    description: lead.map(plainLead).join(" "),
     seo: {
       description: arabic ? copy.seoDescriptionAr : copy.seoDescriptionEn,
       title: arabic ? copy.seoTitleAr : copy.seoTitleEn,

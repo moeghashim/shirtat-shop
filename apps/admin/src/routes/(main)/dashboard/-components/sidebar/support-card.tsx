@@ -7,7 +7,7 @@ import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 const staticPaths = new Set(
   sidebarItems
     .flatMap((group) => group.items.flatMap((item) => item.subItems ?? [item]))
-    .filter((item) => !item.disabled && item.url.startsWith("/dashboard/"))
+    .filter((item) => !item.disabled && item.url.startsWith("/dashboard"))
     .map((item) => item.url),
 );
 

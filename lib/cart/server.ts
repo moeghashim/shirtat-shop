@@ -1,5 +1,6 @@
 import {
   cartQueries,
+  createCartCookie,
   createShopifyRequestContext,
   getCartId,
   type ShopifyRequestContext,
@@ -14,6 +15,7 @@ import { cartHandlers, createCustomerCartHandlers } from "@/lib/cart/request";
 import type { Cart, CartSeedData } from "@/lib/cart/types";
 import { commerceLocaleFromHeaders } from "@/lib/commerce/server";
 import { shopConfig } from "@/lib/config";
+import { getShopifyI18n } from "@/lib/shopify/i18n";
 import { createRequestStorefrontClient } from "@/lib/shopify/storefront/server";
 
 export async function getCartIdFromCookie(): Promise<string | undefined> {
@@ -25,7 +27,7 @@ const getRequestContext = cache(async () => {
   const locale = await commerceLocaleFromHeaders();
   // An empty request ID suppresses Hydrogen's synchronous UUID fallback.
   return createShopifyRequestContext({
-    i18n: locale,
+    i18n: getShopifyI18n(locale),
     request: { headers: new Headers({ "x-request-id": "" }) },
   });
 });
@@ -50,8 +52,10 @@ async function getHandlerContext() {
 async function getCartData(cartId: string | undefined): Promise<CartSeedData> {
   const { handlers, storefrontClient, ...context } = await getHandlerContext();
   const url = new URL("/api/cart", shopConfig.site.url);
-  if (cartId) url.searchParams.set("cartId", cartId);
-  const request = new Request(url);
+  const request = new Request(
+    url,
+    cartId ? { headers: { cookie: createCartCookie(cartId).split(";")[0] } } : undefined,
+  );
   const { data } = await handlers.get({ ...context, request, storefrontClient } as never);
   return data;
 }

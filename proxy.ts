@@ -1,4 +1,4 @@
-import { handleShopifyRoutes } from "@shopify/hydrogen";
+import { handleShopifyRoutes, type ShopifyRequestContext } from "@shopify/hydrogen";
 import {
   createCustomerAccountServerHandlers,
   CUSTOMER_ACCOUNT_AUTHORIZE_PATH,
@@ -28,8 +28,10 @@ import {
 import { shopConfig } from "@/lib/config";
 import { getRefinedDesignerPath, isRefinedDesignerPath } from "@/lib/designers";
 import { isUnlocalizedPath, stripLocale } from "@/lib/i18n";
+import { indexNowKeyBody } from "@/lib/indexnow";
 import { MARKDOWN_LOCALE_HEADER, resolveMarkdownRequest } from "@/lib/markdown/representation";
 import { predictiveSearchHandlers } from "@/lib/search/request";
+import { unindexedHostRedirect } from "@/lib/seo";
 import { SHOPIFY_ROUTE_TEMPLATES } from "@/lib/shopify/routing";
 import { createRequestStorefrontClient } from "@/lib/shopify/storefront/server";
 
@@ -58,8 +60,37 @@ function isLocalizablePagePath(pathname: string): boolean {
   return !/\.[a-zA-Z0-9]+$/.test(pathname);
 }
 
+function requestHost(request: NextRequest): string {
+  return (
+    request.headers.get("x-forwarded-host")?.split(",")[0]?.trim() ||
+    request.headers.get("host") ||
+    request.nextUrl.host
+  );
+}
+
 export async function proxy(request: NextRequest): Promise<Response> {
   const pathname = request.nextUrl.pathname;
+  const keyBody = indexNowKeyBody(pathname);
+  if (keyBody) {
+    return new Response(keyBody, {
+      headers: {
+        "Cache-Control": "public, max-age=3600",
+        "Content-Type": "text/plain; charset=utf-8",
+        "X-Content-Type-Options": "nosniff",
+      },
+    });
+  }
+  const hostRedirect = unindexedHostRedirect(
+    requestHost(request),
+    pathname,
+    request.nextUrl.search,
+  );
+  if (hostRedirect) {
+    const response = NextResponse.redirect(hostRedirect, 301);
+    response.headers.set("Link", `<${hostRedirect}>; rel="canonical"`);
+    response.headers.set("X-Robots-Tag", "noindex, nofollow");
+    return response;
+  }
   const pageRoute = isLocalizablePagePath(pathname);
   const commerce = commerceForProxy({
     cookie: request.cookies.get(COUNTRY_COOKIE)?.value ?? null,
@@ -81,6 +112,7 @@ export async function proxy(request: NextRequest): Promise<Response> {
       : undefined;
 
   const routeOptions = {
+    rateLimitHandling: "response" as const,
     request,
     requestContext,
     routeTemplates: SHOPIFY_ROUTE_TEMPLATES,
@@ -133,8 +165,19 @@ export async function proxy(request: NextRequest): Promise<Response> {
     : NextResponse.next({
         request: { headers: forwardCustomerRefreshAttempt(request.nextUrl, headers) },
       });
-  requestContext.applyResponseHeaders(response.headers);
+  applyProxyResponseHeaders(requestContext, response.headers);
   return response;
+}
+
+// Next.js drops a route handler's Link header whenever the proxy sets Link, so keep Hydrogen's UCP Link off pass-through responses.
+function applyProxyResponseHeaders(
+  requestContext: Pick<ShopifyRequestContext, "applyResponseHeaders">,
+  headers: Headers,
+) {
+  const link = headers.get("link");
+  requestContext.applyResponseHeaders(headers);
+  if (link === null) headers.delete("link");
+  else headers.set("link", link);
 }
 
 function customerHandlers(

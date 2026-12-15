@@ -11,6 +11,7 @@ import {
   useState,
 } from "react";
 
+import { LandingAttributeSync } from "@/components/analytics/landing-sync";
 import { CartGa4Snapshot } from "@/lib/analytics/ga4-cart";
 import { CartProvider, useCart, useCartActions } from "@/lib/cart/client";
 import { isSupportedCountry } from "@/lib/commerce";
@@ -50,6 +51,7 @@ export function CartProviderWrapper({ cartData, children }: CartProviderWrapperP
     <CartProvider initialData={cartData}>
       <CartCountrySync />
       <CartGa4Snapshot />
+      <LandingAttributeSync />
       <CartDrawerProvider>{children}</CartDrawerProvider>
     </CartProvider>
   );

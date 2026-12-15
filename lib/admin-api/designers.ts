@@ -10,8 +10,17 @@ import {
 } from "@/lib/creators/discount-shopify";
 import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
+import {
+  buildDesignerLedger,
+  earningsByDesign,
+  matchesRecordedPayout,
+  parsePayoutInput,
+  recordedPayoutCopy,
+} from "@/lib/creators/ledger";
+import { salesForLedger } from "@/lib/creators/ledger-records";
 import { PRODUCT_TYPES, designProductTypeIds, getProductType } from "@/lib/creators/product-types";
 import { waitingDesigns } from "@/lib/creators/review-inbox";
+import { designerReviewEmailEnabled } from "@/lib/creators/review-status";
 import { archiveProduct, createDraftProduct, publishProduct } from "@/lib/creators/shopify-admin";
 import {
   deleteCreatorAndUser,
@@ -22,14 +31,22 @@ import {
   newId,
   uploadDesignFile,
   saveCreator,
+  savePayoutRecord,
 } from "@/lib/creators/store";
+import { CREATOR_TERMS } from "@/lib/creators/terms";
 import { issueDetailsToken, siteUrl } from "@/lib/creators/tokens";
-import type { CreatorRecord, DesignRecord, TierOverride } from "@/lib/creators/types";
+import type {
+  CreatorPayout,
+  CreatorRecord,
+  DesignRecord,
+  TierOverride,
+} from "@/lib/creators/types";
 import { avatarOf, initialsOf } from "@/lib/designers/server";
 
 import type {
   AdminActionResult,
   AdminCreator,
+  DesignerLedgerView,
   DesignerOp,
   DesignersView,
   PerformanceRow,
@@ -59,25 +76,63 @@ function fail(code: string, detail?: string): AdminActionResult {
 
 const day = (iso?: string) => (iso ? iso.slice(0, 10) : "");
 
-async function performance(
-  creators: CreatorRecord[],
-): Promise<{ rows: PerformanceRow[]; salesUnavailable: boolean }> {
+function ledgerView(
+  creator: CreatorRecord,
+  ledger: ReturnType<typeof buildDesignerLedger>,
+  sales: Parameters<typeof earningsByDesign>[0]["sales"],
+  salesKnown: boolean,
+): DesignerLedgerView {
+  const byDesign = earningsByDesign({
+    designs: creator.designs ?? [],
+    rate: ledger.rate,
+    sales,
+  });
+  return {
+    ...ledger,
+    creatorId: creator.id,
+    designs: byDesign.rows.map((row) => ({ ...row, creatorId: creator.id })),
+    handle: creator.handle ?? "",
+    name: creator.name,
+    salesKnown,
+    untiedCommissionUsd: byDesign.untiedCommissionUsd,
+    untiedUnits: byDesign.untiedUnits,
+  };
+}
+
+async function performance(creators: CreatorRecord[]): Promise<{
+  ledgers: DesignerLedgerView[];
+  rows: PerformanceRow[];
+  salesUnavailable: boolean;
+}> {
   const lines = await getOrderLines().catch(() => null);
-  const rows = await Promise.all(
-    creators.map(async (c): Promise<PerformanceRow> => {
+  const now = new Date();
+  const built = await Promise.all(
+    creators.map(async (c) => {
       const e =
         c.status === "approved" && lines
           ? await getCreatorEarnings(c, lines).catch(() => null)
           : null;
+      const tier = e?.tier === "top" ? "top" : "standard";
+      const approved = c.status === "approved";
+      const windowSales = !approved || lines === null ? null : (e?.sales ?? []);
+      const sales = approved ? await salesForLedger(c.id, windowSales) : [];
+      const salesKnown = (lines !== null && e !== null) || sales.length > 0;
+      const ledger = buildDesignerLedger({
+        now,
+        payouts: c.payouts ?? [],
+        rate: e?.rate || CREATOR_TERMS.baseRate,
+        sales,
+        tier,
+      });
       const designs = c.designs ?? [];
-      return {
+      const row: PerformanceRow = {
         code: c.discountCode ?? "",
         codeNet: e?.codeNetSales ?? 0,
         codeUses: e?.codeUses ?? 0,
         designsLive: designs.filter((d) => d.status === "published").length,
         designsRejected: designs.filter((d) => d.status === "rejected").length,
         designsSubmitted: designs.length,
-        earnings: e?.earnings ?? 0,
+        earnings: salesKnown ? ledger.earnedUsd : 0,
         handle: c.handle ?? "",
         id: c.id,
         lastSignIn: day(c.lastSignInAt),
@@ -90,18 +145,24 @@ async function performance(
         name: c.name,
         net60: e?.netSales ?? 0,
         netQtd: e?.quarterNet ?? 0,
-        payable: e?.payable ?? 0,
-        pending: e?.pending ?? 0,
+        payable: salesKnown ? ledger.payableUsd : 0,
+        pending: salesKnown ? ledger.pendingUsd : 0,
         rate: e?.rate ?? 0,
-        refunds: e?.refunds ?? 0,
+        refunds: salesKnown ? ledger.refundsUsd : 0,
         status: c.status,
         tier: e?.tier ?? "",
         units60: e?.units ?? 0,
         unitsQtd: e?.quarterUnits ?? 0,
       };
+      const view = approved ? ledgerView(c, ledger, sales, salesKnown) : null;
+      return { row, salesKnown, view };
     }),
   );
-  return { rows, salesUnavailable: lines === null };
+  return {
+    ledgers: built.flatMap((item) => (item.view ? [item.view] : [])),
+    rows: built.map((item) => item.row),
+    salesUnavailable: lines === null && built.every((item) => !item.salesKnown),
+  };
 }
 
 /** Designers, sales and the email queue. Missing follower codes are created or linked first. */
@@ -184,7 +245,8 @@ export async function readDesignersView(): Promise<DesignersView> {
       waiting: waiting.length,
     },
     creators: view,
-    performance: sales,
+    ledgers: sales.ledgers,
+    performance: { rows: sales.rows, salesUnavailable: sales.salesUnavailable },
     storefrontUrl: siteUrl(),
     waiting,
   };
@@ -319,7 +381,12 @@ async function designOp(form: FormData): Promise<AdminActionResult> {
         design.status = "published";
         design.error = undefined;
       }
-    } else if (op === "reject") {
+    } else if (op === "approve") {
+      design.reviewStatus = "approved";
+      design.declineReason = undefined;
+      design.reviewedAt = new Date().toISOString();
+      result = "approved";
+    } else if (op === "reject" || op === "decline") {
       if (design.shopifyProductId) await archiveProduct(design.shopifyProductId);
       for (const a of design.applied ?? []) {
         if (a.shopifyProductId && a.status !== "published") {
@@ -327,15 +394,24 @@ async function designOp(form: FormData): Promise<AdminActionResult> {
           a.status = "rejected";
         }
       }
-      design.status = "rejected";
+      design.declineReason = str(form, "reason", 500) || undefined;
       design.error = undefined;
+      design.reviewStatus = "declined";
+      design.reviewedAt = new Date().toISOString();
+      design.status = "rejected";
+      result = "declined";
     }
   } catch (e) {
     design.error = e instanceof Error ? e.message : "Shopify request failed";
     result = "shopify";
   }
+  if ((op === "approve" || op === "decline" || op === "reject") && designerReviewEmailEnabled()) {
+    console.error("[design-review] designer email is flagged on, but no sender is configured");
+  }
   design.updatedAt = new Date().toISOString();
   await saveCreator(creator);
+  if (result === "approved") return ok("approved");
+  if (result === "declined") return ok("declined");
   if (result === "saved") return ok("saved");
   if (result === "images") return fail("images", design.error);
   return fail("shopify");
@@ -472,6 +548,7 @@ async function create(form: FormData): Promise<AdminActionResult> {
         id: newId(),
         productTypeId: "",
         productTypeIds: [],
+        reviewStatus: "approved",
         status: results.some((r) => r.status === "draft") ? "draft" : "submitted",
         tags: [],
         title,
@@ -490,12 +567,79 @@ async function create(form: FormData): Promise<AdminActionResult> {
   return warning ? fail("images", warning.slice(0, 500)) : ok("created", String(results.length));
 }
 
+const PAYOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+/** Mature commission still unpaid. Unknown when Shopify and the stored sales are both missing. */
+async function amountDue(creator: CreatorRecord): Promise<{ dueUsd: number; known: boolean }> {
+  const lines = await getOrderLines().catch(() => null);
+  const earnings = lines ? await getCreatorEarnings(creator, lines).catch(() => null) : null;
+  const sales = await salesForLedger(
+    creator.id,
+    lines === null || !earnings ? null : earnings.sales,
+  );
+  const known = (lines !== null && earnings !== null) || sales.length > 0;
+  const ledger = buildDesignerLedger({
+    now: new Date(),
+    payouts: creator.payouts ?? [],
+    rate: earnings?.rate || CREATOR_TERMS.baseRate,
+    sales,
+    tier: earnings?.tier === "top" ? "top" : "standard",
+  });
+  return { dueUsd: known ? Math.max(ledger.balanceUsd, 0) : 0, known };
+}
+
+async function recordPayout(form: FormData): Promise<AdminActionResult> {
+  const creator = await getCreator(str(form, "id", 80));
+  if (!creator || creator.status !== "approved") return fail("notfound");
+  const requested = str(form, "payoutId", 80);
+  const existing = PAYOUT_ID.test(requested)
+    ? (creator.payouts ?? []).find((payout) => payout.id === requested)
+    : undefined;
+  if (existing) {
+    const replay = parsePayoutInput({
+      amount: str(form, "amount", 20),
+      method: str(form, "method", 20),
+      paidAt: str(form, "paidAt", 10),
+      reference: str(form, "reference", 500),
+      today: new Date().toISOString().slice(0, 10),
+    });
+    return {
+      code: replay.ok && matchesRecordedPayout(existing, replay.payout) ? "paid" : "paid-replay",
+      detail: existing.id,
+      ok: true,
+      payout: recordedPayoutCopy(existing),
+    };
+  }
+  const due = await amountDue(creator);
+  if (!due.known) return fail("sales");
+  const parsed = parsePayoutInput({
+    amount: str(form, "amount", 20),
+    dueUsd: due.dueUsd,
+    method: str(form, "method", 20),
+    paidAt: str(form, "paidAt", 10),
+    reference: str(form, "reference", 500),
+    today: new Date().toISOString().slice(0, 10),
+  });
+  if (!parsed.ok)
+    return fail(parsed.code, parsed.code === "over" ? due.dueUsd.toFixed(2) : undefined);
+  const payout: CreatorPayout = {
+    ...parsed.payout,
+    id: PAYOUT_ID.test(requested) ? requested : newId(),
+    recordedAt: new Date().toISOString(),
+  };
+  await savePayoutRecord(creator.id, payout);
+  const fresh = await getCreator(creator.id);
+  if (fresh) await saveCreator(fresh);
+  return ok("paid", payout.id);
+}
+
 const OPS: Record<DesignerOp, (form: FormData) => Promise<AdminActionResult>> = {
   apply,
   code: retryCode,
   create,
   delete: remove,
   design: designOp,
+  payout: recordPayout,
   resend,
   update,
 };

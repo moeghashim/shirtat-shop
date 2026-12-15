@@ -1,32 +1,39 @@
 "use client";
 
 import { cn } from "cn";
-import Image, { getImageProps } from "next/image";
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
-import { preload } from "react-dom";
+import { PlayIcon } from "lucide-react";
+import Image from "next/image";
+import {
+  createContext,
+  type ReactNode,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 
 import { AutoPlayVideo } from "@/components/ui/auto-play-video";
 import { ImagePlaceholder } from "@/components/ui/image-placeholder";
 import { useLocale, useT } from "@/lib/i18n/client";
 import { describeProductImage } from "@/lib/i18n/product";
-import type { Image as ImageType, Video } from "@/lib/media/types";
+import type { ExternalVideo, Image as ImageType, Video } from "@/lib/media/types";
 import {
   type ColorGalleryProduct,
   getColorImagesOrdered,
   getSelectedColorImage,
-  isColorOption,
 } from "@/lib/product";
 import {
   PRODUCT_DESKTOP_HERO_SIZES,
+  PRODUCT_DESKTOP_THUMB_SIZES,
   PRODUCT_MOBILE_HERO_SIZES,
-  prefetchProductImage,
   preloadProductHero,
   rememberProductImages,
   useProductSelection,
 } from "@/lib/product/client";
 import type { SelectedOptions } from "@/lib/product/types";
 
-import { Lightbox, LightboxTrigger } from "./lightbox";
+import { Lightbox, LightboxTrigger, LightboxVideoTrigger } from "./lightbox";
 
 const ProductImageContext = createContext<{ colors: Record<string, string>; title: string }>({
   colors: {},
@@ -45,11 +52,13 @@ function useImageCaption(image: ImageType): string {
 }
 
 type MediaItem =
-  | { type: "image"; image: ImageType }
+  | { externalVideo: ExternalVideo; type: "externalVideo" }
+  | { image: ImageType; type: "image" }
   | { type: "placeholder" }
   | { type: "video"; video: Video };
 
 function mediaKey(item: MediaItem) {
+  if (item.type === "externalVideo") return item.externalVideo.id;
   if (item.type === "image") return item.image.url;
   if (item.type === "video") return item.video.url;
   return "placeholder";
@@ -59,35 +68,48 @@ function mediaKey(item: MediaItem) {
 
 const LCP_IMAGE_PROPS = { fetchPriority: "high", loading: "eager" } as const;
 
-const LAZY_IMAGE_PROPS = { loading: "lazy" } as const;
-
-// Tailwind `lg`, where the 2x2 grid replaces the carousel.
-const DESKTOP_MEDIA = "(min-width: 1024px)";
-// The 2x2 grid is above the fold, so desktop preloads every tile while the lazy <img> keeps mobile from fetching them.
-const DESKTOP_GRID_PRELOAD_COUNT = 4;
+const LAZY_IMAGE_PROPS = { fetchPriority: "low", loading: "lazy" } as const;
 
 function heroSizes(slot: "desktop" | "mobile"): string {
   return slot === "mobile" ? PRODUCT_MOBILE_HERO_SIZES : PRODUCT_DESKTOP_HERO_SIZES;
+}
+
+function thumbSizes(slot: "desktop" | "mobile"): string {
+  return slot === "mobile" ? PRODUCT_MOBILE_HERO_SIZES : PRODUCT_DESKTOP_THUMB_SIZES;
 }
 
 function preloadHero(image: ImageType, slot: "desktop" | "mobile") {
   preloadProductHero(image, slot, "high");
 }
 
-function preloadDesktopGridImage(image: ImageType) {
-  const { props } = getImageProps({
-    alt: "",
-    height: image.height,
-    sizes: "(min-width: 1024px) 15vw, 32px",
-    src: image.url,
-    width: image.width,
-  });
-  preload(props.src, {
-    as: "image",
-    imageSizes: props.sizes,
-    imageSrcSet: props.srcSet,
-    media: DESKTOP_MEDIA,
-  });
+// Off-screen carousel slides stay out of the document until they meet the viewport.
+function SlideFrame({ active, children }: { active: boolean; children: ReactNode }) {
+  const frame = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    if (active || near) return;
+    const node = frame.current;
+    if (!node || typeof IntersectionObserver !== "function") {
+      setNear(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        setNear(true);
+        observer.disconnect();
+      },
+      // Downward only, and inset on the sides so the next full-bleed slide is not "near".
+      { rootMargin: "0px -48px 200px -48px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [active, near]);
+  return (
+    <div ref={frame} className="absolute inset-0">
+      {active || near ? children : null}
+    </div>
+  );
 }
 
 function MediaImage({
@@ -114,13 +136,65 @@ function MediaImage({
       height={item.image.height}
       width={item.image.width}
       className={cn("absolute inset-0 size-full object-cover", className)}
-      sizes={
-        priority ? heroSizes(slot) : slot === "mobile" ? "100vw" : "(min-width: 1024px) 15vw, 40vw"
-      }
+      sizes={priority ? heroSizes(slot) : thumbSizes(slot)}
       {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
       decoding={priority ? "sync" : "async"}
       draggable={false}
     />
+  );
+}
+
+function isShopifyCdnUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname === "cdn.shopify.com";
+  } catch {
+    return false;
+  }
+}
+
+function MediaExternalVideo({
+  className,
+  item,
+  priority,
+  title,
+}: {
+  className?: string;
+  item: Extract<MediaItem, { type: "externalVideo" }>;
+  priority: boolean;
+  title: string;
+}) {
+  const t = useT();
+  const { alt, previewImage } = item.externalVideo;
+  const label = alt || title;
+  return (
+    <LightboxVideoTrigger
+      ariaLabel={t("Play video: {label}", { label })}
+      video={item.externalVideo}
+    >
+      {previewImage ? (
+        <Image
+          alt={previewImage.altText || label}
+          className={cn("absolute inset-0 size-full object-cover", className)}
+          draggable={false}
+          height={previewImage.height}
+          sizes="100vw"
+          src={previewImage.url}
+          unoptimized={!isShopifyCdnUrl(previewImage.url)}
+          width={previewImage.width}
+          {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
+        />
+      ) : (
+        <ImagePlaceholder className="size-full" />
+      )}
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 flex items-center justify-center bg-black/15 transition-colors group-hover:bg-black/25"
+      >
+        <span className="flex size-14 items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm transition-transform group-hover:scale-105">
+          <PlayIcon className="size-5 translate-x-0.5 fill-current" />
+        </span>
+      </span>
+    </LightboxVideoTrigger>
   );
 }
 
@@ -238,13 +312,9 @@ function Carousel({
               key={mediaKey(item)}
               className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square"
             >
-              {item.type === "video" ? (
-                <MediaVideo item={item} priority={priority} />
-              ) : item.type === "placeholder" ? (
-                <ImagePlaceholder className="size-full" />
-              ) : (
-                <MediaImage item={item} title={title} idx={idx} priority={priority} slot="mobile" />
-              )}
+              <SlideFrame active={priority}>
+                <MediaBody item={item} title={title} idx={idx} priority={priority} slot="mobile" />
+              </SlideFrame>
             </div>
           );
         })}
@@ -288,13 +358,9 @@ function GridItem({
 }) {
   return (
     <div className="relative w-full overflow-hidden aspect-square">
-      {item.type === "video" ? (
-        <MediaVideo item={item} priority={priority} />
-      ) : item.type === "placeholder" ? (
-        <ImagePlaceholder className="size-full" />
-      ) : (
-        <CaptionedLightbox item={item} title={title} idx={idx} priority={priority} slot="desktop" />
-      )}
+      <SlideFrame active={priority}>
+        <MediaBody item={item} title={title} idx={idx} priority={priority} slot="desktop" />
+      </SlideFrame>
     </div>
   );
 }
@@ -312,15 +378,6 @@ function Grid({
   interactive?: boolean;
   children?: ReactNode;
 }) {
-  // The color slot (children) occupies the first tile when present.
-  const firstTileOffset = hasColorSlot ? 1 : 0;
-  for (const [idx, item] of mediaItems.entries()) {
-    const tile = idx + firstTileOffset;
-    if (tile >= DESKTOP_GRID_PRELOAD_COUNT) break;
-    // Tile 0 is the hero and is preloaded with a desktop media query.
-    if (tile > 0 && item.type === "image") preloadDesktopGridImage(item.image);
-  }
-
   const grid = (
     // Main image spans the full width; the rest sit below as a thumbnail strip.
     <div className="grid grid-cols-4 gap-2.5 [&>*:first-child]:col-span-4 [&>*:not(:first-child)]:rounded-lg [&>*:first-child]:rounded-xl">
@@ -338,6 +395,32 @@ function Grid({
   );
 
   return interactive ? <Lightbox label={title}>{grid}</Lightbox> : grid;
+}
+
+function MediaBody({
+  idx,
+  item,
+  priority,
+  slot,
+  title,
+}: {
+  idx: number;
+  item: MediaItem;
+  priority: boolean;
+  slot: "desktop" | "mobile";
+  title: string;
+}) {
+  if (item.type === "video") return <MediaVideo item={item} priority={priority} />;
+  if (item.type === "externalVideo") {
+    return <MediaExternalVideo item={item} priority={priority} title={title} />;
+  }
+  if (item.type === "placeholder") return <ImagePlaceholder className="size-full" />;
+  if (slot === "desktop") {
+    return (
+      <CaptionedLightbox item={item} title={title} idx={idx} priority={priority} slot={slot} />
+    );
+  }
+  return <MediaImage item={item} title={title} idx={idx} priority={priority} slot={slot} />;
 }
 
 function CaptionedLightbox({
@@ -375,33 +458,23 @@ export function ColorImageGrid({ images, title }: { images: ImageType[]; title: 
 
 function CaptionedCarouselImage({ idx, image }: { idx: number; image: ImageType }) {
   const caption = useImageCaption(image);
-  if (idx === 0) preloadHero(image, "mobile");
+  const active = idx === 0;
+  if (active) preloadHero(image, "mobile");
   return (
-    <Image
-      src={image.url}
-      alt={caption}
-      height={image.height}
-      width={image.width}
-      className="absolute inset-0 size-full object-cover"
-      sizes={idx === 0 ? PRODUCT_MOBILE_HERO_SIZES : "100vw"}
-      {...(idx === 0 ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
-      decoding={idx === 0 ? "sync" : "async"}
-      draggable={false}
-    />
+    <SlideFrame active={active}>
+      <Image
+        src={image.url}
+        alt={caption}
+        height={image.height}
+        width={image.width}
+        className="absolute inset-0 size-full object-cover"
+        sizes={PRODUCT_MOBILE_HERO_SIZES}
+        {...(active ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
+        decoding={active ? "sync" : "async"}
+        draggable={false}
+      />
+    </SlideFrame>
   );
-}
-
-function colorMockupUrls(product: ColorGalleryProduct): string[] {
-  const color = product.options.find((option) => isColorOption(option));
-  if (!color) return [];
-  const urls: string[] = [];
-  const seen = new Set<string>();
-  for (const value of color.values) {
-    if (!value.image || seen.has(value.image)) continue;
-    seen.add(value.image);
-    urls.push(value.image);
-  }
-  return urls;
 }
 
 export function SelectedColorImages({
@@ -416,7 +489,6 @@ export function SelectedColorImages({
   const live = useProductSelection();
   const selected = live?.selected ?? serverSelected;
   const ordered = useMemo(() => getColorImagesOrdered(product, selected), [product, selected]);
-  const hero = ordered[0]?.url;
 
   useEffect(() => {
     rememberProductImages(product.images);
@@ -426,17 +498,7 @@ export function SelectedColorImages({
       preloadProductHero(current, "mobile", "high");
       preloadProductHero(current, "desktop", "high");
     }
-    const urls = colorMockupUrls(product).filter((url) => url !== hero);
-    const run = () => {
-      for (const url of urls) prefetchProductImage(url);
-    };
-    if (typeof requestIdleCallback !== "function") {
-      const id = window.setTimeout(run, 1500);
-      return () => window.clearTimeout(id);
-    }
-    const id = requestIdleCallback(run, { timeout: 2000 });
-    return () => cancelIdleCallback(id);
-  }, [hero, ordered, product, serverSelected]);
+  }, [ordered, product, serverSelected]);
 
   if (ordered.length === 0) return null;
   return presentation === "grid" ? (
@@ -464,6 +526,7 @@ export function ProductMedia({
   title,
   className,
   desktopSlot,
+  externalVideos = [],
   mobileSlot,
 }: {
   colors?: Record<string, string>;
@@ -472,11 +535,13 @@ export function ProductMedia({
   title: string;
   className?: string;
   desktopSlot?: ReactNode;
+  externalVideos?: ExternalVideo[];
   mobileSlot?: ReactNode;
 }) {
   const sharedMediaItems: MediaItem[] = [
     ...videos.map((video): MediaItem => ({ type: "video", video })),
-    ...otherImages.map((image): MediaItem => ({ type: "image", image })),
+    ...otherImages.map((image): MediaItem => ({ image, type: "image" })),
+    ...externalVideos.map((externalVideo): MediaItem => ({ externalVideo, type: "externalVideo" })),
   ];
 
   const hasColorSlot = !!mobileSlot || !!desktopSlot;
@@ -487,14 +552,16 @@ export function ProductMedia({
     <ProductImageContext.Provider value={{ colors, title }}>
       <div className={className}>
         <div className="lg:hidden">
-          <Carousel
-            key={mediaItems.map(mediaKey).join(",")}
-            mediaItems={mediaItems}
-            title={title}
-            hasColorSlot={hasColorSlot}
-          >
-            {mobileSlot}
-          </Carousel>
+          <Lightbox label={title}>
+            <Carousel
+              key={mediaItems.map(mediaKey).join(",")}
+              mediaItems={mediaItems}
+              title={title}
+              hasColorSlot={hasColorSlot}
+            >
+              {mobileSlot}
+            </Carousel>
+          </Lightbox>
         </div>
         <div className="hidden lg:block">
           <Grid

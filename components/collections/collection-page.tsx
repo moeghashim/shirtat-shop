@@ -126,6 +126,26 @@ export function CollectionDetailSkeleton() {
   );
 }
 
+/** Inline [[/path|label]] markers in collection leads become internal links. */
+function LeadSentence({ text }: { text: string }) {
+  const parts = text.split(/(\[\[\/[^\]|]+\|[^\]]+\]\])/g);
+  return (
+    <p className="max-w-3xl leading-6 text-muted-foreground">
+      {parts.map((part) => {
+        const match = /^\[\[(\/[^\]|]+)\|([^\]]+)\]\]$/.exec(part);
+        if (!match) return part;
+        const href = match[1] ?? "/";
+        const label = match[2] ?? "";
+        return (
+          <Link className="underline underline-offset-4" href={href} key={`${href}:${label}`}>
+            {label}
+          </Link>
+        );
+      })}
+    </p>
+  );
+}
+
 async function CollectionHeader({
   collection,
   handle,
@@ -152,9 +172,7 @@ async function CollectionHeader({
           <Link href={`/collections/${handle}`}>{title}</Link>
         </h1>
         {leads.map((sentence) => (
-          <p key={sentence} className="max-w-3xl leading-6 text-muted-foreground">
-            {sentence}
-          </p>
+          <LeadSentence key={sentence} text={sentence} />
         ))}
       </div>
     </>

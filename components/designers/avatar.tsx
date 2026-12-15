@@ -2,6 +2,7 @@
 export function DesignerAvatar({
   decorative = false,
   initials,
+  loading,
   name,
   shape = "circle",
   size = 96,
@@ -9,6 +10,7 @@ export function DesignerAvatar({
 }: {
   decorative?: boolean;
   initials: string;
+  loading?: "eager" | "lazy";
   name: string;
   shape?: "circle" | "tile";
   size?: number;
@@ -24,8 +26,12 @@ export function DesignerAvatar({
         alt={decorative ? "" : name}
         aria-hidden={decorative ? true : undefined}
         className={`shrink-0 border border-border ${frame}`}
+        fetchPriority={loading === "lazy" ? "low" : undefined}
+        height={size}
+        loading={loading}
         src={url}
         style={style}
+        width={size}
       />
     );
   }

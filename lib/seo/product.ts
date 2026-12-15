@@ -275,7 +275,7 @@ export function breadcrumbJsonLd(locale: Locale, items: { name: string; path: st
 }
 
 export function articleJsonLd(input: {
-  dateModified: string;
+  dateModified?: string;
   description: string;
   headline: string;
   locale: Locale;
@@ -284,7 +284,7 @@ export function articleJsonLd(input: {
   return {
     "@context": "https://schema.org",
     "@type": "Article",
-    dateModified: input.dateModified,
+    ...(input.dateModified ? { dateModified: input.dateModified } : {}),
     description: input.description,
     headline: input.headline,
     inLanguage: input.locale === "ar" ? "ar" : "en-US",
@@ -294,6 +294,35 @@ export function articleJsonLd(input: {
       name: shopConfig.site.name,
       url: shopConfig.site.url,
     },
+  };
+}
+
+export function definedTermJsonLd(input: {
+  description: string;
+  locale: Locale;
+  name: string;
+  path: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "DefinedTerm",
+    description: input.description,
+    inDefinedTermSet: absoluteStoreUrl(input.locale, "/glossary"),
+    inLanguage: input.locale === "ar" ? "ar" : "en-US",
+    name: input.name,
+    url: absoluteStoreUrl(input.locale, input.path),
+  };
+}
+
+export function faqPageJsonLd(items: { answer: string; question: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: items.map((item) => ({
+      "@type": "Question",
+      acceptedAnswer: { "@type": "Answer", text: item.answer },
+      name: item.question,
+    })),
   };
 }
 

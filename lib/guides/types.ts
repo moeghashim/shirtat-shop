@@ -11,9 +11,19 @@ export interface GuideLink {
   label: LocalText;
 }
 
+export interface GuideShop {
+  heading: LocalText;
+  links: GuideLink[];
+}
+
 export interface GuideSection {
   heading: LocalText;
   paragraphs: LocalText[];
+}
+
+export interface GuideFaq {
+  answer: LocalText;
+  question: LocalText;
 }
 
 export type GuideMatch =
@@ -25,15 +35,21 @@ export type GuideMatch =
   | { kind: "type"; productType: "baby" | "hoodie" | "kids" | "tee" };
 
 export interface Guide {
+  directAnswer?: LocalText;
   empty: LocalText;
+  faqs?: GuideFaq[];
   h1: LocalText;
   intro: LocalText[];
   links: GuideLink[];
   match: GuideMatch;
+  metaDescription?: LocalText;
+  metaTitle?: LocalText;
   path: string;
   sections: GuideSection[];
   seoDescription: LocalText;
   seoTitle: LocalText;
+  shop?: GuideShop;
+  term?: LocalText;
 }
 
 export interface RailImage {

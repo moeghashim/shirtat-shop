@@ -52,6 +52,12 @@ type BrowsePublicationStore = ReturnType<typeof createBrowsePublicationStore>;
 
 const BrowsePublicationContext = createContext<BrowsePublicationStore | null>(null);
 
+const BrowseLocationContext = createContext({ path: "/", urlSearch: "" });
+
+export function useBrowseLocation(): { path: string; urlSearch: string } {
+  return use(BrowseLocationContext);
+}
+
 function createBrowsePublicationStore() {
   let publication: BrowsePublication = { dataSearch: "", facets: null, urlSearch: "" };
   let isPublished = false;
@@ -138,14 +144,16 @@ function BrowseStore({ children, dataSearch, handle, path, urlSearch }: BrowseSt
   const locale = useLocale();
 
   return (
-    <CollectionProvider
-      data={{ dataSearch, handle }}
-      urlSearch={urlSearch}
-      onChange={(search) =>
-        router.push(localizeHref(locale, `${path}${search}`), { scroll: false })
-      }
-    >
-      {children}
-    </CollectionProvider>
+    <BrowseLocationContext value={{ path, urlSearch }}>
+      <CollectionProvider
+        data={{ dataSearch, handle }}
+        urlSearch={urlSearch}
+        onChange={(search) =>
+          router.push(localizeHref(locale, `${path}${search}`), { scroll: false })
+        }
+      >
+        {children}
+      </CollectionProvider>
+    </BrowseLocationContext>
   );
 }

@@ -11,6 +11,7 @@ import {
   isTurnId,
   isTurnVersion,
   parseChecks,
+  ratingFeedback,
   sealTurn,
 } from "@/lib/chat-review";
 import { readLiveTurns } from "@/lib/chat-review/live";
@@ -186,6 +187,8 @@ const feedbackSchema = z.strictObject({
 });
 
 export async function saveChatFeedback(form: FormData, host: string): Promise<AdminActionResult> {
+  const rating = form.get("rating");
+  if (rating === "up" || rating === "down") return saveReplyRating(form, host, rating);
   const parsed = feedbackSchema.safeParse({
     excludes: form.get("excludes"),
     expected: form.get("expected"),
@@ -216,11 +219,49 @@ export async function saveChatFeedback(form: FormData, host: string): Promise<Ad
   await saveFeedback({
     checks,
     expected: input.expected.trim(),
+    note: "",
     savedAt: new Date().toISOString(),
     sessionId: input.sessionId,
     turnId: input.turnId,
     turnVersion: turn.version,
     verdict: input.verdict,
+  });
+  return { code: "saved", ok: true };
+}
+
+async function saveReplyRating(
+  form: FormData,
+  host: string,
+  rating: "down" | "up",
+): Promise<AdminActionResult> {
+  const sessionId = String(form.get("sessionId") ?? "");
+  const turnId = String(form.get("turnId") ?? "");
+  const turnVersion = String(form.get("turnVersion") ?? "");
+  if (!isSessionId(sessionId) || !isTurnId(turnId) || !isTurnVersion(turnVersion))
+    return { code: "invalid", ok: false };
+  const live = await readLiveTurns(sessionId, host);
+  const liveTurn = live?.find((turn) => turn.turnId === turnId) ?? null;
+  const stored = await readFrozenTurn(sessionId, turnId, turnVersion);
+  const turn =
+    liveTurn?.version === turnVersion
+      ? freezeTurn(sessionId, liveTurn, new Date(stored?.capturedAt ?? Date.now()))
+      : stored?.version === turnVersion
+        ? stored
+        : null;
+  if (!turn) return { code: "mismatch", ok: false };
+  const existing = await readFeedback(sessionId, turnId, turnVersion);
+  const rated = ratingFeedback({
+    existing,
+    note: String(form.get("note") ?? ""),
+    rating,
+  });
+  await saveFrozenTurn(turn);
+  await saveFeedback({
+    ...rated,
+    savedAt: new Date().toISOString(),
+    sessionId,
+    turnId,
+    turnVersion: turn.version,
   });
   return { code: "saved", ok: true };
 }

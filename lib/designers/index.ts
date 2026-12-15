@@ -17,6 +17,9 @@ export const SHIRTAT_DESIGNER: DesignerCredit = {
 /** Square Shirtat mark used when a designer has no logo of their own. */
 export const SHIRTAT_DESIGNER_LOGO = "/android-chrome-512x512.png";
 
+/** Homepage featured designer. Change this handle to feature someone else. */
+export const FEATURED_DESIGNER_HANDLE = "nihad";
+
 const DESIGNER_PREFIX = "designer:";
 const CREATOR_PREFIX = "creator:";
 const HANDLE = /^[a-z0-9-]+$/;
@@ -85,6 +88,53 @@ export function designerCopy(
     bio: designer.bioAr || designer.bio,
     name: designer.nameAr || designer.name,
   };
+}
+
+const FEATURED_DESIGNER_LIMIT = 4;
+const FEATURED_DESIGNER_TARGET = 3;
+
+function designName(title: string): string {
+  const match = /^(.*?)\s*\(/.exec(title);
+  return (match?.[1] ?? title).trim().toLowerCase();
+}
+
+function productTypeName(title: string): string {
+  const match = /^.*?\([^)]*\)\s*(.*)$/.exec(title);
+  return (match?.[1] ?? title).trim();
+}
+
+/** Lower is a better representative: a plain tee, then any tee, then a hoodie. */
+function representativeRank(title: string): number {
+  const type = productTypeName(title);
+  if (/^t-?shirts?$/i.test(type)) return 0;
+  if (/t-?shirt/i.test(type)) return 1;
+  if (/hoodie/i.test(type)) return 2;
+  return 3;
+}
+
+/** One product per design, preferring a plain tee, then filled to three and capped at four. */
+export function pickFeaturedDesignerProducts<
+  T extends { handle: string; image: { url: string } | null; title: string },
+>(products: readonly T[]): T[] {
+  const chosen = new Map<string, T>();
+  for (const product of products) {
+    if (!product.image) continue;
+    const key = designName(product.title);
+    const current = chosen.get(key);
+    if (!current || representativeRank(product.title) < representativeRank(current.title)) {
+      chosen.set(key, product);
+    }
+  }
+  const picks = [...chosen.values()].slice(0, FEATURED_DESIGNER_LIMIT);
+  if (picks.length >= FEATURED_DESIGNER_TARGET) return picks;
+  const seen = new Set(picks.map((product) => product.handle));
+  for (const product of products) {
+    if (picks.length >= FEATURED_DESIGNER_TARGET) break;
+    if (!product.image || seen.has(product.handle)) continue;
+    seen.add(product.handle);
+    picks.push(product);
+  }
+  return picks;
 }
 
 /** Storefront search query for products tagged to this designer, including the legacy creator tag. */

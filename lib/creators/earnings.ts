@@ -1,6 +1,7 @@
 import { getAdminToken } from "@/lib/sales/server";
 
 import { referralFromLines } from "./discount-code";
+import type { LedgerSale } from "./ledger";
 import { CREATOR_TERMS } from "./terms";
 import type { CreatorRecord } from "./types";
 
@@ -32,6 +33,8 @@ export interface CreatorEarnings {
   rate: number;
   refundedUnits: number;
   refunds: number;
+  /** Order lines in USD, including refunds that exceed the sale. */
+  sales: LedgerSale[];
   tier: "standard" | "top";
   units: number;
   windowDays: number;
@@ -181,6 +184,8 @@ export interface OrderLine {
   converted: boolean;
   createdAt: number;
   discountCodes: string[];
+  /** Shopify line item id. Stable across reads, unlike a position in the page. */
+  lineId: string;
   netUsd: number;
   orderId: string;
   productId: string;
@@ -278,12 +283,13 @@ export async function getOrderLines(): Promise<OrderLine[] | null> {
           converted: net.converted || refunded.converted,
           createdAt: new Date(order.createdAt).getTime(),
           discountCodes: order.discountCodes ?? [],
+          lineId: line.id,
           netUsd: net.usd,
           orderId: order.id,
           productId: line.product.id,
           quantity: line.quantity,
           refundedQty: Math.min(r?.qty ?? 0, line.quantity),
-          refundedUsd: Math.min(refunded.usd, net.usd),
+          refundedUsd: refunded.usd,
         });
       }
     }
@@ -320,6 +326,7 @@ export async function getCreatorEarnings(
   let quarterUnits = 0;
   let quarterNet = 0;
   let matureNet = 0;
+  const sales: LedgerSale[] = [];
   for (const line of lines) {
     const product = byId.get(line.productId);
     if (!product) continue;
@@ -345,6 +352,17 @@ export async function getCreatorEarnings(
     entry.units += keptUnits;
     entry.netSales += net;
     perProduct.set(product.id, entry);
+    sales.push({
+      grossUsd: line.netUsd,
+      id: `${line.orderId}:${line.lineId}`,
+      orderId: line.orderId,
+      orderedAt: new Date(line.createdAt).toISOString(),
+      productId: line.productId,
+      productTitle: product.title,
+      refundUsd: line.refundedUsd,
+      refundedUnits: line.refundedQty,
+      units: line.quantity,
+    });
   }
   const netSales = grossSales - refunds;
   const referral = referralFromLines(lines, creator.discountCode);
@@ -385,6 +403,7 @@ export async function getCreatorEarnings(
     rate,
     refundedUnits,
     refunds,
+    sales,
     tier,
     units,
     windowDays: CREATOR_TERMS.ordersWindowDays,

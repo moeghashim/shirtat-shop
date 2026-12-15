@@ -15,6 +15,7 @@ import {
   explicitTrackingDenial,
   googleTagConfigScript,
   googleTagScriptSrc,
+  landingFromCookie,
   landingHasAdClick,
   readAdClicks,
   serializeAdClicks,
@@ -110,6 +111,9 @@ test("checkout urls keep their query and gain the click id", () => {
   assert.equal(shopPayUrl.searchParams.get("attributes[_ga_cid]"), "555.666");
   assert.equal(shopPayUrl.searchParams.get("attributes[_ga_sid]"), "1690001111");
   assert.equal(shopPayUrl.searchParams.has("attributes[gclid]"), false);
+  assert.equal(shopPayUrl.searchParams.get("attributes[_gclid]"), "TEST123");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_gbraid]"), "BR1");
+  assert.equal(shopPayUrl.searchParams.get("attributes[_wbraid]"), "WB1");
 
   const shopApp = decorateCheckoutUrl("https://shop.app/pay/checkout?token=abc&payment=shop_pay", {
     clicks: clicks({ gclid: "TEST123" }),
@@ -182,6 +186,22 @@ test("the capture script stores the landing click and does not load a second Goo
     gl: "1*abc*_gcl_aw*QQ",
     wbraid: "WB1",
   });
+
+  const spaced = runCapture({
+    hostname: "shirtat.co",
+    protocol: "https:",
+    search: "?utm_source=google&utm_campaign=Summer%20Sale&utm_content=Ad%201",
+  });
+  const spacedLanding = landingFromCookie(spaced.jar);
+  assert.equal(spacedLanding.last.utmCampaign, "Summer Sale");
+  assert.equal(spacedLanding.last.utmContent, "Ad 1");
+  assert.equal(spacedLanding.first.utmCampaign, "Summer Sale");
+  const injected = runCapture({
+    hostname: "shirtat.co",
+    protocol: "https:",
+    search: "?utm_campaign=Summer%3BSale",
+  });
+  assert.equal(landingFromCookie(injected.jar).last.utmCampaign, null);
 
   const organic = runCapture({ hostname: "shirtat.co", protocol: "https:", search: "" });
   assert.equal(organic.scripts.length, 0);
@@ -263,6 +283,27 @@ test("the page configures GA4 once and Ads once", () => {
   const configs = runConfig();
   assert.equal(configCount(configs, GA_MEASUREMENT_ID), 1);
   assert.equal(configCount(configs, GOOGLE_ADS_ID), 1);
+  assert.equal(source.includes("cookie_domain"), true);
+  assert.equal(source.includes('"domains":["shirtat.co","checkout.shirtat.co"]'), true);
+
+  const shirtat = runConfig("shirtat.co");
+  const gaConfig = shirtat.find((entry) => entry[0] === "config" && entry[1] === GA_MEASUREMENT_ID);
+  const adsConfig = shirtat.find((entry) => entry[0] === "config" && entry[1] === GOOGLE_ADS_ID);
+  assert.equal(
+    (gaConfig?.[2] as { cookie_domain?: string; send_page_view?: boolean } | undefined)
+      ?.cookie_domain,
+    "shirtat.co",
+  );
+  assert.equal((adsConfig?.[2] as { send_page_view?: boolean } | undefined)?.send_page_view, false);
+  assert.equal(source.includes("checkout.shirtat.co"), true);
+  const preview = runConfig("shirtat-shop-abc.vercel.app");
+  const previewConfig = preview.find(
+    (entry) => entry[0] === "config" && entry[1] === GA_MEASUREMENT_ID,
+  );
+  assert.equal(
+    (previewConfig?.[2] as { cookie_domain?: string } | undefined)?.cookie_domain,
+    "auto",
+  );
 });
 
 function runCapture(input: {
@@ -338,10 +379,11 @@ function configCount(configs: unknown[][], id: string): number {
   return configs.filter((entry) => entry[0] === "config" && entry[1] === id).length;
 }
 
-function runConfig(): unknown[][] {
+function runConfig(hostname?: string): unknown[][] {
   const configs: unknown[][] = [];
   const sandbox = vm.createContext({
     Date,
+    location: hostname ? { hostname } : undefined,
     window: {
       dataLayer: {
         push(entry: unknown) {

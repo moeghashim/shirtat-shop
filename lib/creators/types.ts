@@ -1,6 +1,21 @@
 export type CreatorStatus = "pending" | "approved" | "rejected";
+/** Owner decision on a submitted design. Missing on older records; derive it with designReviewStatus. */
+export type DesignReviewStatus = "pending" | "approved" | "declined";
 export type PayoutMethod = "paypal" | "wise";
+/** How an owner-recorded payment was sent. A designer's own preference stays PayPal or Wise. */
+export type RecordedPayoutMethod = "bank" | "other" | "paypal" | "wise";
 export type TierOverride = "auto" | "standard" | "top";
+
+/** One payout the owner recorded after paying a designer. Amounts are USD. */
+export interface CreatorPayout {
+  amountUsd: number;
+  id: string;
+  method: RecordedPayoutMethod;
+  /** Calendar date the payment was sent, YYYY-MM-DD. */
+  paidAt: string;
+  recordedAt: string;
+  reference: string;
+}
 
 export interface FormState {
   error?: string;
@@ -53,6 +68,8 @@ export interface DesignRecord {
   /** Designer suggestions only; the admin decides the products. */
   colors: string[];
   createdAt: string;
+  /** Optional note stored when the owner declines. Shown to the designer. */
+  declineReason?: string;
   descriptionAr: string;
   descriptionEn: string;
   error?: string;
@@ -62,6 +79,9 @@ export interface DesignRecord {
   productTypeId: string;
   /** Every suggested type. Missing on submissions that stored only productTypeId. */
   productTypeIds?: string[];
+  /** Owner decision. Missing on older records until the owner approves or declines. */
+  reviewStatus?: DesignReviewStatus;
+  reviewedAt?: string;
   shopifyProductHandle?: string;
   shopifyProductId?: string;
   status: DesignStatus;
@@ -117,6 +137,8 @@ export interface CreatorRecord {
   locale: "en" | "ar";
   name: string;
   payoutMethod: PayoutMethod;
+  /** Payments the owner recorded. Missing until the first payout. */
+  payouts?: CreatorPayout[];
   portfolioLinks: string[];
   reviewedAt: string | null;
   status: CreatorStatus;

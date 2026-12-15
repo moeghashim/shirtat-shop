@@ -280,7 +280,12 @@ function Row({
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
           {products.map((product) => (
             <div key={product.id} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
-              <ProductCard product={product} outOfStockText={t("outOfStock", isArabic)} />
+              <ProductCard
+                deferUntilNear
+                product={product}
+                outOfStockText={t("outOfStock", isArabic)}
+                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 44vw"
+              />
             </div>
           ))}
         </div>
@@ -683,7 +688,12 @@ export async function ShopThisScript({
         <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
           {products.map((product) => (
             <div key={product.id} className="w-[44%] shrink-0 snap-start sm:w-[30%] lg:w-auto">
-              <ProductCard product={product} outOfStockText={t("outOfStock", isArabic)} />
+              <ProductCard
+                deferUntilNear
+                product={product}
+                outOfStockText={t("outOfStock", isArabic)}
+                sizes="(min-width: 1024px) 22vw, (min-width: 640px) 30vw, 44vw"
+              />
             </div>
           ))}
         </div>

@@ -13,7 +13,10 @@ import { RegistryInstall } from "./-components/registry-install";
 import { TableExample } from "./-components/table-example";
 import tableSource from "./-components/table-example?raw";
 
-export const Route = createFileRoute("/(main)/dashboard/kit/")({ component: KitPage });
+export const Route = createFileRoute("/(main)/dashboard/kit/")({
+  validateSearch: (search: Record<string, unknown>): { lang?: "ar" } => (search.lang === "ar" ? { lang: "ar" } : {}),
+  component: KitPage,
+});
 
 function KitPage() {
   return (

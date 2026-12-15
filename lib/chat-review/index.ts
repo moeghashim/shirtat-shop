@@ -46,6 +46,8 @@ export interface GradedCheck extends ReviewCheck {
 export interface TurnFeedback {
   checks: ReviewCheck[];
   expected: string;
+  /** What went wrong, written when the owner marks the reply down. */
+  note?: string;
   savedAt: string;
   sessionId: string;
   turnId: string;
@@ -75,6 +77,7 @@ export interface ReviewExport {
   };
   kind: "shirtat.chat-review.case";
   modelId: string | null;
+  note: string;
   ownerVerdict: TurnFeedback["verdict"];
   sessionId: string;
   shopper: string;
@@ -210,6 +213,20 @@ export function parseChecks(
   return checks;
 }
 
+/** Thumbs up or down for one assistant reply. A down vote keeps an optional note. Earlier rubric lines stay. */
+export function ratingFeedback(input: {
+  existing: Pick<TurnFeedback, "checks" | "expected"> | null;
+  note: string;
+  rating: "down" | "up";
+}): Pick<TurnFeedback, "checks" | "expected" | "note" | "verdict"> {
+  return {
+    checks: input.existing?.checks ?? [],
+    expected: input.existing?.expected ?? "",
+    note: input.rating === "down" ? input.note.trim().slice(0, 2000) : "",
+    verdict: input.rating === "up" ? "pass" : "fail",
+  };
+}
+
 export function gradeChecks(assistant: string, checks: readonly ReviewCheck[]): GradedCheck[] {
   return checks.map((check) => {
     if (check.kind === "manual") return { ...check, result: "manual" };
@@ -246,6 +263,7 @@ export function buildExport(turn: FrozenTurn, feedback: TurnFeedback): ReviewExp
     },
     kind: "shirtat.chat-review.case",
     modelId: turn.modelId,
+    note: feedback.note?.trim() ?? "",
     ownerVerdict: feedback.verdict,
     sessionId: turn.sessionId,
     shopper: turn.shopper,

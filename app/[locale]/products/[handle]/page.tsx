@@ -35,6 +35,7 @@ import { getProductSource } from "@/lib/product/source-clips";
 import { type SelectedOptions } from "@/lib/product/types";
 import type { ProductVariant } from "@/lib/product/types";
 import { buildAlternates, buildOpenGraph, siteOgImages } from "@/lib/seo";
+import { productPageMeta } from "@/lib/seo/copy";
 import { fetchProductVariant } from "@/lib/shopify/operations/products/server";
 import { PLACEHOLDER_HANDLE } from "@/lib/static-params";
 
@@ -62,12 +63,15 @@ async function buildProductMetadata(handle: string): Promise<Metadata> {
         },
       ]
     : siteOgImages(locale);
-  const documentTitle = productDocumentTitle(product.seo.title, locale);
-  const description = productMetaDescription({
-    description: product.seo.description || product.description,
-    locale,
-    title: product.title,
-  });
+  const pageMeta = productPageMeta(handle, locale);
+  const documentTitle = pageMeta?.title ?? productDocumentTitle(product.seo.title, locale);
+  const description =
+    pageMeta?.description ??
+    productMetaDescription({
+      description: product.seo.description || product.description,
+      locale,
+      title: product.title,
+    });
   return {
     title: { absolute: documentTitle },
     description,

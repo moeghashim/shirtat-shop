@@ -3,12 +3,15 @@
 import { getShopifyScriptTags, initializeShopifyScripts } from "@shopify/hydrogen";
 
 import {
-  GA_CLIENT_ATTRIBUTE,
-  GA_SESSION_ATTRIBUTE,
+  browserAdClicksAllowed,
+  cartAttributesEqual,
+  landingFromCookie,
   readGaCheckoutIds,
   withGaCheckoutAttributes,
+  withLandingAttributes,
   type GaCheckoutIds,
 } from "@/lib/analytics";
+import { sealCartAttributeWrites, writeCartAttributes } from "@/lib/analytics/client";
 import { shopConfig } from "@/lib/config";
 import {
   addToCartEvent,
@@ -174,36 +177,25 @@ export async function recordCheckoutConsent(
   gaIds?: GaCheckoutIds | null,
 ): Promise<void> {
   await whenConsentKnown(1000);
+  sealCartAttributeWrites();
   const consent = readStorefrontMetaConsent();
   const fresh = typeof document === "undefined" ? null : readGaCheckoutIds(document.cookie);
   const ids: GaCheckoutIds = {
     clientId: fresh?.clientId ?? gaIds?.clientId ?? null,
     sessionId: fresh?.sessionId ?? gaIds?.sessionId ?? null,
   };
-  const needsConsent = Boolean(consent) && storedMetaConsent(attributes) !== consent;
-  const needsGa =
-    (ids.clientId !== null && cartAttribute(attributes, GA_CLIENT_ATTRIBUTE) !== ids.clientId) ||
-    (ids.sessionId !== null && cartAttribute(attributes, GA_SESSION_ATTRIBUTE) !== ids.sessionId);
-  if (!needsConsent && !needsGa) return;
-  const next =
-    needsConsent && consent
+  const allowed = typeof document !== "undefined" && browserAdClicksAllowed();
+  const landing = allowed ? landingFromCookie(document.cookie) : null;
+  const base =
+    consent && storedMetaConsent(attributes) !== consent
       ? withMetaConsentAttribute(attributes, consent, ids)
       : withGaCheckoutAttributes(attributes, ids);
-  const attempts = consent === "denied" && needsConsent ? 2 : 1;
+  const next = withLandingAttributes(base, landing);
+  if (cartAttributesEqual(attributes, next)) return;
+  const attempts = consent === "denied" ? 2 : 1;
   for (let attempt = 0; attempt < attempts; attempt += 1) {
-    if (await postCartAttributes(next)) return;
+    if (await writeCartAttributes(next, { checkout: true })) return;
   }
-}
-
-function cartAttribute(
-  attributes: ReadonlyArray<{ key: string; value?: string | null }>,
-  key: string,
-): string | null {
-  for (const attribute of attributes) {
-    if (attribute.key?.toLowerCase() !== key) continue;
-    return typeof attribute.value === "string" && attribute.value ? attribute.value : null;
-  }
-  return null;
 }
 
 function sendMetaEvent(event: MetaEventDraft): void {
@@ -322,27 +314,6 @@ function globalPrivacyControl(): boolean {
   return (
     (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
   );
-}
-
-async function postCartAttributes(
-  attributes: Array<{ key: string; value: string }>,
-): Promise<boolean> {
-  try {
-    const response = await fetch("/api/cart", {
-      body: JSON.stringify({ attributes }),
-      credentials: "same-origin",
-      headers: { accept: "application/json", "content-type": "application/json" },
-      method: "POST",
-      signal: AbortSignal.timeout(2000),
-    });
-    if (!response.ok) return false;
-    const payload: unknown = await response.json().catch(() => null);
-    if (!payload || typeof payload !== "object") return true;
-    const errors = (payload as { userErrors?: unknown }).userErrors;
-    return !Array.isArray(errors) || errors.length === 0;
-  } catch {
-    return false;
-  }
 }
 
 function privacyApi(): PrivacyApi | null {

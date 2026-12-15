@@ -20,7 +20,9 @@ export const shopConfig = {
         isEnabled: false,
         mode: "default-banner",
       },
-      isEnabled: false,
+      // shirtat: storefront customer events for the Google & YouTube and Meta channels. The banner shows only where a choice is required.
+      isEnabled: true,
+      // end shirtat
     },
     speedInsights: {
       isEnabled: false,
@@ -35,6 +37,11 @@ export const shopConfig = {
   botid: {
     checkLevel: "basic",
     isEnabled: false,
+  },
+  cart: {
+    orderNote: {
+      isEnabled: true,
+    },
   },
   localization: {
     country: "US",
@@ -67,6 +74,13 @@ export const shopConfig = {
     isEnabled: true,
   },
   shopify: {
+    events: {
+      isEnabled: false,
+    },
+    // shirtat: Printify fulfillment and IndexNow run on every verified webhook. The route does not read this flag.
+    webhooks: {
+      isEnabled: true,
+    },
     webmcp: {
       // shirtat: on by itself. Folding this into isShopifyScriptsEnabled would also load the privacy banner.
       isEnabled: true,

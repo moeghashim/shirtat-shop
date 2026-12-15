@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 
 import { DesignBand } from "@/components/home/design-band";
+import { FeaturedDesigner } from "@/components/home/featured-designer";
 import { GiftGuideLink } from "@/components/home/gift-link";
 import { Hero } from "@/components/home/hero";
 import { Inspiration } from "@/components/home/inspiration";
@@ -8,7 +9,6 @@ import { PrintMethods } from "@/components/home/print-methods";
 import {
   CategoryTiles,
   DesignersAndSell,
-  DesignSpotlight,
   NewArrivals,
   ProductTypeRow,
 } from "@/components/home/sections";
@@ -21,13 +21,13 @@ import { buildAlternates, buildOpenGraph, siteOgImages } from "@/lib/seo";
 const HOME_SEO = {
   ar: {
     description:
-      "شيرتات تطبع الخط العربي على التيشيرتات والهوديز والسويتشيرتات والحقائب. تسوّق الشعر والعبارات اليومية، أو اكتب اسمك على قطعة.",
-    title: "تيشيرتات وهوديز بالخط العربي وهدايا | شيرتات",
+      "تيشيرتات وهوديز بخط عربي يُقرأ من أول نظرة، وهدايا تحمل اسمًا أو بيت شعر. السعر على كل قطعة، والاسم يُكتب من صفحة التصميم قبل أن تضيفها إلى السلة.",
+    title: "تسوق تيشيرتات وهوديز عربية وهدايا تُهدى لك | شيرتات",
   },
   en: {
     description:
-      "Shirtat prints Arabic calligraphy on t-shirts, hoodies, sweatshirts and totes. Shop poetry and everyday phrases, or put your own name on a shirt.",
-    title: "Arabic Calligraphy T-Shirts, Hoodies & Gifts | Shirtat",
+      "Shop Arabic t-shirts and hoodies with calligraphy you can read, and gifts for a name or a line of poetry. The price is shown on every piece.",
+    title: "Shop Arabic T-Shirts, Hoodies, and Gifts | Shirtat",
   },
 } as const;
 
@@ -68,7 +68,7 @@ export default async function HomePage() {
 
         <NewArrivals />
 
-        <DesignSpotlight />
+        <FeaturedDesigner />
 
         <ProductTypeRow />
 

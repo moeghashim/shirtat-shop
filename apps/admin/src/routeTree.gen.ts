@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as AdsRouteRouteImport } from './routes/ads/route'
 import { Route as externalIndexRouteImport } from './routes/(external)/index'
 import { Route as mainDashboardRouteRouteImport } from './routes/(main)/dashboard/route'
 import { Route as mainUnauthorizedRouteImport } from './routes/(main)/unauthorized'
@@ -27,8 +28,18 @@ import { Route as mainAuthV2LoginRouteRouteImport } from './routes/(main)/auth/v
 import { Route as mainAuthV2RegisterRouteRouteImport } from './routes/(main)/auth/v2/register/route'
 import { Route as mainDashboardChatsIndexRouteImport } from './routes/(main)/dashboard/chats/index'
 import { Route as mainDashboardChatsSessionIdRouteImport } from './routes/(main)/dashboard/chats/$sessionId'
+import { Route as mainDashboardDesignsIndexRouteImport } from './routes/(main)/dashboard/designs/index'
 import { Route as mainDashboardKitIndexRouteImport } from './routes/(main)/dashboard/kit/index'
+import { Route as mainDashboardPayoutsIndexRouteImport } from './routes/(main)/dashboard/payouts/index'
+import { Route as mainDashboardDesignersCreatorIdIndexRouteImport } from './routes/(main)/dashboard/designers/$creatorId/index'
+import { Route as mainDashboardDesignersCreatorIdReviewRouteImport } from './routes/(main)/dashboard/designers/$creatorId/review'
+import { Route as mainDashboardDesignsCreatorIdDesignIdRouteImport } from './routes/(main)/dashboard/designs/$creatorId/$designId'
 
+const AdsRouteRoute = AdsRouteRouteImport.update({
+  id: '/ads',
+  path: '/ads',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const externalIndexRoute = externalIndexRouteImport.update({
   id: '/(external)/',
   path: '/',
@@ -122,18 +133,49 @@ const mainDashboardChatsSessionIdRoute =
     path: '/chats/$sessionId',
     getParentRoute: () => mainDashboardRouteRoute,
   } as any)
+const mainDashboardDesignsIndexRoute =
+  mainDashboardDesignsIndexRouteImport.update({
+    id: '/designs/',
+    path: '/designs/',
+    getParentRoute: () => mainDashboardRouteRoute,
+  } as any)
 const mainDashboardKitIndexRoute = mainDashboardKitIndexRouteImport.update({
   id: '/kit/',
   path: '/kit/',
   getParentRoute: () => mainDashboardRouteRoute,
 } as any)
+const mainDashboardPayoutsIndexRoute =
+  mainDashboardPayoutsIndexRouteImport.update({
+    id: '/payouts/',
+    path: '/payouts/',
+    getParentRoute: () => mainDashboardRouteRoute,
+  } as any)
+const mainDashboardDesignersCreatorIdIndexRoute =
+  mainDashboardDesignersCreatorIdIndexRouteImport.update({
+    id: '/$creatorId/',
+    path: '/$creatorId/',
+    getParentRoute: () => mainDashboardDesignersRouteRoute,
+  } as any)
+const mainDashboardDesignersCreatorIdReviewRoute =
+  mainDashboardDesignersCreatorIdReviewRouteImport.update({
+    id: '/$creatorId/review',
+    path: '/$creatorId/review',
+    getParentRoute: () => mainDashboardDesignersRouteRoute,
+  } as any)
+const mainDashboardDesignsCreatorIdDesignIdRoute =
+  mainDashboardDesignsCreatorIdDesignIdRouteImport.update({
+    id: '/designs/$creatorId/$designId',
+    path: '/designs/$creatorId/$designId',
+    getParentRoute: () => mainDashboardRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
+  '/ads': typeof AdsRouteRoute
   '/dashboard': typeof mainDashboardRouteRouteWithChildren
   '/unauthorized': typeof mainUnauthorizedRoute
   '/': typeof externalIndexRoute
   '/auth/v2': typeof mainAuthV2RouteRouteWithChildren
-  '/dashboard/designers': typeof mainDashboardDesignersRouteRoute
+  '/dashboard/designers': typeof mainDashboardDesignersRouteRouteWithChildren
   '/dashboard/profile': typeof mainDashboardProfileRouteRoute
   '/dashboard/seo': typeof mainDashboardSeoRouteRoute
   '/dashboard/$': typeof mainDashboardSplatRoute
@@ -147,13 +189,19 @@ export interface FileRoutesByFullPath {
   '/auth/v2/register': typeof mainAuthV2RegisterRouteRoute
   '/dashboard/chats/$sessionId': typeof mainDashboardChatsSessionIdRoute
   '/dashboard/chats/': typeof mainDashboardChatsIndexRoute
+  '/dashboard/designs/': typeof mainDashboardDesignsIndexRoute
   '/dashboard/kit/': typeof mainDashboardKitIndexRoute
+  '/dashboard/payouts/': typeof mainDashboardPayoutsIndexRoute
+  '/dashboard/designers/$creatorId/review': typeof mainDashboardDesignersCreatorIdReviewRoute
+  '/dashboard/designs/$creatorId/$designId': typeof mainDashboardDesignsCreatorIdDesignIdRoute
+  '/dashboard/designers/$creatorId/': typeof mainDashboardDesignersCreatorIdIndexRoute
 }
 export interface FileRoutesByTo {
+  '/ads': typeof AdsRouteRoute
   '/unauthorized': typeof mainUnauthorizedRoute
   '/': typeof externalIndexRoute
   '/auth/v2': typeof mainAuthV2RouteRouteWithChildren
-  '/dashboard/designers': typeof mainDashboardDesignersRouteRoute
+  '/dashboard/designers': typeof mainDashboardDesignersRouteRouteWithChildren
   '/dashboard/profile': typeof mainDashboardProfileRouteRoute
   '/dashboard/seo': typeof mainDashboardSeoRouteRoute
   '/dashboard/$': typeof mainDashboardSplatRoute
@@ -167,15 +215,21 @@ export interface FileRoutesByTo {
   '/auth/v2/register': typeof mainAuthV2RegisterRouteRoute
   '/dashboard/chats/$sessionId': typeof mainDashboardChatsSessionIdRoute
   '/dashboard/chats': typeof mainDashboardChatsIndexRoute
+  '/dashboard/designs': typeof mainDashboardDesignsIndexRoute
   '/dashboard/kit': typeof mainDashboardKitIndexRoute
+  '/dashboard/payouts': typeof mainDashboardPayoutsIndexRoute
+  '/dashboard/designers/$creatorId/review': typeof mainDashboardDesignersCreatorIdReviewRoute
+  '/dashboard/designs/$creatorId/$designId': typeof mainDashboardDesignsCreatorIdDesignIdRoute
+  '/dashboard/designers/$creatorId': typeof mainDashboardDesignersCreatorIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
+  '/ads': typeof AdsRouteRoute
   '/(main)/dashboard': typeof mainDashboardRouteRouteWithChildren
   '/(main)/unauthorized': typeof mainUnauthorizedRoute
   '/(external)/': typeof externalIndexRoute
   '/(main)/auth/v2': typeof mainAuthV2RouteRouteWithChildren
-  '/(main)/dashboard/designers': typeof mainDashboardDesignersRouteRoute
+  '/(main)/dashboard/designers': typeof mainDashboardDesignersRouteRouteWithChildren
   '/(main)/dashboard/profile': typeof mainDashboardProfileRouteRoute
   '/(main)/dashboard/seo': typeof mainDashboardSeoRouteRoute
   '/(main)/dashboard/$': typeof mainDashboardSplatRoute
@@ -189,11 +243,17 @@ export interface FileRoutesById {
   '/(main)/auth/v2/register': typeof mainAuthV2RegisterRouteRoute
   '/(main)/dashboard/chats/$sessionId': typeof mainDashboardChatsSessionIdRoute
   '/(main)/dashboard/chats/': typeof mainDashboardChatsIndexRoute
+  '/(main)/dashboard/designs/': typeof mainDashboardDesignsIndexRoute
   '/(main)/dashboard/kit/': typeof mainDashboardKitIndexRoute
+  '/(main)/dashboard/payouts/': typeof mainDashboardPayoutsIndexRoute
+  '/(main)/dashboard/designers/$creatorId/review': typeof mainDashboardDesignersCreatorIdReviewRoute
+  '/(main)/dashboard/designs/$creatorId/$designId': typeof mainDashboardDesignsCreatorIdDesignIdRoute
+  '/(main)/dashboard/designers/$creatorId/': typeof mainDashboardDesignersCreatorIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
+    | '/ads'
     | '/dashboard'
     | '/unauthorized'
     | '/'
@@ -212,9 +272,15 @@ export interface FileRouteTypes {
     | '/auth/v2/register'
     | '/dashboard/chats/$sessionId'
     | '/dashboard/chats/'
+    | '/dashboard/designs/'
     | '/dashboard/kit/'
+    | '/dashboard/payouts/'
+    | '/dashboard/designers/$creatorId/review'
+    | '/dashboard/designs/$creatorId/$designId'
+    | '/dashboard/designers/$creatorId/'
   fileRoutesByTo: FileRoutesByTo
   to:
+    | '/ads'
     | '/unauthorized'
     | '/'
     | '/auth/v2'
@@ -232,9 +298,15 @@ export interface FileRouteTypes {
     | '/auth/v2/register'
     | '/dashboard/chats/$sessionId'
     | '/dashboard/chats'
+    | '/dashboard/designs'
     | '/dashboard/kit'
+    | '/dashboard/payouts'
+    | '/dashboard/designers/$creatorId/review'
+    | '/dashboard/designs/$creatorId/$designId'
+    | '/dashboard/designers/$creatorId'
   id:
     | '__root__'
+    | '/ads'
     | '/(main)/dashboard'
     | '/(main)/unauthorized'
     | '/(external)/'
@@ -253,10 +325,16 @@ export interface FileRouteTypes {
     | '/(main)/auth/v2/register'
     | '/(main)/dashboard/chats/$sessionId'
     | '/(main)/dashboard/chats/'
+    | '/(main)/dashboard/designs/'
     | '/(main)/dashboard/kit/'
+    | '/(main)/dashboard/payouts/'
+    | '/(main)/dashboard/designers/$creatorId/review'
+    | '/(main)/dashboard/designs/$creatorId/$designId'
+    | '/(main)/dashboard/designers/$creatorId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
+  AdsRouteRoute: typeof AdsRouteRoute
   mainDashboardRouteRoute: typeof mainDashboardRouteRouteWithChildren
   mainUnauthorizedRoute: typeof mainUnauthorizedRoute
   externalIndexRoute: typeof externalIndexRoute
@@ -270,6 +348,13 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/ads': {
+      id: '/ads'
+      path: '/ads'
+      fullPath: '/ads'
+      preLoaderRoute: typeof AdsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/(external)/': {
       id: '/(external)/'
       path: '/'
@@ -396,6 +481,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainDashboardChatsSessionIdRouteImport
       parentRoute: typeof mainDashboardRouteRoute
     }
+    '/(main)/dashboard/designs/': {
+      id: '/(main)/dashboard/designs/'
+      path: '/designs'
+      fullPath: '/dashboard/designs/'
+      preLoaderRoute: typeof mainDashboardDesignsIndexRouteImport
+      parentRoute: typeof mainDashboardRouteRoute
+    }
     '/(main)/dashboard/kit/': {
       id: '/(main)/dashboard/kit/'
       path: '/kit'
@@ -403,29 +495,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainDashboardKitIndexRouteImport
       parentRoute: typeof mainDashboardRouteRoute
     }
+    '/(main)/dashboard/payouts/': {
+      id: '/(main)/dashboard/payouts/'
+      path: '/payouts'
+      fullPath: '/dashboard/payouts/'
+      preLoaderRoute: typeof mainDashboardPayoutsIndexRouteImport
+      parentRoute: typeof mainDashboardRouteRoute
+    }
+    '/(main)/dashboard/designers/$creatorId/': {
+      id: '/(main)/dashboard/designers/$creatorId/'
+      path: '/$creatorId'
+      fullPath: '/dashboard/designers/$creatorId/'
+      preLoaderRoute: typeof mainDashboardDesignersCreatorIdIndexRouteImport
+      parentRoute: typeof mainDashboardDesignersRouteRoute
+    }
+    '/(main)/dashboard/designers/$creatorId/review': {
+      id: '/(main)/dashboard/designers/$creatorId/review'
+      path: '/$creatorId/review'
+      fullPath: '/dashboard/designers/$creatorId/review'
+      preLoaderRoute: typeof mainDashboardDesignersCreatorIdReviewRouteImport
+      parentRoute: typeof mainDashboardDesignersRouteRoute
+    }
+    '/(main)/dashboard/designs/$creatorId/$designId': {
+      id: '/(main)/dashboard/designs/$creatorId/$designId'
+      path: '/designs/$creatorId/$designId'
+      fullPath: '/dashboard/designs/$creatorId/$designId'
+      preLoaderRoute: typeof mainDashboardDesignsCreatorIdDesignIdRouteImport
+      parentRoute: typeof mainDashboardRouteRoute
+    }
   }
 }
 
+interface mainDashboardDesignersRouteRouteChildren {
+  mainDashboardDesignersCreatorIdReviewRoute: typeof mainDashboardDesignersCreatorIdReviewRoute
+  mainDashboardDesignersCreatorIdIndexRoute: typeof mainDashboardDesignersCreatorIdIndexRoute
+}
+
+const mainDashboardDesignersRouteRouteChildren: mainDashboardDesignersRouteRouteChildren =
+  {
+    mainDashboardDesignersCreatorIdReviewRoute:
+      mainDashboardDesignersCreatorIdReviewRoute,
+    mainDashboardDesignersCreatorIdIndexRoute:
+      mainDashboardDesignersCreatorIdIndexRoute,
+  }
+
+const mainDashboardDesignersRouteRouteWithChildren =
+  mainDashboardDesignersRouteRoute._addFileChildren(
+    mainDashboardDesignersRouteRouteChildren,
+  )
+
 interface mainDashboardRouteRouteChildren {
-  mainDashboardDesignersRouteRoute: typeof mainDashboardDesignersRouteRoute
+  mainDashboardDesignersRouteRoute: typeof mainDashboardDesignersRouteRouteWithChildren
   mainDashboardProfileRouteRoute: typeof mainDashboardProfileRouteRoute
   mainDashboardSeoRouteRoute: typeof mainDashboardSeoRouteRoute
   mainDashboardSplatRoute: typeof mainDashboardSplatRoute
   mainDashboardIndexRoute: typeof mainDashboardIndexRoute
   mainDashboardChatsSessionIdRoute: typeof mainDashboardChatsSessionIdRoute
   mainDashboardChatsIndexRoute: typeof mainDashboardChatsIndexRoute
+  mainDashboardDesignsIndexRoute: typeof mainDashboardDesignsIndexRoute
   mainDashboardKitIndexRoute: typeof mainDashboardKitIndexRoute
+  mainDashboardPayoutsIndexRoute: typeof mainDashboardPayoutsIndexRoute
+  mainDashboardDesignsCreatorIdDesignIdRoute: typeof mainDashboardDesignsCreatorIdDesignIdRoute
 }
 
 const mainDashboardRouteRouteChildren: mainDashboardRouteRouteChildren = {
-  mainDashboardDesignersRouteRoute: mainDashboardDesignersRouteRoute,
+  mainDashboardDesignersRouteRoute:
+    mainDashboardDesignersRouteRouteWithChildren,
   mainDashboardProfileRouteRoute: mainDashboardProfileRouteRoute,
   mainDashboardSeoRouteRoute: mainDashboardSeoRouteRoute,
   mainDashboardSplatRoute: mainDashboardSplatRoute,
   mainDashboardIndexRoute: mainDashboardIndexRoute,
   mainDashboardChatsSessionIdRoute: mainDashboardChatsSessionIdRoute,
   mainDashboardChatsIndexRoute: mainDashboardChatsIndexRoute,
+  mainDashboardDesignsIndexRoute: mainDashboardDesignsIndexRoute,
   mainDashboardKitIndexRoute: mainDashboardKitIndexRoute,
+  mainDashboardPayoutsIndexRoute: mainDashboardPayoutsIndexRoute,
+  mainDashboardDesignsCreatorIdDesignIdRoute:
+    mainDashboardDesignsCreatorIdDesignIdRoute,
 }
 
 const mainDashboardRouteRouteWithChildren =
@@ -446,6 +592,7 @@ const mainAuthV2RouteRouteWithChildren = mainAuthV2RouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
+  AdsRouteRoute: AdsRouteRoute,
   mainDashboardRouteRoute: mainDashboardRouteRouteWithChildren,
   mainUnauthorizedRoute: mainUnauthorizedRoute,
   externalIndexRoute: externalIndexRoute,

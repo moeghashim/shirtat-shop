@@ -1,7 +1,7 @@
 import type { DesignersView } from "../../../../../lib/admin-api/types.ts";
 import type { RuntimeEnvironment } from "../assistant/config.server.ts";
 
-function previewEnabled(env: RuntimeEnvironment): boolean {
+export function reviewFixtureEnabled(env: RuntimeEnvironment): boolean {
   const flag = (env as RuntimeEnvironment & { REVIEW_INBOX_FIXTURE?: string }).REVIEW_INBOX_FIXTURE;
   return flag === "1" && !env.VERCEL_ENV;
 }
@@ -9,7 +9,7 @@ function previewEnabled(env: RuntimeEnvironment): boolean {
 /** Local sample inbox. Ignored on Vercel, including preview deployments. */
 export async function loadReviewInboxPreviewData(): Promise<DesignersView | null> {
   const { runtimeEnvironment } = await import("@/server/runtime.server");
-  if (!previewEnabled(runtimeEnvironment())) return null;
+  if (!reviewFixtureEnabled(runtimeEnvironment())) return null;
   const { reviewInboxFixture } = await import("./review-fixture");
   return reviewInboxFixture();
 }
@@ -18,7 +18,7 @@ export async function loadReviewInboxPreviewData(): Promise<DesignersView | null
 export async function loadReviewCountData(): Promise<number | null> {
   const { runtimeEnvironment } = await import("@/server/runtime.server");
   const env = runtimeEnvironment();
-  if (previewEnabled(env)) {
+  if (reviewFixtureEnabled(env)) {
     const { reviewInboxFixture } = await import("./review-fixture");
     return reviewInboxFixture().waiting.length;
   }
