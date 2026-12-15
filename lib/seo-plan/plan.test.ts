@@ -27,11 +27,11 @@ test("the plan file matches the schema and the seeded statuses", () => {
   for (let number = 1; number <= 24; number += 1) assert.ok(ids.includes(String(number)));
   assert.deepEqual(
     seoPlan.tasks.filter((task) => task.status === "done").map((task) => task.id),
-    ["hreflang", "canonicals", "sitemap", "2", "3", "4", "6", "7", "8", "10", "11", "13"],
+    ["hreflang", "canonicals", "sitemap", "2", "3", "4", "6", "7", "8", "9", "10", "11", "13"],
   );
   assert.deepEqual(
     seoPlan.tasks.filter((task) => task.status === "in-progress").map((task) => task.id),
-    ["1", "5", "9", "12", "14", "15", "16"],
+    ["1", "5", "12", "14", "15", "16"],
   );
   const task5 = seoPlan.tasks.find((item) => item.id === "5");
   assert.equal(task5?.link, "https://github.com/moeghashim/shirtat-shop/pull/19");
@@ -85,12 +85,12 @@ test("an unknown status is rejected", () => {
 
 test("progress counts done tasks only and filters do not change that total", () => {
   const progress = progressOf(seoPlan.tasks, "en");
-  assert.equal(progress.done, 12);
-  assert.equal(progress.inProgress, 7);
+  assert.equal(progress.done, 13);
+  assert.equal(progress.inProgress, 6);
   assert.equal(progress.total, seoPlan.tasks.length);
-  assert.equal(progress.percent, Math.round((12 / seoPlan.tasks.length) * 100));
+  assert.equal(progress.percent, Math.round((13 / seoPlan.tasks.length) * 100));
   assert.equal(progress.phases.find((phase) => phase.id === "foundation")?.percent, 100);
-  assert.equal(progress.phases.find((phase) => phase.id === "now")?.done, 6);
+  assert.equal(progress.phases.find((phase) => phase.id === "now")?.done, 7);
   assert.equal(progress.phases.find((phase) => phase.id === "dec")?.done, 3);
   const now = filterTasks(seoPlan.tasks, parseTaskFilter({ phase: "now" }));
   assert.equal(now.length, 9);

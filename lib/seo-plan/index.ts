@@ -857,8 +857,8 @@ export const seoPlan: SeoPlan = {
       approvalNeeded: true,
       area: "Measurement",
       evidence: text(
-        "IndexNow is in the repo (pull request 74): lib/indexnow, a proxy response for /<INDEXNOW_KEY>.txt, product-webhook pings to api.indexnow.org, and /BingSiteAuth.xml plus an msvalidate.01 tag when BING_SITE_VERIFICATION is set. On 15 Dec 2026, https://shirtat.co/.well-known/indexnow.txt is 404, /BingSiteAuth.xml is 404 with an empty body, and the homepage has no msvalidate.01 tag, so Bing verification is not live. /indexnow-key.txt still returns the homepage. The production key file was not requested because the key is not in the repo. A Bing sitemap resubmit was not confirmed.",
-        "IndexNow موجود في المستودع (طلب السحب 74): lib/indexnow، ورد الوكيل لـ /<INDEXNOW_KEY>.txt، وإشعارات webhook للمنتجات إلى api.indexnow.org، و/BingSiteAuth.xml ووسم msvalidate.01 عندما يُضبط BING_SITE_VERIFICATION. وفي 15 ديسمبر 2026 كان https://shirtat.co/.well-known/indexnow.txt يعيد 404، و/BingSiteAuth.xml يعيد 404 بجسم فارغ، والصفحة الرئيسية بلا وسم msvalidate.01، لذا التحقق من Bing غير حي. و/indexnow-key.txt ما زال يعيد الصفحة الرئيسية. ولم يُطلب ملف المفتاح في الإنتاج لأن المفتاح ليس في المستودع. ولم يُؤكد إعادة إرسال خريطة الموقع إلى Bing.",
+        "IndexNow is in the repo (pull request 74): lib/indexnow, a proxy response for /<INDEXNOW_KEY>.txt, and product-webhook pings to api.indexnow.org. On 15 Dec 2026 the production key file at https://shirtat.co/<INDEXNOW_KEY>.txt returned HTTP 200 and its body matched the configured key. https://shirtat.co/.well-known/indexnow.txt is 404, and /indexnow-key.txt still returns the homepage. Bing Webmaster Tools reports https://shirtat.co/ verified (IsVerified true); verification is by DNS. /BingSiteAuth.xml is 404 with an empty body and the homepage has no msvalidate.01 tag; those are the unused HTML methods. Bing lists https://shirtat.co/sitemap.xml as a sitemap index, Status Success, submitted 2026-12-09, last crawled 2026-12-14, UrlCount 542.",
+        "IndexNow موجود في المستودع (طلب السحب 74): lib/indexnow، ورد الوكيل لـ /<INDEXNOW_KEY>.txt، وإشعارات webhook للمنتجات إلى api.indexnow.org. وفي 15 ديسمبر 2026 أعاد ملف المفتاح في الإنتاج على https://shirtat.co/<INDEXNOW_KEY>.txt رمز HTTP 200 وطابق جسمه المفتاح المضبوط. وhttps://shirtat.co/.well-known/indexnow.txt يعيد 404، و/indexnow-key.txt ما زال يعيد الصفحة الرئيسية. وتُظهر Bing Webmaster Tools أن https://shirtat.co/ موثّق (IsVerified true)، والتحقق عبر DNS. و/BingSiteAuth.xml يعيد 404 بجسم فارغ والصفحة الرئيسية بلا وسم msvalidate.01، وهما طريقتا HTML غير المستخدمتين. وتدرج Bing https://shirtat.co/sitemap.xml كفهرس خريطة موقع، والحالة Success، أُرسلت في 2026-12-09، وآخر زحف 2026-12-14، وUrlCount ‏542.",
       ),
       id: "9",
       link: "https://github.com/moeghashim/shirtat-shop/pull/74",
@@ -868,7 +868,7 @@ export const seoPlan: SeoPlan = {
       ),
       owner: "moe",
       phase: "now",
-      status: "in-progress",
+      status: "done",
       updated: "2026-12-15",
     },
     {
