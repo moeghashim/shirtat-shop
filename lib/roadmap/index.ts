@@ -402,4 +402,20 @@ export const roadmapPhases: RoadmapPhase[] = [
       ar: "عرض كل منتج على عارضين حقيقيين، رجل وامرأة للقطع البالغة وولد وبنت لقطع الأطفال، باستخدام صور شريك الطباعة نفسها مع إضافة تصميمنا فقط. والخطوة التالية إضافة عارضة محجبة والحفاظ على إطلالات محتشمة دون سراويل قصيرة.",
     },
   },
+  {
+    title: { en: "Ramadan 2027 designs", ar: "تصاميم رمضان 2027" },
+    status: "next",
+    summary: {
+      en: "A week-by-week design sprint so new Ramadan and Eid al-Fitr pieces are in the shop well before Ramadan starts in early February 2027.",
+      ar: "سباق تصميم أسبوعًا بأسبوع لتكون قطع رمضان وعيد الفطر الجديدة في المتجر قبل بداية رمضان مطلع فبراير 2027 بوقت كافٍ.",
+    },
+  },
+  {
+    title: { en: "Pinterest", ar: "Pinterest" },
+    status: "next",
+    summary: {
+      en: "Pinning Shirtat designs on Pinterest each week as a fourth growth track next to search, ads and social posts.",
+      ar: "نشر تصاميم Shirtat على Pinterest كل أسبوع بوصفه مسارًا رابعًا للنمو إلى جانب البحث والإعلانات ومنشورات وسائل التواصل.",
+    },
+  },
 ];

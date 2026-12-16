@@ -13,6 +13,27 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-16",
+    entries: [
+      {
+        en: "The storefront was moved onto the December security update of the web framework it runs on, which closes several high-severity issues. The colour switcher was checked on every colour in English and Arabic after the update went live.",
+        ar: "نُقلت واجهة المتجر إلى تحديث ديسمبر الأمني لإطار الويب الذي تعمل عليه، وهو تحديث يعالج عدة ثغرات عالية الخطورة. وبعد نشر التحديث فُحص مبدّل الألوان على كل لون بالإنجليزية والعربية.",
+      },
+      {
+        en: "Orders paid with Shop Pay or through the Shop app now reach the store's analytics as purchases even when the browser tracking misses them, so sales reports count every order.",
+        ar: "صارت الطلبات المدفوعة عبر Shop Pay أو من خلال تطبيق Shop تصل إلى تحليلات المتجر بوصفها عمليات شراء حتى عندما يفوتها التتبّع في المتصفح، فتحسب تقارير المبيعات كل طلب.",
+      },
+      {
+        en: "The owner's admin dashboard got a better search, easier navigation on phones and tidier controls. Every figure, chart and table on it was then reviewed against live data, and the gaps found were listed as fixes to make next.",
+        ar: "حصلت لوحة الإدارة الخاصة بالمالك على بحث أفضل وتنقّل أسهل على الهواتف وعناصر تحكّم أكثر ترتيبًا. ثم رُوجع كل رقم ورسم بياني وجدول فيها مقابل البيانات الحية، ودُوِّنت الثغرات التي ظهرت إصلاحاتٍ للمرحلة التالية.",
+      },
+      {
+        en: "Planning for the next month: a Ramadan 2027 design calendar with a theme for each week, a tracker that follows each designer from first contact to approval, and a 30-day growth plan that now adds Pinterest alongside search, ads and social posts.",
+        ar: "تخطيط للشهر المقبل: تقويم تصاميم لرمضان 2027 بموضوع لكل أسبوع، وأداة متابعة ترافق كل مصمم من أول تواصل حتى الاعتماد، وخطة نمو لثلاثين يومًا تضيف الآن Pinterest إلى جانب البحث والإعلانات ومنشورات وسائل التواصل.",
+      },
+    ],
+  },
+  {
     date: "2026-12-15",
     entries: [
       {
