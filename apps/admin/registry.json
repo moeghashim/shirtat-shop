@@ -53,7 +53,7 @@
       "name": "stat-card",
       "type": "registry:style",
       "title": "StatCard",
-      "description": "Labelled metric with tabular value, trend and supporting text.",
+      "description": "Metric with optional hero emphasis, decorative sparkline, comparison and accessible target.",
       "dependencies": ["cn"],
       "files": [
         {
@@ -140,7 +140,7 @@
       "name": "dashboard-tooltip",
       "type": "registry:style",
       "title": "DashboardTooltip",
-      "description": "Token-colored tooltip preserving named series and value formatting.",
+      "description": "Series samples, values, previous-point deltas and caller-owned formatting.",
       "dependencies": ["cn", "recharts"],
       "files": [
         {
@@ -213,6 +213,39 @@
       "meta": {
         "themeSource": "src/styles/styles.css",
         "kitSection": "data-table"
+      }
+    },
+    {
+      "name": "states",
+      "type": "registry:style",
+      "title": "States",
+      "description": "Accessible empty and retry blocks with shape-matched pending companions.",
+      "dependencies": ["cn", "lucide-react", "@base-ui/react", "class-variance-authority"],
+      "files": [
+        {
+          "path": "src/components/blocks/states.tsx",
+          "type": "registry:component",
+          "target": "@components/tenboards/states.tsx"
+        },
+        {
+          "path": "src/components/ui/empty.tsx",
+          "type": "registry:component",
+          "target": "@components/tenboards/ui/empty.tsx"
+        },
+        {
+          "path": "src/components/ui/skeleton.tsx",
+          "type": "registry:component",
+          "target": "@components/tenboards/ui/skeleton.tsx"
+        },
+        {
+          "path": "src/components/ui/button.tsx",
+          "type": "registry:component",
+          "target": "@components/tenboards/ui/button.tsx"
+        }
+      ],
+      "meta": {
+        "themeSource": "src/styles/styles.css",
+        "kitSection": "states"
       }
     }
   ]

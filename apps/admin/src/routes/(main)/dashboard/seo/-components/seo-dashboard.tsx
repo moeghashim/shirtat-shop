@@ -147,11 +147,11 @@ function ProgressSummaryTable({
   return (
     <Table aria-label={label} className="table-fixed">
       <colgroup>
-        <col className="w-[40%]" />
-        <col className="w-[15%]" />
-        <col className="w-[15%]" />
-        <col className="w-[15%]" />
-        <col className="w-[15%]" />
+        <col className="w-2/5" />
+        <col className="w-3/20" />
+        <col className="w-3/20" />
+        <col className="w-3/20" />
+        <col className="w-3/20" />
       </colgroup>
       <TableHeader>
         <TableRow>

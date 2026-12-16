@@ -3,6 +3,7 @@ import { Download, FileText, LockKeyhole } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { demoFeedback } from "@/lib/demo-feedback";
 
 import type { ProfileDocument } from "./profile-data";
 
@@ -11,7 +12,7 @@ export function ProfileDocuments({ documents }: { documents: ProfileDocument[] }
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <h2 className="font-heading text-base font-medium">Documents</h2>
-        <Button size="sm">
+        <Button onClick={() => demoFeedback("Add document")} size="sm">
           <FileText data-icon="inline-start" />
           Add document
         </Button>
@@ -48,7 +49,12 @@ export function ProfileDocuments({ documents }: { documents: ProfileDocument[] }
                     Restricted
                   </span>
                 ) : (
-                  <Button aria-label={`Download ${document.name}`} size="icon-sm" variant="ghost">
+                  <Button
+                    onClick={() => demoFeedback(`Download ${document.name}`)}
+                    aria-label={`Download ${document.name}`}
+                    size="icon-sm"
+                    variant="ghost"
+                  >
                     <Download />
                   </Button>
                 )}

@@ -1,7 +1,6 @@
-import { useEffect, useState } from "react";
+import { useContext } from "react";
 
-import { useRouterState } from "@tanstack/react-router";
-
+import { Visits } from "@/components/navigation/visits";
 import { sidebarItems } from "@/navigation/sidebar/sidebar-items";
 
 const staticPaths = new Set(
@@ -14,11 +13,8 @@ const staticPaths = new Set(
 export function SupportCard({ authenticated = false }: { authenticated?: boolean }) {
   const pathsKey = JSON.stringify([...staticPaths]);
   const demoPaths = new Set<string>(JSON.parse(pathsKey));
-  const path = useRouterState({ select: (state) => state.location.pathname });
-  const [visited, setVisited] = useState<Set<string>>(() => new Set());
-  useEffect(() => {
-    if ((JSON.parse(pathsKey) as string[]).includes(path)) setVisited((previous) => new Set([...previous, path]));
-  }, [path, pathsKey]);
+  const { counts } = useContext(Visits);
+  const visited = new Set([...demoPaths].filter((path) => counts[path]));
   return (
     <div className="space-y-2 rounded-xl border p-3 group-data-[collapsible=icon]:hidden">
       <div className="text-sm">{authenticated ? "Signed in" : "Demo mode"}</div>
@@ -26,7 +22,7 @@ export function SupportCard({ authenticated = false }: { authenticated?: boolean
         {visited.size} of {demoPaths.size} pages explored
       </p>
       <progress
-        aria-label="Pages explored this session"
+        aria-label="Pages explored in this browser"
         value={visited.size}
         max={demoPaths.size}
         className="shell-demo-progress block h-1 w-full"

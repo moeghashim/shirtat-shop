@@ -18,13 +18,14 @@ The blocks kit still documents the assistant composition path. Shirtat's signed-
 
 - [DashboardCard](/r/dashboard-card.json): Compact or standard card surface with composable slots.
 - [SectionHeader](/r/section-header.json): Semantic card heading with description and wrapping actions.
-- [StatCard](/r/stat-card.json): Labelled metric with tabular value, trend and supporting text.
+- [StatCard](/r/stat-card.json): Metric with optional hero emphasis, decorative sparkline, comparison and accessible target.
 - [CardContent](/r/card-content.json): Content slot with the shared card spacing.
 - [PageHeader](/r/page-header.json): Responsive page h1 with description and action slots.
 - [DashboardChart](/r/dashboard-chart.json): Responsive Recharts container with series, axis and reduced-motion helpers.
-- [DashboardTooltip](/r/dashboard-tooltip.json): Token-colored tooltip preserving named series and value formatting.
+- [DashboardTooltip](/r/dashboard-tooltip.json): Series samples, values, previous-point deltas and caller-owned formatting.
 - [DashboardLegend](/r/dashboard-legend.json): Wrapping legend with labelled, distinct line patterns.
 - [DataTable](/r/data-table.json): Caller-owned TanStack Table v9 with sorting, pagination, mobile reflow and empty state.
+- [States](/r/states.json): Accessible empty and retry blocks with shape-matched pending companions.
 
 ## Generators
 

@@ -106,11 +106,12 @@ export function CategorySelect({
 export function SupplierNote({ supplier }: { supplier: string }) {
   return (
     <p className="text-muted-foreground text-xs">
-      Supplier: {supplier}. Price is supplier cost × 3, rounded up to .99, per variant (larger sizes cost more), unless the type has a fixed retail price. Jackets are Tapstitch and placed by hand, with no Printify product. الجاكيت من Tapstitch ويُجهَّز يدويًا، بلا منتج Printify. Drafts
-      get <code>category:&lt;id&gt;</code>, <code>designer:&lt;handle&gt;</code>, product type, sizes × colours and the
-      price. With Printify on, a Printify product is made first; each colour's front mockup is attached to
-      that colour, and a design close-up is added for the card hover. كل لون يأخذ صورة واجهته على متغيراته،
-      مع صورة تفاصيل التصميم عند تمرير البطاقة.
+      Supplier: {supplier}. Price is supplier cost × 3, rounded up to .99, per variant (larger sizes cost more), unless
+      the type has a fixed retail price. Jackets are Tapstitch and placed by hand, with no Printify product. الجاكيت من
+      Tapstitch ويُجهَّز يدويًا، بلا منتج Printify. Drafts get <code>category:&lt;id&gt;</code>,{" "}
+      <code>designer:&lt;handle&gt;</code>, product type, sizes × colours and the price. With Printify on, a Printify
+      product is made first; each colour's front mockup is attached to that colour, and a design close-up is added for
+      the card hover. كل لون يأخذ صورة واجهته على متغيراته، مع صورة تفاصيل التصميم عند تمرير البطاقة.
     </p>
   );
 }

@@ -5,6 +5,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { demoFeedback } from "@/lib/demo-feedback";
+
+import { MobileFilters } from "../../-components/mobile-controls";
 
 export function ControlsExample() {
   const [status, setStatus] = useState("All");
@@ -46,18 +49,34 @@ export function ControlsExample() {
             <label htmlFor="kit-end">End date</label>
             <Input id="kit-end" type="date" />
           </div>
-          <Button>Apply</Button>
+          <Button onClick={() => demoFeedback("Apply filters")}>Apply</Button>
         </div>
       </div>
-      <FilterSelect
-        label="Status"
-        value={status}
-        onValueChange={setStatus}
-        options={[
-          { value: "All", label: "All" },
-          { value: "Active", label: "Active", count: 4 },
+      <MobileFilters
+        fields={[
+          {
+            label: "Status",
+            id: "status",
+            value: status,
+            options: [
+              { value: "All", label: "All" },
+              { value: "Active", label: "Active", count: 4 },
+            ],
+          },
         ]}
+        apply={(v) => setStatus(v.status)}
       />
+      <div className="hidden sm:block">
+        <FilterSelect
+          label="Status"
+          value={status}
+          onValueChange={setStatus}
+          options={[
+            { value: "All", label: "All" },
+            { value: "Active", label: "Active", count: 4 },
+          ]}
+        />
+      </div>
     </section>
   );
 }

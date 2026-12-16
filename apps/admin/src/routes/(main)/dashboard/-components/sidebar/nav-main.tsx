@@ -24,6 +24,7 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { reviewCountLabel } from "@/navigation/review-count";
+import { jumps } from "@/navigation/shortcuts";
 import type {
   AppPath,
   NavBadge,
@@ -169,9 +170,11 @@ function NavLinkItem({ arabic, item, isActive, showIconFallback }: NavLinkItemPr
   const { isMobile, setOpenMobile } = useSidebar();
   const count = item.count && item.count > 0 ? item.count : 0;
   const locale = arabic ? "ar" : "en";
+  const hint = jumps.find((jump) => jump.path === item.url)?.hint;
   let waiting = "";
   if (count > 99) waiting = arabic ? "٩٩ تصميماً أو أكثر بانتظار المراجعة" : "99 or more designs waiting for review";
   else if (count) waiting = reviewCountLabel(count, locale);
+  const name = hint ? `${item.title}, ${hint}` : item.title;
   return (
     <SidebarMenuItem>
       <SidebarMenuButton
@@ -190,7 +193,7 @@ function NavLinkItem({ arabic, item, isActive, showIconFallback }: NavLinkItemPr
         }
         aria-disabled={item.disabled}
         aria-current={isActive ? "page" : undefined}
-        tooltip={count ? `${item.title}, ${waiting}` : item.title}
+        tooltip={count ? `${name}, ${waiting}` : name}
         isActive={isActive}
       >
         <NavLinkIcon item={item} showFallback={showIconFallback} />

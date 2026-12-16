@@ -47,15 +47,24 @@ try {
   server = await ensureVerifyServer(baseURL);
   console.log(`${server.reused ? "Reusing" : "Started"} ${baseURL.origin}`);
   browser = await chromium.launch();
-  for (const entry of entries) {
-    const folder = path.join(output, encodeURIComponent(entry.route.replace(/^\//, "")) || "root");
-    const report = await verifyPage(browser, baseURL, entry, folder);
-    await writeFile(path.join(folder, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
-    reports.push({
-      route: entry.route,
-      passed: report.passed,
-      report: path.relative(output, path.join(folder, "report.json")),
-    });
+  // Keep the sequential default for small runners. Each case has an isolated context and output directory.
+  const concurrency = Math.max(1, Math.min(8, Number.parseInt(process.env.VERIFY_CONCURRENCY ?? "1", 10) || 1));
+  const instance = browser;
+  for (let i = 0; i < entries.length; i += concurrency) {
+    reports.push(
+      ...(await Promise.all(
+        entries.slice(i, i + concurrency).map(async (entry) => {
+          const folder = path.join(output, encodeURIComponent(entry.route.replace(/^\//, "")) || "root");
+          const report = await verifyPage(instance, baseURL, entry, folder);
+          await writeFile(path.join(folder, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
+          return {
+            route: entry.route,
+            passed: report.passed,
+            report: path.relative(output, path.join(folder, "report.json")),
+          };
+        }),
+      )),
+    );
   }
   if (reports.some((report) => !report.passed)) process.exitCode = 1;
 } catch (error) {

@@ -259,6 +259,17 @@
       "taskStatuses": {
         "001-control-recipe": "merged"
       }
+    },
+    {
+      "id": "v0.12-experience",
+      "status": "done",
+      "tasks": ["001-shell-command", "002-data-storytelling", "003-mobile", "004-states-motion"],
+      "taskStatuses": {
+        "001-shell-command": "merged",
+        "002-data-storytelling": "merged",
+        "003-mobile": "merged",
+        "004-states-motion": "merged"
+      }
     }
   ]
 }

@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { Link, useRouterState } from "@tanstack/react-router";
 
@@ -11,7 +11,7 @@ import { SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import type { DemoAccount } from "@/data/users";
 import type { AuthState } from "@/lib/auth/types";
 import { APP_LANDING_ROUTE } from "@/navigation/landing";
-import { routeCatalog } from "@/navigation/route-catalog";
+import { shellTitle } from "@/navigation/shell-title";
 
 import { AccountSwitcher } from "./account-switcher";
 import { GitHubRepositoriesMenu } from "./github-repositories-menu";
@@ -20,34 +20,18 @@ import { SignedInAccount } from "./signed-in-account";
 
 type ShellIdentity = { mode: "demo"; accounts: DemoAccount[] } | { mode: "auth"; user: NonNullable<AuthState["user"]> };
 
-function shellTitle(path: string, arabic: boolean): string {
-  if (arabic) {
-    if (path === "/dashboard" || path === "/dashboard/") return "لوحة المتابعة";
-    if (/^\/dashboard\/chats\/[^/]+\/?$/.test(path)) return "نص المحادثة";
-    if (/^\/dashboard\/designers\/[^/]+\/review\/?$/.test(path)) return "مراجعة التصاميم";
-    if (/^\/dashboard\/designers\/[^/]+\/?$/.test(path)) return "المصمم";
-    if (/^\/dashboard\/designs\/[^/]+\/[^/]+\/?$/.test(path)) return "التصميم";
-    if (path.startsWith("/dashboard/payouts")) return "المدفوعات";
-    if (path.startsWith("/dashboard/designers")) return "المصممون";
-    if (path.startsWith("/dashboard/designs")) return "مراجعة التصاميم";
-    if (path.startsWith("/dashboard/chats")) return "مراجعة المحادثات";
-    if (path.startsWith("/dashboard/seo")) return "خطة البحث";
-    if (path.startsWith("/dashboard/profile")) return "الملف";
-    if (path.startsWith("/dashboard/kit")) return "مكوّنات الواجهة";
-  }
-  if (/^\/dashboard\/chats\/[^/]+\/?$/.test(path)) return "Chat transcript";
-  if (/^\/dashboard\/designers\/[^/]+\/review\/?$/.test(path)) return "Review designs";
-  if (/^\/dashboard\/designers\/[^/]+\/?$/.test(path)) return "Designer";
-  if (/^\/dashboard\/designs\/[^/]+\/[^/]+\/?$/.test(path)) return "Design";
-  const normalized = path.length > 1 ? path.replace(/\/$/, "") : path;
-  return routeCatalog.find((item) => item.path.replace(/\/$/, "") === normalized)?.label ?? "Page not found";
-}
-
 export function ShellHeader({ identity }: { identity: ShellIdentity }) {
   const path = useRouterState({ select: (state) => state.location.pathname });
   const searchStr = useRouterState({ select: (state) => state.location.searchStr });
   const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
   const title = shellTitle(path, arabic);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const sync = () => setScrolled(window.scrollY > 0);
+    sync();
+    window.addEventListener("scroll", sync);
+    return () => window.removeEventListener("scroll", sync);
+  }, []);
   const { open, isMobile } = useSidebar();
   const toggleRef = useRef<HTMLButtonElement>(null);
   const toggleHadFocus = useRef(false);
@@ -66,7 +50,10 @@ export function ShellHeader({ identity }: { identity: ShellIdentity }) {
   }, [open, isMobile]);
 
   return (
-    <header className="bg-background flex h-(--shell-header-height) shrink-0 items-center gap-3 border-b px-4 md:px-6 [html[data-navbar-style=sticky]_&]:sticky [html[data-navbar-style=sticky]_&]:top-0 [html[data-navbar-style=sticky]_&]:z-20">
+    <header
+      data-scrolled={scrolled}
+      className="bg-background data-[scrolled=true]:bg-card flex h-(--shell-header-height) shrink-0 items-center gap-3 border-b px-4 transition-colors data-[scrolled=false]:border-transparent md:px-6 [html[data-navbar-style=sticky]_&]:sticky [html[data-navbar-style=sticky]_&]:top-0 [html[data-navbar-style=sticky]_&]:z-20"
+    >
       <SidebarTrigger
         ref={toggleRef}
         className={cn("shell-header-sidebar-trigger shrink-0", open && "md:hidden")}
@@ -89,6 +76,7 @@ export function ShellHeader({ identity }: { identity: ShellIdentity }) {
           {title}
         </span>
       </div>
+      <div id="page-actions" className="hidden empty:hidden sm:flex" />
       <div className="flex shrink-0 items-center gap-1">
         <div className="md:hidden">
           <SearchTrigger compact />

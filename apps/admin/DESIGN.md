@@ -178,7 +178,7 @@ The project header has one project-qualified shell breadcrumb, a compact selecto
 
 Primary Home/Projects precede Email/Chat and Assistant when present; Default remains under Dashboards. Project disclosures contain indented route links with an exact active child. Rail popovers expose the project name and all five links, dismiss on route resolution including same-path navigation, and return focus on Escape. Expansion state lives above the mobile sheet lifetime. The bounded `tenboards:project-nav:v1` localStorage preference restores after hydration and respects manual collapse within a project. Existing keyboard focus, reduced motion, supported semantic token pairs and sidebar layout preferences are preserved.
 
-## Control recipe (v0.10.1)
+## Control recipe (v0.12.1)
 
 `control-recipe` in styles.css owns the 1px border-strong hairline, surface fill, low 1px shadow (dark inset highlight), text-muted hover boundary, and one opaque focus edge with a 20% halo. InputGroup owns its boundary and focus; its inner input has neither. Invalid fields use a destructive edge/halo and FieldError pairs an icon with its message. The opaque edge is the accessible focus indicator, not the translucent halo.
 
@@ -186,6 +186,14 @@ Shirtat stays the default primary: black in light mode and white in dark mode. T
 
 ## Filter rows
 
-Use one size step and `items-end` for labelled controls and their action button. Default is 28px desktop / 32px mobile; sm/lg steps remain unchanged. Use flex-column gaps for label/field stacks: Select includes a hidden form input, so space-y can create a trailing gap. Use NativeSelect or Select, never raw `<select>`; date fields use Input. Chevrons use a fixed 16px slot 10px from the edge. `/dashboard/kit` includes the measured regression row.
+Use one size step and `items-end` for labelled controls and their action button. Default is 28px desktop / 32px mobile; sm/lg steps remain unchanged. Use flex-column gaps for label/field stacks: Select includes a hidden form input, so space-y can create a trailing gap. Use NativeSelect or Select, never raw `<select>`; date fields use Input. Chevrons use a fixed 16px slot 10px from the inline end. `/dashboard/kit` includes the measured regression row.
+
+`html` sets `color-scheme: light` and `html.dark` sets `color-scheme: dark`. Do not invert `::-webkit-calendar-picker-indicator` in dark mode. The native select wrapper is a fit-content flex row, the select is `display: block`, and the icon uses one `translateY(-50%)` with `--tw-translate-y: 0`, so a production build cannot apply the utility shift twice.
+
+## Metrics, search and phones (v0.12)
+
+StatCard accepts an optional sparkline, comparison and target. Use one `emphasis="hero"` card in a metric row. The sparkline is decorative. DashboardChart accepts annotations, and GranularityControl switches day, week and month when the route owns the aggregation. EmptyState, ErrorState, DashboardPending and TablePending cover empty filters, failures and delayed loads. The server-rendered metric is the final value. A short count-up runs after hydration and does not run when reduced motion is on.
+
+Quick search is ⌘K or Ctrl+K. It lists recent pages, Shirtat pages and actions. `g` then a letter opens a page. `?` lists the shortcuts. `[` toggles the sidebar. Phones use a bottom bar for the signed-in role, search and the menu. It hides on scroll down and stays visible when reduced motion is on. Under 640px, a grid of StatCards uses two columns.
 
 `FilterSelect` from `@/components/blocks` accepts label, value, options, onValueChange, optional allValue (default All), and searchable. Options accept an optional count. Unset filters show the label; set filters add a tinted value and a separate named clear button which restores trigger focus. Searchable mode uses Combobox. The Users and Products demo routes are not mounted here; the kit example carries the clearable filter.

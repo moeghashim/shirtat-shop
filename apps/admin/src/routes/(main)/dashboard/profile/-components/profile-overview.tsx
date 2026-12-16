@@ -3,6 +3,7 @@ import { Users } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
+import { demoFeedback } from "@/lib/demo-feedback";
 
 import type { ProfileRecord } from "./profile-data";
 
@@ -74,7 +75,7 @@ export function ProfileOverview({ profile }: ProfileOverviewProps) {
             <h2 className="font-heading text-base leading-none font-medium">Reporting line</h2>
             <p className="text-muted-foreground text-sm">Direct manager</p>
           </div>
-          <Button size="sm" variant="ghost">
+          <Button onClick={() => demoFeedback("Org chart")} size="sm" variant="ghost">
             <Users data-icon="inline-start" />
             Org chart
           </Button>

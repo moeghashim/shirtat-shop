@@ -25,7 +25,15 @@ export function CardsExample() {
           Use compact density for a smaller supporting section. Data and behavior stay with the caller.
         </CardContent>
       </DashboardCard>
-      <StatCard label="Open requests" level={3} value="24" />
+      <StatCard
+        emphasis="hero"
+        sparkline={[12, 16, 13, 18, 21, 19, 24]}
+        comparison="Up 12 vs Monday"
+        target={{ value: 24, max: 32, label: "24 of 32 slots used" }}
+        label="Open requests"
+        level={3}
+        value="24"
+      />
       <StatCard
         label="Completed requests"
         level={3}

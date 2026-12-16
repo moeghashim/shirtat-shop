@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { Search, X } from "lucide-react";
 
@@ -18,6 +18,8 @@ import {
 import { InputGroupAddon } from "@/components/ui/input-group";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
 
+import { EmptyState } from "./states";
+
 export interface FilterSelectProps {
   label: string;
   value: string;
@@ -35,6 +37,7 @@ export function FilterSelect({
   allValue = "All",
   searchable = false,
 }: FilterSelectProps) {
+  const [query, setQuery] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
   const active = value !== allValue;
   const title = active ? `${label}: ${options.find((option) => option.value === value)?.label ?? value}` : label;
@@ -42,7 +45,7 @@ export function FilterSelect({
     <>
       <span>{option.label}</span>
       {option.count !== undefined && (
-        <span className="text-muted-foreground ml-auto text-xs tabular-nums">{option.count}</span>
+        <span className="ml-auto text-xs text-muted-foreground tabular-nums">{option.count}</span>
       )}
     </>
   );
@@ -50,6 +53,8 @@ export function FilterSelect({
     <div className="filter-select control-recipe flex h-8 items-center rounded-lg" data-filter-active={active}>
       {searchable ? (
         <Combobox
+          inputValue={query}
+          onInputValueChange={setQuery}
           items={options}
           value={options.find((option) => option.value === value) ?? null}
           onValueChange={(option) => onValueChange(option?.value ?? allValue)}
@@ -69,7 +74,9 @@ export function FilterSelect({
                 <Search aria-hidden="true" />
               </InputGroupAddon>
             </ComboboxInput>
-            <ComboboxEmpty>No matches.</ComboboxEmpty>
+            <ComboboxEmpty>
+              <EmptyState title="No matching options" onClear={() => setQuery("")} />
+            </ComboboxEmpty>
             <ComboboxList>
               <ComboboxGroup>
                 <ComboboxLabel>{label}</ComboboxLabel>
