@@ -126,7 +126,7 @@
     "typescript": "^6.0.3",
     "vite": "^8.3.5"
   },
-  "version": "0.10.1",
+  "version": "0.12.1",
   "engines": {
     "node": ">=22"
   },

@@ -9,6 +9,8 @@ import {
   DashboardLegend,
   DashboardTooltip,
   formatNumber,
+  type Granularity,
+  GranularityControl,
   Legend,
   Line,
   LineChart,
@@ -32,14 +34,25 @@ const config = seriesConfig({ opened: "Opened", completed: "Completed" });
 
 export function ChartExample() {
   const [compare, setCompare] = useState(true);
+  const [unit, setUnit] = useState<Granularity>("day");
   const motion = useChartMotion();
   return (
     <div className="min-w-0 space-y-4">
+      <GranularityControl value={unit} onChange={setUnit} />
       <Button variant="outline" aria-pressed={compare} onClick={() => setCompare(!compare)}>
         Compare series
       </Button>
-      <DashboardChart config={config} aria-label="Illustrative requests by weekday; exact values in the table below">
-        <LineChart data={data} accessibilityLayer>
+      <DashboardChart
+        endLabels
+        annotations={[{ value: 20, label: "Goal · 20" }]}
+        config={config}
+        aria-label="Illustrative requests by weekday; exact values in the table below"
+      >
+        <LineChart
+          margin={{ right: 84 }}
+          data={unit === "day" ? data : [{ day: unit, opened: 86, completed: 80 }]}
+          accessibilityLayer
+        >
           <CartesianGrid {...chartGrid} />
           <XAxis dataKey="day" {...chartAxis} />
           <YAxis {...chartAxis} tickFormatter={formatNumber} width={36} />

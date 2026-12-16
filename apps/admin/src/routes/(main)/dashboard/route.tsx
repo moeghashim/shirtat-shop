@@ -1,8 +1,9 @@
+import { MobileNavigation } from "./-components/mobile-navigation";
 import "./-components/sidebar/shell-sidebar.css";
 
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect } from "react";
 
-import { createFileRoute, Outlet, useRouterState } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useRouter, useRouterState } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 
 import { cn } from "cn";
@@ -43,6 +44,20 @@ export const Route = createFileRoute("/(main)/dashboard")({
 });
 
 function DashboardLayout() {
+  const router = useRouter();
+  useEffect(() => {
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const previous = router.options.defaultViewTransition;
+    const sync = () => {
+      router.options.defaultViewTransition = !media.matches && typeof document.startViewTransition === "function";
+    };
+    sync();
+    media.addEventListener("change", sync);
+    return () => {
+      media.removeEventListener("change", sync);
+      router.options.defaultViewTransition = previous;
+    };
+  }, [router]);
   const data = Route.useLoaderData();
   const searchStr = useRouterState({ select: (state) => state.location.searchStr });
   const arabic = new URLSearchParams(searchStr).get("lang") === "ar";
@@ -83,10 +98,14 @@ function DashboardLayout() {
       >
         <ShellHeader identity={identity} />
         {/* Pages can set data-content-padding="false" to render full-bleed app layouts. */}
-        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0 [&>*]:max-w-full [&>*]:min-w-0">
+        <div
+          data-route-content
+          className="min-h-0 min-w-0 flex-1 overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0 [&>*]:max-w-full [&>*]:min-w-0"
+        >
           <Outlet />
         </div>
       </SidebarInset>
+      <MobileNavigation arabic={arabic} owner={data.owner} />
     </SidebarProvider>
   );
 }

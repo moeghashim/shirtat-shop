@@ -18,7 +18,7 @@ export function ActivityChart({ data }: { data: __NAME__Point[] }) {
   const table = useTable({ features: dataTableFeatures, data, columns, getRowId: (row) => row.day });
   return (
     <div className="min-w-0 space-y-4">
-      <DashboardChart config={config} aria-label="Illustrative requests by weekday; exact values in the table below">
+      <DashboardChart annotations={[{value:20,label:"Daily goal"}]} config={config} aria-label="Illustrative requests by weekday; exact values in the table below">
         <LineChart data={data} accessibilityLayer>
           <CartesianGrid {...chartGrid} />
           <XAxis dataKey="day" {...chartAxis} />

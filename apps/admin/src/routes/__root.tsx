@@ -3,6 +3,7 @@ import { createRootRoute, HeadContent, Scripts } from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 
 import { CommandPalette } from "@/components/navigation/command-palette";
+import { VisitProvider } from "@/components/navigation/visits";
 import { Toaster } from "@/components/ui/toast";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_CONFIG } from "@/config/app-config";
@@ -102,8 +103,10 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <body className="min-h-screen antialiased">
         <TooltipProvider>
           <PreferencesStoreProvider initialValues={PREFERENCE_DEFAULTS}>
-            {children}
-            <CommandPalette />
+            <VisitProvider>
+              {children}
+              <CommandPalette />
+            </VisitProvider>
             <Toaster />
           </PreferencesStoreProvider>
         </TooltipProvider>

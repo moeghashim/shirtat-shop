@@ -2,8 +2,9 @@ import { useState } from "react";
 
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 
-import { DataTable, type DataTableFeatures, dataTableFeatures } from "@/components/blocks";
+import { DataTable, type DataTableFeatures, dataTableFeatures, EmptyState } from "@/components/blocks";
 import { Button } from "@/components/ui/button";
+import { toast } from "@/components/ui/toast";
 
 type Request = { id: string; title: string; owner: string; status: string };
 const data: Request[] = [
@@ -50,15 +51,30 @@ export function TableExample() {
       </div>
       <DataTable
         table={table}
+        rowActions={(row) => [
+          {
+            label: "Copy request ID",
+            onSelect: async () => {
+              try {
+                await navigator.clipboard.writeText(row.id);
+                toast.add({ title: "Request ID copied", type: "success" });
+              } catch {
+                toast.add({ title: "Copy unavailable", description: row.id, type: "error" });
+              }
+            },
+          },
+        ]}
         label="Illustrative requests"
         mobile={reflow ? "reflow" : "scroll"}
         empty={
-          <div className="space-y-2">
-            <p>No requests to display.</p>
-            <Button variant="outline" size="sm" onClick={() => setEmpty(false)}>
-              Restore examples
-            </Button>
-          </div>
+          <EmptyState
+            title="No requests to display."
+            action={
+              <Button variant="outline" size="sm" onClick={() => setEmpty(false)}>
+                Restore examples
+              </Button>
+            }
+          />
         }
       />
     </div>

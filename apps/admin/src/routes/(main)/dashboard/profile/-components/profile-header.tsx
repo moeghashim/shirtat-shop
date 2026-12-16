@@ -11,6 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { demoFeedback } from "@/lib/demo-feedback";
 
 import type { ProfileRecord } from "./profile-data";
 
@@ -77,7 +78,7 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
           <Mail data-icon="inline-start" />
           Email
         </Button>
-        <Button size="sm">
+        <Button onClick={() => demoFeedback("Edit profile")} size="sm">
           <Pencil data-icon="inline-start" />
           Edit profile
         </Button>
@@ -87,14 +88,14 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
             <DropdownMenuGroup>
-              <DropdownMenuItem>
+              <DropdownMenuItem onClick={() => demoFeedback("View as employee")}>
                 <Eye />
                 View as employee
               </DropdownMenuItem>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              <DropdownMenuItem variant="destructive">
+              <DropdownMenuItem onClick={() => demoFeedback("Deactivate profile")} variant="destructive">
                 <UserRoundX />
                 Deactivate profile
               </DropdownMenuItem>

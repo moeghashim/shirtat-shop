@@ -7,6 +7,8 @@ export function getRouter() {
     routeTree,
     scrollRestoration: true,
     defaultPreload: false,
+    defaultPendingMs: 180,
+    defaultPendingMinMs: 150,
   });
 
   return router;

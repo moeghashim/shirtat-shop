@@ -272,12 +272,14 @@
         "font-variation-settings": "var(--app-font-variation-settings)",
         "font-variant-numeric": "tabular-nums"
       },
-      "html": { "@apply font-sans": {} },
+      "html": { "@apply font-sans": {}, "color-scheme": "light" },
+      "html.dark": { "color-scheme": "dark" },
       ":lang(ar)": { "font-family": "var(--app-font-arabic)" },
       ":is(button, [data-slot=\"button\"], [data-slot=\"select-trigger\"], [data-slot=\"input\"])": {
         "min-height": "1.5rem",
         "min-width": "1.5rem"
-      }
+      },
+      "[data-slot=\"native-select-wrapper\"]": { "display": "flex", "align-items": "center", "height": "fit-content" }
     },
     "@media (min-width: 48rem)": {
       ":root": {
@@ -364,14 +366,20 @@
       "outline": "1px solid var(--ring)",
       "outline-offset": "0"
     },
+    "[data-slot=\"native-select-wrapper\"]": { "position": "relative" },
+    "[data-slot=\"native-select\"]": { "display": "block" },
     "[data-slot=\"select-trigger\"], [data-slot=\"native-select\"]": {
       "position": "relative",
-      "padding": "0 36px 0 10px"
+      "padding-block": "0",
+      "padding-inline": "10px 36px"
     },
+    "[data-slot=\"native-select-icon\"]": { "--tw-translate-y": "0" },
     "[data-slot=\"select-trigger\"] > svg, [data-slot=\"native-select-icon\"]": {
       "position": "absolute",
-      "right": "10px",
+      "inset-inline-start": "auto",
+      "inset-inline-end": "10px",
       "top": "50%",
+      "margin": "0",
       "translate": "none",
       "transform": "translateY(-50%)",
       "width": "16px",
@@ -388,7 +396,6 @@
       "margin": "0",
       "padding": "0"
     },
-    ".dark [data-slot=\"input\"]::-webkit-calendar-picker-indicator": { "filter": "invert(1)" },
     ".filter-select.control-recipe[data-filter-active=\"true\"]": {
       "background": "var(--filter-fill)",
       "border-color": "var(--filter-edge)",
@@ -504,6 +511,9 @@
       "right": "10px",
       "width": "16px",
       "height": "16px"
+    },
+    "body:has([data-slot=\"drawer-content\"], [data-slot=\"sheet-content\"]) [data-slot=\"toast-viewport\"]": {
+      "@apply bottom-20 z-60": {}
     }
   },
   "meta": { "themeSource": "src/styles/styles.css", "kitSection": "page-header" },

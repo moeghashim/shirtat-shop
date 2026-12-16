@@ -10,6 +10,8 @@ import { ExampleSource } from "./-components/example-source";
 import { HeaderExample } from "./-components/header-example";
 import headerSource from "./-components/header-example?raw";
 import { RegistryInstall } from "./-components/registry-install";
+import { StatesExample } from "./-components/states-example";
+import statesSource from "./-components/states-example?raw";
 import { TableExample } from "./-components/table-example";
 import tableSource from "./-components/table-example?raw";
 
@@ -30,6 +32,7 @@ function KitPage() {
           ["page-header", "PageHeader"],
           ["cards", "Cards and sections"],
           ["charts", "Charts"],
+          ["states", "States"],
           ["data-table", "DataTable"],
         ].map(([id, title]) => (
           <a key={id} href={`#${id}`} className="text-primary rounded-sm underline underline-offset-4">
@@ -54,7 +57,7 @@ function KitPage() {
         </h2>
         <p className="text-muted-foreground max-w-prose">
           Standard and compact density share the same tokens. SectionHeader supports h2 or h3; these examples use h3
-          beneath the section heading. StatCard accepts a value, trend and supporting text.
+          beneath the section heading. StatCard accepts a value, trend, comparison, sparkline and goal.
         </p>
         <CardsExample />
         <ExampleSource name="Cards" source={cardsSource} />
@@ -72,6 +75,12 @@ function KitPage() {
         <ChartExample />
         <ExampleSource name="Charts" source={chartSource} />
         <RegistryInstall section="charts" />
+      </section>
+      <section id="states" className="scroll-mt-20 space-y-4 border-t pt-6">
+        <h2 className="text-lg font-medium">Loading, empty and error states</h2>
+        <StatesExample />
+        <ExampleSource name="States" source={statesSource} />
+        <RegistryInstall section="states" />
       </section>
       <section id="data-table" aria-labelledby="data-table-title" className="scroll-mt-20 space-y-4 border-t pt-6">
         <h2 id="data-table-title" className="text-lg font-medium">

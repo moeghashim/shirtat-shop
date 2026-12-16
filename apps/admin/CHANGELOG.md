@@ -1,5 +1,23 @@
 # Changelog
 
+## v0.12.1 control fixes (2026-12-16)
+
+Ported from [tenboards v0.12.1](https://github.com/moeghashim/tenboards/releases/tag/v0.12.1), merged upstream as #95, and from v0.12.0 (#91–#94).
+
+- Date picker icons follow `color-scheme` on `html` and `html.dark`. The dark-mode invert filter is gone, so the icon stays visible in both themes.
+- Native select chevrons use one `translateY(-50%)` shift. The Tailwind translate variable is zeroed so a production build cannot stack `-translate-y-1/2` on top of it. The wrapper is a fit-content flex row, and the select is `display: block`, including in stretched rows. The gutter stays on the inline end for Arabic.
+- Stat cards can show a decorative sparkline, comparison text and a goal. Charts can switch day, week and month and mark a value. The kit shows those, plus loading, empty and retry states.
+- Quick search (⌘K or Ctrl+K) lists recent pages, Shirtat pages and actions: theme, copy link, settings, sidebar and sign-out. `g` then a letter jumps to a page. `?` lists shortcuts. `[` toggles the sidebar.
+- Phones get a bottom bar for the owner or designer destinations, search and the menu. It hides while scrolling down and stays put when motion is reduced. Metric rows use two columns under 640px.
+- Route changes crossfade the page content when the browser allows view transitions. Reduced motion keeps the content still. Demo-only profile buttons say they do not save.
+- Loading waits 180ms before a pending state, so a fast page does not flash a skeleton.
+
+Left out of this port:
+
+- Brand colour (`tenboards.config.ts` and generated `brand.css`). Unset, that file is the tenboards blue, including the saturated Default dark primary this admin does not use. A set brand colour also hides the preset picker, which is how Shirtat, Graphite, Pine and Iris are chosen.
+- Demo dashboards and their fixture search (users, projects, tasks, customers, mail, chat). Those routes are not mounted.
+- The template bottom bar (Home, Projects, Assistant) and the `g h` / `g u` / `g m` / `g a` jumps. This admin jumps to Dashboard, Designers, Design review, Payouts, Chat review, SEO, Profile and Blocks.
+
 ## v0.10.1 — Control refinement (2026-11-11)
 
 Ported from [tenboards v0.10.1](https://github.com/moeghashim/tenboards/releases/tag/v0.10.1), merged upstream as #88.

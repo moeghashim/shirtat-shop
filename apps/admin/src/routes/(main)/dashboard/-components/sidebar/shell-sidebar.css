@@ -131,3 +131,123 @@
   outline: 2px solid var(--ring);
   outline-offset: 2px;
 }
+
+@media (width < 40rem) {
+  .tenboards-shell {
+    --mobile-nav-space: calc(var(--spacing) * 16 + env(safe-area-inset-bottom));
+    padding-bottom: var(--mobile-nav-space);
+  }
+  .tenboards-shell [data-slot="sidebar-inset"] {
+    --dashboard-header-height: calc(var(--shell-header-height) + var(--mobile-nav-space));
+  }
+  .mobile-nav {
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface);
+  }
+  .mobile-nav > * {
+    display: flex;
+    min-width: 0;
+    height: calc(var(--spacing) * 16);
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: var(--spacing);
+  }
+  .mobile-nav svg {
+    width: calc(var(--spacing) * 5);
+    height: calc(var(--spacing) * 5);
+  }
+  .mobile-nav [aria-current="page"] {
+    color: var(--action-accent);
+  }
+  .mobile-nav [aria-current="page"] svg {
+    stroke-width: 2.5;
+  }
+  .tenboards-shell .grid:has(> [data-stat]) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 2);
+  }
+  .tenboards-shell .grid > [data-stat]:nth-child(odd of [data-stat]):nth-last-child(1 of [data-stat]) {
+    grid-column: span 2;
+  }
+  .tenboards-shell [data-stat] {
+    padding-block: calc(var(--spacing) * 3);
+    gap: var(--spacing);
+  }
+  .tenboards-shell [data-stat] :is([data-slot="card-header"], [data-slot="card-content"]) {
+    padding-inline: calc(var(--spacing) * 3);
+  }
+  .tenboards-shell [data-stat] [data-slot="card-header"] svg {
+    display: none;
+  }
+  .tenboards-shell [data-stat] [data-slot="card-content"] > div:first-child {
+    gap: var(--spacing);
+  }
+  .tenboards-shell [data-stat] [data-slot="card-content"] > div:first-child > div:first-child {
+    font-size: var(--text-xl);
+  }
+  .tenboards-shell
+    [data-slot="chart"]:not([data-waveform])
+    .recharts-xAxis
+    .recharts-cartesian-axis-tick:nth-child(even) {
+    display: none;
+  }
+  .tenboards-shell [data-stat] [data-slot="card-content"] > div:nth-child(3) {
+    position: absolute;
+    clip-path: inset(50%);
+    width: var(--spacing);
+    height: var(--spacing);
+    overflow: hidden;
+  }
+  .tenboards-shell
+    [data-stat]:nth-child(odd of [data-stat]):nth-last-child(1 of [data-stat])
+    [data-slot="card-header"]
+    svg {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-route-content] {
+    view-transition-name: dashboard-content;
+  }
+  ::view-transition-old(root) {
+    animation: none;
+    opacity: 0;
+  }
+  ::view-transition-new(root) {
+    animation: none;
+  }
+  ::view-transition-group(dashboard-content),
+  ::view-transition-old(dashboard-content),
+  ::view-transition-new(dashboard-content),
+  ::view-transition-group(active-page) {
+    animation-duration: var(--duration-normal);
+  }
+  .tenboards-shell [data-sidebar="menu-button"][aria-current="page"] {
+    view-transition-name: active-page;
+  }
+  .tenboards-shell [data-slot="button"]:active {
+    scale: 0.98;
+  }
+  [data-command-palette] {
+    transition:
+      scale var(--duration-fast),
+      opacity var(--duration-fast);
+  }
+  [data-command-palette]:is([data-starting-style], [data-ending-style]) {
+    opacity: 0;
+    scale: 0.97;
+  }
+  [data-route-content] > :not([role="status"]) {
+    animation: resolve-content var(--duration-fast) ease-out;
+  }
+  @keyframes resolve-content {
+    from {
+      opacity: 0.75;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}

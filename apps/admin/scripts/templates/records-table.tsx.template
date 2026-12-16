@@ -17,5 +17,5 @@ export function RecordsTable({ records }: { records: __NAME__Record[] }) {
     getRowId: (row) => row.id,
     initialState: { pagination: { pageIndex: 0, pageSize: 3 } },
   });
-  return <DataTable table={table} label="Illustrative requests" mobile="reflow" empty="No requests to display." />;
+  return <DataTable table={table} rowActions={row=>[{label:"Copy request ID",onSelect:()=>{void navigator.clipboard.writeText(row.id)}}]} label="Illustrative requests" mobile="reflow" empty="No requests to display." />;
 }

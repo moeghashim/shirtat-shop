@@ -9,9 +9,9 @@ export function __NAME__Page({ data }: { data: __NAME__Data }) {
     <section className="min-w-0 space-y-5" aria-label={__TITLE__}>
       <PageHeader title={__TITLE__} description="Illustrative weekly activity for a sample team." />
       <div className="grid gap-4 sm:grid-cols-3">
-        <StatCard label="Open requests" value={data.metrics.open} />
+        <StatCard emphasis="hero" comparison="Daily intake this week" sparkline={data.activity.map(point=>point.opened)} label="Open requests" value={data.metrics.open} />
         <StatCard label="In review" value={data.metrics.inReview} />
-        <StatCard label="Completed requests" value={data.metrics.completed} />
+        <StatCard target={{value:data.metrics.completed,max:100,label:"Weekly goal · 100 requests"}} sparkline={data.activity.map(point=>point.completed)} comparison="Daily completions" label="Completed requests" value={data.metrics.completed} />
       </div>
       <DashboardCard>
         <SectionHeader title="Weekly activity" description="Opened and completed requests, Monday through Friday." />
