@@ -9,9 +9,17 @@ export const COMPANY = {
 };
 export const LAST_UPDATED = { ar: "آخر تحديث: 10 نوفمبر 2026", en: "Last updated 10 Nov 2026" };
 
+export interface LegalTable {
+  /** Caption or note under the table; use for cost TODO until rates are confirmed. */
+  footnote?: string;
+  headers: string[];
+  rows: string[][];
+}
+
 export interface LegalSection {
   body: string[];
   heading: string;
+  table?: LegalTable;
 }
 export interface LegalPage {
   intro: string;
@@ -444,6 +452,17 @@ export const LEGAL: Record<
           body: [
             "After dispatch, delivery usually takes 3–7 business days for domestic routes and 7–20 business days for international destinations, depending on where your order is printed and where it's going. These are estimates, not guarantees.",
           ],
+          table: {
+            // TODO(moe): add per-destination shipping costs once Shopify / Merchant Center rates are confirmed. Do not invent prices here.
+            footnote:
+              "Shipping costs are calculated at checkout. Per-destination rates will be listed here once confirmed.",
+            headers: ["Destination", "Production", "Delivery after dispatch"],
+            rows: [
+              ["United States", "2–5 business days", "3–7 business days"],
+              ["United Kingdom", "2–5 business days", "7–20 business days"],
+              ["Rest of world", "2–5 business days", "7–20 business days"],
+            ],
+          },
         },
         {
           heading: "Shipping costs",
@@ -494,6 +513,16 @@ export const LEGAL: Record<
           body: [
             "بعد الشحن، يستغرق التوصيل عادةً من 3 إلى 7 أيام عمل للشحن المحلي، ومن 7 إلى 20 يوم عمل للوجهات الدولية، حسب مكان طباعة الطلب ووجهته. وهذه تقديرات وليست ضمانات.",
           ],
+          table: {
+            // TODO(moe): add per-destination shipping costs once Shopify / Merchant Center rates are confirmed. Do not invent prices here.
+            footnote: "تُحتسب تكلفة الشحن عند الدفع. ستُدرج الأسعار حسب الوجهة هنا بعد تأكيدها.",
+            headers: ["الوجهة", "الإنتاج", "التوصيل بعد الشحن"],
+            rows: [
+              ["الولايات المتحدة", "2 إلى 5 أيام عمل", "3 إلى 7 أيام عمل"],
+              ["المملكة المتحدة", "2 إلى 5 أيام عمل", "7 إلى 20 يوم عمل"],
+              ["بقية العالم", "2 إلى 5 أيام عمل", "7 إلى 20 يوم عمل"],
+            ],
+          },
         },
         { heading: "تكلفة الشحن", body: ["تُحتسب تكلفة الشحن عند الدفع حسب عنوانك وطلبك."] },
         { heading: "التتبع", body: ["ستصلك رسالة بريد إلكتروني برابط التتبع عند شحن طلبك."] },

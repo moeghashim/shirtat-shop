@@ -7,6 +7,7 @@ import { GUIDE_PATHS } from "@/lib/guides/copy";
 import { locales, localizePath, type Locale } from "@/lib/i18n";
 import { LEGAL } from "@/lib/legal/content";
 import { getShopPolicies } from "@/lib/policies/server";
+import { isDuplicatePolicyHandle } from "@/lib/policies/types";
 import { PRINT_METHOD_LASTMOD, PRINT_METHOD_PATHS } from "@/lib/print-methods";
 import { SITEMAP_STATIC_PATHS, sitemapResourcePaths } from "@/lib/seo";
 import { GUIDE_LASTMOD } from "@/lib/seo/paths";
@@ -95,7 +96,9 @@ async function renderStatic(): Promise<Response> {
     ...STATIC_PATHS,
     ...designers,
     ...Object.values(LEGAL).map(({ path }) => path),
-    ...policies.map(({ handle }) => `/policies/${handle}`),
+    ...policies
+      .filter(({ handle }) => !isDuplicatePolicyHandle(handle))
+      .map(({ handle }) => `/policies/${handle}`),
   ]);
   const entries = [...paths]
     .map((pathname) => localizedEntries(pathname, staticLastmod(pathname)))

@@ -98,47 +98,44 @@ export const GIFT_GUIDE: Guide = {
           ar: "لهدايا العيد 2027 (متوقع 9 أو 10 مارس): اطلب للولايات المتحدة في أواخر فبراير تقريبًا، وللمملكة المتحدة في أوائل فبراير أو قبله. لرمضان (متوقع من 8 فبراير) اطلب قبل ذلك بأسابيع، ولا سيما للشحن الدولي. راجع دليل رمضان والعيد للتواريخ المتوقعة.",
           en: "For Eid 2027 gifts (expected 9 or 10 March): order for the US by late February, and for the UK by early February or earlier. For Ramadan (expected from 8 February), order weeks ahead, especially for international shipping. See the Ramadan and Eid guide for expected dates.",
         },
-      ],
-    },
-    {
-      heading: {
-        ar: "مواعيد الشحن المقترحة لنهاية السنة",
-        en: "Suggested year-end shipping dates",
-      },
-      paragraphs: [
         {
-          ar: "التواريخ أدناه مواعيد تقترحها Printify لتقديم الطلب ليصل قبل 24 ديسمبر 2026. الخانة الفارغة في صفحتهم تعني أن الخدمة غير معروضة. الناقل قد يتأخر. ليست وعدًا من شيرتات بيوم تسليم.",
-          en: "The dates below are the ones Printify suggests for submitting an order to arrive before 24 December 2026. An empty cell on their page means that service is not offered. A carrier can still delay a parcel. They are not a Shirtat promise of a delivery day.",
-        },
-        {
-          ar: "ملابس الولايات المتحدة وأكوابها في الأغلب من Printify Choice. الحقائب القماشية من The Print Bar، فلا ننقل إليها تواريخ Choice، وتاريخها في صف ذلك المطبّع على الصفحة نفسها ولم نثبته هنا. أكواب أوروبا والمملكة المتحدة من OPT OnDemand في ألمانيا.",
-          en: "Most US apparel and US mugs are Printify Choice. Tote bags are The Print Bar, so they do not inherit the Choice dates. That provider's row is on the same page and is not quoted here. Mugs for Europe and the UK are OPT OnDemand in Germany.",
-        },
-        {
-          ar: "Printify Choice، الاقتصاد إلى الولايات المتحدة: 7 ديسمبر 2026. والتوصيل القياسي إلى الولايات المتحدة: 9 ديسمبر 2026.",
-          en: "Printify Choice, United States economy: 7 December 2026. United States standard: 9 December 2026.",
-        },
-        {
-          ar: "Printify Choice، القياسي: كندا 3 ديسمبر 2026، أوروبا 8 ديسمبر 2026، المملكة المتحدة 10 ديسمبر 2026، ألمانيا 10 ديسمبر 2026، أستراليا 8 ديسمبر 2026، نيوزيلندا 27 نوفمبر 2026، وبقية العالم 20 نوفمبر 2026.",
-          en: "Printify Choice standard: Canada 3 December 2026, Europe 8 December 2026, the UK 10 December 2026, Germany 10 December 2026, Australia 8 December 2026, New Zealand 27 November 2026, and the rest of the world 20 November 2026.",
-        },
-        {
-          ar: "OPT OnDemand، القياسي إلى أوروبا: 7 ديسمبر 2026. هذا تاريخ أكواب أوروبا، لا تاريخ ملابس الولايات المتحدة.",
-          en: "OPT OnDemand, Europe standard: 7 December 2026. That date is for European mugs, not for US apparel.",
-        },
-        {
-          ar: "قُرئت من صفحة Printify لحالة التوريد في 11 نوفمبر 2026: https://printify.com/network-fulfillment-status/#cut-off-dates",
-          en: "Read from Printify's network fulfillment page on 11 November 2026: https://printify.com/network-fulfillment-status/#cut-off-dates",
+          ar: "لمواعيد الشحن الحالية راجع سياسة الشحن.",
+          en: "For current shipping windows, see the shipping policy.",
         },
       ],
     },
   ],
   seoDescription: {
-    ar: "دليل هدايا الخط العربي: له ولها وللأطفال والرضّع، وبالاسم المخصّص، مع أسعار Shopify ومواعيد الشحن المقترحة.",
-    en: "An Arabic calligraphy gift guide: for him, for her, kids and baby, a personalised name, live Shopify prices, and suggested shipping windows.",
+    ar: "دليل هدايا الخط العربي: له ولها وللأطفال والرضّع، وبالاسم المخصّص، مع أسعار Shopify وإرشاد الشحن.",
+    en: "An Arabic calligraphy gift guide: for him, for her, kids and baby, a personalised name, live Shopify prices, and shipping guidance.",
   },
   seoTitle: {
     ar: "دليل هدايا الخط العربي | شيرتات",
     en: "Arabic Calligraphy Gift Guide | Shirtat",
+  },
+  shop: {
+    heading: { ar: "اختيارات سريعة", en: "Quick picks" },
+    links: [
+      {
+        href: "/products/al-adab-hoodie",
+        label: { ar: "هودي الأدب (له)", en: "Al Adab hoodie (for him)" },
+      },
+      {
+        href: "/products/tafakkar-t-shirt",
+        label: { ar: "تيشيرت تفكّر (لها أو له)", en: "Tafakkar tee (for her or him)" },
+      },
+      {
+        href: "/products/al-adab-kids-t-shirt",
+        label: { ar: "تيشيرت أطفال الأدب", en: "Al Adab kids tee" },
+      },
+      {
+        href: "/products/al-adab-tote-bag",
+        label: { ar: "حقيبة الأدب", en: "Al Adab tote" },
+      },
+      {
+        href: "/collections/islamic-t-shirts",
+        label: { ar: "تيشيرتات إسلامية", en: "Islamic t-shirts" },
+      },
+    ],
   },
 };

@@ -15,6 +15,7 @@ import { GiftCardPurchaseForm } from "@/components/product-detail/gift-card-purc
 import { OfferFactsFallback, ProductOfferFacts } from "@/components/product-detail/offer-facts";
 import { ProductOpenGraph } from "@/components/product-detail/open-graph";
 import {
+  BuyBoxDeliveryReturns,
   DesignStoryBlock,
   DesignerCreditFallback,
   DesignerCreditLine,
@@ -268,6 +269,7 @@ async function ProductInfoArea({
 
         {singleVariant ? (
           <ProductInfoContent
+            isArabic={isArabic}
             priceSlot={
               !product.hasUniformPricing ? (
                 <Suspense
@@ -291,13 +293,18 @@ async function ProductInfoArea({
               <ProductInfoFallback
                 allInStock={allInStock}
                 hasOptions={hasOptions}
+                isArabic={isArabic}
                 locale={isArabic ? "ar" : "en"}
                 product={product}
                 showLabel={showBuyLabel}
               />
             }
           >
-            <ResolvedProductInfo product={product} variantPromise={variantPromise} />
+            <ResolvedProductInfo
+              isArabic={isArabic}
+              product={product}
+              variantPromise={variantPromise}
+            />
           </Suspense>
         )}
         <Suspense fallback={<DesignerCreditFallback isArabic={isArabic} />}>
@@ -375,21 +382,31 @@ async function ResolvedProductPrice({
 }
 
 async function ResolvedProductInfo({
+  isArabic,
   product,
   variantPromise,
 }: {
+  isArabic: boolean;
   product: ProductDetails;
   variantPromise: Promise<ProductVariant | undefined>;
 }) {
-  return <ProductInfoContent product={product} selectedVariant={await variantPromise} />;
+  return (
+    <ProductInfoContent
+      isArabic={isArabic}
+      product={product}
+      selectedVariant={await variantPromise}
+    />
+  );
 }
 
 // The store is seeded from the URL-resolved variant so server HTML and client state agree on first paint.
 function ProductInfoContent({
+  isArabic,
   priceSlot,
   product,
   selectedVariant,
 }: {
+  isArabic: boolean;
   priceSlot?: ReactNode;
   product: ProductDetails;
   selectedVariant: ProductVariant | undefined;
@@ -412,12 +429,15 @@ function ProductInfoContent({
         {product.isGiftCard ? (
           <GiftCardPurchaseForm />
         ) : (
-          <BuyButtons
-            fallbackVariant={fallbackVariant}
-            availableForSale={product.availableForSale}
-            buyWithShop={shopConfig.pdp.buyWithShop.isEnabled}
-            quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
-          />
+          <>
+            <BuyButtons
+              fallbackVariant={fallbackVariant}
+              availableForSale={product.availableForSale}
+              buyWithShop={shopConfig.pdp.buyWithShop.isEnabled}
+              quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
+            />
+            <BuyBoxDeliveryReturns isArabic={isArabic} />
+          </>
         )}
       </div>
     </ProductForm>
@@ -425,6 +445,7 @@ function ProductInfoContent({
 }
 
 function ProductInfoFallback({
+  isArabic,
   locale,
   showLabel,
   allInStock,
@@ -433,6 +454,7 @@ function ProductInfoFallback({
 }: {
   allInStock: boolean;
   hasOptions: boolean;
+  isArabic: boolean;
   locale: Locale;
   product: ProductDetails;
   showLabel: boolean;
@@ -450,11 +472,14 @@ function ProductInfoFallback({
       {product.isGiftCard ? (
         <GiftCardPurchaseFormFallback />
       ) : (
-        <BuyButtonsFallback
-          allInStock={allInStock}
-          showLabel={showLabel}
-          variant={product.defaultVariant}
-        />
+        <>
+          <BuyButtonsFallback
+            allInStock={allInStock}
+            showLabel={showLabel}
+            variant={product.defaultVariant}
+          />
+          <BuyBoxDeliveryReturns isArabic={isArabic} />
+        </>
       )}
     </div>
   );

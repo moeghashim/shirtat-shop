@@ -1,5 +1,6 @@
 import { CUSTOM_DESIGN_HANDLES } from "../../../../../lib/custom/handles.ts";
 import { LEGAL } from "../../../../../lib/legal/content.ts";
+import { isDuplicatePolicyHandle } from "../../../../../lib/policies/types.ts";
 import { SITEMAP_LOCALES, SITEMAP_STATIC_PATHS } from "../../../../../lib/seo/paths.ts";
 import { countIndexableSitemapUrls } from "../../../../../lib/seo-plan/sitemap-count.ts";
 import type { CountReading } from "../../../../../lib/seo-plan/types.ts";
@@ -50,6 +51,7 @@ async function policyPaths(): Promise<string[]> {
   }`);
   return Object.values(data.shop)
     .filter((policy): policy is { handle: string } => Boolean(policy?.handle))
+    .filter((policy) => !isDuplicatePolicyHandle(policy.handle))
     .map((policy) => `/policies/${policy.handle}`);
 }
 

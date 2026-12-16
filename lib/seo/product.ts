@@ -275,25 +275,34 @@ export function breadcrumbJsonLd(locale: Locale, items: { name: string; path: st
 }
 
 export function articleJsonLd(input: {
+  authorName?: string;
   dateModified?: string;
+  datePublished?: string;
   description: string;
   headline: string;
   locale: Locale;
   path: string;
 }) {
+  const organization = {
+    "@type": "Organization" as const,
+    name: shopConfig.site.name,
+    url: shopConfig.site.url,
+  };
   return {
     "@context": "https://schema.org",
     "@type": "Article",
+    author: {
+      "@type": "Organization",
+      name: input.authorName ?? shopConfig.site.name,
+      url: shopConfig.site.url,
+    },
     ...(input.dateModified ? { dateModified: input.dateModified } : {}),
+    ...(input.datePublished ? { datePublished: input.datePublished } : {}),
     description: input.description,
     headline: input.headline,
     inLanguage: input.locale === "ar" ? "ar" : "en-US",
     mainEntityOfPage: absoluteStoreUrl(input.locale, input.path),
-    publisher: {
-      "@type": "Organization",
-      name: shopConfig.site.name,
-      url: shopConfig.site.url,
-    },
+    publisher: organization,
   };
 }
 

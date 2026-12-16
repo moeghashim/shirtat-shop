@@ -6,6 +6,7 @@ import { localizePath } from "@/lib/i18n";
 import { escapeMarkdown } from "@/lib/markdown";
 import { productLinkLine, productPriceAmount } from "@/lib/markdown/catalog";
 import type { ShopPolicy } from "@/lib/policies/types";
+import { isDuplicatePolicyHandle } from "@/lib/policies/types";
 import type { ProductCard } from "@/lib/product/types";
 import { absoluteStoreUrl, AGENT_CONTACT_EMAIL, aiReferralOffer } from "@/lib/shirtat/markdown";
 
@@ -105,10 +106,12 @@ function llmsBody(catalog: LlmsCatalog): string[] {
 
   lines.push("", "## Guides", "", ...GUIDES.map(guideLink));
 
-  const policyLinks = (catalog.policies ?? []).map(
-    (policy) =>
-      `- [${escapeMarkdown(policy.title)}](${absoluteStoreUrl(`/policies/${policy.handle}`)})`,
-  );
+  const policyLinks = (catalog.policies ?? [])
+    .filter((policy) => !isDuplicatePolicyHandle(policy.handle))
+    .map(
+      (policy) =>
+        `- [${escapeMarkdown(policy.title)}](${absoluteStoreUrl(`/policies/${policy.handle}`)})`,
+    );
   if (policyLinks.length > 0) {
     lines.push("", "## Policies", "", ...policyLinks);
   }

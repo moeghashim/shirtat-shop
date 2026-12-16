@@ -109,7 +109,7 @@ export async function ProductOfferFacts({ locale, product }: OfferFactsProps) {
         tags={product.tags}
       />
       <h2 className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
-        {isArabic ? "تفاصيل العرض" : "Offer"}
+        {isArabic ? "تفاصيل المنتج" : "Product details"}
       </h2>
       <dl className="grid gap-2 text-sm">
         {rows.map((row) => (

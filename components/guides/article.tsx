@@ -2,6 +2,7 @@ import { Container } from "@/components/ui/container";
 import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { Skeleton } from "@/components/ui/skeleton";
+import { shopConfig } from "@/lib/config";
 import {
   guideDefinedTerm,
   guideDirectAnswer,
@@ -17,7 +18,7 @@ import type { Guide } from "@/lib/guides/types";
 import { pick } from "@/lib/guides/types";
 import type { Locale } from "@/lib/i18n";
 import { getCommerceLocale } from "@/lib/i18n/server";
-import { GUIDE_LASTMOD } from "@/lib/seo/paths";
+import { GUIDE_LASTMOD, GUIDE_PUBLISHED, GUIDE_UPDATED_LABEL } from "@/lib/seo/paths";
 import {
   articleJsonLd,
   breadcrumbJsonLd,
@@ -139,7 +140,9 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
       <script type="application/ld+json">
         {JSON.stringify(
           articleJsonLd({
+            authorName: shopConfig.site.name,
             dateModified: GUIDE_LASTMOD,
+            datePublished: GUIDE_PUBLISHED,
             description,
             headline: title,
             locale,
@@ -202,6 +205,11 @@ export async function GuideArticle({ guide, locale }: { guide: Guide; locale: Lo
             <h1 className="text-3xl font-semibold sm:text-4xl md:text-5xl">
               {pick(guide.h1, locale)}
             </h1>
+            <p className="text-sm text-muted-foreground">
+              {locale === "ar"
+                ? `${shopConfig.site.name} · ${GUIDE_UPDATED_LABEL.ar}`
+                : `${shopConfig.site.name} · ${GUIDE_UPDATED_LABEL.en}`}
+            </p>
             {answer ? <p className="max-w-3xl leading-7">{answer}</p> : null}
             {guide.intro.map((paragraph) => (
               <RichText key={pick(paragraph, locale)} text={pick(paragraph, locale)} />
