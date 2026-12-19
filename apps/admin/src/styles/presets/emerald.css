@@ -1,0 +1,22 @@
+/*
+label: Emerald
+value: emerald
+*/
+
+:root[data-theme-preset="emerald"] {
+  --primary: var(--accent-emerald-light);
+  --chart-2: #2f6bf6;
+  --chart-3: #c27803;
+  --chart-4: #d6336c;
+  --chart-5: #7c4dff;
+  /* 75% mix of the darkened emerald still needs a stronger edge on #e9e9e9. */
+  --filter-edge: color-mix(in srgb, var(--filter-accent) 85%, var(--surface));
+}
+
+.dark:root[data-theme-preset="emerald"] {
+  --primary: var(--accent-emerald-dark);
+  --chart-2: #7ea6ff;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #a78bfa;
+}

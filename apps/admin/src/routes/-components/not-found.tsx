@@ -10,7 +10,7 @@ export function NotFound() {
       <p className="text-muted-foreground max-w-sm text-sm">
         This address does not match a page. Check the URL or return to the dashboard.
       </p>
-      <Button nativeButton={false} variant="outline" render={<Link to={APP_LANDING_ROUTE} replace />}>
+      <Button variant="outline" render={<Link to={APP_LANDING_ROUTE} replace />}>
         Go to dashboard
       </Button>
     </main>

@@ -52,6 +52,33 @@ export { DataTable } from "./data-table";
 export { FilterSelect, type FilterSelectProps } from "./filter-select";
 export type { PageHeaderProps } from "./page-header";
 export { PageHeader } from "./page-header";
+export type {
+  Aggregate,
+  CellRef,
+  CellSaveStatus,
+  CellValue,
+  ColumnFilter,
+  ColumnOption,
+  ColumnType,
+  FilterOperator,
+  IconT,
+  InputKind,
+  RecordColumn,
+  RecordTableProps,
+  RowMenuTarget,
+  SortState,
+  TagTone,
+} from "./record-table";
+export {
+  Avatar,
+  DomainChip,
+  PersonChip,
+  RecordMenuItem,
+  RecordMenuSeparator,
+  RecordTable,
+  recordTableLabels,
+  TagPill,
+} from "./record-table";
 export {
   ChartSkeleton,
   DashboardPending,

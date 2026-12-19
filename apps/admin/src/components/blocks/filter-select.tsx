@@ -1,11 +1,10 @@
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
 import { Search, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
   Combobox,
-  ComboboxCollection,
   ComboboxContent,
   ComboboxEmpty,
   ComboboxGroup,
@@ -37,8 +36,15 @@ export function FilterSelect({
   allValue = "All",
   searchable = false,
 }: FilterSelectProps) {
+  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const trigger = useRef<HTMLButtonElement>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
+  const [triggerEl, setTriggerEl] = useState<HTMLButtonElement | null>(null);
+  const setTriggerRef = useCallback((node: HTMLButtonElement | null) => {
+    trigger.current = node;
+    setTriggerEl(node);
+  }, []);
   const active = value !== allValue;
   const title = active ? `${label}: ${options.find((option) => option.value === value)?.label ?? value}` : label;
   const rows = (option: FilterSelectProps["options"][number]) => (
@@ -53,18 +59,36 @@ export function FilterSelect({
     <div className="filter-select control-recipe flex h-8 items-center rounded-lg" data-filter-active={active}>
       {searchable ? (
         <Combobox
-          inputValue={query}
-          onInputValueChange={setQuery}
-          items={options}
-          value={options.find((option) => option.value === value) ?? null}
-          onValueChange={(option) => onValueChange(option?.value ?? allValue)}
-          itemToStringLabel={(option) => option.label}
+          open={open}
+          onOpenChange={(nextOpen, details) => {
+            setOpen(nextOpen);
+            setQuery("");
+            if (nextOpen) {
+              requestAnimationFrame(() => searchInput.current?.focus({ preventScroll: true }));
+            } else if (
+              details.reason === "escape-key" ||
+              details.reason === "item-press" ||
+              details.reason === "trigger-press"
+            ) {
+              requestAnimationFrame(() => trigger.current?.focus({ preventScroll: true }));
+            }
+          }}
+          query={query}
+          onQueryChange={(next, details) => {
+            setQuery(details.reason === "input-change" ? next : "");
+          }}
+          autoHighlight="always"
+          items={options.map((option) => ({ value: option.value, label: option.label }))}
+          value={options.some((option) => option.value === value) ? value : null}
+          onValueChange={(next) => onValueChange(next ?? allValue)}
         >
-          <ComboboxTrigger ref={trigger} render={<Button variant="outline" />} aria-label={title}>
+          <ComboboxTrigger ref={setTriggerRef} render={<Button variant="outline" />} aria-label={title}>
             {title}
           </ComboboxTrigger>
-          <ComboboxContent className="filter-select-menu min-w-64" aria-label={`${label} options`}>
+          <ComboboxContent anchor={triggerEl} className="filter-select-menu min-w-64" aria-label={`${label} options`}>
             <ComboboxInput
+              ref={searchInput}
+              autoFocus
               className="filter-select-search"
               aria-label={`Search ${label} options`}
               placeholder={`Search ${label.toLowerCase()}…`}
@@ -80,13 +104,11 @@ export function FilterSelect({
             <ComboboxList>
               <ComboboxGroup>
                 <ComboboxLabel>{label}</ComboboxLabel>
-                <ComboboxCollection>
-                  {(option: FilterSelectProps["options"][number]) => (
-                    <ComboboxItem key={option.value} value={option}>
-                      {rows(option)}
-                    </ComboboxItem>
-                  )}
-                </ComboboxCollection>
+                {options.map((option) => (
+                  <ComboboxItem key={option.value} value={option.value}>
+                    {rows(option)}
+                  </ComboboxItem>
+                ))}
               </ComboboxGroup>
             </ComboboxList>
           </ComboboxContent>

@@ -1,6 +1,6 @@
 # Shirtat admin
 
-> Shirtat's admin app, built on the MIT tenboards template: React 19, TanStack Start, Tailwind v4, shadcn/Base UI blocks and Better Auth. It deploys to Vercel. Demo mode stays available when BETTER_AUTH_SECRET is unset.
+> Shirtat's admin app, built on the MIT tenboards template: React 19, TanStack Start, Tailwind v4, shadcn/UI SDK blocks and Better Auth. It deploys to Vercel. Demo mode stays available when BETTER_AUTH_SECRET is unset.
 
 Generated from registry.json, source blocks, package scripts, adopter guidance and Agent Skills. Do not edit generated assets.
 
@@ -25,6 +25,7 @@ The blocks kit still documents the assistant composition path. Shirtat's signed-
 - [DashboardTooltip](/r/dashboard-tooltip.json): Series samples, values, previous-point deltas and caller-owned formatting.
 - [DashboardLegend](/r/dashboard-legend.json): Wrapping legend with labelled, distinct line patterns.
 - [DataTable](/r/data-table.json): Caller-owned TanStack Table v9 with sorting, pagination, mobile reflow and empty state.
+- [RecordTable](/r/record-table.json): Spreadsheet-style record grid with inline editing, filters, sorting, column reorder, totals and virtualization.
 - [States](/r/states.json): Accessible empty and retry blocks with shape-matched pending companions.
 
 ## Generators
@@ -74,13 +75,15 @@ Maintaining tenboards upstream? Read dev/MAINTAINERS.md first.
 ## Stack and map
 
 Use Node 22+, npm, strict TypeScript, React 19, TanStack Start (SSR), Tailwind v4,
-shadcn/Base UI, TanStack Table v9 and Recharts. Reuse installed dependencies.
+shadcn/UI SDK (`@ui-sdk/react` + `@ui-sdk/core`), TanStack Table v9 and Recharts. Reuse installed dependencies.
 Read DESIGN.md for tokens and PRODUCT.md for product context.
 
 - `src/routes/(external)/index.tsx` + adjacent `-components/`: public homepage; `README.md` documents restoring the app redirect.
 - `src/routes/(main)/dashboard/<slug>/`: dashboard and app routes; feature code in `-components/`.
 - `src/components/blocks/`: public cards, headings, tables and chart API; `/dashboard/kit` has live examples.
-- `src/components/ui/` and `src/components/calendar/`: existing primitives; inspect wrappers, do not edit them to style a page.
+- `src/components/ui/`: generated shadcn CLI (`ui-sdk-nova`) primitives, hash-locked in `ui-sdk.lock.json` and enforced by `npm run check:ui-upstream`. Never hand-edit `src/components/ui/`; put styling customisations in `src/styles/ui-overrides.css` and behaviour/markup wrappers in `src/components/ui-ext/`.
+- `src/components/ui-ext/`: composing wrappers around generated `ui/` primitives (e.g. `FieldError`, `Calendar`); inspect and reuse before building custom wrappers.
+- `src/components/calendar/`: existing FullCalendar primitives; inspect wrappers, do not edit them to style a page.
 - `src/server/data/`: typed demo/database reads and parity registry.
 - `src/server/db/`: schema, additive migrations, canonical fixtures and seed.
 - `src/navigation/`: sidebar and shared route catalog.
@@ -103,7 +106,7 @@ Read DESIGN.md for tokens and PRODUCT.md for product context.
    Use the data skill before connecting live data; never silently fall back on DB errors.
 6. Run `npm run build`, `npm run check`, `npm run typecheck`, then
    `npm run verify:page -- /dashboard/<slug>` (optionally `--base-url http://127.0.0.1:3000`).
-   `check` includes `check:design` and `check:skills`. Fix failures and rerun affected checks.
+   `check` includes `check:design`, `check:skills` and `check:ui-upstream`. Fix failures and rerun affected checks.
 7. Inspect light/dark × desktop/mobile renders, keyboard access and empty states.
    `verify/` reports contain axe and console/hydration results; keep generated evidence out of source commits.
 
@@ -189,7 +192,7 @@ components:
 
 **Creative North Star: "Refined product UI"** — the approved Linear/Vercel register in PLAN §7. Precision, scanability, and restraint serve dense administrative work. PLAN and its Decisions log win every conflict.
 
-The frontmatter records the v0.6.2 compact desktop defaults (mobile controls and spacing retain the larger rhythm). The default is the Shirtat palette: white surfaces, ink text, and a black action accent in light mode. Dark mode uses a near-black background and a white action accent with black foreground. Graphite, Pine, and Iris remain token-only alternatives. The shell and dashboard usages apply these tokens at usage sites.
+The frontmatter records the v0.6.2 compact desktop defaults (mobile controls and spacing retain the larger rhythm). The default is the Shirtat palette: white surfaces, ink text, and a black action accent in light mode. Dark mode uses a near-black background and a white action accent with black foreground. Graphite, Pine, Iris, Cobalt, Violet, and Emerald remain token-only alternatives. Shirtat stays the default. The shell and dashboard usages apply these tokens at usage sites.
 
 **Key Characteristics:** neutral-first surfaces, one action accent, crisp borders, compact data, restrained depth, and consistent control states.
 
@@ -201,19 +204,22 @@ Supported AA text pairs: text, text-muted (including placeholders), action-accen
 
 Run `node --experimental-strip-types scripts/check-contrast.ts` against the dev server; `--presets` and `--base-url` support later preset/version checks. It resolves rendered CSS values, converts to sRGB, and checks WCAG relative luminance. Disabled controls retain native disabled semantics, pointer suppression, opacity, and cursor treatment; inactive controls are contrast-exempt, and their treatment must not be used for enabled explanatory text. Text selection and input carets use the primary pair.
 
-Presets use only palette primitives from `src/styles/styles.css`. Shirtat is the default preset and matches the base tokens: black primary in light mode, white primary in dark mode. Graphite uses charcoal/silver, Pine uses deep teal/mint, and Iris uses violet/lavender. Each preset changes only primary; semantic colors, foreground pairings, focus, type, spacing, radii, and shadows inherit the shared contract. Success and danger stay Shirtat green and red. Light success is `#007338`, the storefront `#00ba5a` on the same hue darkened until text clears 4.5:1; dark success uses `#00ba5a`. Light danger is the storefront `#cc0001`; dark danger is `#e37373`, that red lightened until it clears the near-black surfaces. Chart series are primary, muted, danger, success, and warning so the five marks stay distinct. The generator resolves each swatch from its referenced root primitive and rejects unresolvable values. No literal palette values live in preset files.
+Presets use palette primitives from `src/styles/styles.css`. Shirtat is the default preset and matches the base tokens: black primary in light mode, white primary in dark mode. Light neutrals stay Shirtat white/ink (`--bg`/`--surface` `#ffffff`, `--text` `#171717`, `--border` `#c8c8c8`); the upstream cool-gray v0.14 neutrals are not applied. Graphite uses charcoal/silver, Pine uses deep teal/mint, Iris uses violet/lavender, Cobalt uses `#0b57f0`/`#7aa7ff`, Violet uses `#6435e9`/`#a993ff`, and Emerald uses `#006b46`/`#34d399`. Light Emerald is upstream `#007a52` darkened on the same hue so action text clears 4.5:1 on Shirtat `--surface-raised` `#e9e9e9`. Dark Cobalt and Violet keep the upstream primaries and raise `--filter-edge` to a 70% mix so the edge clears 3:1 on dark `--surface-raised`. Light Emerald raises `--filter-edge` to an 85% mix for the same 3:1 floor. Each preset sets primary and a five-colour chart palette (`--chart-1` through `--chart-5`); semantic colors, foreground pairings, focus, type, spacing, radii, and shadows inherit the shared contract. `--accent` and `--sidebar-accent` use `color-mix(in srgb, var(--primary) 9%, var(--surface))` with `--action-accent` foreground. Success and danger stay Shirtat green and red. Light success is `#007338`, the storefront `#00ba5a` on the same hue darkened until text clears 4.5:1; dark success uses `#00ba5a`. Light danger is the storefront `#cc0001`; dark danger is `#e37373`, that red lightened until it clears the near-black surfaces. The generator resolves each swatch from its referenced root primitive and rejects unresolvable values.
 
-Persisted Tangerine, Brutalist/Neo Brutalism, and Soft Pop selections migrate to Default during boot, before hydration, and their cookie is rewritten. The parser and preference store retain their existing allowed-value fallback; the provider reads the sanitized DOM. Valid new selections and the font registry remain intact. Verify all presets with `node --experimental-strip-types scripts/check-contrast.ts --presets default,shirtat,graphite,pine,iris`.
+Persisted Tangerine, Brutalist/Neo Brutalism, and Soft Pop selections migrate to Default during boot, before hydration, and their cookie is rewritten. The parser and preference store retain their existing allowed-value fallback; the provider reads the sanitized DOM. Valid new selections and the font registry remain intact. Verify all presets with `node --experimental-strip-types scripts/check-contrast.ts --presets default,shirtat,graphite,pine,iris,cobalt,violet,emerald`.
 
-Verified contrast floor (43 supported checks per mode, 2026-11-11):
+Verified contrast floor (supported checks per mode, 2026-12-19):
 
 | Preset | Light text / hover | Dark text / hover | Light control / focus | Dark control / focus |
 | --- | --- | --- | --- | --- |
-| Default | 4.73:1 | 5.02:1 | 5.68:1 | 3.83:1 |
-| Shirtat | 4.73:1 | 5.02:1 | 5.68:1 | 3.83:1 |
+| Default | 4.73:1 | 5.02:1 | 3.74:1 | 3.83:1 |
+| Shirtat | 4.73:1 | 5.02:1 | 3.74:1 | 3.83:1 |
 | Graphite | 4.73:1 | 5.02:1 | 4.48:1 | 3.83:1 |
 | Pine | 4.73:1 | 5.02:1 | 3.42:1 | 3.83:1 |
-| Iris | 4.73:1 | 5.02:1 | 4.08:1 | 3.61:1 |
+| Iris | 4.73:1 | 5.02:1 | 3.51:1 | 3.61:1 |
+| Cobalt | 4.73:1 | 5.02:1 | 3.02:1 | 3.63:1 |
+| Violet | 4.73:1 | 5.02:1 | 3.28:1 | 3.46:1 |
+| Emerald | 4.73:1 | 5.02:1 | 3.51:1 | 3.83:1 |
 
 
 ## Typography
@@ -238,13 +244,13 @@ Default control radius is 8px; shadcn aliases use 4/6/8/12/16/20/24px. Cards use
 
 Shirtat uses the storefront calligraphy mark and the SHIRTAT wordmark. In the app, both inherit currentColor and are decorative beside a named link; the favicon SVG carries its own accessible name. Favicons use the storefront white S on a black tile. Vector masters live in `public/brand/`.
 
-Use local Base UI-backed shadcn wrappers after inspecting their source. Button variants include primary, outline, secondary, ghost, destructive, and link; focus uses a border plus ring. Inputs have focus, invalid, disabled, and placeholder states. Cards use semantic card foreground/background with header/content/footer slots. Chips and navigation should share the semantic palette.
+Use local UI SDK-backed shadcn wrappers after inspecting their source. `src/components/ui/` is generated output; style through `src/styles/ui-overrides.css` and wrap behaviour in `src/components/ui-ext/`. Button variants include primary, outline, secondary, ghost, destructive, and link; focus uses a border plus ring. Inputs have focus, invalid, disabled, and placeholder states. Cards use semantic card foreground/background with header/content/footer slots. Chips and navigation should share the semantic palette.
 
 The locked sidebar reference is [docs/design-refs/sidebar-reference.png](docs/design-refs/sidebar-reference.png), inspected for this document. The implemented shell uses its inset floating rounded panel, workspace avatar/name and collapse control, search pill with ⌘K, regular-weight primary items with outline icons, soft gray active pills, secondary collapsible sections, pinned status card, and footer actions. Expanded navigation is 18rem wide; icon-collapse is 4.5rem. The panel sits 12px from desktop viewport edges; on mobile the sheet panel itself is inset 8px from the viewport, with 40px mobile rows and 18px icons (36px rows and 16px icons on desktop), 12px active pills, and a sticky viewport-height wrapper. Home, Projects, Email and Chat precede the project disclosures and Dashboards, Pages and Misc sections; AI Assistant follows Chat. The demo card counts visited enabled concrete dashboard destinations, including project views and excluding aliases, since the sidebar mounted; footer actions are Settings, Help, Documentation, and Feedback.
 
 The header is 48px tall on desktop and 56px on mobile, with linked Projects/project ancestor breadcrumbs and a current-view label on project pages, a truncating current-page label elsewhere, theme/settings/account controls, and a link to the Shirtat repository. The Workspace prefix and repository link are hidden below 640px. The header sidebar trigger appears on mobile and when desktop off-canvas navigation is hidden. Desktop icon rails retain only their own sidebar toggle; the breadcrumb starts at the normal header padding. Expanded desktop navigation keeps its sidebar toggle. If a focused header opener becomes hidden, focus transfers to the sidebar toggle. Desktop search lives in the sidebar; below 768px the header gets a compact search trigger. The account menu uses clearly labeled demo identities with initials avatars.
 
-The root command palette uses the existing cmdk and dialog wrappers and the shared retained-route catalog. Search rows are at least 35px tall on desktop and 40px on mobile; the result list scrolls within a bounded viewport. The dialog has a title, description, explicit search label, empty state, and a touch close button. ⌘K/Ctrl+K toggles the palette, including inside text fields. Alt/Shift, key repeat, IME composition, already-handled events, and another visible dialog/menu/listbox suppress the shortcut (the mobile navigation sheet excepted). The search input group uses one opaque 2px focus outline with 2px offset and 8px corners; the inner input outline is suppressed. Keyboard selection, Escape, and focus return are part of the component contract.
+The root command palette uses the UI SDK command and dialog wrappers and the shared retained-route catalog. Search rows are at least 35px tall on desktop and 40px on mobile; the result list scrolls within a bounded viewport. The dialog has a title, description, explicit search label, empty state, and a touch close button. ⌘K/Ctrl+K toggles the palette, including inside text fields. Alt/Shift, key repeat, IME composition, already-handled events, and another visible dialog/menu/listbox suppress the shortcut (the mobile navigation sheet excepted). The search input group uses one opaque 2px focus outline with 2px offset and 8px corners; the inner input outline is suppressed. Keyboard selection, Escape, and focus return are part of the component contract.
 
 Layout settings is a right-hand sheet capped at 28rem on desktop and full width on mobile. Appearance and Layout sections group native labeled selects and fieldset radio choices. Controls are at least 35px tall on desktop and 40px on mobile; the body scrolls independently of its heading and reset footer. Selected choices use a neutral fill and 1px primary border; keyboard focus adds an opaque 2px outline with 2px offset. The Defaults footer derives all seven labels from the registry. Existing seven-day preference cookies and the separate sidebar-state cookie remain the layout persistence contract; Reset also re-expands the sidebar. The visible variant/mobile explanations describe the supported sidebar adaptations.
 
@@ -313,7 +319,7 @@ Primary Home/Projects precede Email/Chat and Assistant when present; Default rem
 
 `control-recipe` in styles.css owns the 1px border-strong hairline, surface fill, low 1px shadow (dark inset highlight), text-muted hover boundary, and one opaque focus edge with a 20% halo. InputGroup owns its boundary and focus; its inner input has neither. Invalid fields use a destructive edge/halo and FieldError pairs an icon with its message. The opaque edge is the accessible focus indicator, not the translucent halo.
 
-Shirtat stays the default primary: black in light mode and white in dark mode. The upstream saturated Default dark primary is not applied, so Default and Shirtat do not pick up `#3464db`. Dark hover only mixes the existing primary toward the background. Graphite, Pine and Iris still change only primary. Menus use 10px corners, a border and overlay shadow, 5px padding, 30px desktop / 32px mobile minimum rows, left checks, muted group labels and optional tabular counts.
+Shirtat stays the default primary: black in light mode and white in dark mode. The upstream saturated Default dark primary is not applied, so Default and Shirtat do not pick up `#3464db` or Cobalt. Dark hover only mixes the existing primary toward the background. Graphite, Pine, Iris, Cobalt, Violet and Emerald change primary and their chart palettes. Menus use 10px corners, a border and overlay shadow, 5px padding, 30px desktop / 32px mobile minimum rows, left checks, muted group labels and optional tabular counts.
 
 ## Filter rows
 
@@ -924,6 +930,10 @@ against the host from which you fetched it before passing a URL to shadcn.
   temporary probes after verification and rerun typecheck. Gitignore is not a
   TypeScript exclusion.
 
+## UI SDK primitives, overlay and wrappers
+
+`src/components/ui/` is generated shadcn CLI (`ui-sdk-nova`, `@ui-sdk/react` + `@ui-sdk/core`) output, hash-locked in `ui-sdk.lock.json` and enforced by `npm run check:ui-upstream`. Never hand-edit or fork files in `src/components/ui/`. Inspect `src/components/ui-ext/` wrappers (`FieldError`, `Calendar`) and `src/styles/ui-overrides.css` data-slot hooks before building custom controls; place any new styling override in `src/styles/ui-overrides.css` (tokens only) and any markup/behaviour wrapper in `src/components/ui-ext/`.
+
 ## Controls and filter rows
 
 Use one size step, align end (`items-end`), and use NativeSelect/Select, never raw `<select>`. Date fields use Input. `html` and `html.dark` set `color-scheme`. Do not invert the calendar picker icon in dark mode. Label/field stacks use flex-column gaps, not space-y around Select's hidden input. Default controls are 28px desktop / 32px mobile. Secondary toolbar actions use ghost; keep one primary action. Use FilterSelect for clearable filters and its searchable mode for long lists; counts are optional option metadata. Native select chevrons use one `translateY(-50%)` with `--tw-translate-y: 0`. See the kit regression row and measure control heights/bottom edges before shipping.
@@ -933,6 +943,8 @@ Use one size step, align end (`items-end`), and use NativeSelect/Select, never r
 Use one StatCard with emphasis="hero" per KPI row. Pass ordered, server-owned sparkline numbers, visible comparison text, and an optional target with value, max and label. The sparkline is decorative. Use GranularityControl when the route aggregates by day, week or month. Keep series labels, units and distinct line patterns. DashboardChart accepts annotations with a value and a label. Keep DashboardLegend and DashboardTooltip inside the chart.
 
 Below 640px, DataTable uses labelled cards. Pass rowActions for row commands. Use mobile="scroll" for a comparison table. Check a 360px width before shipping.
+
+Use RecordTable (from `@/components/blocks`) instead of DataTable when a page needs dense spreadsheet-style filters, sorting, column reorder/hide, totals or a right-click/`Shift+F10` row menu. Keep columns read-only unless a real guarded server mutation exists. Keep `DataTable` for read-only sortable/paginated tables with mobile card reflow. Guard every RecordTable write with a `createServerFn({ method: "POST" })` calling `requireSession()` and validating input with Zod; never add demo mutations for Shirtat records.
 
 Use EmptyState with a clear action for filtered results, ErrorState with retry for failures, and DashboardPending or TablePending for delayed loading. Keep the metric value final in the server render. Animate only after hydration, and skip animation when the user prefers reduced motion. Demo-only buttons use the existing toast.
 
@@ -955,6 +967,7 @@ directly in routes. The executable kit is `src/routes/(main)/dashboard/kit/-comp
 | StatCard | `label: string`, `value: ReactNode`; optional `help`, `trend`, `actions`, `icon`, `density`, `level`, `className` |
 | CardContent | Public re-export of the existing card content slot |
 | DataTable | Caller-owned `table`, required accessible `label`; optional `empty`, `pagination`, `mobile: "reflow" | "scroll"`, `columnLabels`, `className` |
+| RecordTable | `data`, `getRowId`, `columns`; optional selection, sort, filters, `onRowOpen`, `onCellCommit`, `rowMenu`, `empty`, `aria-label`. Keep Shirtat columns read-only unless a real guarded mutation exists |
 | DashboardChart | ChartContainer props, including `config` and `children`; default responsive height |
 | DashboardTooltip | ChartTooltipContent props; custom formatter replaces the entire row |
 | DashboardLegend | Required named-series `config`, optional payload and className |
@@ -1291,12 +1304,13 @@ import { Area, Bar, LabelList, Line, ReferenceLine, Tooltip } from "recharts";
 
 import { ChartContainer, type ChartLegendContent, ChartTooltipContent } from "@/components/ui/chart";
 
-/** Opaque chart colors and distinct line patterns. chart-3 is danger red, kept off the default four-series set. */
+/** Opaque chart colors and distinct line patterns across the five-colour chart palette. */
 export const chartSeries = [
   { color: "var(--chart-1)", strokeDasharray: undefined },
   { color: "var(--chart-2)", strokeDasharray: "6 3" },
-  { color: "var(--chart-4)", strokeDasharray: "2 3" },
-  { color: "var(--chart-5)", strokeDasharray: "8 3 2 3" },
+  { color: "var(--chart-3)", strokeDasharray: "2 3" },
+  { color: "var(--chart-4)", strokeDasharray: "8 3 2 3" },
+  { color: "var(--chart-5)", strokeDasharray: "4 2 1 2" },
 ] as const;
 
 /** Accessible series identity shared by marks, tooltip and legend. */
@@ -1309,7 +1323,7 @@ export interface SeriesStyle {
   strokeDasharray?: string;
 }
 
-/** Assign shared colors/patterns to named series in insertion order; styles repeat after four series. */
+/** Assign shared colors/patterns to named series in insertion order; styles repeat after five series. */
 export function seriesConfig<T extends string>(labels: Record<T, string>): Record<T, SeriesStyle> {
   return Object.fromEntries(
     Object.entries<string>(labels).map(([key, label], index) => [
@@ -1888,6 +1902,41 @@ export function PageHeader({ title, description, actions, className }: PageHeade
 
 ```
 
+## Source: src/components/blocks/record-table.ts
+
+```tsx
+/** Public RecordTable block re-export. Adapted from Codehagen/Table (see src/components/record-table/UPSTREAM.md). */
+
+export { recordTableLabels } from "@/components/record-table/labels";
+export type {
+  Aggregate,
+  CellRef,
+  CellSaveStatus,
+  CellValue,
+  ColumnFilter,
+  ColumnOption,
+  ColumnType,
+  FilterOperator,
+  IconT,
+  InputKind,
+  RecordColumn,
+  RecordTableProps,
+  RowMenuTarget,
+  SortState,
+  TagTone,
+} from "@/components/record-table/record-table";
+export {
+  Avatar,
+  DomainChip,
+  PersonChip,
+  RecordMenuItem,
+  RecordMenuSeparator,
+  RecordTable,
+  TagPill,
+} from "@/components/record-table/record-table";
+
+```
+
 ## Source: src/components/blocks/states.tsx
 
 ```tsx
@@ -2026,10 +2075,3612 @@ export function TablePending() {
 
 ```
 
+## Source: src/components/record-table/cells.tsx
+
+```tsx
+/*
+ * Small display parts for cells and sheets.
+ */
+
+import type { ComponentProps } from "react";
+
+const cx = (...c: (string | false | undefined)[]) => c.filter(Boolean).join(" ");
+
+/** Domain as a rounded chip with a hairline border. */
+export function DomainChip({ className, children, ...props }: ComponentProps<"span">) {
+  return (
+    <span className={cx("chip-domain", className)} {...props}>
+      <span className="rec-trunc">{children}</span>
+    </span>
+  );
+}
+
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((w) => w.charAt(0))
+    .join("")
+    .slice(0, 2)
+    .toUpperCase();
+
+/** Small neutral avatar with initials. */
+export function Avatar({
+  name,
+  size = 16,
+  className,
+  ...props
+}: ComponentProps<"span"> & { name: string; size?: number }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx("rec-avatar", className)}
+      style={{ width: size, height: size, fontSize: Math.max(10, Math.round(size * 0.56)) }}
+      {...props}
+    >
+      {name === "System" ? "S" : initials(name).charAt(0)}
+    </span>
+  );
+}
+
+/** Person with a neutral avatar and name. */
+export function PersonChip({ name, className, ...props }: ComponentProps<"span"> & { name: string }) {
+  return (
+    <span className={cx("chip-person", className)} {...props}>
+      <Avatar name={name} />
+      <span className="rec-trunc">{name}</span>
+    </span>
+  );
+}
+
+export type TagTone = "blue" | "violet" | "amber" | "teal" | "green" | "red" | "gray";
+
+/** Stage/category: neutral pill, the color is paired with visible text. */
+export function TagPill({ tone = "gray", className, children, ...props }: ComponentProps<"span"> & { tone?: TagTone }) {
+  return (
+    <span className={cx("chip-tag", className)} {...props}>
+      <span className="chip-tag-dot" style={{ background: `var(--rec-hue-${tone})` }} />
+      {children}
+    </span>
+  );
+}
+
+```
+
+## Source: src/components/record-table/drag-select.ts
+
+```tsx
+import { type PointerEvent as ReactPointerEvent, useEffect, useRef } from "react";
+
+/*
+ * Select several rows by dragging over the checkbox column.
+ *
+ * - Press a box and drag up or down: every row you pass gets the same
+ *   state as the first one got (selected or deselected).
+ * - Shift-click selects everything between the previous box and this one.
+ * - Near the edge of the table it scrolls by itself, so you can drag past what is visible.
+ * - Touch scrolls as before; a long press opens the context menu instead.
+ *
+ * A plain click without movement lets the checkbox do the job itself.
+ */
+
+type Options = {
+  /** Row ids in display order (after sorting and filtering). */
+  ids: () => string[];
+  selection: () => string[];
+  setSelection: (ids: string[]) => void;
+  /**
+   * The selection while dragging, before it is final. `null` when the drag is over.
+   * Without it, every step goes straight to setSelection.
+   */
+  preview?: (ids: string[] | null) => void;
+  viewport: () => HTMLElement | null;
+};
+
+const EDGE = 36;
+const SPEED = 14;
+
+export function useDragSelect({ ids, selection, setSelection, preview, viewport }: Options) {
+  const opts = useRef({ ids, selection, setSelection, preview, viewport });
+  useEffect(() => {
+    opts.current = { ids, selection, setSelection, preview, viewport };
+  });
+  const anchor = useRef<number | null>(null);
+  const cleanup = useRef<(() => void) | null>(null);
+  useEffect(() => () => cleanup.current?.(), []);
+
+  const pick = (from: number, to: number, on: boolean, base: string[]) => {
+    const list = opts.current.ids();
+    const range = list.slice(Math.min(from, to), Math.max(from, to) + 1);
+    const set = new Set(base);
+    for (const id of range) {
+      if (on) set.add(id);
+      else set.delete(id);
+    }
+    // Keep the display order, so the selected list is always stable.
+    return list.filter((id) => set.has(id));
+  };
+  const apply = (from: number, to: number, on: boolean, base: string[]) =>
+    opts.current.setSelection(pick(from, to, on, base));
+
+  // The click that follows a drag or a shift-click must not toggle the box back.
+  const swallowNextClick = () => {
+    const stop = (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+    };
+    window.addEventListener("click", stop, { capture: true, once: true });
+    // If no click came (released outside), clean up.
+    setTimeout(() => window.removeEventListener("click", stop, true), 0);
+  };
+
+  const onPointerDown = (e: ReactPointerEvent, ri: number) => {
+    if (e.button !== 0 || e.pointerType === "touch") return;
+    const list = opts.current.ids();
+    const id = list[ri];
+    if (id === undefined) return;
+    const base = opts.current.selection();
+
+    if (e.shiftKey && anchor.current !== null) {
+      e.preventDefault();
+      apply(anchor.current, ri, true, base);
+      anchor.current = ri;
+      swallowNextClick();
+      return;
+    }
+
+    anchor.current = ri;
+    const on = !base.includes(id);
+    let last = ri;
+    let moved = false;
+    let pointer = { x: e.clientX, y: e.clientY };
+    let frame = 0;
+    let latest: string[] | null = null;
+    const root = (e.currentTarget as HTMLElement).closest<HTMLElement>(".rec-root");
+
+    const rowAt = (x: number, y: number) => {
+      const el = document.elementFromPoint(x, y)?.closest<HTMLElement>("tr[data-ri]");
+      return el ? Number(el.dataset.ri) : null;
+    };
+    const update = () => {
+      const idx = rowAt(pointer.x, pointer.y);
+      if (idx === null || idx === last) return;
+      if (!moved) {
+        moved = true;
+        root?.setAttribute("data-drag-selecting", "");
+      }
+      last = idx;
+      const next = pick(ri, idx, on, base);
+      latest = next;
+      const show = opts.current.preview;
+      if (show) show(next);
+      else opts.current.setSelection(next);
+    };
+    let dirty = false;
+    const tick = () => {
+      if (dirty) {
+        dirty = false;
+        update();
+      }
+      const vp = opts.current.viewport();
+      if (vp && moved) {
+        const r = vp.getBoundingClientRect();
+        let dy = 0;
+        if (pointer.y < r.top + EDGE) dy = -SPEED;
+        else if (pointer.y > r.bottom - EDGE) dy = SPEED;
+        if (dy) {
+          vp.scrollTop += dy;
+          update();
+        }
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    const move = (ev: PointerEvent) => {
+      pointer = { x: ev.clientX, y: ev.clientY };
+      dirty = true;
+    };
+    const up = () => {
+      if (dirty) update();
+      if (latest && opts.current.preview) {
+        opts.current.setSelection(latest);
+        opts.current.preview(null);
+      }
+      cleanup.current?.();
+      if (moved) swallowNextClick();
+    };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up, { once: true });
+    window.addEventListener("pointercancel", up, { once: true });
+    frame = requestAnimationFrame(tick);
+    cleanup.current = () => {
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      cancelAnimationFrame(frame);
+      root?.removeAttribute("data-drag-selecting");
+      cleanup.current = null;
+    };
+  };
+
+  return { onPointerDown };
+}
+
+```
+
+## Source: src/components/record-table/filters.tsx
+
+```tsx
+/* Filter editing for one column. */
+
+import { useState } from "react";
+
+import { Field, FieldError, FieldLabel } from "@ui-sdk/react/field";
+import { Input } from "@ui-sdk/react/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectItemIndicator,
+  SelectTrigger,
+  SelectValue,
+} from "@ui-sdk/react/select";
+import { Check, ChevronDown, X } from "lucide-react";
+
+import { PersonChip, TagPill } from "./cells";
+import { quietInput } from "./hooks";
+import { useRecordTableLabels } from "./labels";
+import { inputPropsFor, kindOf, operatorsFor, parseNumber, valueless } from "./logic";
+import { OptionPicker } from "./option-picker";
+import { Icon } from "./parts";
+import type { ColumnFilter, FilterOperator, RecordColumn } from "./types";
+
+export function FilterEditor<T>({
+  column,
+  initial,
+  onApply,
+  title,
+  submitLabel,
+}: {
+  column: RecordColumn<T>;
+  initial?: Pick<ColumnFilter, "operator" | "value">;
+  onApply: (op: FilterOperator, value: string) => void;
+  /** The heading. Default: the column name. */
+  title?: string;
+  submitLabel?: string;
+}) {
+  const labels = useRecordTableLabels();
+  const ops = operatorsFor(column.type);
+  const [op, setOp] = useState<FilterOperator>(initial?.operator ?? ops[0] ?? "contains");
+  const [value, setValue] = useState(initial?.value ?? "");
+  const [picking, setPicking] = useState(false);
+  // Validate late: first on blur/submit, then continuously once the error has shown.
+  const [checked, setChecked] = useState(false);
+  const needsValue = !valueless.has(op);
+  const numericOp = op === "gt" || op === "lt" || op === "eq";
+  const invalid = needsValue && numericOp && (value.trim() === "" || Number.isNaN(parseNumber(value)));
+  const showError = checked && invalid;
+
+  const selectedOption = column.options?.find((o) => o.value === value);
+
+  return (
+    <form
+      className="rec-filter-form"
+      noValidate
+      onSubmit={(e) => {
+        e.preventDefault();
+        setChecked(true);
+        if (invalid) return;
+        onApply(op, value);
+      }}
+    >
+      <span className="rec-label">{title ?? column.header}</span>
+      <Select value={op} onValueChange={(v) => v && setOp(v as FilterOperator)}>
+        <SelectTrigger
+          aria-label={labels.operatorFor(column.header)}
+          className="rec-select"
+          data-autofocus={needsValue ? undefined : ""}
+        >
+          <SelectValue>{labels.opLabel[op]}</SelectValue>
+          <Icon icon={ChevronDown} size={12} />
+        </SelectTrigger>
+        <SelectContent className="rec-pop" sideOffset={2}>
+          {ops.map((o) => (
+            <SelectItem key={o} value={o} className="rec-item">
+              {labels.opLabel[o]}
+              <SelectItemIndicator className="rec-item-ind">
+                <Icon icon={Check} />
+              </SelectItemIndicator>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {needsValue &&
+        (column.options ? (
+          <span className="rec-filter-pick">
+            <button
+              type="button"
+              className="rec-select"
+              data-autofocus=""
+              aria-label={labels.valueFor(column.header, labels.opLabel[op])}
+              onClick={() => setPicking(true)}
+            >
+              {value ? (
+                column.type === "person" ? (
+                  <PersonChip name={selectedOption?.label ?? value} />
+                ) : (
+                  <TagPill tone={selectedOption?.tone}>{selectedOption?.label ?? value}</TagPill>
+                )
+              ) : (
+                <span className="rec-muted">Choose value</span>
+              )}
+            </button>
+            {picking && (
+              <OptionPicker
+                options={column.options}
+                value={value}
+                variant={column.type === "person" ? "person" : "tag"}
+                aria-label={labels.valueFor(column.header, labels.opLabel[op])}
+                onValueChange={(v) => {
+                  setValue(v);
+                  setPicking(false);
+                }}
+                onDismiss={() => setPicking(false)}
+              />
+            )}
+          </span>
+        ) : (
+          <Field invalid={showError} className="rec-filter-field">
+            <FieldLabel className="sr-only">
+              {column.header} {labels.opLabel[op]}
+            </FieldLabel>
+            <Input
+              data-autofocus=""
+              value={value}
+              {...inputPropsFor(numericOp ? "decimal" : kindOf(column))}
+              {...quietInput}
+              enterKeyHint="done"
+              placeholder={numericOp ? labels.valueExample : labels.value}
+              className="rec-filter-input"
+              onChange={(e) => setValue(e.target.value)}
+              onBlur={() => {
+                if (value.trim()) setChecked(true);
+              }}
+            />
+            {showError && (
+              <FieldError match className="rec-field-error">
+                {labels.enterNumber}
+              </FieldError>
+            )}
+          </Field>
+        ))}
+      <button type="submit" className="rec-filter-apply">
+        {submitLabel ?? labels.applyFilter}
+      </button>
+    </form>
+  );
+}
+
+/** Active filters as chips above the table. Click edits, × removes. */
+export function FilterBar<T>({
+  filters,
+  columns,
+  onEdit,
+  onRemove,
+  onClear,
+}: {
+  filters: ColumnFilter[];
+  columns: RecordColumn<T>[];
+  onEdit: (filter: ColumnFilter, anchor: HTMLElement) => void;
+  onRemove: (id: string) => void;
+  onClear: () => void;
+}) {
+  const labels = useRecordTableLabels();
+  if (!filters.length) return null;
+  return (
+    <fieldset className="rec-filterbar">
+      <legend className="sr-only">{labels.activeFilters}</legend>
+      {filters.map((f) => {
+        const c = columns.find((x) => x.id === f.columnId);
+        if (!c) return null;
+        return (
+          <span key={f.id} className="rec-filter-chip">
+            <button type="button" className="rec-filter-edit" onClick={(e) => onEdit(f, e.currentTarget)}>
+              {c.icon && <Icon icon={c.icon} size={13} />}
+              <span className="rec-filter-col">{c.header}</span>
+              <span>{labels.opLabel[f.operator]}</span>
+              {!valueless.has(f.operator) && <span className="rec-filter-val">{f.value || "…"}</span>}
+            </button>
+            <button
+              type="button"
+              className="rec-filter-x"
+              aria-label={labels.removeFilter(c.header)}
+              onClick={() => onRemove(f.id)}
+            >
+              <Icon icon={X} size={12} />
+            </button>
+          </span>
+        );
+      })}
+      <button type="button" className="rec-filter-clear" onClick={onClear}>
+        {labels.reset}
+      </button>
+    </fieldset>
+  );
+}
+
+```
+
+## Source: src/components/record-table/footer.tsx
+
+```tsx
+/* Calculate row: one menu per column (count, empty, sums ...), computed over visible rows. */
+
+import {
+  Menu,
+  MenuContent,
+  MenuGroupLabel,
+  MenuItemIndicator,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuTrigger,
+} from "@ui-sdk/react/menu";
+import { Check, ChevronDown } from "lucide-react";
+
+import { useRecordTableLabels } from "./labels";
+import { aggregate, cx, isNum } from "./logic";
+import { Icon } from "./parts";
+import type { Aggregate, RecordColumn } from "./types";
+
+export function AggregateRow<T>({
+  columns,
+  rows,
+  aggs,
+  trailing,
+  onChange,
+}: {
+  columns: RecordColumn<T>[];
+  rows: T[];
+  aggs: Record<string, Aggregate>;
+  trailing: boolean;
+  onChange: (columnId: string, kind: Aggregate) => void;
+}) {
+  const labels = useRecordTableLabels();
+  return (
+    <tfoot className="rec-foot">
+      <tr>
+        <td className="rec-td rec-sticky" style={{ left: 0 }} aria-hidden="true" />
+        {columns.map((c, ci) => {
+          const kind = aggs[c.id] ?? c.aggregate ?? (ci === 0 ? "count" : "none");
+          const val = aggregate(kind, c, rows);
+          const opts: Aggregate[] = [
+            "none",
+            "count",
+            "empty",
+            "filled",
+            "percentFilled",
+            ...(isNum(c.type) ? (["sum", "avg", "min", "max"] as const) : []),
+          ];
+          return (
+            <td
+              key={c.id}
+              className={cx("rec-td", ci === 0 && "rec-sticky")}
+              style={ci === 0 ? { left: 32 } : undefined}
+            >
+              <Menu>
+                <MenuTrigger
+                  className={cx("rec-calc", isNum(c.type) && "rec-num")}
+                  data-empty={val ? undefined : ""}
+                  data-first={ci === 0 ? "" : undefined}
+                >
+                  {val ? (
+                    <>
+                      <span>{labels.aggShort[kind]}</span> <span className="rec-calc-val">{val}</span>
+                      <span className="sr-only">, {labels.calculateFor(c.header)}</span>
+                    </>
+                  ) : (
+                    <>
+                      {labels.calculate}
+                      <span className="sr-only"> {labels.calculateFor(c.header)}</span>
+                      <Icon icon={ChevronDown} size={12} />
+                    </>
+                  )}
+                </MenuTrigger>
+                <MenuContent className="rec-pop" side="top" align="start" sideOffset={4}>
+                  <MenuRadioGroup value={kind} onValueChange={(v) => onChange(c.id, v as Aggregate)}>
+                    <MenuGroupLabel className="rec-label">
+                      {labels.calculate} · {c.header}
+                    </MenuGroupLabel>
+                    {opts.map((o) => (
+                      <MenuRadioItem key={o} value={o} className="rec-item">
+                        {labels.aggLabel[o]}
+                        <MenuItemIndicator className="rec-item-ind">
+                          <Icon icon={Check} />
+                        </MenuItemIndicator>
+                      </MenuRadioItem>
+                    ))}
+                  </MenuRadioGroup>
+                </MenuContent>
+              </Menu>
+            </td>
+          );
+        })}
+        {trailing && <td className="rec-td" aria-hidden="true" />}
+        <td className="rec-td rec-fill" aria-hidden="true" />
+      </tr>
+    </tfoot>
+  );
+}
+
+```
+
+## Source: src/components/record-table/header.tsx
+
+```tsx
+/*
+ * Column header: grab handle to move the column, menu (sort, filter,
+ * move, hide + the column's own options) and an optional extra.
+ */
+
+import type { KeyboardEvent, PointerEvent, Ref } from "react";
+
+import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, MenuTrigger } from "@ui-sdk/react/menu";
+import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, EyeOff, GripVertical, ListFilter, X } from "lucide-react";
+
+import { useRecordTableLabels } from "./labels";
+import { cx, isNum } from "./logic";
+import { Icon } from "./parts";
+import type { RecordColumn, SortState } from "./types";
+
+export type HeaderAction = "asc" | "desc" | "clear-sort" | "filter" | "hide" | "left" | "right";
+
+export function HeaderCell<T>({
+  column: c,
+  pinned,
+  index,
+  last,
+  sort,
+  grabbed,
+  dragging,
+  instructionsId,
+  thRef,
+  onAction,
+  onGripPointerDown,
+  onGripKeyDown,
+}: {
+  column: RecordColumn<T>;
+  /** The title column: cannot be moved or hidden. */
+  pinned: boolean;
+  /** Position among the movable columns (0 = right after the title). */
+  index: number;
+  last: boolean;
+  sort: SortState;
+  grabbed: boolean;
+  dragging: boolean;
+  instructionsId: string;
+  thRef?: Ref<HTMLTableCellElement>;
+  onAction: (action: HeaderAction) => void;
+  onGripPointerDown?: (event: PointerEvent<HTMLButtonElement>) => void;
+  onGripKeyDown?: (event: KeyboardEvent<HTMLButtonElement>) => void;
+}) {
+  const labels = useRecordTableLabels();
+  const sorted = sort?.columnId === c.id ? sort.direction : null;
+  let ariaSort: "ascending" | "descending" | undefined;
+  if (sorted === "asc") ariaSort = "ascending";
+  else if (sorted === "desc") ariaSort = "descending";
+
+  return (
+    <th
+      ref={thRef}
+      data-th={c.id}
+      data-grabbed={grabbed ? "" : undefined}
+      data-dragging={dragging ? "" : undefined}
+      className={cx("rec-th", pinned && "rec-sticky")}
+      style={pinned ? { left: 32 } : undefined}
+      aria-sort={ariaSort}
+    >
+      <span className="rec-th-inner">
+        {!pinned && (
+          <button
+            type="button"
+            className="rec-grip"
+            aria-label={labels.moveColumn(c.header)}
+            aria-roledescription="movable column"
+            aria-describedby={instructionsId}
+            aria-pressed={grabbed}
+            onPointerDown={(e) => {
+              if (e.pointerType === "touch") return;
+              onGripPointerDown?.(e);
+            }}
+            onKeyDown={onGripKeyDown}
+          >
+            <Icon icon={GripVertical} size={12} />
+          </button>
+        )}
+        <Menu onAction={(v) => onAction(v as HeaderAction)}>
+          <MenuTrigger className={cx("rec-th-btn", isNum(c.type) && "rec-num")}>
+            {c.icon && <Icon icon={c.icon} className="rec-th-icon" />}
+            <span className="rec-trunc">{c.header}</span>
+            {sorted && <Icon icon={sorted === "asc" ? ChevronUp : ChevronDown} size={12} />}
+          </MenuTrigger>
+          <MenuContent className="rec-pop" align="start" sideOffset={2}>
+            <MenuGroup>
+              <MenuGroupLabel className="rec-label">{c.header}</MenuGroupLabel>
+              <MenuItem value="asc" className="rec-item">
+                <Icon icon={ChevronUp} className="rec-item-icon" />
+                {labels.sortAscending}
+              </MenuItem>
+              <MenuItem value="desc" className="rec-item">
+                <Icon icon={ChevronDown} className="rec-item-icon" />
+                {labels.sortDescending}
+              </MenuItem>
+              {sorted && (
+                <MenuItem value="clear-sort" className="rec-item">
+                  <Icon icon={X} className="rec-item-icon" />
+                  {labels.clearSort}
+                </MenuItem>
+              )}
+              <MenuItem value="filter" className="rec-item">
+                <Icon icon={ListFilter} className="rec-item-icon" />
+                {labels.filter}
+              </MenuItem>
+            </MenuGroup>
+            <MenuSeparator className="rec-sep" />
+            <MenuItem value="left" className="rec-item" disabled={pinned || index === 0}>
+              <Icon icon={ChevronLeft} className="rec-item-icon" />
+              {labels.moveLeft}
+            </MenuItem>
+            <MenuItem value="right" className="rec-item" disabled={pinned || last}>
+              <Icon icon={ChevronRight} className="rec-item-icon" />
+              {labels.moveRight}
+            </MenuItem>
+            <MenuItem value="hide" className="rec-item" disabled={pinned}>
+              <Icon icon={EyeOff} className="rec-item-icon" />
+              {labels.hide}
+            </MenuItem>
+            {c.menuItems && (
+              <>
+                <MenuSeparator className="rec-sep" />
+                {c.menuItems}
+              </>
+            )}
+          </MenuContent>
+        </Menu>
+        {c.headerAddon}
+      </span>
+    </th>
+  );
+}
+
+/** "Hidden columns (n)": shows them again. */
+export function HiddenColumnsMenu<T>({
+  columns,
+  onShow,
+}: {
+  columns: RecordColumn<T>[];
+  onShow: (id: string) => void;
+}) {
+  const labels = useRecordTableLabels();
+  if (!columns.length) return null;
+  return (
+    <Menu onAction={(id) => onShow(id)}>
+      <MenuTrigger className="rec-th-btn rec-hidden-btn">
+        <Icon icon={EyeOff} />
+        <span className="sr-only">{labels.hiddenColumns(columns.length)} </span>
+        {columns.length}
+      </MenuTrigger>
+      <MenuContent className="rec-pop" align="end" sideOffset={2}>
+        <MenuGroup>
+          <MenuGroupLabel className="rec-label">{labels.hiddenColumns(columns.length)}</MenuGroupLabel>
+          {columns.map((h) => (
+            <MenuItem key={h.id} value={h.id} className="rec-item">
+              {h.icon && <Icon icon={h.icon} className="rec-item-icon" />}
+              {h.header}
+              <span className="rec-item-ind rec-muted">{labels.show}</span>
+            </MenuItem>
+          ))}
+        </MenuGroup>
+      </MenuContent>
+    </Menu>
+  );
+}
+
+```
+
+## Source: src/components/record-table/hooks.ts
+
+```tsx
+/* Small helpers for RecordTable. */
+
+import { useCallback, useState, useSyncExternalStore } from "react";
+
+/** Coarse pointer (touch). Used to skip autofocus and avoid opening the keyboard. */
+export function prefersTouch() {
+  return typeof window !== "undefined" && window.matchMedia("(pointer: coarse)").matches;
+}
+
+function subscribeReducedMotion(onChange: () => void) {
+  const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+
+/**
+ * SSR-safe reduced-motion subscription (matches useChartMotion).
+ * Returns true on the server and during initial hydration so no animation
+ * runs before hydration, then tracks `(prefers-reduced-motion: reduce)`.
+ */
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeReducedMotion,
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+    () => true,
+  );
+}
+
+/** Shared attributes for data fields where browser suggestions and password helpers are just noise. */
+export const quietInput = {
+  spellCheck: false,
+  autoComplete: "off",
+  autoCorrect: "off",
+  "data-1p-ignore": "",
+  "data-lpignore": "true",
+} as const;
+
+/**
+ * Controlled or uncontrolled value, like a native input:
+ * `value` + `onChange` control it, otherwise `defaultValue` gives the initial value.
+ */
+export function useControllableState<T>({
+  value,
+  defaultValue,
+  onChange,
+}: {
+  value: T | undefined;
+  defaultValue: T;
+  onChange?: (next: T) => void;
+}) {
+  const [inner, setInner] = useState(defaultValue);
+  const controlled = value !== undefined;
+  const current = controlled ? value : inner;
+
+  const set = useCallback(
+    (next: T | ((prev: T) => T)) => {
+      const v = typeof next === "function" ? (next as (p: T) => T)(current) : next;
+      if (Object.is(v, current)) return;
+      if (!controlled) setInner(v);
+      onChange?.(v);
+    },
+    [controlled, current, onChange],
+  );
+  return [current, set] as const;
+}
+
+```
+
+## Source: src/components/record-table/labels.ts
+
+```tsx
+import { createContext, useContext } from "react";
+
+import type { Aggregate, FilterOperator } from "./types";
+
+export type RecordTableLabels = {
+  activeFilters: string;
+  applyFilter: string;
+  calculate: string;
+  calculateFor: (header: string) => string;
+  clearSort: string;
+  columns: string;
+  enterNumber: string;
+  filter: string;
+  hide: string;
+  hiddenColumns: (count: number) => string;
+  instructions: string;
+  moveColumn: (header: string) => string;
+  moveLeft: string;
+  moveRight: string;
+  operatorFor: (header: string) => string;
+  removeFilter: (header: string) => string;
+  reset: string;
+  selectAll: string;
+  show: string;
+  sortAscending: string;
+  sortDescending: string;
+  value: string;
+  valueExample: string;
+  valueFor: (header: string, op: string) => string;
+  aggLabel: Record<Aggregate, string>;
+  aggShort: Record<Aggregate, string>;
+  opLabel: Record<FilterOperator, string>;
+};
+
+export const RECORD_TABLE_LABELS_EN: RecordTableLabels = {
+  activeFilters: "Active filters",
+  applyFilter: "Apply filter",
+  calculate: "Calculate",
+  calculateFor: (header) => `calculate for ${header}`,
+  clearSort: "Clear sort",
+  columns: "Columns",
+  enterNumber: "Enter a number, for example 100",
+  filter: "Filter",
+  hide: "Hide",
+  hiddenColumns: (count) => `Hidden columns (${count})`,
+  instructions:
+    "Press space or Enter to pick up the column. Use the arrow keys to move it, space to drop it and Escape to cancel.",
+  moveColumn: (header) => `Move column ${header}`,
+  moveLeft: "Move left",
+  moveRight: "Move right",
+  operatorFor: (header) => `Operator for ${header}`,
+  removeFilter: (header) => `Remove filter ${header}`,
+  reset: "Reset",
+  selectAll: "Select all",
+  show: "Show",
+  sortAscending: "Sort ascending",
+  sortDescending: "Sort descending",
+  value: "Value",
+  valueExample: "For example 100",
+  valueFor: (header, op) => `Value for ${header} ${op}`,
+  aggLabel: {
+    avg: "Average",
+    count: "Count",
+    empty: "Count empty",
+    filled: "Count filled",
+    max: "Max",
+    min: "Min",
+    none: "None",
+    percentFilled: "Percent filled",
+    sum: "Sum",
+  },
+  aggShort: {
+    avg: "Average",
+    count: "Count",
+    empty: "Empty",
+    filled: "Filled",
+    max: "Max",
+    min: "Min",
+    none: "None",
+    percentFilled: "Filled",
+    sum: "Sum",
+  },
+  opLabel: {
+    contains: "contains",
+    empty: "is empty",
+    eq: "equals",
+    gt: "greater than",
+    is: "is",
+    isFalse: "is false",
+    isNot: "is not",
+    isTrue: "is true",
+    lt: "less than",
+    notContains: "does not contain",
+    notEmpty: "is not empty",
+  },
+};
+
+export const RECORD_TABLE_LABELS_AR: RecordTableLabels = {
+  activeFilters: "عوامل التصفية النشطة",
+  applyFilter: "تطبيق التصفية",
+  calculate: "احسب",
+  calculateFor: (header) => `احسب ${header}`,
+  clearSort: "إلغاء الترتيب",
+  columns: "الأعمدة",
+  enterNumber: "أدخل رقمًا، مثلاً 100",
+  filter: "تصفية",
+  hide: "إخفاء",
+  hiddenColumns: (count) => `أعمدة مخفية (${count})`,
+  instructions: "اضغط مسافة أو Enter لالتقاط العمود. استخدم الأسهم لنقله، ومسافة لإفلاته، وEscape للإلغاء.",
+  moveColumn: (header) => `نقل العمود ${header}`,
+  moveLeft: "نقل لليسار",
+  moveRight: "نقل لليمين",
+  operatorFor: (header) => `عامل التصفية لـ ${header}`,
+  removeFilter: (header) => `إزالة تصفية ${header}`,
+  reset: "إعادة ضبط",
+  selectAll: "تحديد الكل",
+  show: "إظهار",
+  sortAscending: "ترتيب تصاعدي",
+  sortDescending: "ترتيب تنازلي",
+  value: "القيمة",
+  valueExample: "مثلاً 100",
+  valueFor: (header, op) => `قيمة ${header} ${op}`,
+  aggLabel: {
+    avg: "المتوسط",
+    count: "العدد",
+    empty: "عدد الفارغ",
+    filled: "عدد المعبأ",
+    max: "الأعلى",
+    min: "الأدنى",
+    none: "بدون",
+    percentFilled: "نسبة المعبأ",
+    sum: "المجموع",
+  },
+  aggShort: {
+    avg: "المتوسط",
+    count: "العدد",
+    empty: "فارغ",
+    filled: "معبأ",
+    max: "الأعلى",
+    min: "الأدنى",
+    none: "بدون",
+    percentFilled: "معبأ",
+    sum: "المجموع",
+  },
+  opLabel: {
+    contains: "يحتوي",
+    empty: "فارغ",
+    eq: "يساوي",
+    gt: "أكبر من",
+    is: "هو",
+    isFalse: "خطأ",
+    isNot: "ليس",
+    isTrue: "صحيح",
+    lt: "أصغر من",
+    notContains: "لا يحتوي",
+    notEmpty: "غير فارغ",
+  },
+};
+
+export const RecordTableLabelsContext = createContext<RecordTableLabels>(RECORD_TABLE_LABELS_EN);
+
+export function useRecordTableLabels(): RecordTableLabels {
+  return useContext(RecordTableLabelsContext);
+}
+
+export function recordTableLabels(locale: "ar" | "en"): RecordTableLabels {
+  return locale === "ar" ? RECORD_TABLE_LABELS_AR : RECORD_TABLE_LABELS_EN;
+}
+
+```
+
+## Source: src/components/record-table/logic.ts
+
+```tsx
+/* Pure logic for RecordTable: filters, sums, input and small helpers. */
+
+import type { Aggregate, CellValue, ColumnFilter, ColumnType, FilterOperator, InputKind, RecordColumn } from "./types";
+
+export function inputPropsFor(kind: InputKind) {
+  switch (kind) {
+    case "email":
+      return { type: "email", inputMode: "email" } as const;
+    case "tel":
+      return { type: "tel", inputMode: "tel" } as const;
+    case "url":
+      return { type: "text", inputMode: "url" } as const;
+    case "numeric":
+      return { type: "text", inputMode: "numeric" } as const;
+    case "decimal":
+      return { type: "text", inputMode: "decimal" } as const;
+    default:
+      return { type: "text" } as const;
+  }
+}
+
+export const kindOf = (c: { type: ColumnType; inputType?: InputKind }): InputKind => {
+  if (c.inputType) return c.inputType;
+  if (c.type === "domain") return "url";
+  if (c.type === "number" || c.type === "currency") return "decimal";
+  return "text";
+};
+
+export const opLabel: Record<FilterOperator, string> = {
+  contains: "contains",
+  notContains: "does not contain",
+  is: "is",
+  isNot: "is not",
+  gt: "greater than",
+  lt: "less than",
+  eq: "equals",
+  empty: "is empty",
+  notEmpty: "is not empty",
+  isTrue: "is true",
+  isFalse: "is false",
+};
+
+export function operatorsFor(t: ColumnType): FilterOperator[] {
+  if (t === "boolean") return ["isTrue", "isFalse"];
+  if (t === "number" || t === "currency") return ["gt", "lt", "eq", "empty", "notEmpty"];
+  if (t === "tag" || t === "person") return ["is", "isNot", "empty", "notEmpty"];
+  return ["contains", "notContains", "empty", "notEmpty"];
+}
+export const valueless = new Set<FilterOperator>(["empty", "notEmpty", "isTrue", "isFalse"]);
+
+export function matches<T>(
+  row: T,
+  col: { type: ColumnType; accessor: (row: T) => CellValue },
+  f: ColumnFilter,
+): boolean {
+  const v = col.accessor(row);
+  const blank = v === null || v === undefined || v === "";
+  switch (f.operator) {
+    case "empty":
+      return blank;
+    case "notEmpty":
+      return !blank;
+    case "isTrue":
+      return v === true;
+    case "isFalse":
+      return v !== true;
+  }
+  const q = f.value.trim().toLowerCase();
+  if (!q) return true;
+  if (f.operator === "gt" || f.operator === "lt" || f.operator === "eq") {
+    const n = parseNumber(q);
+    if (Number.isNaN(n)) return true;
+    if (typeof v !== "number") return false;
+    if (f.operator === "gt") return v > n;
+    if (f.operator === "lt") return v < n;
+    return v === n;
+  }
+  const s = blank ? "" : String(v).toLowerCase();
+  if (f.operator === "is") return s === q;
+  if (f.operator === "isNot") return s !== q;
+  const hit = s.includes(q);
+  return f.operator === "notContains" ? !hit : hit;
+}
+
+/* ───────────── helpers ───────────── */
+
+export const cx = (...c: (string | false | undefined | null)[]) => c.filter(Boolean).join(" ");
+export const nb = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+export const isNum = (t: ColumnType) => t === "number" || t === "currency";
+export const isEmpty = (v: CellValue) => v === null || v === undefined || v === "";
+export const textEditable = (t: ColumnType) =>
+  t === "text" || t === "number" || t === "currency" || t === "domain" || t === "date";
+
+export const aggLabel: Record<Aggregate, string> = {
+  none: "None",
+  count: "Count",
+  empty: "Count empty",
+  filled: "Count filled",
+  percentFilled: "Percent filled",
+  sum: "Sum",
+  avg: "Average",
+  min: "Min",
+  max: "Max",
+};
+export const aggShort: Record<Aggregate, string> = {
+  ...aggLabel,
+  empty: "Empty",
+  filled: "Filled",
+  percentFilled: "Filled",
+};
+
+export function aggregate<T>(kind: Aggregate, col: RecordColumn<T>, rows: T[]): string | null {
+  if (kind === "none") return null;
+  const vals = rows.map(col.accessor);
+  const blanks = vals.filter(isEmpty).length;
+  const fmt = (n: number) => (col.format ? col.format(n) : nb.format(n));
+  const nums = vals.filter((v): v is number => typeof v === "number");
+  const agg = (f: (a: number[]) => number) => (nums.length ? fmt(Math.round(f(nums) * 100) / 100) : "—");
+  switch (kind) {
+    case "count":
+      return nb.format(rows.length);
+    case "empty":
+      return nb.format(blanks);
+    case "filled":
+      return nb.format(rows.length - blanks);
+    case "percentFilled":
+      return `${rows.length ? Math.round(((rows.length - blanks) / rows.length) * 100) : 0}%`;
+    case "sum":
+      return agg((a) => a.reduce((s, x) => s + x, 0));
+    case "avg":
+      return agg((a) => a.reduce((s, x) => s + x, 0) / a.length);
+    case "min":
+      return agg((a) => Math.min(...a));
+    case "max":
+      return agg((a) => Math.max(...a));
+  }
+}
+
+export const parseNumber = (s: string) => Number(s.replace(/[\s,$]/g, ""));
+
+```
+
+## Source: src/components/record-table/option-picker.tsx
+
+```tsx
+/*
+ * OptionPicker: searchable picker (UI SDK Combobox) for stage, account owner and other
+ * fixed options. Same look in the table cell, in the sheet and in the filter.
+ *
+ * Opens itself and moves focus to the search field. Picking calls onValueChange;
+ * Esc or a click outside calls onDismiss.
+ */
+
+import { useEffect, useRef } from "react";
+
+import {
+  Combobox,
+  ComboboxContent,
+  ComboboxEmpty,
+  ComboboxInput,
+  ComboboxItem,
+  ComboboxList,
+} from "@ui-sdk/react/combobox";
+
+import { PersonChip, TagPill, type TagTone } from "./cells";
+import { prefersTouch, quietInput } from "./hooks";
+
+export type PickerOption = { value: string; label?: string; tone?: TagTone };
+
+export type OptionPickerProps = {
+  options: PickerOption[];
+  value?: string | null;
+  /** "person" shows avatar and name, "tag" shows the stage pill. */
+  variant?: "tag" | "person";
+  onValueChange: (value: string) => void;
+  onDismiss?: () => void;
+  "aria-label"?: string;
+  className?: string;
+};
+
+export function OptionPicker({
+  options,
+  value,
+  variant = "tag",
+  onValueChange,
+  onDismiss,
+  "aria-label": ariaLabel = "Choose value",
+  className,
+}: OptionPickerProps) {
+  const ref = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
+  useEffect(() => {
+    if (prefersTouch()) return;
+    ref.current?.focus();
+    ref.current?.select();
+  }, []);
+  const finish = (v: string | null) => {
+    if (done.current) return;
+    done.current = true;
+    if (v === null) onDismiss?.();
+    else onValueChange(v);
+  };
+  return (
+    <div className={["rec-editor", className].filter(Boolean).join(" ")}>
+      <Combobox
+        defaultOpen
+        autoHighlight="always"
+        value={value ? value : null}
+        onValueChange={(v) => finish(typeof v === "string" ? v : null)}
+        onOpenChange={(open) => {
+          if (!open) finish(null);
+        }}
+      >
+        <ComboboxInput
+          ref={ref}
+          {...quietInput}
+          enterKeyHint="done"
+          className="rec-editor-input"
+          placeholder="Search"
+          aria-label={ariaLabel}
+        />
+        <ComboboxContent className="rec-pop rec-combo" align="start" sideOffset={2}>
+          <ComboboxList>
+            {options.map((o) => (
+              <ComboboxItem key={o.value} value={o.value} label={o.label ?? o.value} className="rec-item">
+                {variant === "person" ? (
+                  <PersonChip name={o.label ?? o.value} />
+                ) : (
+                  <TagPill tone={o.tone}>{o.label ?? o.value}</TagPill>
+                )}
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+          <ComboboxEmpty className="rec-empty">No results</ComboboxEmpty>
+        </ComboboxContent>
+      </Combobox>
+    </div>
+  );
+}
+
+```
+
+## Source: src/components/record-table/parts.tsx
+
+```tsx
+/* Small parts of RecordTable: icon, default cell, checkbox and cell editing. */
+
+import { useEffect, useRef, useState } from "react";
+
+import { Checkbox, CheckboxIndicator } from "@ui-sdk/react/checkbox";
+import { Input } from "@ui-sdk/react/input";
+import { Check, X } from "lucide-react";
+
+import { DomainChip, PersonChip, TagPill } from "./cells";
+import { prefersTouch, quietInput } from "./hooks";
+import { cx, inputPropsFor, isEmpty, nb } from "./logic";
+import type { IconT, InputKind, RecordColumn } from "./types";
+
+export function Icon({
+  icon: IconComponent,
+  size = 14,
+  className,
+}: {
+  icon: IconT;
+  size?: number;
+  className?: string;
+}) {
+  return <IconComponent size={size} strokeWidth={1.75} className={className} aria-hidden="true" />;
+}
+
+export function DefaultCell<T>({ row, col }: { row: T; col: RecordColumn<T> }) {
+  if (col.cell) return <>{col.cell(row)}</>;
+  const v = col.accessor(row);
+  if (col.type === "boolean")
+    return (
+      <span className="rec-bool">
+        <Icon icon={v ? Check : X} />
+        {v ? "True" : "False"}
+      </span>
+    );
+  if (isEmpty(v)) return null;
+  let s: string;
+  if (typeof v === "number") {
+    s = col.format ? col.format(v) : nb.format(v);
+  } else {
+    s = String(v);
+  }
+  switch (col.type) {
+    case "domain":
+      return <DomainChip>{s}</DomainChip>;
+    case "person":
+      return <PersonChip name={s} />;
+    case "tag": {
+      const opt = col.options?.find((o) => o.value === s);
+      return <TagPill tone={opt?.tone}>{opt?.label ?? s}</TagPill>;
+    }
+    case "number":
+    case "currency":
+      return <span className="rec-trunc rec-num">{s}</span>;
+    default:
+      return <span className="rec-trunc">{s}</span>;
+  }
+}
+
+export function RowCheck({
+  checked,
+  onChange,
+  label,
+}: {
+  checked: boolean | "indeterminate";
+  onChange: (v: boolean) => void;
+  label: string;
+}) {
+  return (
+    <Checkbox className="rec-check" checked={checked} onCheckedChange={(v) => onChange(v === true)} aria-label={label}>
+      <CheckboxIndicator className="rec-check-ind">
+        {checked === "indeterminate" ? (
+          <span className="rec-check-dash" />
+        ) : (
+          <svg viewBox="0 0 12 12" width="10" height="10" className="rec-check-tick" aria-hidden="true">
+            <path d="M2.4 6.3 4.9 8.7 9.6 3.5" pathLength={1} />
+          </svg>
+        )}
+      </CheckboxIndicator>
+    </Checkbox>
+  );
+}
+
+export function TextEditor({
+  initial,
+  kind,
+  label,
+  onDone,
+}: {
+  initial: string;
+  kind: InputKind;
+  label: string;
+  onDone: (value: string | null, move?: "right", viaBlur?: boolean) => void;
+}) {
+  const [v, setV] = useState(initial);
+  const ref = useRef<HTMLInputElement>(null);
+  const done = useRef(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || prefersTouch()) return;
+    el.focus();
+    // email/number inputs do not support selection ranges and throw InvalidStateError.
+    try {
+      el.setSelectionRange(el.value.length, el.value.length);
+    } catch {
+      // Caret placement is cosmetic; focus is enough.
+    }
+  }, []);
+  const finish = (val: string | null, move?: "right", viaBlur?: boolean) => {
+    if (done.current) return;
+    done.current = true;
+    onDone(val, move, viaBlur);
+  };
+  const numeric = kind === "decimal" || kind === "numeric";
+  return (
+    <form
+      className="rec-editor"
+      onSubmit={(e) => {
+        e.preventDefault();
+        finish(v);
+      }}
+    >
+      <Input
+        ref={ref}
+        value={v}
+        {...inputPropsFor(kind)}
+        {...quietInput}
+        enterKeyHint="done"
+        aria-label={label}
+        className={cx("rec-editor-input", numeric && "rec-num")}
+        onChange={(e) => setV(e.target.value)}
+        onKeyDown={(e) => {
+          e.stopPropagation();
+          if (e.key === "Escape") {
+            e.preventDefault();
+            finish(null);
+          } else if (e.key === "Tab") {
+            e.preventDefault();
+            finish(v, "right");
+          }
+        }}
+        onBlur={() => finish(v, undefined, true)}
+      />
+    </form>
+  );
+}
+
+```
+
+## Source: src/components/record-table/record-table.css
+
+```tsx
+/*
+ * RecordTable styles mapped onto tenboards semantic tokens.
+ * No own colour palette and no Inter: inherits Cobalt, Violet, Emerald,
+ * custom brand.color, dark mode and the active font choice automatically.
+ */
+.rec-root,
+.rec-pop {
+  --rec-surface-3: var(--surface-raised);
+  --rec-text-2: var(--text-muted);
+  --rec-text-3: var(--text-muted);
+  --rec-text-4: var(--border-strong);
+  --rec-on-accent: var(--primary-foreground);
+  --rec-green: var(--success);
+  --rec-red: var(--danger);
+  --rec-shadow-pop: var(--control-overlay), 0 0 0 1px var(--border);
+  --rec-grid: var(--border);
+  --rec-row-hover: var(--surface-raised);
+  --rec-row-selected: var(--accent);
+  --rec-chip-bg: var(--surface-raised);
+  --rec-chip-border: var(--border-strong);
+  --rec-focus: var(--primary);
+  --rec-focus-ring: var(--ring);
+  --rec-hue-blue: var(--info);
+  --rec-hue-violet: var(--chart-5);
+  --rec-hue-amber: var(--warning);
+  --rec-hue-teal: var(--chart-2);
+  --rec-hue-green: var(--success);
+  --rec-hue-red: var(--danger);
+  --rec-hue-gray: var(--text-muted);
+  --rec-ease-out: var(--ease-standard);
+
+  color: var(--text);
+  font-family: var(--app-font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rec-root .sr-only,
+.rec-pop .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Table: 13px text, 32px rows, hairlines in the grid. */
+
+.rec-root {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  color: var(--text);
+  font-size: 13px;
+}
+.rec-trunc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-num {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Scrolling */
+.rec-scroll {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.rec-viewport {
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  outline: none;
+}
+.rec-scrollbar {
+  display: flex;
+  padding: 2px;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--rec-ease-out);
+}
+.rec-scrollbar[data-orientation="vertical"] {
+  width: 9px;
+}
+.rec-scrollbar[data-orientation="horizontal"] {
+  height: 9px;
+}
+.rec-scrollbar[data-scrolling] {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-scroll:hover .rec-scrollbar {
+    opacity: 1;
+  }
+}
+.rec-thumb {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--border-strong);
+}
+
+/* Table */
+.rec-table {
+  font-variant-numeric: tabular-nums;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.rec-th,
+.rec-td,
+.rec-extra-cell {
+  padding: 0;
+  border-right: 1px solid var(--rec-grid);
+  border-bottom: 1px solid var(--rec-grid);
+  background: var(--surface);
+}
+.rec-fill {
+  border-right: 0;
+}
+.rec-th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 32px;
+  color: var(--rec-text-3);
+  font-weight: 500;
+  text-align: left;
+}
+.rec-extra-cell {
+  position: sticky;
+  top: 32px;
+  z-index: 3;
+  height: 24px;
+  padding: 0 8px;
+  color: var(--rec-text-3);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+.rec-sticky {
+  position: sticky;
+  z-index: 1;
+}
+.rec-th.rec-sticky,
+.rec-extra-cell.rec-sticky {
+  z-index: 4;
+}
+.rec-th-inner {
+  display: flex;
+  align-items: center;
+  height: 31px;
+  padding-inline-end: 4px;
+}
+.rec-th-btn {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  height: 31px;
+  padding: 0 8px;
+  color: var(--rec-text-3);
+  white-space: nowrap;
+  outline: none;
+}
+.rec-th-btn[data-open] {
+  background: var(--rec-row-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-th-btn:hover {
+    background: var(--rec-row-hover);
+  }
+}
+.rec-th-btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--rec-focus-ring);
+}
+.rec-th-icon {
+  flex-shrink: 0;
+}
+
+.rec-td {
+  position: relative;
+  height: 32px;
+}
+/* After .rec-td, so sticky wins over relative on pinned columns. */
+.rec-td.rec-sticky {
+  position: sticky;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-tr:hover > .rec-td {
+    background: var(--rec-row-hover);
+  }
+}
+.rec-tr[data-selected] > .rec-td {
+  background: var(--rec-row-selected);
+}
+.rec-tr[data-open] > .rec-td {
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.rec-td[data-active]::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0 -1px;
+  z-index: 2;
+  border: 1.5px solid var(--rec-focus);
+  pointer-events: none;
+}
+.rec-td[data-active]:has(.rec-cellbtn:focus-visible)::after {
+  border: 2px solid var(--rec-focus-ring);
+}
+.rec-td[data-error]::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0 -1px;
+  z-index: 2;
+  border: 1.5px solid var(--rec-red);
+  pointer-events: none;
+}
+.rec-td[data-error] {
+  background: var(--danger-surface);
+}
+.rec-td[data-editing] {
+  z-index: 6;
+}
+.rec-cellbtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 24px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.rec-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 31px;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rec-edit-hint {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--rec-text-3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 75ms var(--rec-ease-out);
+}
+.rec-td[data-active] .rec-edit-hint {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-td:hover .rec-edit-hint {
+    opacity: 1;
+  }
+}
+.rec-title-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--rec-chip-bg);
+  color: var(--text);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.rec-title-chip:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-title-chip:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+.rec-bool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rec-bool svg {
+  color: var(--rec-text-3);
+}
+.rec-checkcell {
+  display: grid;
+  place-items: center;
+  height: 31px;
+}
+.rec-check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--rec-text-4);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--rec-on-accent);
+  cursor: pointer;
+}
+.rec-check::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+.rec-check[data-checked],
+.rec-check[data-indeterminate] {
+  border-color: var(--rec-focus);
+  background: var(--rec-focus);
+  color: var(--rec-on-accent);
+}
+.rec-check:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: 2px;
+}
+.rec-check-ind {
+  display: grid;
+  place-items: center;
+}
+.rec-check-dash {
+  width: 7px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* Editing */
+.rec-editor {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: calc(100% + 2px);
+  max-width: 340px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1.5px solid var(--rec-focus);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.rec-editor-input {
+  width: 100%;
+  min-width: 120px;
+  height: 100%;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+/* Bottom row: Calculate and add */
+.rec-foot .rec-td {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  border-top: 1px solid var(--rec-grid);
+  border-bottom: 0;
+}
+.rec-foot .rec-td.rec-sticky {
+  z-index: 4;
+}
+.rec-calc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 24px;
+  height: 31px;
+  padding: 0 8px;
+  color: var(--rec-text-3);
+  white-space: nowrap;
+  outline: none;
+  transition: opacity 75ms var(--rec-ease-out);
+}
+.rec-calc[data-empty] {
+  opacity: 0;
+}
+.rec-calc[data-first],
+.rec-calc[data-open],
+.rec-calc:focus-visible {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-foot:hover .rec-calc {
+    opacity: 1;
+  }
+}
+.rec-calc[data-open] {
+  background: var(--rec-row-hover);
+  color: var(--text);
+}
+.rec-calc:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--rec-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-calc:hover {
+    background: var(--rec-row-hover);
+    color: var(--text);
+  }
+}
+.rec-calc-val {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.rec-addrow .rec-td {
+  border-bottom: 0;
+}
+
+/* Popups */
+.rec-pop {
+  z-index: 50;
+  min-width: 200px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--rec-shadow-pop);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 100ms var(--rec-ease-out),
+    transform 100ms var(--rec-ease-out);
+}
+.rec-pop[data-starting-style],
+.rec-pop[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+.rec-combo {
+  max-height: min(280px, var(--available-height));
+  overflow: auto;
+}
+.rec-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 5px;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+}
+.rec-item[data-highlighted] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.rec-item[data-disabled] {
+  opacity: 0.45;
+}
+.rec-item-icon {
+  color: var(--rec-text-3);
+}
+.rec-item[data-highlighted] .rec-item-icon {
+  color: currentColor;
+}
+.rec-item-ind {
+  margin-inline-start: auto;
+  padding-inline-start: 12px;
+}
+.rec-label {
+  padding: 6px 8px 4px;
+  color: var(--rec-text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.rec-sep {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--border);
+}
+
+/* Chips */
+.chip-domain {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--rec-chip-border);
+  border-radius: 999px;
+  color: var(--text);
+}
+.chip-person {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+.chip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--rec-chip-bg);
+  color: var(--text);
+  white-space: nowrap;
+}
+.chip-tag-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.rec-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--rec-chip-bg);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--rec-text-2);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Filter row and filter editing */
+.rec-filterbar {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rec-grid);
+}
+.rec-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--rec-chip-bg);
+}
+.rec-filter-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  color: var(--rec-text-2);
+  white-space: nowrap;
+  outline: none;
+}
+.rec-filter-col {
+  color: var(--text);
+  font-weight: 500;
+}
+.rec-filter-val {
+  color: var(--text);
+}
+.rec-filter-x {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  color: var(--rec-text-3);
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-filter-x:hover,
+  .rec-filter-edit:hover {
+    color: var(--text);
+  }
+}
+.rec-filter-edit:focus-visible,
+.rec-filter-x:focus-visible,
+.rec-filter-clear:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: -1px;
+  border-radius: 4px;
+}
+.rec-filter-clear {
+  min-height: 24px;
+  height: 24px;
+  padding: 0 8px;
+  margin-inline-start: auto;
+  border-radius: 5px;
+  color: var(--rec-text-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-filter-clear:hover {
+    background: var(--rec-surface-3);
+    color: var(--text);
+  }
+}
+.rec-filter-pop {
+  min-width: 260px;
+  padding: 10px;
+}
+.rec-filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rec-filter-form > .rec-label {
+  padding: 0;
+}
+.rec-select {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  outline: none;
+}
+.rec-select:focus-visible,
+.rec-filter-input:focus-visible {
+  border-color: var(--rec-focus-ring);
+  box-shadow: 0 0 0 1px var(--rec-focus-ring);
+}
+.rec-filter-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.rec-filter-pick {
+  position: relative;
+  display: block;
+}
+.rec-filter-apply {
+  min-height: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+}
+.rec-filter-apply:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-filter-apply:hover {
+    background: var(--primary-hover);
+  }
+}
+.rec-hidden-btn {
+  flex: none;
+  width: auto;
+  gap: 4px;
+  padding: 0 8px;
+  border-left: 1px solid var(--rec-grid);
+}
+.rec-muted {
+  color: var(--rec-text-3);
+}
+.rec-empty {
+  padding: 8px;
+  color: var(--rec-text-3);
+}
+
+/* Press feedback on buttons */
+.rec-filter-apply:active {
+  transform: scale(0.97);
+}
+.rec-field-error {
+  color: var(--rec-red);
+  font-size: 12px;
+}
+.rec-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rec-filter-input[aria-invalid="true"] {
+  border-color: var(--rec-red);
+}
+
+/* Touch: at least 16px in fields, so iOS does not zoom. The row makes room for it. */
+@media (pointer: coarse) {
+  .rec-editor-input,
+  .rec-filter-input,
+  .rec-select {
+    font-size: 16px;
+  }
+  .rec-editor {
+    height: 40px;
+  }
+}
+
+/* Moving columns: grab handle, placeholder and drop line */
+.rec-grip {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: 2px;
+  border-radius: 4px;
+  color: var(--rec-text-4);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 75ms var(--rec-ease-out);
+}
+.rec-grip:focus-visible,
+.rec-th[data-grabbed] .rec-grip {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-th:hover .rec-grip {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-grip:hover {
+    background: var(--rec-surface-3);
+    color: var(--text);
+  }
+}
+.rec-grip:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: -1px;
+}
+.rec-grip[aria-pressed="true"] {
+  color: var(--rec-focus);
+}
+.rec-th-inner .rec-grip + [data-slot="menu-trigger"] {
+  padding-inline-start: 2px;
+}
+/* The column being moved sits at its proposed position; a --rec-focus line shows where it lands. */
+.rec-th[data-grabbed],
+.rec-td[data-col-grabbed] {
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+.rec-th[data-grabbed]::before,
+.rec-td[data-col-grabbed]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  z-index: 3;
+  width: 2px;
+  background: var(--rec-focus);
+  pointer-events: none;
+}
+.rec-th[data-dragging] .rec-th-inner,
+.rec-td[data-col-grabbed] .rec-cell {
+  opacity: 0.45;
+}
+[data-drag-preview].rec-th {
+  display: block;
+  border: 1px solid var(--rec-focus);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: var(--rec-shadow-pop);
+  opacity: 0.95;
+}
+.rec-spacer td {
+  padding: 0;
+  border: 0;
+}
+
+/* Touch: 44px rows, headers and hit areas; disable drag grip on touch */
+@media (pointer: coarse) {
+  .rec-th,
+  .rec-td {
+    height: 44px;
+  }
+  .rec-th-inner,
+  .rec-th-btn,
+  .rec-cell,
+  .rec-checkcell,
+  .rec-calc {
+    height: 43px;
+  }
+  .rec-extra-cell {
+    top: 44px;
+  }
+  .rec-checkcell {
+    position: relative;
+  }
+  .rec-check {
+    position: relative;
+  }
+  .rec-check::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 32px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  .rec-grip {
+    display: none;
+  }
+  .rec-edit-hint {
+    top: 11px;
+  }
+}
+
+/* Right-click menu and drag-to-select */
+.rec-ctx {
+  display: flex;
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* The row the menu applies to, while the menu is open. */
+.rec-tr[data-ctx] > .rec-td {
+  background: var(--rec-row-hover);
+}
+.rec-tr[data-ctx] > .rec-td:first-child {
+  box-shadow: inset 2px 0 0 var(--rec-focus);
+}
+/* The checkbox column is where you drag. */
+.rec-checktd {
+  cursor: default;
+  touch-action: pan-y;
+}
+.rec-root[data-drag-selecting] {
+  user-select: none;
+  cursor: ns-resize;
+}
+.rec-root[data-drag-selecting] .rec-checktd {
+  cursor: ns-resize;
+}
+.rec-item[data-variant="danger"] {
+  color: var(--rec-red);
+}
+.rec-item[data-variant="danger"][data-highlighted] {
+  background: var(--danger-surface);
+  color: var(--rec-red);
+}
+
+/* Touch: controls that otherwise appear on hover are always shown. */
+@media (hover: none) {
+  .rec-foot .rec-calc {
+    opacity: 1;
+  }
+}
+
+/* Empty table or filter with no matches: holds the space of a few rows. */
+.rec-emptycell {
+  height: 160px;
+  padding: 24px 16px;
+  vertical-align: top;
+}
+.rec-emptycell > * {
+  position: sticky;
+  left: 16px;
+  max-width: 420px;
+}
+.rec-empty-title {
+  color: var(--text);
+  font-weight: 500;
+}
+.rec-empty-text {
+  margin-top: 2px;
+  color: var(--rec-text-3);
+  text-wrap: pretty;
+}
+.rec-empty-action {
+  margin-top: 10px;
+}
+
+/* Saving: a dot that turns into a check mark and fades out. The dot only shows after
+   150ms, so fast saves only show the check mark. */
+.rec-save {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  place-items: center;
+  color: var(--rec-text-3);
+  pointer-events: none;
+}
+.rec-save[data-state="saving"]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation:
+    rec-save-in 150ms var(--rec-ease-out) 150ms both,
+    rec-save-pulse 800ms ease-in-out 300ms infinite alternate;
+}
+@keyframes rec-save-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rec-save-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+.rec-save[data-state="saved"] {
+  color: var(--rec-green);
+  animation: rec-save-out 300ms var(--rec-ease-out) 700ms both;
+}
+.rec-save[data-state="error"] {
+  color: var(--rec-red);
+}
+.rec-save svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  animation: rec-draw 240ms var(--rec-ease-out) both;
+}
+@keyframes rec-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rec-save-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Checkbox: the check mark draws as the box fills, slightly after the fill. */
+.rec-check-tick path {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  animation: rec-draw 180ms var(--rec-ease-out) 40ms forwards;
+}
+
+/* Filter chips: a new chip fades in from 96%. */
+.rec-filter-chip {
+  transition:
+    opacity 180ms var(--rec-ease-out),
+    transform 180ms var(--rec-ease-out);
+}
+@starting-style {
+  .rec-filter-chip {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Reduced motion: both media query and SSR-safe data-reduced-motion guard. */
+@media (prefers-reduced-motion: reduce) {
+  .rec-root *,
+  .rec-pop {
+    transition: none !important;
+  }
+  .rec-check-tick path,
+  .rec-save svg path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .rec-save[data-state="saving"]::before {
+    animation: none;
+  }
+  .rec-save[data-state="saved"] {
+    animation: none;
+  }
+  .rec-filter-chip {
+    transform: none;
+  }
+}
+.rec-root[data-reduced-motion] *,
+.rec-root[data-reduced-motion] .rec-pop {
+  transition: none !important;
+}
+.rec-root[data-reduced-motion] .rec-check-tick path,
+.rec-root[data-reduced-motion] .rec-save svg path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+.rec-root[data-reduced-motion] .rec-save[data-state="saving"]::before,
+.rec-root[data-reduced-motion] .rec-save[data-state="saved"] {
+  animation: none;
+}
+.rec-root[data-reduced-motion] .rec-filter-chip {
+  transform: none;
+}
+
+/* The save indicator takes the place of the editing hint while it shows. */
+.rec-td:has(.rec-save) .rec-edit-hint {
+  display: none;
+}
+
+```
+
+## Source: src/components/record-table/record-table.tsx
+
+```tsx
+/*
+ * RecordTable: spreadsheet-style table for records with inline editing,
+ * per-column filters, sorting, column drag/hide with a pinned first column,
+ * drag-to-select, totals row, right-click row menu, cell save status, and
+ * row virtualization inside a real <table role="grid">.
+ */
+
+import {
+  Children,
+  type ComponentProps,
+  isValidElement,
+  type KeyboardEvent,
+  type ReactElement,
+  type MouseEvent as ReactMouseEvent,
+  type ReactNode,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+
+import { Menu, MenuContent, MenuContextTrigger, MenuItem, MenuSeparator } from "@ui-sdk/react/menu";
+import { createPopoverController, Popover, PopoverContent } from "@ui-sdk/react/popover";
+import {
+  ScrollArea,
+  ScrollAreaContent,
+  ScrollAreaCorner,
+  ScrollAreaScrollbar,
+  ScrollAreaThumb,
+  ScrollAreaViewport,
+} from "@ui-sdk/react/scroll-area";
+import { AlertCircle, ChevronDown, Pencil } from "lucide-react";
+
+import { useDragSelect } from "./drag-select";
+import { FilterBar, FilterEditor } from "./filters";
+import { AggregateRow } from "./footer";
+import { type HeaderAction, HeaderCell, HiddenColumnsMenu } from "./header";
+import { prefersTouch, useControllableState, useReducedMotion } from "./hooks";
+import { RECORD_TABLE_LABELS_EN, RecordTableLabelsContext } from "./labels";
+import { cx, isEmpty, isNum, kindOf, matches, textEditable, valueless } from "./logic";
+import { OptionPicker } from "./option-picker";
+import { DefaultCell, Icon, RowCheck, TextEditor } from "./parts";
+import { useColumnReorder } from "./reorder";
+import type {
+  Aggregate,
+  CellRef,
+  ColumnFilter,
+  RecordColumn,
+  RecordTableProps,
+  RowMenuTarget,
+  SortState,
+} from "./types";
+import { useRowVirtualizer, VirtualRows } from "./virtual";
+import "./record-table.css";
+
+export { Avatar, DomainChip, PersonChip, TagPill, type TagTone } from "./cells";
+export { inputPropsFor } from "./logic";
+export type * from "./types";
+
+/* ───────────── slots & menu items ───────────── */
+
+function Toolbar({ children }: { children: ReactNode }) {
+  return <>{children}</>;
+}
+/** Extra row under the column headers; children receives the column id and returns the cell content. */
+const HeaderExtra: (props: { children: (columnId: string) => ReactNode }) => null = () => null;
+function Footer({ children }: { children: ReactNode }) {
+  return <>{children}</>;
+}
+
+/** Menu item styled for RecordTable row and column menus. */
+export function RecordMenuItem({
+  className,
+  variant,
+  ...props
+}: Omit<ComponentProps<typeof MenuItem>, "className"> & { className?: string; variant?: "default" | "danger" }) {
+  return (
+    <MenuItem
+      className={cx("rec-item", className)}
+      data-variant={variant === "danger" ? "danger" : undefined}
+      {...props}
+    />
+  );
+}
+
+/** Menu separator styled for RecordTable row and column menus. */
+export function RecordMenuSeparator({
+  className,
+  ...props
+}: Omit<ComponentProps<typeof MenuSeparator>, "className"> & { className?: string }) {
+  return <MenuSeparator className={cx("rec-sep", className)} {...props} />;
+}
+
+/* ───────────── root ───────────── */
+
+type Editing = { rowId: string; columnId: string; initial: string };
+
+function RecordTableRoot<T>({
+  data,
+  getRowId,
+  columns: allColumns,
+  columnOrder: orderProp,
+  defaultColumnOrder,
+  onColumnOrderChange,
+  hiddenColumns: hiddenProp,
+  defaultHiddenColumns = [],
+  onHiddenColumnsChange,
+  sort: sortProp,
+  defaultSort = null,
+  onSortChange,
+  filters: filtersProp,
+  defaultFilters = [],
+  onFiltersChange,
+  selection: selectionProp,
+  defaultSelection = [],
+  onSelectionChange,
+  activeCell: activeProp,
+  defaultActiveCell = null,
+  onActiveCellChange,
+  onCellCommit,
+  onRowOpen,
+  onCellOpen,
+  openRowId,
+  rowMenu,
+  empty,
+  onColumnFilter,
+  cellStatus,
+  addColumn,
+  className,
+  "aria-label": ariaLabel = "Records",
+  labels = RECORD_TABLE_LABELS_EN,
+  children,
+}: RecordTableProps<T>) {
+  const reducedMotion = useReducedMotion();
+  const [committedSelection, setSelection] = useControllableState({
+    value: selectionProp,
+    defaultValue: defaultSelection,
+    onChange: onSelectionChange,
+  });
+  const [dragSelection, setDragSelection] = useState<string[] | null>(null);
+  const selection = dragSelection ?? committedSelection;
+  const [active, setActive] = useControllableState<CellRef | null>({
+    value: activeProp,
+    defaultValue: defaultActiveCell,
+    onChange: onActiveCellChange,
+  });
+  const [order, setOrder] = useControllableState<string[]>({
+    value: orderProp,
+    defaultValue: defaultColumnOrder ?? allColumns.map((c) => c.id),
+    onChange: onColumnOrderChange,
+  });
+  const [hidden, setHidden] = useControllableState<string[]>({
+    value: hiddenProp,
+    defaultValue: defaultHiddenColumns,
+    onChange: onHiddenColumnsChange,
+  });
+  const [sort, setSort] = useControllableState<SortState>({
+    value: sortProp,
+    defaultValue: defaultSort,
+    onChange: onSortChange,
+  });
+  const [filters, setFilters] = useControllableState<ColumnFilter[]>({
+    value: filtersProp,
+    defaultValue: defaultFilters,
+    onChange: onFiltersChange,
+  });
+  const [editing, setEditing] = useState<Editing | null>(null);
+  const touchWasActiveRef = useRef<string | null>(null);
+  const [aggs, setAggs] = useState<Record<string, Aggregate>>({});
+  const [filterPop] = useState(() => createPopoverController<{ columnId: string; filterId?: string }>());
+  const rootRef = useRef<HTMLDivElement>(null);
+  const instructionsId = useId();
+
+  /* ── columns ── */
+
+  const pinned = allColumns[0];
+  const fullOrder = [
+    ...order.filter((id) => allColumns.some((c) => c.id === id)),
+    ...allColumns.map((c) => c.id).filter((id) => !order.includes(id)),
+  ].filter((id) => id !== pinned?.id);
+  const movable = fullOrder.filter((id) => !hidden.includes(id));
+  const byId = (id: string) => allColumns.find((c) => c.id === id);
+
+  const commitVisible = (next: string[]) => {
+    const queue = [...next];
+    setOrder(fullOrder.map((id) => (hidden.includes(id) ? id : (queue.shift() ?? id))));
+  };
+  const columnLabels = Object.fromEntries(allColumns.map((c) => [c.id, c.header]));
+  const {
+    state: dragState,
+    order: draftOrder,
+    reorder,
+  } = useColumnReorder({
+    value: movable,
+    labels: columnLabels,
+    offset: pinned ? 1 : 0,
+    onCommit: commitVisible,
+  });
+  const columns = [...(pinned ? [pinned] : []), ...draftOrder.map(byId).filter((c): c is RecordColumn<T> => !!c)];
+  const hiddenCols = allColumns.filter((c) => c !== pinned && hidden.includes(c.id));
+
+  const openFilter = (columnId: string, anchor: Element | null, filterId?: string) => {
+    requestAnimationFrame(() => {
+      void filterPop.open({
+        payload: { columnId, filterId },
+        anchor: anchor ?? undefined,
+      });
+    });
+  };
+
+  const onHeaderAction = (c: RecordColumn<T>, action: HeaderAction) => {
+    const i = movable.indexOf(c.id);
+    if (action === "asc" || action === "desc") setSort({ columnId: c.id, direction: action });
+    else if (action === "clear-sort") setSort(null);
+    else if (action === "filter") {
+      if (onColumnFilter?.(c.id)) return;
+      openFilter(c.id, rootRef.current?.querySelector(`[data-th="${c.id}"]`) ?? null);
+    } else if (action === "hide") setHidden([...hidden, c.id]);
+    else if (action === "left" && i > 0) reorder.move(c.id, i - 1);
+    else if (action === "right" && i >= 0 && i < movable.length - 1) reorder.move(c.id, i + 1);
+  };
+
+  /* ── slots ── */
+
+  const slots = Children.toArray(children).filter(isValidElement) as ReactElement<{
+    children: ReactNode | ((id: string) => ReactNode);
+  }>[];
+  const toolbar = slots.find((s) => s.type === Toolbar);
+  const headerExtra = slots.find((s) => s.type === HeaderExtra)?.props.children as
+    | ((id: string) => ReactNode)
+    | undefined;
+  const footer = slots.find((s) => s.type === Footer);
+
+  /* ── rows ── */
+
+  const rows = useMemo(() => {
+    const live = filters.filter((f) => valueless.has(f.operator) || f.value.trim());
+    const filtered = live.length
+      ? data.filter((r) =>
+          live.every((f) => {
+            const c = allColumns.find((x) => x.id === f.columnId);
+            return c ? matches(r, c, f) : true;
+          }),
+        )
+      : data;
+    if (!sort) return filtered;
+    const col = allColumns.find((c) => c.id === sort.columnId);
+    if (!col) return filtered;
+    const sign = sort.direction === "asc" ? 1 : -1;
+    return [...filtered].sort((a, b) => {
+      const va = col.accessor(a);
+      const vb = col.accessor(b);
+      if (isEmpty(va) && isEmpty(vb)) return 0;
+      if (isEmpty(va)) return 1;
+      if (isEmpty(vb)) return -1;
+      if (typeof va === "number" && typeof vb === "number") return (va - vb) * sign;
+      if (col.type === "date") {
+        const ta = Date.parse(String(va));
+        const tb = Date.parse(String(vb));
+        if (Number.isFinite(ta) && Number.isFinite(tb)) return (ta - tb) * sign;
+      }
+      return String(va).localeCompare(String(vb), "en-US") * sign;
+    });
+  }, [data, allColumns, sort, filters]);
+
+  const ids = useMemo(() => rows.map(getRowId), [rows, getRowId]);
+  const rowIndex = useMemo(() => new Map(ids.map((id, i) => [id, i])), [ids]);
+  const selSet = new Set(selection);
+  const allOn = rows.length > 0 && selection.length >= rows.length && ids.every((id) => selSet.has(id));
+  const someOn = selection.length > 0 && ids.some((id) => selSet.has(id));
+
+  /* ── drag to select, right-click menu ── */
+
+  const dragSelect = useDragSelect({
+    ids: () => ids,
+    selection: () => selection,
+    setSelection,
+    preview: setDragSelection,
+    viewport: () => rootRef.current?.querySelector(".rec-viewport") ?? null,
+  });
+
+  const [menuTarget, setMenuTarget] = useState<RowMenuTarget | null>(null);
+  const targetFor = (rowId: string, columnId: string | null) => ({
+    rowId,
+    columnId,
+    rowIds: selSet.has(rowId) ? ids.filter((id) => selSet.has(id)) : [rowId],
+  });
+  const onContextMenuCapture = (e: ReactMouseEvent) => {
+    const el = e.target instanceof Element ? e.target : null;
+    const tr = el?.closest<HTMLElement>("tr[data-row-id]");
+    if (!tr?.dataset.rowId || el?.closest("input, textarea")) {
+      e.stopPropagation();
+      return;
+    }
+    const col = el?.closest<HTMLElement>("[data-col]")?.dataset.col ?? null;
+    setMenuTarget(targetFor(tr.dataset.rowId, col));
+  };
+  const onKeyDownCapture = (e: KeyboardEvent) => {
+    if (!((e.shiftKey && e.key === "F10") || e.key === "ContextMenu")) return;
+    if (!active) {
+      e.stopPropagation();
+      return;
+    }
+    e.preventDefault();
+    setMenuTarget(targetFor(active.rowId, active.columnId));
+    // macOS browsers do not synthesize a `contextmenu` event on Shift+F10; dispatch it so MenuContextTrigger opens via keyboard.
+    if (e.target instanceof HTMLElement) {
+      e.target.dispatchEvent(new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 0 }));
+    }
+  };
+  const aIdx = active
+    ? {
+        r: rowIndex.get(active.rowId) ?? -1,
+        c: columns.findIndex((c) => c.id === active.columnId),
+      }
+    : null;
+
+  // The active cell can disappear (row filtered out or removed, column hidden); keep a tab stop.
+  const activeShown = aIdx !== null && aIdx.r >= 0 && aIdx.c >= 0;
+
+  const { virtual, connect } = useRowVirtualizer({
+    count: rows.length,
+    keepIndex: aIdx && aIdx.r >= 0 ? aIdx.r : null,
+  });
+
+  const focusCell = (r: number, c: number) => {
+    const rr = Math.max(0, Math.min(r, rows.length - 1));
+    const cc = Math.max(0, Math.min(c, columns.length - 1));
+    const rowId = ids[rr];
+    const col = columns[cc];
+    if (!rowId || !col) return;
+    setActive({ rowId, columnId: col.id });
+    virtual.scrollToIndex(rr);
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() =>
+        rootRef.current?.querySelector<HTMLElement>(`[data-cell="${rr}:${cc}"]`)?.focus({ preventScroll: true }),
+      ),
+    );
+  };
+
+  const startEdit = (row: T, col: RecordColumn<T>, init?: string) => {
+    const rowId = getRowId(row);
+    if (!col.editable) {
+      onCellOpen?.(rowId, col.id);
+      return;
+    }
+    if (col.type === "boolean") {
+      onCellCommit?.(rowId, col.id, !col.accessor(row));
+      return;
+    }
+    const v = col.accessor(row);
+    setEditing({
+      rowId,
+      columnId: col.id,
+      initial: init ?? (isEmpty(v) ? "" : String(v)),
+    });
+  };
+
+  const onCellKey = (e: KeyboardEvent, row: T, col: RecordColumn<T>, r: number, c: number) => {
+    const k = e.key;
+    if (k === "ArrowDown") focusCell(r + 1, c);
+    else if (k === "ArrowUp") focusCell(r - 1, c);
+    else if (k === "ArrowLeft") focusCell(r, c - 1);
+    else if (k === "ArrowRight") focusCell(r, c + 1);
+    else if (k === "Home") focusCell(r, 0);
+    else if (k === "End") focusCell(r, columns.length - 1);
+    else if (k === "Enter" && c === 0 && !col.editable && onRowOpen) onRowOpen(getRowId(row));
+    else if (k === "Enter" || k === "F2" || (k === " " && col.type === "boolean")) startEdit(row, col);
+    else if (k.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey && col.editable && textEditable(col.type))
+      startEdit(row, col, k);
+    else return;
+    e.preventDefault();
+  };
+
+  const trailing = !!addColumn || hiddenCols.length > 0;
+  const trailingWidth = (addColumn ? 160 : 0) + (hiddenCols.length ? 52 : 0);
+  const total = 32 + columns.reduce((s, c) => s + (c.width ?? 150), 0) + (trailing ? trailingWidth : 0);
+  const span = columns.length + 2 + (trailing ? 1 : 0);
+  const grabbedKey = dragState.moving?.key ?? null;
+
+  let headerCheckState: boolean | "indeterminate" = false;
+  if (allOn) headerCheckState = true;
+  else if (someOn) headerCheckState = "indeterminate";
+
+  const scrollArea = (
+    <ScrollArea className="rec-scroll">
+      <ScrollAreaViewport className="rec-viewport" ref={connect}>
+        <ScrollAreaContent>
+          <table
+            // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: interactive spreadsheet grid on a real table
+            role="grid"
+            aria-label={ariaLabel}
+            aria-rowcount={rows.length + 1}
+            aria-colcount={columns.length + 1}
+            className="rec-table"
+            style={{ width: total }}
+          >
+            <colgroup>
+              <col style={{ width: 32 }} />
+              {columns.map((c) => (
+                <col key={c.id} style={{ width: c.width ?? 150 }} />
+              ))}
+              {trailing && <col style={{ width: trailingWidth }} />}
+              <col />
+            </colgroup>
+            <thead>
+              <tr aria-rowindex={1}>
+                <th className="rec-th rec-sticky" style={{ left: 0 }}>
+                  <span className="rec-checkcell">
+                    <RowCheck
+                      checked={headerCheckState}
+                      label={labels.selectAll}
+                      onChange={(on) =>
+                        setSelection((s) => {
+                          const n = new Set(s);
+                          for (const id of ids) {
+                            if (on) n.add(id);
+                            else n.delete(id);
+                          }
+                          return [...n];
+                        })
+                      }
+                    />
+                  </span>
+                </th>
+                {columns.map((c, ci) => {
+                  const isPinned = ci === 0;
+                  const mi = ci - 1;
+                  return (
+                    <HeaderCell
+                      key={c.id}
+                      column={c}
+                      pinned={isPinned}
+                      index={mi}
+                      last={mi === columns.length - 2}
+                      sort={sort}
+                      grabbed={!isPinned && reorder.moving(dragState, c.id)}
+                      dragging={!isPinned && reorder.dragging(dragState, c.id)}
+                      instructionsId={instructionsId}
+                      thRef={
+                        isPinned ? undefined : (el) => (el ? reorder.bind(el, { key: c.id, props: {} }) : undefined)
+                      }
+                      onAction={(a) => onHeaderAction(c, a)}
+                      onGripPointerDown={(e) => reorder.pointerdown(e.nativeEvent, c.id)}
+                      onGripKeyDown={(e) => {
+                        if (reorder.keydown(e.nativeEvent, c.id)) e.preventDefault();
+                      }}
+                    />
+                  );
+                })}
+                {trailing && (
+                  <th className="rec-th" aria-label={labels.columns}>
+                    <span className="rec-th-inner">
+                      {addColumn}
+                      <HiddenColumnsMenu
+                        columns={hiddenCols}
+                        onShow={(id) => setHidden(hidden.filter((h) => h !== id))}
+                      />
+                    </span>
+                  </th>
+                )}
+                <td className="rec-th rec-fill" />
+              </tr>
+              {headerExtra && (
+                <tr className="rec-extra">
+                  <td className="rec-extra-cell rec-sticky" style={{ left: 0 }} />
+                  {columns.map((c, ci) => (
+                    <th
+                      key={c.id}
+                      className={cx("rec-extra-cell", ci === 0 && "rec-sticky")}
+                      style={ci === 0 ? { left: 32 } : undefined}
+                    >
+                      {headerExtra(c.id)}
+                    </th>
+                  ))}
+                  {trailing && <td className="rec-extra-cell" />}
+                  <td className="rec-extra-cell rec-fill" />
+                </tr>
+              )}
+            </thead>
+            <tbody>
+              {rows.length === 0 && (
+                <tr className="rec-emptyrow">
+                  <td colSpan={span} className="rec-emptycell">
+                    {empty ?? <p className="rec-empty-title">No rows</p>}
+                  </td>
+                </tr>
+              )}
+              <VirtualRows
+                virtual={virtual}
+                count={rows.length}
+                span={span}
+                renderRow={(ri) => {
+                  const row = rows[ri];
+                  if (row === undefined) return null;
+                  const rowId = getRowId(row);
+                  const sel = selSet.has(rowId);
+                  return (
+                    <tr
+                      key={rowId}
+                      data-ri={ri}
+                      data-row-id={rowId}
+                      data-ctx={menuTarget?.rowIds.includes(rowId) ? "" : undefined}
+                      aria-rowindex={ri + 2}
+                      aria-selected={sel}
+                      className="rec-tr"
+                      data-selected={sel ? "" : undefined}
+                      data-open={openRowId === rowId ? "" : undefined}
+                    >
+                      <td
+                        className="rec-td rec-sticky rec-checktd"
+                        style={{ left: 0 }}
+                        onPointerDown={(e) => dragSelect.onPointerDown(e, ri)}
+                      >
+                        <span className="rec-checkcell">
+                          <RowCheck
+                            checked={sel}
+                            label={`Select row ${ri + 1}`}
+                            onChange={(on) => setSelection((s) => (on ? [...s, rowId] : s.filter((x) => x !== rowId)))}
+                          />
+                        </span>
+                      </td>
+                      {columns.map((col, ci) => {
+                        const isActive = aIdx?.r === ri && aIdx?.c === ci;
+                        const isEditing = editing?.rowId === rowId && editing.columnId === col.id;
+                        const tabbable = isActive || (!activeShown && ri === 0 && ci === 0);
+                        const v = col.accessor(row);
+                        const status = cellStatus?.[`${rowId}:${col.id}`];
+                        const rowTitle = allColumns[0]?.accessor(row);
+                        const rowTitleLabel = isEmpty(rowTitle) ? "row" : String(rowTitle);
+                        return (
+                          <td
+                            key={col.id}
+                            data-col={col.id}
+                            aria-colindex={ci + 2}
+                            className={cx("rec-td", ci === 0 && "rec-sticky")}
+                            style={ci === 0 ? { left: 32 } : undefined}
+                            data-active={isActive && !isEditing ? "" : undefined}
+                            data-editing={isEditing ? "" : undefined}
+                            data-error={status === "error" && !isEditing ? "" : undefined}
+                            data-col-grabbed={grabbedKey === col.id ? "" : undefined}
+                          >
+                            <button
+                              type="button"
+                              className="rec-cellbtn"
+                              data-cell={`${ri}:${ci}`}
+                              tabIndex={tabbable ? 0 : -1}
+                              aria-label={`${col.header}: ${isEmpty(v) ? "empty" : String(v)}`}
+                              onPointerDown={(e) => {
+                                if (e.pointerType === "touch") {
+                                  touchWasActiveRef.current = isActive ? `${rowId}:${col.id}` : null;
+                                }
+                              }}
+                              onFocus={() => {
+                                if (!isActive) setActive({ rowId, columnId: col.id });
+                              }}
+                              onClick={() => {
+                                if (prefersTouch()) {
+                                  const key = `${rowId}:${col.id}`;
+                                  const wasActive = touchWasActiveRef.current === key;
+                                  touchWasActiveRef.current = null;
+                                  if (!wasActive) {
+                                    setActive({ rowId, columnId: col.id });
+                                    return;
+                                  }
+                                }
+                                setActive({ rowId, columnId: col.id });
+                                startEdit(row, col);
+                              }}
+                              onKeyDown={(e) => onCellKey(e, row, col, ri, ci)}
+                            />
+                            <div className={cx("rec-cell", isNum(col.type) && "rec-num")}>
+                              {ci === 0 && onRowOpen ? (
+                                <button
+                                  type="button"
+                                  tabIndex={-1}
+                                  className="rec-title-chip"
+                                  data-row-open={rowId}
+                                  onClick={() => {
+                                    setActive({ rowId, columnId: col.id });
+                                    onRowOpen(rowId);
+                                  }}
+                                >
+                                  <DefaultCell row={row} col={col} />
+                                </button>
+                              ) : (
+                                <DefaultCell row={row} col={col} />
+                              )}
+                            </div>
+                            {col.editable && !isEditing && col.type !== "boolean" && (
+                              <span className="rec-edit-hint" aria-hidden="true">
+                                <Icon icon={col.options ? ChevronDown : Pencil} size={12} />
+                              </span>
+                            )}
+                            {status && !isEditing && (
+                              <span className="rec-save" data-state={status} aria-hidden="true">
+                                {status === "saved" && (
+                                  <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true">
+                                    <path d="M2.4 6.3 4.9 8.7 9.6 3.5" pathLength={1} />
+                                  </svg>
+                                )}
+                                {status === "error" && <Icon icon={AlertCircle} size={12} />}
+                              </span>
+                            )}
+                            {isEditing &&
+                              (col.options ? (
+                                <OptionPicker
+                                  options={col.options}
+                                  value={isEmpty(v) ? null : String(v)}
+                                  variant={col.type === "person" ? "person" : "tag"}
+                                  aria-label={col.header}
+                                  onValueChange={(val) => {
+                                    setEditing(null);
+                                    onCellCommit?.(rowId, col.id, val);
+                                    focusCell(ri, ci);
+                                  }}
+                                  onDismiss={() => {
+                                    setEditing(null);
+                                    focusCell(ri, ci);
+                                  }}
+                                />
+                              ) : (
+                                <TextEditor
+                                  initial={editing.initial}
+                                  kind={kindOf(col)}
+                                  label={`${col.header} for ${rowTitleLabel}`}
+                                  onDone={(val, move, viaBlur) => {
+                                    setEditing(null);
+                                    if (val !== null) onCellCommit?.(rowId, col.id, val);
+                                    // A blur commit keeps the user's new focus target; Enter/Escape/Tab return to the grid.
+                                    if (!viaBlur) focusCell(ri, move === "right" ? ci + 1 : ci);
+                                  }}
+                                />
+                              ))}
+                          </td>
+                        );
+                      })}
+                      {trailing && <td className="rec-td" aria-hidden="true" />}
+                      <td className="rec-td rec-fill" aria-hidden="true" />
+                    </tr>
+                  );
+                }}
+              />
+              {footer && (
+                <tr className="rec-addrow">
+                  <td className="rec-td rec-sticky" style={{ left: 0 }} aria-hidden="true" />
+                  <td className="rec-td rec-sticky" style={{ left: 32 }}>
+                    {footer}
+                  </td>
+                  <td colSpan={columns.length + (trailing ? 1 : 0)} className="rec-td rec-fill" aria-hidden="true" />
+                </tr>
+              )}
+            </tbody>
+            <AggregateRow
+              columns={columns}
+              rows={rows}
+              aggs={aggs}
+              trailing={trailing}
+              onChange={(id, kind) => setAggs((m) => ({ ...m, [id]: kind }))}
+            />
+          </table>
+        </ScrollAreaContent>
+      </ScrollAreaViewport>
+      <ScrollAreaScrollbar orientation="vertical" className="rec-scrollbar">
+        <ScrollAreaThumb className="rec-thumb" />
+      </ScrollAreaScrollbar>
+      <ScrollAreaScrollbar orientation="horizontal" className="rec-scrollbar">
+        <ScrollAreaThumb className="rec-thumb" />
+      </ScrollAreaScrollbar>
+      <ScrollAreaCorner />
+    </ScrollArea>
+  );
+
+  return (
+    <RecordTableLabelsContext.Provider value={labels}>
+      <div ref={rootRef} className={cx("rec-root", className)} data-reduced-motion={reducedMotion ? "" : undefined}>
+        {toolbar}
+        <FilterBar
+          filters={filters}
+          columns={allColumns}
+          onEdit={(f, anchor) => openFilter(f.columnId, anchor, f.id)}
+          onRemove={(id) => setFilters(filters.filter((x) => x.id !== id))}
+          onClear={() => setFilters([])}
+        />
+        <Popover controller={filterPop}>
+          <PopoverContent<{ columnId: string; filterId?: string }>
+            className="rec-pop rec-filter-pop"
+            align="start"
+            sideOffset={4}
+            initialFocus={prefersTouch() ? "none" : "[data-autofocus]"}
+          >
+            {(state) => {
+              const p = state.payload;
+              const c = p ? allColumns.find((x) => x.id === p.columnId) : undefined;
+              if (!p || !c) return null;
+              const existing = p.filterId ? filters.find((f) => f.id === p.filterId) : undefined;
+              return (
+                <FilterEditor
+                  key={`${p.columnId}-${p.filterId ?? "new"}`}
+                  column={c}
+                  initial={existing}
+                  onApply={(op, value) => {
+                    const next: ColumnFilter = {
+                      id: existing?.id ?? `f-${c.id}-${filters.length}-${value}`,
+                      columnId: c.id,
+                      operator: op,
+                      value,
+                    };
+                    setFilters(existing ? filters.map((f) => (f.id === existing.id ? next : f)) : [...filters, next]);
+                    filterPop.close();
+                  }}
+                />
+              );
+            }}
+          </PopoverContent>
+        </Popover>
+        <p id={instructionsId} className="sr-only">
+          {labels.instructions}
+        </p>
+        {rowMenu ? (
+          <Menu
+            onOpenChange={(open) => {
+              if (!open) setMenuTarget(null);
+            }}
+          >
+            <MenuContextTrigger
+              className="rec-ctx"
+              onContextMenuCapture={onContextMenuCapture}
+              onKeyDownCapture={onKeyDownCapture}
+            >
+              {scrollArea}
+            </MenuContextTrigger>
+            <MenuContent className="rec-pop">{menuTarget && rowMenu(menuTarget)}</MenuContent>
+          </Menu>
+        ) : (
+          scrollArea
+        )}
+      </div>
+    </RecordTableLabelsContext.Provider>
+  );
+}
+
+/** Spreadsheet-style record table with inline editing, filters, sorting, column reorder and virtualization. */
+export const RecordTable = /* @__PURE__ */ Object.assign(RecordTableRoot, {
+  Toolbar,
+  HeaderExtra,
+  Footer,
+  MenuItem: RecordMenuItem,
+  MenuSeparator: RecordMenuSeparator,
+});
+
+```
+
+## Source: src/components/record-table/reorder.ts
+
+```tsx
+/*
+ * Column order with @ui-sdk/core's createReorder: drag a column header with
+ * the pointer (copy over the page, auto-scroll at the edge) or move it with the keyboard
+ * (Space/Enter lifts, arrow keys move, Home/End, Esc cancels).
+ *
+ * The draft lives in a small local store while something is moved; on drop the new
+ * order goes to `onCommit`, which owns the controlled/uncontrolled state.
+ */
+
+import { useEffect, useState, useSyncExternalStore } from "react";
+
+import { createReorder, type ReorderDraft, type ReorderMessage } from "@ui-sdk/core";
+
+type State = { value: string[]; moving: ReorderDraft | null };
+
+function createTinyStore(initial: State) {
+  let state = initial;
+  const listeners = new Set<() => void>();
+  return {
+    get: () => state,
+    set: (patch: Partial<State>) => {
+      state = { ...state, ...patch };
+      for (const fn of listeners) fn();
+    },
+    subscribe: (fn: () => void) => {
+      listeners.add(fn);
+      return () => {
+        listeners.delete(fn);
+      };
+    },
+  };
+}
+
+const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+
+type Context = Parameters<typeof createReorder<State>>[0];
+
+/**
+ * Screen reader message for column reordering. `offset` is the number of
+ * pinned columns in front, so the position matches what the user sees.
+ */
+export function columnMessage({ type, label: name, count, position, total }: ReorderMessage, offset = 0) {
+  const at = position + offset;
+  const of = `column ${at} of ${total + offset}`;
+  const label = count > 1 ? `${count} columns` : `“${name}”`;
+  if (type === "grab") {
+    return `${label} picked up. Column ${at} of ${total + offset}. Use the arrow keys to move, space to drop, Escape to cancel.`;
+  }
+  if (type === "move") return `${label}, ${of}.`;
+  if (type === "drop") return `${label} dropped in ${of}.`;
+  return `Move cancelled. ${label} is back in column ${at}.`;
+}
+
+export function useColumnReorder({
+  value,
+  labels,
+  offset = 0,
+  onCommit,
+}: {
+  /** The order of the columns that can be moved (without the pinned title column). */
+  value: string[];
+  labels: Record<string, string>;
+  /** Pinned columns in front of the movable ones, for the announced position. */
+  offset?: number;
+  onCommit: (next: string[]) => void;
+}) {
+  const [inst] = useState(() => {
+    let latest = { onCommit, labels, offset };
+    const store = createTinyStore({ value, moving: null });
+    const cleanups = new Set<() => void>();
+    const reorder = createReorder<State>(
+      {
+        store,
+        onDestroy: (fn: () => void) => cleanups.add(fn),
+      } as unknown as Context,
+      {
+        slot: "column",
+        key: "value",
+        draft: "moving",
+        set: (next) => {
+          store.set({ value: next });
+          latest.onCommit(next);
+          return true;
+        },
+        orientation: () => "horizontal",
+        preview: true,
+        createAutoScroll: { edge: 56, speed: 18 },
+        label: (key) => latest.labels[key],
+        message: (m) => columnMessage(m, latest.offset),
+      },
+    );
+    return {
+      store,
+      reorder,
+      cleanups,
+      update: (next: typeof latest) => {
+        latest = next;
+      },
+    };
+  });
+
+  useEffect(() => {
+    inst.update({ onCommit, labels, offset });
+  });
+
+  // Controlled value from outside: follow it when nothing is being moved.
+  useEffect(() => {
+    const s = inst.store.get();
+    if (!s.moving && !same(s.value, value)) inst.store.set({ value });
+  }, [inst, value]);
+
+  useEffect(
+    () => () => {
+      for (const fn of inst.cleanups) fn();
+    },
+    [inst],
+  );
+
+  const state = useSyncExternalStore(inst.store.subscribe, inst.store.get, inst.store.get);
+  return { state, order: inst.reorder.order(state), reorder: inst.reorder };
+}
+
+```
+
+## Source: src/components/record-table/types.ts
+
+```tsx
+/* Types for RecordTable. */
+
+import type { ReactNode } from "react";
+
+import type { LucideIcon } from "lucide-react";
+
+import type { TagTone } from "./cells";
+
+export type IconT = LucideIcon;
+
+export type ColumnType = "text" | "number" | "currency" | "domain" | "person" | "tag" | "date" | "boolean";
+
+export type Aggregate = "none" | "count" | "empty" | "filled" | "percentFilled" | "sum" | "avg" | "min" | "max";
+
+export type CellValue = string | number | boolean | null | undefined;
+
+export type ColumnOption = { value: string; label?: string; tone?: TagTone };
+
+/** Column definition for RecordTable. */
+export type RecordColumn<T> = {
+  /** Unique column identifier. */
+  id: string;
+  /** Visible column heading. */
+  header: string;
+  /** Optional Lucide icon shown beside the column heading. */
+  icon?: IconT;
+  /** Data type controlling formatting, filtering, alignment and editor kind. */
+  type: ColumnType;
+  /** Extracts the raw cell value from a row. */
+  accessor: (row: T) => CellValue;
+  /** Fixed pixel width of the column (defaults to 150). */
+  width?: number;
+  /** Whether the cell can be edited inline. */
+  editable?: boolean;
+  /** Default aggregate shown in the totals footer row. */
+  aggregate?: Aggregate;
+  /** Options for tag and person columns; gives a searchable picker when editing. */
+  options?: ColumnOption[];
+  /** Custom rendering of the cell. Default follows `type`. */
+  cell?: (row: T) => ReactNode;
+  /** Number format for number/currency and sums. */
+  format?: (value: number) => string;
+  /** Extra content on the right of the column header. */
+  headerAddon?: ReactNode;
+  /** Extra menu items at the bottom of the column header menu. */
+  menuItems?: ReactNode;
+  /** Keyboard and validation when editing. Default follows `type`. */
+  inputType?: InputKind;
+};
+
+/** Reference to a specific cell by row and column identifier. */
+export type CellRef = { rowId: string; columnId: string };
+
+export type InputKind = "text" | "email" | "tel" | "url" | "numeric" | "decimal";
+
+/** Active column sort state, or null when unsorted. */
+export type SortState = { columnId: string; direction: "asc" | "desc" } | null;
+
+export type FilterOperator =
+  | "contains"
+  | "notContains"
+  | "is"
+  | "isNot"
+  | "gt"
+  | "lt"
+  | "eq"
+  | "empty"
+  | "notEmpty"
+  | "isTrue"
+  | "isFalse";
+
+/** Active per-column filter predicate. */
+export type ColumnFilter = {
+  id: string;
+  columnId: string;
+  operator: FilterOperator;
+  value: string;
+};
+
+/** What a right-click menu applies to. */
+export type RowMenuTarget = {
+  /** The row that was right-clicked. */
+  rowId: string;
+  /**
+   * The rows the actions apply to: the whole selection if the row is selected, otherwise
+   * only the row itself.
+   */
+  rowIds: string[];
+  /** The column under the pointer, or null (the checkbox column). */
+  columnId: string | null;
+};
+
+/** Per-cell save status indicator. */
+export type CellSaveStatus = "saving" | "saved" | "error";
+
+/** Props for the RecordTable block. */
+export type RecordTableProps<T> = {
+  /** Rows to display. */
+  data: T[];
+  /** Stable unique identifier for each row. */
+  getRowId: (row: T) => string;
+  /** Column definitions. The first column is always pinned as the record title. */
+  columns: RecordColumn<T>[];
+  /** Controlled selected row ids. */
+  selection?: string[];
+  /** Initial selected row ids (uncontrolled). */
+  defaultSelection?: string[];
+  /** Called when row selection changes. */
+  onSelectionChange?: (ids: string[]) => void;
+  /** Controlled active cell reference. */
+  activeCell?: CellRef | null;
+  /** Initial active cell reference (uncontrolled). */
+  defaultActiveCell?: CellRef | null;
+  /** Called when the active cell changes. */
+  onActiveCellChange?: (cell: CellRef | null) => void;
+  /** Called when an inline cell edit is committed. */
+  onCellCommit?: (rowId: string, columnId: string, value: string | boolean) => void;
+  /** The title chip in the first column was pressed (or Enter on it). */
+  onRowOpen?: (rowId: string) => void;
+  /** A cell that is not edited inline was opened. */
+  onCellOpen?: (rowId: string, columnId: string) => void;
+  /** The row shown in an open sheet is highlighted. */
+  openRowId?: string | null;
+  /**
+   * Right-click menu on rows (also long press and Shift+F10). Return
+   * RecordTable.MenuItem elements; the table owns the menu and its position.
+   */
+  rowMenu?: (target: RowMenuTarget) => ReactNode;
+  /**
+   * Save status per cell, key "rowId:columnId". "saving" shows a dot
+   * (after 150ms), "saved" a check mark that draws in and fades out,
+   * "error" highlights the cell and shows an error icon.
+   */
+  cellStatus?: Record<string, CellSaveStatus>;
+  /**
+   * Shown instead of the rows when there are none to show: an empty table,
+   * or a filter with no matches. Give a heading, one line and the action.
+   */
+  empty?: ReactNode;
+  /**
+   * "Filter" in the column menu. Return true when the page handles it itself (for
+   * example a page that filters on the server); otherwise the table's
+   * own filter opens.
+   */
+  onColumnFilter?: (columnId: string) => boolean;
+  /** Content of the last column header, typically a "+ Add column" menu. */
+  addColumn?: ReactNode;
+  /** Order of column ids. The first column is always pinned first. */
+  columnOrder?: string[];
+  /** Initial column order (uncontrolled). */
+  defaultColumnOrder?: string[];
+  /** Called when columns are reordered. */
+  onColumnOrderChange?: (order: string[]) => void;
+  /** Controlled hidden column ids. */
+  hiddenColumns?: string[];
+  /** Initial hidden column ids (uncontrolled). */
+  defaultHiddenColumns?: string[];
+  /** Called when hidden columns change. */
+  onHiddenColumnsChange?: (ids: string[]) => void;
+  /** Controlled sort state. */
+  sort?: SortState;
+  /** Initial sort state (uncontrolled). */
+  defaultSort?: SortState;
+  /** Called when sort changes. */
+  onSortChange?: (sort: SortState) => void;
+  /** Controlled column filters. */
+  filters?: ColumnFilter[];
+  /** Initial column filters (uncontrolled). */
+  defaultFilters?: ColumnFilter[];
+  /** Called when column filters change. */
+  onFiltersChange?: (filters: ColumnFilter[]) => void;
+  /** Optional className on the table root container. */
+  className?: string;
+  /** Accessible name for the grid. */
+  "aria-label"?: string;
+  /** Visible table chrome. Defaults to English. */
+  labels?: import("./labels").RecordTableLabels;
+  /** Optional slot children: RecordTable.Toolbar, RecordTable.HeaderExtra, RecordTable.Footer. */
+  children?: ReactNode;
+};
+
+```
+
+## Source: src/components/record-table/virtual.tsx
+
+```tsx
+/*
+ * Row virtualization with @ui-sdk/core's createVirtualizer. The table keeps
+ * its semantic <table>: visible rows render between two spacer rows, so
+ * the sticky header, pinned columns and the Calculate row work as before.
+ *
+ * The root owns the virtualizer (to be able to scroll to a cell), while only
+ * the rows subscribe to it: scrolling re-renders the body, not headers and Calculate.
+ */
+
+import { type ReactNode, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+
+import { createVirtualizer, type VirtualItem, type Virtualizer } from "@ui-sdk/core";
+
+import { prefersTouch } from "./hooks";
+
+/*
+ * Before the viewport is measured (on the server, on reload and during hydration)
+ * the virtualizer has no rows. Then the first rows are drawn, enough for a tall
+ * screen, so the page arrives complete from the server instead of as an empty table.
+ */
+const FIRST_ROWS = 40;
+const ROW_HEIGHT = 32;
+function firstRows(count: number): VirtualItem[] {
+  return Array.from({ length: Math.min(count, FIRST_ROWS) }, (_, index) => ({
+    index,
+    key: String(index),
+    start: index * ROW_HEIGHT,
+    size: ROW_HEIGHT,
+  }));
+}
+
+export function useRowVirtualizer({
+  count,
+  keepIndex,
+}: {
+  count: number;
+  /** The row that holds focus, so it does not disappear when scrolled out of view. */
+  keepIndex: number | null;
+}) {
+  const [inst] = useState(() => {
+    let latest = { count, keep: keepIndex };
+    const rowHeight = prefersTouch() ? 44 : ROW_HEIGHT;
+    const virtual = createVirtualizer({
+      count: () => latest.count,
+      // Fixed rows: 32px (44px on touch), grid line included; no measuring needed.
+      estimate: () => rowHeight,
+      overscan: 6,
+      keep: () => (latest.keep === null ? [] : [latest.keep]),
+    });
+    return {
+      virtual,
+      update: (next: { count: number; keep: number | null }) => {
+        const counted = next.count !== latest.count;
+        latest = next;
+        if (counted) virtual.refresh();
+      },
+    };
+  });
+
+  useEffect(() => {
+    inst.update({ count, keep: keepIndex });
+  }, [inst, count, keepIndex]);
+
+  return {
+    virtual: inst.virtual,
+    connect: (el: HTMLElement | null) => (el ? inst.virtual.connect(el) : undefined),
+  };
+}
+
+/** Renders only the visible rows, with spacer rows above and below. */
+export function VirtualRows({
+  virtual,
+  count,
+  span,
+  renderRow,
+}: {
+  virtual: Virtualizer;
+  /** Number of rows, for the first rows before the viewport is measured. */
+  count: number;
+  span: number;
+  renderRow: (index: number) => ReactNode;
+}) {
+  const measured = useSyncExternalStore(virtual.subscribe, virtual.items, () => null);
+  const fallback = useMemo(() => firstRows(count), [count]);
+  // An empty list of rows to show means "not measured yet", not "no rows".
+  const unmeasured = !measured || (measured.length === 0 && count > 0);
+  const items = unmeasured ? fallback : measured;
+  const first = items[0];
+  const last = items.at(-1);
+  const top = first ? first.start : 0;
+  let bottom = 0;
+  if (!unmeasured && last) {
+    bottom = Math.max(0, virtual.size() - (last.start + last.size));
+  }
+  return (
+    <>
+      {top > 0 && (
+        <tr className="rec-spacer">
+          <td colSpan={span} style={{ height: top }} />
+        </tr>
+      )}
+      {items.map((item) => renderRow(item.index))}
+      {bottom > 0 && (
+        <tr className="rec-spacer">
+          <td colSpan={span} style={{ height: bottom }} />
+        </tr>
+      )}
+    </>
+  );
+}
+
+```
+
 ## Source: src/components/ui/button.tsx
 
 ```tsx
-import { Button as ButtonPrimitive } from "@base-ui/react/button"
+import * as React from "react"
+import { Button as ButtonPrimitive } from "@ui-sdk/react/button"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 
@@ -2038,13 +5689,13 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "control-primary bg-primary text-primary-foreground",
+        default: "bg-primary text-primary-foreground hover:bg-primary/80",
         outline:
-          "control-recipe",
+          "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50",
         secondary:
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
-          "text-muted-foreground hover:bg-surface-raised hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
         link: "text-primary underline-offset-4 hover:underline",
@@ -2075,10 +5726,10 @@ function Button({
   variant = "default",
   size = "default",
   ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
+}: React.ComponentProps<typeof ButtonPrimitive> &
+  VariantProps<typeof buttonVariants>) {
   return (
     <ButtonPrimitive
-      data-slot="button"
       className={cn(buttonVariants({ variant, size, className }))}
       {...props}
     />
@@ -2131,7 +5782,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="card-title"
       className={cn(
-        "font-heading text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
+        "text-base leading-snug font-medium group-data-[size=sm]/card:text-sm",
         className
       )}
       {...props}
@@ -2573,6 +6224,272 @@ export {
 
 ```
 
+## Source: src/components/ui/dropdown-menu.tsx
+
+```tsx
+"use client"
+
+import * as React from "react"
+import * as MenuPrimitive from "@ui-sdk/react/menu"
+import { cn } from "cn"
+import { ChevronRightIcon, CheckIcon } from "lucide-react"
+
+function DropdownMenu({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.Menu>) {
+  return <MenuPrimitive.Menu {...props} />
+}
+
+function DropdownMenuTrigger({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuTrigger>) {
+  return <MenuPrimitive.MenuTrigger {...props} />
+}
+
+function DropdownMenuContent({
+  align = "start",
+  alignOffset = 0,
+  side = "bottom",
+  sideOffset = 4,
+  className,
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {
+  return (
+    <MenuPrimitive.MenuContent
+      align={align}
+      alignOffset={alignOffset}
+      side={side}
+      sideOffset={sideOffset}
+      className={cn("max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      {...props}
+    />
+  )
+}
+
+function DropdownMenuGroup({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {
+  return <MenuPrimitive.MenuGroup {...props} />
+}
+
+function DropdownMenuLabel({
+  className,
+  inset,
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel> & {
+  inset?: boolean
+}) {
+  return (
+    <MenuPrimitive.MenuGroupLabel
+      data-inset={inset}
+      className={cn(
+        "px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function DropdownMenuItem({
+  className,
+  inset,
+  variant = "default",
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuItem> & {
+  inset?: boolean
+  variant?: "default" | "destructive"
+}) {
+  return (
+    <MenuPrimitive.MenuItem
+      data-inset={inset}
+      data-variant={variant}
+      className={cn(
+        "group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+function DropdownMenuSub({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuSub>) {
+  return <MenuPrimitive.MenuSub {...props} />
+}
+
+function DropdownMenuSubTrigger({
+  className,
+  inset,
+  children,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof MenuPrimitive.MenuSubTrigger>,
+  "children"
+> & {
+  children?: React.ReactNode
+  inset?: boolean
+}) {
+  return (
+    <MenuPrimitive.MenuSubTrigger
+      data-inset={inset}
+      className={cn(
+        "flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      {...props}
+    >
+      {children}
+      <ChevronRightIcon className="ml-auto" />
+    </MenuPrimitive.MenuSubTrigger>
+  )
+}
+
+function DropdownMenuSubContent({
+  align = "start",
+  alignOffset = -3,
+  side = "end",
+  sideOffset = 0,
+  className,
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {
+  return (
+    <MenuPrimitive.MenuSubContent
+      align={align}
+      alignOffset={alignOffset}
+      side={side}
+      sideOffset={sideOffset}
+      className={cn("max-h-(--available-height) w-auto min-w-[96px] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95", className )}
+      {...props}
+    />
+  )
+}
+
+function DropdownMenuCheckboxItem({
+  className,
+  children,
+  checked,
+  inset,
+  value,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof MenuPrimitive.MenuCheckboxItem>,
+  "children" | "value"
+> & {
+  children?: React.ReactNode
+  inset?: boolean
+  value?: string
+}) {
+  const id = React.useId()
+
+  return (
+    <MenuPrimitive.MenuCheckboxItem
+      value={value ?? id}
+      data-inset={inset}
+      className={cn(
+        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      checked={checked}
+      {...props}
+    >
+      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+        <MenuPrimitive.MenuItemIndicator>
+          <CheckIcon
+          />
+        </MenuPrimitive.MenuItemIndicator>
+      </span>
+      {children}
+    </MenuPrimitive.MenuCheckboxItem>
+  )
+}
+
+function DropdownMenuRadioGroup({
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {
+  return <MenuPrimitive.MenuRadioGroup {...props} />
+}
+
+function DropdownMenuRadioItem({
+  className,
+  children,
+  inset,
+  ...props
+}: Omit<
+  React.ComponentProps<typeof MenuPrimitive.MenuRadioItem>,
+  "children"
+> & {
+  children?: React.ReactNode
+  inset?: boolean
+}) {
+  return (
+    <MenuPrimitive.MenuRadioItem
+      data-inset={inset}
+      className={cn(
+        "relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+        className
+      )}
+      {...props}
+    >
+      <span className="pointer-events-none absolute right-2 flex items-center justify-center">
+        <MenuPrimitive.MenuItemIndicator>
+          <CheckIcon
+          />
+        </MenuPrimitive.MenuItemIndicator>
+      </span>
+      {children}
+    </MenuPrimitive.MenuRadioItem>
+  )
+}
+
+function DropdownMenuSeparator({
+  className,
+  ...props
+}: React.ComponentProps<typeof MenuPrimitive.MenuSeparator>) {
+  return (
+    <MenuPrimitive.MenuSeparator
+      className={cn("-mx-1 my-1 h-px bg-border", className)}
+      {...props}
+    />
+  )
+}
+
+function DropdownMenuShortcut({
+  className,
+  ...props
+}: React.ComponentProps<"span">) {
+  return (
+    <span
+      data-slot="dropdown-menu-shortcut"
+      className={cn(
+        "ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground",
+        className
+      )}
+      {...props}
+    />
+  )
+}
+
+export {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuLabel,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
+}
+
+```
+
 ## Source: src/components/ui/empty.tsx
 
 ```tsx
@@ -2637,7 +6554,7 @@ function EmptyTitle({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="empty-title"
       className={cn(
-        "font-heading text-sm font-medium tracking-tight",
+        "text-sm font-medium tracking-tight",
         className
       )}
       {...props}

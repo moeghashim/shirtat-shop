@@ -30,6 +30,7 @@ const COPY = {
     ledgerDescription:
       "Earnings, refunds and payments in USD. Orders are held 30 days, then paid by PayPal or Wise by the 15th once the balance reaches $25. A smaller balance rolls over.",
     ledgerTitle: "Commission ledger",
+    listing: "Listing",
     live: "Live in the store",
     method: "Method",
     methodMsg: "Choose PayPal, Wise, a bank transfer, or other.",
@@ -196,6 +197,7 @@ const COPY = {
     ledgerDescription:
       "الأرباح والمستردات والمدفوعات بالدولار. تُحجز الطلبات 30 يومًا، ثم تُدفع عبر PayPal أو Wise بحلول اليوم 15 متى بلغ الرصيد 25 دولارًا. ويُرحَّل الرصيد الأصغر.",
     ledgerTitle: "سجل العمولات",
+    listing: "العرض",
     live: "متاح في المتجر",
     method: "الطريقة",
     methodMsg: "اختر PayPal أو Wise أو تحويلًا بنكيًا أو غير ذلك.",

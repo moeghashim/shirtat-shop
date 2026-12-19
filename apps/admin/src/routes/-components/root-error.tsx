@@ -24,7 +24,7 @@ export function RootError({ error, reset }: ErrorComponentProps) {
         />
       </div>
       <div className="flex flex-wrap justify-center gap-2">
-        <Button nativeButton={false} variant="outline" render={<Link to={APP_LANDING_ROUTE} replace />}>
+        <Button variant="outline" render={<Link to={APP_LANDING_ROUTE} replace />}>
           Go to dashboard
         </Button>
       </div>

@@ -1,0 +1,22 @@
+/*
+label: Violet
+value: violet
+*/
+
+:root[data-theme-preset="violet"] {
+  --primary: var(--accent-violet-light);
+  --chart-2: #0284c7;
+  --chart-3: #c27803;
+  --chart-4: #e11d5a;
+  --chart-5: #059669;
+}
+
+.dark:root[data-theme-preset="violet"] {
+  --primary: var(--accent-violet-dark);
+  --chart-2: #38bdf8;
+  --chart-3: #fbbf24;
+  --chart-4: #fb7194;
+  --chart-5: #34d399;
+  /* 60% mix of #a993ff is 2.82:1 on Shirtat dark surface-raised. */
+  --filter-edge: color-mix(in srgb, var(--filter-accent) 70%, var(--surface));
+}

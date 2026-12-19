@@ -17,7 +17,7 @@ function Page() {
           is an error.
         </p>
       </div>
-      <Button nativeButton={false} variant="outline" render={<Link to="/dashboard/designers" />}>
+      <Button variant="outline" render={<Link to="/dashboard/designers" />}>
         Go to dashboard
       </Button>
     </main>

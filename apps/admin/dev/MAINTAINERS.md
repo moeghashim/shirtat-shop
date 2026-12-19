@@ -40,7 +40,13 @@ Never edit PLAN.md. dev/** may change only for acceptance/status updates or open
 
 ## Code conventions
 
-Use npm, Node 22+, strict TypeScript, existing @/ aliases, and Biome conventions. Keep feature code colocated under the owning route's -components directory until genuinely shared. Route groups add no URL segment; route.tsx defines layouts, $param names dynamic segments, and dash-prefixed files are excluded from generation. Read current official TanStack documentation before routing/framework changes. SSR is enabled: browser APIs belong in guarded client code or effects; do not add use client directives. Inspect local Base UI wrappers before use. Reuse existing dependencies and preserve the font/preferences registries.
+Use npm, Node 22+, strict TypeScript, existing @/ aliases, and Biome conventions. Keep feature code colocated under the owning route's -components directory until genuinely shared. Route groups add no URL segment; route.tsx defines layouts, $param names dynamic segments, and dash-prefixed files are excluded from generation. Read current official TanStack documentation before routing/framework changes. SSR is enabled: browser APIs belong in guarded client code or effects; do not add use client directives. Inspect local UI SDK primitives and `src/components/ui-ext/` wrappers before use. Reuse existing dependencies and preserve the font/preferences registries.
+
+## UI SDK upstream sync
+
+- **Upstream fidelity rule:** `src/components/ui/` is byte-identical generated output of the pinned shadcn CLI (`ui-sdk-nova`) and is never hand-edited. `ui-sdk.lock.json` pins the CLI version, style, exact `@ui-sdk/react` / `@ui-sdk/core` versions (no range prefixes), component list and per-file SHA-256 hashes. `npm run check:ui-upstream` (offline, part of `npm run check`) fails on any drift, extra file or missing file.
+- **Customisations outside `ui/`:** styling rules live in `src/styles/ui-overrides.css` (targeting stable runtime `data-slot`, `data-variant`, `data-size` and ARIA/state hooks using tokens only); markup or behaviour additions live in composing wrappers under `src/components/ui-ext/`. Never copy or fork a file from `src/components/ui/`.
+- **Running a sync:** run `npm run ui:sync` (or `npm run ui:sync -- --version <x>` for a specific `@ui-sdk/*` version).
 
 ## PR body template
 

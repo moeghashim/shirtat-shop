@@ -28,7 +28,7 @@ if (
   routes.some((route) => !catalog.includes(route) && !httpRoutes.includes(route))
 )
   throw new Error("Generated routes and capture catalog differ");
-const presets = ["default", "graphite", "pine", "iris"];
+const presets = ["default", "violet", "emerald"];
 const expected = catalog.flatMap((route) =>
   ["light", "dark"].flatMap((theme) => ["desktop", "mobile"].map((viewport) => `${route}|${theme}|${viewport}`)),
 );

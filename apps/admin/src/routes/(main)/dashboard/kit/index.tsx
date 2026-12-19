@@ -9,6 +9,8 @@ import controlsSource from "./-components/controls-example?raw";
 import { ExampleSource } from "./-components/example-source";
 import { HeaderExample } from "./-components/header-example";
 import headerSource from "./-components/header-example?raw";
+import { RecordTableExample } from "./-components/record-table-example";
+import recordTableSource from "./-components/record-table-example?raw";
 import { RegistryInstall } from "./-components/registry-install";
 import { StatesExample } from "./-components/states-example";
 import statesSource from "./-components/states-example?raw";
@@ -32,8 +34,9 @@ function KitPage() {
           ["page-header", "PageHeader"],
           ["cards", "Cards and sections"],
           ["charts", "Charts"],
-          ["states", "States"],
           ["data-table", "DataTable"],
+          ["record-table", "RecordTable"],
+          ["states", "States"],
         ].map(([id, title]) => (
           <a key={id} href={`#${id}`} className="text-primary rounded-sm underline underline-offset-4">
             {title}
@@ -93,6 +96,18 @@ function KitPage() {
         <TableExample />
         <ExampleSource name="DataTable" source={tableSource} />
         <RegistryInstall section="data-table" />
+      </section>
+      <section id="record-table" aria-labelledby="record-table-title" className="scroll-mt-20 space-y-4 border-t pt-6">
+        <h2 id="record-table-title" className="text-lg font-medium">
+          RecordTable
+        </h2>
+        <p className="text-muted-foreground max-w-prose">
+          Search, filter, sort, select, and edit records. The caller owns the rows and persists edits; this example
+          keeps changes in memory. On narrow screens, labelled fields retain every value.
+        </p>
+        <RecordTableExample />
+        <ExampleSource name="RecordTable" source={recordTableSource} />
+        <RegistryInstall section="record-table" />
       </section>
     </div>
   );

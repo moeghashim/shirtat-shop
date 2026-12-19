@@ -77,6 +77,10 @@ against the host from which you fetched it before passing a URL to shadcn.
   temporary probes after verification and rerun typecheck. Gitignore is not a
   TypeScript exclusion.
 
+## UI SDK primitives, overlay and wrappers
+
+`src/components/ui/` is generated shadcn CLI (`ui-sdk-nova`, `@ui-sdk/react` + `@ui-sdk/core`) output, hash-locked in `ui-sdk.lock.json` and enforced by `npm run check:ui-upstream`. Never hand-edit or fork files in `src/components/ui/`. Inspect `src/components/ui-ext/` wrappers (`FieldError`, `Calendar`) and `src/styles/ui-overrides.css` data-slot hooks before building custom controls; place any new styling override in `src/styles/ui-overrides.css` (tokens only) and any markup/behaviour wrapper in `src/components/ui-ext/`.
+
 ## Controls and filter rows
 
 Use one size step, align end (`items-end`), and use NativeSelect/Select, never raw `<select>`. Date fields use Input. `html` and `html.dark` set `color-scheme`. Do not invert the calendar picker icon in dark mode. Label/field stacks use flex-column gaps, not space-y around Select's hidden input. Default controls are 28px desktop / 32px mobile. Secondary toolbar actions use ghost; keep one primary action. Use FilterSelect for clearable filters and its searchable mode for long lists; counts are optional option metadata. Native select chevrons use one `translateY(-50%)` with `--tw-translate-y: 0`. See the kit regression row and measure control heights/bottom edges before shipping.
@@ -86,6 +90,8 @@ Use one size step, align end (`items-end`), and use NativeSelect/Select, never r
 Use one StatCard with emphasis="hero" per KPI row. Pass ordered, server-owned sparkline numbers, visible comparison text, and an optional target with value, max and label. The sparkline is decorative. Use GranularityControl when the route aggregates by day, week or month. Keep series labels, units and distinct line patterns. DashboardChart accepts annotations with a value and a label. Keep DashboardLegend and DashboardTooltip inside the chart.
 
 Below 640px, DataTable uses labelled cards. Pass rowActions for row commands. Use mobile="scroll" for a comparison table. Check a 360px width before shipping.
+
+Use RecordTable (from `@/components/blocks`) instead of DataTable when a page needs dense spreadsheet-style filters, sorting, column reorder/hide, totals or a right-click/`Shift+F10` row menu. Keep columns read-only unless a real guarded server mutation exists. Keep `DataTable` for read-only sortable/paginated tables with mobile card reflow. Guard every RecordTable write with a `createServerFn({ method: "POST" })` calling `requireSession()` and validating input with Zod; never add demo mutations for Shirtat records.
 
 Use EmptyState with a clear action for filtered results, ErrorState with retry for failures, and DashboardPending or TablePending for delayed loading. Keep the metric value final in the server render. Animate only after hydration, and skip animation when the user prefers reduced motion. Demo-only buttons use the existing toast.
 

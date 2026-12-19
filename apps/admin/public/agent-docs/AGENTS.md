@@ -11,13 +11,15 @@ Maintaining tenboards upstream? Read dev/MAINTAINERS.md first.
 ## Stack and map
 
 Use Node 22+, npm, strict TypeScript, React 19, TanStack Start (SSR), Tailwind v4,
-shadcn/Base UI, TanStack Table v9 and Recharts. Reuse installed dependencies.
+shadcn/UI SDK (`@ui-sdk/react` + `@ui-sdk/core`), TanStack Table v9 and Recharts. Reuse installed dependencies.
 Read DESIGN.md for tokens and PRODUCT.md for product context.
 
 - `src/routes/(external)/index.tsx` + adjacent `-components/`: public homepage; `README.md` documents restoring the app redirect.
 - `src/routes/(main)/dashboard/<slug>/`: dashboard and app routes; feature code in `-components/`.
 - `src/components/blocks/`: public cards, headings, tables and chart API; `/dashboard/kit` has live examples.
-- `src/components/ui/` and `src/components/calendar/`: existing primitives; inspect wrappers, do not edit them to style a page.
+- `src/components/ui/`: generated shadcn CLI (`ui-sdk-nova`) primitives, hash-locked in `ui-sdk.lock.json` and enforced by `npm run check:ui-upstream`. Never hand-edit `src/components/ui/`; put styling customisations in `src/styles/ui-overrides.css` and behaviour/markup wrappers in `src/components/ui-ext/`.
+- `src/components/ui-ext/`: composing wrappers around generated `ui/` primitives (e.g. `FieldError`, `Calendar`); inspect and reuse before building custom wrappers.
+- `src/components/calendar/`: existing FullCalendar primitives; inspect wrappers, do not edit them to style a page.
 - `src/server/data/`: typed demo/database reads and parity registry.
 - `src/server/db/`: schema, additive migrations, canonical fixtures and seed.
 - `src/navigation/`: sidebar and shared route catalog.
@@ -40,7 +42,7 @@ Read DESIGN.md for tokens and PRODUCT.md for product context.
    Use the data skill before connecting live data; never silently fall back on DB errors.
 6. Run `npm run build`, `npm run check`, `npm run typecheck`, then
    `npm run verify:page -- /dashboard/<slug>` (optionally `--base-url http://127.0.0.1:3000`).
-   `check` includes `check:design` and `check:skills`. Fix failures and rerun affected checks.
+   `check` includes `check:design`, `check:skills` and `check:ui-upstream`. Fix failures and rerun affected checks.
 7. Inspect light/dark × desktop/mobile renders, keyboard access and empty states.
    `verify/` reports contain axe and console/hydration results; keep generated evidence out of source commits.
 

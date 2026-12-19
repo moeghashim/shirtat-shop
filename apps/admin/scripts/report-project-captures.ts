@@ -10,7 +10,7 @@ type Report = { preset: string; projectId: string; baseURL: string; results: Row
 const retries: { preset: string; projectId: string; report: string }[] = process.argv[3]
   ? JSON.parse(await readFile(process.argv[3], "utf8"))
   : [];
-const presets = ["default", "graphite", "pine", "iris"],
+const presets = ["default", "violet", "emerald"],
   projects = ["sample-docs", "sample-empty"];
 assert.ok(retries.every((r) => presets.includes(r.preset) && projects.includes(r.projectId)));
 const routes = captureRoutes.filter((r) => r.route.includes("$projectId")).map((r) => r.route);

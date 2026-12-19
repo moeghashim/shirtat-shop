@@ -5,8 +5,16 @@ value: iris
 
 :root[data-theme-preset="iris"] {
   --primary: var(--accent-iris-light);
+  --chart-2: #0284c7;
+  --chart-3: #c27803;
+  --chart-4: #e11d5a;
+  --chart-5: #059669;
 }
 
 .dark:root[data-theme-preset="iris"] {
   --primary: var(--accent-iris-dark);
+  --chart-2: #38bdf8;
+  --chart-3: #fbbf24;
+  --chart-4: #fb7194;
+  --chart-5: #34d399;
 }

@@ -7,12 +7,19 @@
     "cn@^0.5.0",
     "@tanstack/react-table@^9.3.1",
     "lucide-react@^1.61.0",
-    "@base-ui/react@^1.9.0",
+    "@ui-sdk/react@0.1.0-beta.25",
+    "@ui-sdk/core@0.1.0-beta.25",
     "class-variance-authority@^0.7.1",
     "@fontsource-variable/geist@^5.3.0",
     "@fontsource-variable/geist-mono@^5.3.0"
   ],
   "files": [
+    {
+      "path": "src/components/ui/dropdown-menu.tsx",
+      "content": "\"use client\"\n\nimport * as React from \"react\"\nimport * as MenuPrimitive from \"@ui-sdk/react/menu\"\nimport { cn } from \"cn\"\nimport { ChevronRightIcon, CheckIcon } from \"lucide-react\"\n\nfunction DropdownMenu({\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.Menu>) {\n  return <MenuPrimitive.Menu {...props} />\n}\n\nfunction DropdownMenuTrigger({\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuTrigger>) {\n  return <MenuPrimitive.MenuTrigger {...props} />\n}\n\nfunction DropdownMenuContent({\n  align = \"start\",\n  alignOffset = 0,\n  side = \"bottom\",\n  sideOffset = 4,\n  className,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuContent>) {\n  return (\n    <MenuPrimitive.MenuContent\n      align={align}\n      alignOffset={alignOffset}\n      side={side}\n      sideOffset={sideOffset}\n      className={cn(\"max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95\", className )}\n      {...props}\n    />\n  )\n}\n\nfunction DropdownMenuGroup({\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuGroup>) {\n  return <MenuPrimitive.MenuGroup {...props} />\n}\n\nfunction DropdownMenuLabel({\n  className,\n  inset,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuGroupLabel> & {\n  inset?: boolean\n}) {\n  return (\n    <MenuPrimitive.MenuGroupLabel\n      data-inset={inset}\n      className={cn(\n        \"px-1.5 py-1 text-xs font-medium text-muted-foreground data-inset:pl-7\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction DropdownMenuItem({\n  className,\n  inset,\n  variant = \"default\",\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuItem> & {\n  inset?: boolean\n  variant?: \"default\" | \"destructive\"\n}) {\n  return (\n    <MenuPrimitive.MenuItem\n      data-inset={inset}\n      data-variant={variant}\n      className={cn(\n        \"group/dropdown-menu-item relative flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-[variant=destructive]:text-destructive data-[variant=destructive]:focus:bg-destructive/10 data-[variant=destructive]:focus:text-destructive dark:data-[variant=destructive]:focus:bg-destructive/20 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-[variant=destructive]:*:[svg]:text-destructive\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction DropdownMenuSub({\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuSub>) {\n  return <MenuPrimitive.MenuSub {...props} />\n}\n\nfunction DropdownMenuSubTrigger({\n  className,\n  inset,\n  children,\n  ...props\n}: Omit<\n  React.ComponentProps<typeof MenuPrimitive.MenuSubTrigger>,\n  \"children\"\n> & {\n  children?: React.ReactNode\n  inset?: boolean\n}) {\n  return (\n    <MenuPrimitive.MenuSubTrigger\n      data-inset={inset}\n      className={cn(\n        \"flex cursor-default items-center gap-1.5 rounded-md px-1.5 py-1 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-inset:pl-7 data-open:bg-accent data-open:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        className\n      )}\n      {...props}\n    >\n      {children}\n      <ChevronRightIcon className=\"ml-auto\" />\n    </MenuPrimitive.MenuSubTrigger>\n  )\n}\n\nfunction DropdownMenuSubContent({\n  align = \"start\",\n  alignOffset = -3,\n  side = \"end\",\n  sideOffset = 0,\n  className,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuSubContent>) {\n  return (\n    <MenuPrimitive.MenuSubContent\n      align={align}\n      alignOffset={alignOffset}\n      side={side}\n      sideOffset={sideOffset}\n      className={cn(\"max-h-(--available-height) w-auto min-w-[96px] origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 duration-100 outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-95\", className )}\n      {...props}\n    />\n  )\n}\n\nfunction DropdownMenuCheckboxItem({\n  className,\n  children,\n  checked,\n  inset,\n  value,\n  ...props\n}: Omit<\n  React.ComponentProps<typeof MenuPrimitive.MenuCheckboxItem>,\n  \"children\" | \"value\"\n> & {\n  children?: React.ReactNode\n  inset?: boolean\n  value?: string\n}) {\n  const id = React.useId()\n\n  return (\n    <MenuPrimitive.MenuCheckboxItem\n      value={value ?? id}\n      data-inset={inset}\n      className={cn(\n        \"relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        className\n      )}\n      checked={checked}\n      {...props}\n    >\n      <span className=\"pointer-events-none absolute right-2 flex items-center justify-center\">\n        <MenuPrimitive.MenuItemIndicator>\n          <CheckIcon\n          />\n        </MenuPrimitive.MenuItemIndicator>\n      </span>\n      {children}\n    </MenuPrimitive.MenuCheckboxItem>\n  )\n}\n\nfunction DropdownMenuRadioGroup({\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuRadioGroup>) {\n  return <MenuPrimitive.MenuRadioGroup {...props} />\n}\n\nfunction DropdownMenuRadioItem({\n  className,\n  children,\n  inset,\n  ...props\n}: Omit<\n  React.ComponentProps<typeof MenuPrimitive.MenuRadioItem>,\n  \"children\"\n> & {\n  children?: React.ReactNode\n  inset?: boolean\n}) {\n  return (\n    <MenuPrimitive.MenuRadioItem\n      data-inset={inset}\n      className={cn(\n        \"relative flex cursor-default items-center gap-1.5 rounded-md py-1 pr-8 pl-1.5 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground focus:**:text-accent-foreground data-inset:pl-7 data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n        className\n      )}\n      {...props}\n    >\n      <span className=\"pointer-events-none absolute right-2 flex items-center justify-center\">\n        <MenuPrimitive.MenuItemIndicator>\n          <CheckIcon\n          />\n        </MenuPrimitive.MenuItemIndicator>\n      </span>\n      {children}\n    </MenuPrimitive.MenuRadioItem>\n  )\n}\n\nfunction DropdownMenuSeparator({\n  className,\n  ...props\n}: React.ComponentProps<typeof MenuPrimitive.MenuSeparator>) {\n  return (\n    <MenuPrimitive.MenuSeparator\n      className={cn(\"-mx-1 my-1 h-px bg-border\", className)}\n      {...props}\n    />\n  )\n}\n\nfunction DropdownMenuShortcut({\n  className,\n  ...props\n}: React.ComponentProps<\"span\">) {\n  return (\n    <span\n      data-slot=\"dropdown-menu-shortcut\"\n      className={cn(\n        \"ml-auto text-xs tracking-widest text-muted-foreground group-focus/dropdown-menu-item:text-accent-foreground\",\n        className\n      )}\n      {...props}\n    />\n  )\n}\n\nexport {\n  DropdownMenu,\n  DropdownMenuTrigger,\n  DropdownMenuContent,\n  DropdownMenuGroup,\n  DropdownMenuLabel,\n  DropdownMenuItem,\n  DropdownMenuCheckboxItem,\n  DropdownMenuRadioGroup,\n  DropdownMenuRadioItem,\n  DropdownMenuSeparator,\n  DropdownMenuShortcut,\n  DropdownMenuSub,\n  DropdownMenuSubTrigger,\n  DropdownMenuSubContent,\n}\n",
+      "type": "registry:component",
+      "target": "@components/tenboards/ui/dropdown-menu.tsx"
+    },
     {
       "path": "src/components/blocks/data-table.tsx",
       "content": "import type { ReactNode } from \"react\";\n\nimport type { ReactTable, RowData } from \"@tanstack/react-table\";\n\nimport { cn } from \"cn\";\nimport { ArrowDown, ArrowUp, ArrowUpDown, Ellipsis } from \"lucide-react\";\n\nimport { Button } from \"@/components/tenboards/ui/button\";\nimport {\n  DropdownMenu,\n  DropdownMenuContent,\n  DropdownMenuItem,\n  DropdownMenuTrigger,\n} from \"@/components/tenboards/ui/dropdown-menu\";\nimport { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from \"@/components/tenboards/ui/table\";\nimport type { DataTableFeatures } from \"@/lib/tenboards/data-table-features\";\n\n/** Presentation contract for a caller-owned TanStack Table v9 instance. */\nexport interface DataTableProps<T extends RowData> {\n  /** Create with dataTableFeatures. The caller owns data, columns, sorting and pagination state. */\n  table: ReactTable<DataTableFeatures, T>;\n  /** Accessible table name and pagination landmark prefix. */\n  label: string;\n  /** Empty content, including any route-owned recovery action. Defaults to “No results.” */\n  empty?: ReactNode;\n  /** Show Previous/Next controls and row counts. Disable for caller-owned pagination. Defaults to true. */\n  pagination?: boolean;\n  /** Reflow into labelled fields below sm, or retain a locally scrolling table. Defaults to reflow. */\n  mobile?: \"reflow\" | \"scroll\";\n  /** Plain labels keyed by column ID for mobile fields and sorting. Falls back to string header, then ID. */\n  columnLabels?: Record<string, string>;\n  /** Optional actions for each mobile record. */\n  rowActions?: (row: T) => readonly { label: string; onSelect: () => void }[];\n  /** Additional layout classes on the outer container. */\n  className?: string;\n}\n\n/**\n * Shared sortable table with pagination, an empty state and labelled mobile fields.\n * Derived from the existing TaskRows renderer, Products pagination and Infrastructure reflow.\n * Use non-interactive column headers: this block supplies sort buttons for sortable leaf columns.\n * Configure server sorting/pagination on the supplied instance; no fetching or route behavior lives here.\n */\nexport function DataTable<T extends RowData>({\n  table,\n  label,\n  empty = \"No results.\",\n  pagination = true,\n  mobile = \"reflow\",\n  columnLabels,\n  rowActions,\n  className,\n}: DataTableProps<T>) {\n  const reflow = mobile === \"reflow\";\n  const rows = table.getRowModel().rows;\n  const { pageIndex, pageSize } = table.state.pagination;\n  const total = table.getRowCount();\n  const columnLabel = (id: string) => {\n    const header = table.getColumn(id)?.columnDef.header;\n    return columnLabels?.[id] ?? (typeof header === \"string\" ? header : id);\n  };\n\n  return (\n    <div className={cn(\"min-w-0 space-y-3\", className)}>\n      <div className=\"bg-card overflow-hidden rounded-xl border\">\n        <div\n          className={cn(\n            !reflow &&\n              \"max-sm:after:from-card max-sm:[&_tr>:first-child]:bg-card relative max-sm:after:pointer-events-none max-sm:after:absolute max-sm:after:inset-y-0 max-sm:after:right-0 max-sm:after:w-5 max-sm:after:bg-linear-to-l max-sm:after:to-transparent max-sm:[&_tr>:first-child]:sticky max-sm:[&_tr>:first-child]:left-0 max-sm:[&_tr>:first-child]:z-10\",\n          )}\n        >\n          <Table aria-label={label} role=\"table\" className={cn(reflow && \"block sm:table\")}>\n            <TableHeader role=\"rowgroup\" className={cn(reflow && \"block sm:table-header-group\")}>\n              {table.getHeaderGroups().map((group) => (\n                <TableRow\n                  key={group.id}\n                  role=\"row\"\n                  className={cn(\"hover:bg-transparent\", reflow && \"flex flex-wrap sm:table-row\")}\n                >\n                  {group.headers.map((header) => {\n                    const sorted = header.column.getIsSorted();\n                    const sortable = !header.isPlaceholder && !header.subHeaders.length && header.column.getCanSort();\n                    const sortPresentation = {\n                      asc: { Icon: ArrowUp, ariaSort: \"ascending\" as const },\n                      desc: { Icon: ArrowDown, ariaSort: \"descending\" as const },\n                      none: { Icon: ArrowUpDown, ariaSort: \"none\" as const },\n                    }[sorted || \"none\"];\n                    const { Icon } = sortPresentation;\n                    return (\n                      <TableHead\n                        key={header.id}\n                        role=\"columnheader\"\n                        scope={header.colSpan > 1 ? \"colgroup\" : \"col\"}\n                        colSpan={header.colSpan}\n                        aria-sort={sortable ? sortPresentation.ariaSort : undefined}\n                        className={cn(\n                          \"text-muted-foreground px-4 font-medium\",\n                          reflow && \"flex items-center sm:table-cell\",\n                        )}\n                      >\n                        {!header.isPlaceholder &&\n                          (sortable ? (\n                            <Button\n                              variant=\"ghost\"\n                              size=\"sm\"\n                              className=\"-mx-2\"\n                              aria-label={`Sort by ${columnLabel(header.column.id)}`}\n                              onClick={() => header.column.toggleSorting()}\n                            >\n                              <table.FlexRender header={header} />\n                              <Icon className=\"size-3.5\" aria-hidden=\"true\" />\n                            </Button>\n                          ) : (\n                            <table.FlexRender header={header} />\n                          ))}\n                      </TableHead>\n                    );\n                  })}\n                </TableRow>\n              ))}\n            </TableHeader>\n            <TableBody role=\"rowgroup\" className={cn(reflow && \"block sm:table-row-group\")}>\n              {rows.length ? (\n                rows.map((row) => (\n                  <TableRow\n                    key={row.id}\n                    role=\"row\"\n                    data-state={table.state.rowSelection[row.id] ? \"selected\" : undefined}\n                    className={cn(\"border-border\", reflow && \"grid grid-cols-2 gap-y-1 py-3 sm:table-row sm:py-0\")}\n                  >\n                    {row.getVisibleCells().map((cell, index) => (\n                      <TableCell\n                        key={cell.id}\n                        role=\"cell\"\n                        className={cn(\n                          \"px-4 py-2 align-middle\",\n                          reflow && \"block min-w-0 wrap-anywhere whitespace-normal sm:table-cell\",\n                        )}\n                      >\n                        {reflow && (\n                          <span aria-hidden=\"true\" className=\"text-muted-foreground mb-1 block text-xs sm:hidden\">\n                            {columnLabel(cell.column.id)}\n                          </span>\n                        )}\n                        {reflow && index === 0 && rowActions && (\n                          <div className=\"float-right sm:hidden\">\n                            <DropdownMenu>\n                              <DropdownMenuTrigger\n                                render={<Button variant=\"ghost\" size=\"icon\" aria-label={`Actions for ${row.id}`} />}\n                              >\n                                <Ellipsis />\n                              </DropdownMenuTrigger>\n                              <DropdownMenuContent>\n                                {rowActions(row.original).map((action) => (\n                                  <DropdownMenuItem key={action.label} onClick={action.onSelect}>\n                                    {action.label}\n                                  </DropdownMenuItem>\n                                ))}\n                              </DropdownMenuContent>\n                            </DropdownMenu>\n                          </div>\n                        )}\n                        <table.FlexRender cell={cell} />\n                      </TableCell>\n                    ))}\n                  </TableRow>\n                ))\n              ) : (\n                <TableRow role=\"row\" className={cn(reflow && \"block sm:table-row\")}>\n                  <TableCell\n                    role=\"cell\"\n                    colSpan={Math.max(1, table.getVisibleLeafColumns().length)}\n                    className={cn(\n                      \"text-muted-foreground h-24 p-4 text-center whitespace-normal\",\n                      reflow && \"block content-center sm:table-cell\",\n                    )}\n                  >\n                    {empty}\n                  </TableCell>\n                </TableRow>\n              )}\n            </TableBody>\n          </Table>\n        </div>\n      </div>\n      {pagination && (\n        <div className=\"flex flex-wrap items-center justify-between gap-3\">\n          <p className=\"text-muted-foreground text-sm tabular-nums\" role=\"status\">\n            {rows.length ? pageIndex * pageSize + 1 : 0}–{rows.length ? pageIndex * pageSize + rows.length : 0} of{\" \"}\n            {total} rows\n          </p>\n          <nav aria-label={`${label} pages`} className=\"flex items-center gap-2\">\n            <Button\n              variant=\"outline\"\n              size=\"sm\"\n              disabled={!table.getCanPreviousPage()}\n              onClick={() => table.previousPage()}\n            >\n              Previous\n            </Button>\n            <Button variant=\"outline\" size=\"sm\" disabled={!table.getCanNextPage()} onClick={() => table.nextPage()}>\n              Next\n            </Button>\n          </nav>\n        </div>\n      )}\n    </div>\n  );\n}\n",
@@ -27,7 +34,7 @@
     },
     {
       "path": "src/components/ui/button.tsx",
-      "content": "import { Button as ButtonPrimitive } from \"@base-ui/react/button\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { cn } from \"cn\"\n\nconst buttonVariants = cva(\n  \"group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"control-primary bg-primary text-primary-foreground\",\n        outline:\n          \"control-recipe\",\n        secondary:\n          \"bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground\",\n        ghost:\n          \"text-muted-foreground hover:bg-surface-raised hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50\",\n        destructive:\n          \"bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40\",\n        link: \"text-primary underline-offset-4 hover:underline\",\n      },\n      size: {\n        default:\n          \"h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2\",\n        xs: \"h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3\",\n        sm: \"h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5\",\n        lg: \"h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2\",\n        icon: \"size-8\",\n        \"icon-xs\":\n          \"size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3\",\n        \"icon-sm\":\n          \"size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg\",\n        \"icon-lg\": \"size-9\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n      size: \"default\",\n    },\n  }\n)\n\nfunction Button({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  ...props\n}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {\n  return (\n    <ButtonPrimitive\n      data-slot=\"button\"\n      className={cn(buttonVariants({ variant, size, className }))}\n      {...props}\n    />\n  )\n}\n\nexport { Button, buttonVariants }\n",
+      "content": "import * as React from \"react\"\nimport { Button as ButtonPrimitive } from \"@ui-sdk/react/button\"\nimport { cva, type VariantProps } from \"class-variance-authority\"\nimport { cn } from \"cn\"\n\nconst buttonVariants = cva(\n  \"group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4\",\n  {\n    variants: {\n      variant: {\n        default: \"bg-primary text-primary-foreground hover:bg-primary/80\",\n        outline:\n          \"border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:border-input dark:bg-input/30 dark:hover:bg-input/50\",\n        secondary:\n          \"bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground\",\n        ghost:\n          \"hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50\",\n        destructive:\n          \"bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40\",\n        link: \"text-primary underline-offset-4 hover:underline\",\n      },\n      size: {\n        default:\n          \"h-8 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2\",\n        xs: \"h-6 gap-1 rounded-[min(var(--radius-md),10px)] px-2 text-xs in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3\",\n        sm: \"h-7 gap-1 rounded-[min(var(--radius-md),12px)] px-2.5 text-[0.8rem] in-data-[slot=button-group]:rounded-lg has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5\",\n        lg: \"h-9 gap-1.5 px-2.5 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2\",\n        icon: \"size-8\",\n        \"icon-xs\":\n          \"size-6 rounded-[min(var(--radius-md),10px)] in-data-[slot=button-group]:rounded-lg [&_svg:not([class*='size-'])]:size-3\",\n        \"icon-sm\":\n          \"size-7 rounded-[min(var(--radius-md),12px)] in-data-[slot=button-group]:rounded-lg\",\n        \"icon-lg\": \"size-9\",\n      },\n    },\n    defaultVariants: {\n      variant: \"default\",\n      size: \"default\",\n    },\n  }\n)\n\nfunction Button({\n  className,\n  variant = \"default\",\n  size = \"default\",\n  ...props\n}: React.ComponentProps<typeof ButtonPrimitive> &\n  VariantProps<typeof buttonVariants>) {\n  return (\n    <ButtonPrimitive\n      className={cn(buttonVariants({ variant, size, className }))}\n      {...props}\n    />\n  )\n}\n\nexport { Button, buttonVariants }\n",
       "type": "registry:component",
       "target": "@components/tenboards/ui/button.tsx"
     },
@@ -154,6 +161,12 @@
       "accent-graphite-dark": "#d1d8e4",
       "accent-shirtat-light": "#000000",
       "accent-shirtat-dark": "#ffffff",
+      "accent-cobalt-light": "#0b57f0",
+      "accent-cobalt-dark": "#7aa7ff",
+      "accent-violet-light": "#6435e9",
+      "accent-violet-dark": "#a993ff",
+      "accent-emerald-light": "#006b46",
+      "accent-emerald-dark": "#34d399",
       "background": "var(--bg)",
       "foreground": "var(--text)",
       "card": "var(--surface)",
@@ -164,8 +177,8 @@
       "secondary-foreground": "var(--text)",
       "muted": "var(--surface-raised)",
       "muted-foreground": "var(--text-muted)",
-      "accent": "var(--surface-raised)",
-      "accent-foreground": "var(--text)",
+      "accent": "color-mix(in srgb, var(--primary) 9%, var(--surface))",
+      "accent-foreground": "var(--action-accent)",
       "action-accent": "var(--primary)",
       "control-edge": "var(--border-strong)",
       "control-overlay": "0 12px 28px -6px color-mix(in srgb, var(--text) 18%, transparent), 0 4px 8px -4px color-mix(in srgb, var(--text) 8%, transparent)",
@@ -176,17 +189,17 @@
       "input": "var(--border-strong)",
       "ring": "var(--primary)",
       "chart-1": "var(--primary)",
-      "chart-2": "var(--text-muted)",
-      "chart-3": "var(--danger)",
-      "chart-4": "var(--success)",
-      "chart-5": "var(--warning)",
+      "chart-2": "#0d9488",
+      "chart-3": "#c2410c",
+      "chart-4": "#be185d",
+      "chart-5": "#6d28d9",
       "radius": "0.5rem",
       "sidebar": "var(--surface)",
       "sidebar-foreground": "var(--text)",
       "sidebar-primary": "var(--primary)",
       "sidebar-primary-foreground": "var(--primary-foreground)",
-      "sidebar-accent": "var(--surface-raised)",
-      "sidebar-accent-foreground": "var(--text)",
+      "sidebar-accent": "var(--accent)",
+      "sidebar-accent-foreground": "var(--accent-foreground)",
       "sidebar-border": "var(--border)",
       "sidebar-ring": "var(--ring)",
       "space-1": "0.25rem",
@@ -235,6 +248,12 @@
       "accent-graphite-dark": "#d1d8e4",
       "accent-shirtat-light": "#000000",
       "accent-shirtat-dark": "#ffffff",
+      "accent-cobalt-light": "#0b57f0",
+      "accent-cobalt-dark": "#7aa7ff",
+      "accent-violet-light": "#6435e9",
+      "accent-violet-dark": "#a993ff",
+      "accent-emerald-light": "#006b46",
+      "accent-emerald-dark": "#34d399",
       "background": "var(--bg)",
       "foreground": "var(--text)",
       "card": "var(--surface)",
@@ -245,8 +264,8 @@
       "secondary-foreground": "var(--text)",
       "muted": "var(--surface-raised)",
       "muted-foreground": "var(--text-muted)",
-      "accent": "var(--surface-raised)",
-      "accent-foreground": "var(--text)",
+      "accent": "color-mix(in srgb, var(--primary) 9%, var(--surface))",
+      "accent-foreground": "var(--action-accent)",
       "action-accent": "var(--primary)",
       "control-edge": "var(--border-strong)",
       "control-overlay": "var(--elevation-overlay)",
@@ -257,17 +276,17 @@
       "input": "var(--border-strong)",
       "ring": "var(--primary)",
       "chart-1": "var(--primary)",
-      "chart-2": "var(--text-muted)",
-      "chart-3": "var(--danger)",
-      "chart-4": "var(--success)",
-      "chart-5": "var(--warning)",
+      "chart-2": "#2dd4bf",
+      "chart-3": "#fb923c",
+      "chart-4": "#f472b6",
+      "chart-5": "#a78bfa",
       "radius": "0.5rem",
       "sidebar": "var(--surface)",
       "sidebar-foreground": "var(--text)",
       "sidebar-primary": "var(--primary)",
       "sidebar-primary-foreground": "var(--primary-foreground)",
-      "sidebar-accent": "var(--surface-raised)",
-      "sidebar-accent-foreground": "var(--text)",
+      "sidebar-accent": "var(--accent)",
+      "sidebar-accent-foreground": "var(--accent-foreground)",
       "sidebar-border": "var(--border)",
       "sidebar-ring": "var(--ring)",
       "space-1": "0.25rem",
@@ -290,6 +309,54 @@
   "css": {
     "@import \"@fontsource-variable/geist\"": {},
     "@import \"@fontsource-variable/geist-mono\"": {},
+    "@layer components": {
+      "[data-slot=\"button\"].hover\\:bg-muted:not(.border-border)": { "color": "var(--text-muted)" }
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *)": {
+      "border": "1px solid var(--control-edge)",
+      "background": "var(--surface)",
+      "box-shadow": "var(--control-depth)"
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *):hover:not(:disabled):not([data-disabled])": {
+      "border-color": "var(--text-muted)",
+      "background": "var(--surface)"
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *):focus-visible,\n:is([data-slot=\"input-group\"]):not(.filter-select > *):has([data-slot=\"input-group-control\"]:focus-visible)": {
+      "border-color": "var(--ring)",
+      "outline": "1px solid var(--ring)",
+      "outline-offset": "0",
+      "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent)"
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *)[aria-invalid=\"true\"],\n:is([data-slot=\"input-group\"]):not(.filter-select > *):has([aria-invalid=\"true\"])": {
+      "border-color": "var(--destructive)",
+      "box-shadow": "0 0 0 3px color-mix(in srgb, var(--destructive) 20%, transparent)"
+    },
+    "[data-slot=\"button\"].bg-primary": {
+      "background": "linear-gradient(to bottom, var(--primary-top), var(--primary))",
+      "border-color": "color-mix(in srgb, var(--primary) 85%, var(--text))",
+      "box-shadow": "inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 18%, transparent),\n    var(--control-depth)"
+    },
+    "[data-slot=\"button\"].bg-primary:hover:not(:disabled):not([data-disabled])": {
+      "background": "var(--primary-hover)"
+    },
+    "[data-slot=\"button\"].bg-primary:focus-visible": {
+      "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent)",
+      "outline": "1px solid var(--ring)",
+      "outline-offset": "0"
+    },
+    ":is(\n  [data-slot=\"select-item\"],\n  [data-slot=\"combobox-item\"],\n  [data-slot=\"menu-checkbox-item\"],\n  [data-slot=\"menu-radio-item\"]\n)": {
+      "padding-left": "calc(var(--spacing) * 8)",
+      "padding-right": "calc(var(--spacing) * 1.5)"
+    },
+    ":is(\n    [data-slot=\"select-item\"],\n    [data-slot=\"combobox-item\"],\n    [data-slot=\"menu-checkbox-item\"],\n    [data-slot=\"menu-radio-item\"]\n  )\n  > .right-2": {
+      "right": "auto",
+      "left": "calc(var(--spacing) * 2)"
+    },
+    "[data-slot=\"input-group\"]:not(:has(> [data-slot=\"input-group-control\"]:disabled))": { "opacity": "1" },
+    ".filter-select-menu[data-slot=\"combobox-content\"]": {
+      "width": "auto",
+      "min-width": "calc(var(--spacing) * 64)"
+    },
     "@custom-variant dark (&:is(.dark *))": {},
     "@layer base": {
       "*": { "@apply border-border outline-ring/50": {} },
@@ -301,7 +368,7 @@
       "html": { "@apply font-sans": {}, "color-scheme": "light" },
       "html.dark": { "color-scheme": "dark" },
       ":lang(ar)": { "font-family": "var(--app-font-arabic)" },
-      ":is(button, [data-slot=\"button\"], [data-slot=\"select-trigger\"], [data-slot=\"input\"])": {
+      ":is(\n    button:not([role=\"checkbox\"], [role=\"radio\"], [role=\"switch\"]),\n    [data-slot=\"button\"],\n    [data-slot=\"select-trigger\"],\n    [data-slot=\"input\"]\n  )": {
         "min-height": "1.5rem",
         "min-width": "1.5rem"
       },
@@ -321,13 +388,10 @@
       "[data-slot=\"select-item\"], [data-slot=\"select-checkbox-item\"], [data-slot=\"select-radio-item\"], [data-slot=\"select-sub-trigger\"]": {
         "min-height": "30px"
       },
-      "[data-slot=\"dropdown-menu-item\"], [data-slot=\"dropdown-menu-checkbox-item\"], [data-slot=\"dropdown-menu-radio-item\"], [data-slot=\"dropdown-menu-sub-trigger\"]": {
+      "[data-slot=\"menu-item\"], [data-slot=\"menu-checkbox-item\"], [data-slot=\"menu-radio-item\"], [data-slot=\"menu-sub-trigger\"]": {
         "min-height": "30px"
       },
       "[data-slot=\"combobox-item\"], [data-slot=\"combobox-checkbox-item\"], [data-slot=\"combobox-radio-item\"], [data-slot=\"combobox-sub-trigger\"]": {
-        "min-height": "30px"
-      },
-      "[data-slot=\"context-menu-item\"], [data-slot=\"context-menu-checkbox-item\"], [data-slot=\"context-menu-radio-item\"], [data-slot=\"context-menu-sub-trigger\"]": {
         "min-height": "30px"
       },
       "[data-slot=\"menubar-item\"], [data-slot=\"menubar-checkbox-item\"], [data-slot=\"menubar-radio-item\"], [data-slot=\"menubar-sub-trigger\"]": {
@@ -336,7 +400,7 @@
     },
     "[data-slot=\"card\"][data-size=\"sm\"]": { "--card-spacing": "0.75rem" },
     ":is([data-slot=\"chart\"], .fc, [data-slot=\"calendar\"])": { "--spacing": "0.25rem" },
-    "[data-slot=\"select-trigger\"]:not(.w-full),\n[data-slot=\"tabs-trigger\"]": { "min-width": "max-content" },
+    "[data-slot=\"select-trigger\"]:not(.w-full),\n[data-slot=\"tabs-tab\"]": { "min-width": "max-content" },
     "[data-slot=\"avatar-fallback\"]": { "font-size": "max(0.75rem, 1em)" },
     "@media (max-width: 47.999rem)": {
       ":is([data-slot=\"input\"], [data-slot=\"textarea\"], select)": { "font-size": "1rem" }
@@ -487,14 +551,14 @@
       "min-height": "32px",
       "border-radius": "6px"
     },
-    "[data-slot=\"dropdown-menu-content\"], [data-slot=\"dropdown-menu-sub-content\"]": {
+    "[data-slot=\"menu-content\"], [data-slot=\"menu-sub-content\"]": {
       "border": "1px solid var(--border)",
       "border-radius": "10px",
       "padding": "5px",
       "box-shadow": "var(--control-overlay)"
     },
-    "[data-slot=\"dropdown-menu-group\"], [data-slot=\"dropdown-menu-list\"]": { "padding": "0" },
-    "[data-slot=\"dropdown-menu-item\"], [data-slot=\"dropdown-menu-checkbox-item\"], [data-slot=\"dropdown-menu-radio-item\"], [data-slot=\"dropdown-menu-sub-trigger\"]": {
+    "[data-slot=\"menu-group\"], [data-slot=\"menu-list\"]": { "padding": "0" },
+    "[data-slot=\"menu-item\"], [data-slot=\"menu-checkbox-item\"], [data-slot=\"menu-radio-item\"], [data-slot=\"menu-sub-trigger\"]": {
       "min-height": "32px",
       "border-radius": "6px"
     },
@@ -509,17 +573,6 @@
       "min-height": "32px",
       "border-radius": "6px"
     },
-    "[data-slot=\"context-menu-content\"], [data-slot=\"context-menu-sub-content\"]": {
-      "border": "1px solid var(--border)",
-      "border-radius": "10px",
-      "padding": "5px",
-      "box-shadow": "var(--control-overlay)"
-    },
-    "[data-slot=\"context-menu-group\"], [data-slot=\"context-menu-list\"]": { "padding": "0" },
-    "[data-slot=\"context-menu-item\"], [data-slot=\"context-menu-checkbox-item\"], [data-slot=\"context-menu-radio-item\"], [data-slot=\"context-menu-sub-trigger\"]": {
-      "min-height": "32px",
-      "border-radius": "6px"
-    },
     "[data-slot=\"menubar-content\"], [data-slot=\"menubar-sub-content\"]": {
       "border": "1px solid var(--border)",
       "border-radius": "10px",
@@ -531,14 +584,17 @@
       "min-height": "32px",
       "border-radius": "6px"
     },
-    ".filter-select [data-slot=\"combobox-trigger\"]": { "position": "relative", "padding-inline": "10px 36px" },
-    ".filter-select [data-slot=\"combobox-trigger\"] > svg": {
+    ".filter-select :is([data-slot=\"combobox-trigger\"], [data-slot=\"button\"]:not(.filter-select-clear))": {
+      "position": "relative",
+      "padding-inline": "10px 36px"
+    },
+    ".filter-select :is([data-slot=\"combobox-trigger\"], [data-slot=\"button\"]:not(.filter-select-clear)) > svg": {
       "position": "absolute",
-      "right": "10px",
+      "inset-inline-end": "10px",
       "width": "16px",
       "height": "16px"
     },
-    "body:has([data-slot=\"drawer-content\"], [data-slot=\"sheet-content\"]) [data-slot=\"toast-viewport\"]": {
+    "body:has([data-slot=\"drawer-content\"], [data-slot=\"dialog-content\"][data-side]) [data-slot=\"toast-region\"]": {
       "@apply bottom-20 z-60": {}
     }
   },

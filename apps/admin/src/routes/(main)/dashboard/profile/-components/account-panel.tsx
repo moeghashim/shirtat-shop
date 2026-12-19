@@ -3,12 +3,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
-import { Field, FieldError, FieldLabel } from "@/components/ui/field";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { FieldError } from "@/components/ui-ext/field";
 import type { AccountDetails } from "@/lib/auth/account.server";
 import { getAccountDetails, revokeAccountSession } from "@/lib/auth/account-functions";
 import { authClient, authError } from "@/lib/auth/client";
 import { accountName } from "@/lib/auth/name";
+import { clearAuthStateCache } from "@/lib/auth/state-cache";
 
 type ReadyAccount = Extract<AccountDetails, { status: "ready" }>;
 const accountReturn = "/auth/v2/login?redirect=%2Fdashboard%2Fprofile%3Ftab%3Daccount";
@@ -25,8 +27,10 @@ function Reauthenticate() {
           setPending(true);
           setError("");
           try {
+            clearAuthStateCache();
             const result = await authClient.signOut();
             if (result.error) throw new Error();
+            clearAuthStateCache();
             window.location.replace(accountReturn);
           } catch {
             setError(authError());
@@ -90,6 +94,7 @@ export function AccountPanel() {
         <NameForm
           user={account.user}
           onSaved={async () => {
+            clearAuthStateCache();
             await router.invalidate();
             await load(false);
           }}
@@ -403,6 +408,7 @@ function SessionList({
                         try {
                           const result = await revokeAccountSession({ data: { id: session.id } });
                           if (result.status === "reauth") {
+                            clearAuthStateCache();
                             reauthenticate();
                             return;
                           }
@@ -411,6 +417,7 @@ function SessionList({
                             return;
                           }
                           if (result.current) {
+                            clearAuthStateCache();
                             window.location.replace(accountReturn);
                             return;
                           }

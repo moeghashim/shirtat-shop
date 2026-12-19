@@ -12,6 +12,7 @@ directly in routes. The executable kit is `src/routes/(main)/dashboard/kit/-comp
 | StatCard | `label: string`, `value: ReactNode`; optional `help`, `trend`, `actions`, `icon`, `density`, `level`, `className` |
 | CardContent | Public re-export of the existing card content slot |
 | DataTable | Caller-owned `table`, required accessible `label`; optional `empty`, `pagination`, `mobile: "reflow" | "scroll"`, `columnLabels`, `className` |
+| RecordTable | `data`, `getRowId`, `columns`; optional selection, sort, filters, `onRowOpen`, `onCellCommit`, `rowMenu`, `empty`, `aria-label`. Keep Shirtat columns read-only unless a real guarded mutation exists |
 | DashboardChart | ChartContainer props, including `config` and `children`; default responsive height |
 | DashboardTooltip | ChartTooltipContent props; custom formatter replaces the entire row |
 | DashboardLegend | Required named-series `config`, optional payload and className |

@@ -15,12 +15,13 @@ import { Area, Bar, LabelList, Line, ReferenceLine, Tooltip } from "recharts";
 
 import { ChartContainer, type ChartLegendContent, ChartTooltipContent } from "@/components/ui/chart";
 
-/** Opaque chart colors and distinct line patterns. chart-3 is danger red, kept off the default four-series set. */
+/** Opaque chart colors and distinct line patterns across the five-colour chart palette. */
 export const chartSeries = [
   { color: "var(--chart-1)", strokeDasharray: undefined },
   { color: "var(--chart-2)", strokeDasharray: "6 3" },
-  { color: "var(--chart-4)", strokeDasharray: "2 3" },
-  { color: "var(--chart-5)", strokeDasharray: "8 3 2 3" },
+  { color: "var(--chart-3)", strokeDasharray: "2 3" },
+  { color: "var(--chart-4)", strokeDasharray: "8 3 2 3" },
+  { color: "var(--chart-5)", strokeDasharray: "4 2 1 2" },
 ] as const;
 
 /** Accessible series identity shared by marks, tooltip and legend. */
@@ -33,7 +34,7 @@ export interface SeriesStyle {
   strokeDasharray?: string;
 }
 
-/** Assign shared colors/patterns to named series in insertion order; styles repeat after four series. */
+/** Assign shared colors/patterns to named series in insertion order; styles repeat after five series. */
 export function seriesConfig<T extends string>(labels: Record<T, string>): Record<T, SeriesStyle> {
   return Object.fromEntries(
     Object.entries<string>(labels).map(([key, label], index) => [

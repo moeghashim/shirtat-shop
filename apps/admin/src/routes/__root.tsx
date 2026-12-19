@@ -5,7 +5,6 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { CommandPalette } from "@/components/navigation/command-palette";
 import { VisitProvider } from "@/components/navigation/visits";
 import { Toaster } from "@/components/ui/toast";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_CONFIG } from "@/config/app-config";
 import { fontRegistry } from "@/lib/fonts/registry";
 import { PREFERENCE_DEFAULTS } from "@/lib/preferences/preferences-config";
@@ -101,15 +100,13 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="min-h-screen antialiased">
-        <TooltipProvider>
-          <PreferencesStoreProvider initialValues={PREFERENCE_DEFAULTS}>
-            <VisitProvider>
-              {children}
-              <CommandPalette />
-            </VisitProvider>
-            <Toaster />
-          </PreferencesStoreProvider>
-        </TooltipProvider>
+        <PreferencesStoreProvider initialValues={PREFERENCE_DEFAULTS}>
+          <VisitProvider>
+            {children}
+            <CommandPalette />
+          </VisitProvider>
+          <Toaster />
+        </PreferencesStoreProvider>
         <TanStackDevtools
           config={{
             position: "bottom-right",

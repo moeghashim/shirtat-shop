@@ -1,0 +1,1058 @@
+/*
+ * RecordTable styles mapped onto tenboards semantic tokens.
+ * No own colour palette and no Inter: inherits Cobalt, Violet, Emerald,
+ * custom brand.color, dark mode and the active font choice automatically.
+ */
+.rec-root,
+.rec-pop {
+  --rec-surface-3: var(--surface-raised);
+  --rec-text-2: var(--text-muted);
+  --rec-text-3: var(--text-muted);
+  --rec-text-4: var(--border-strong);
+  --rec-on-accent: var(--primary-foreground);
+  --rec-green: var(--success);
+  --rec-red: var(--danger);
+  --rec-shadow-pop: var(--control-overlay), 0 0 0 1px var(--border);
+  --rec-grid: var(--border);
+  --rec-row-hover: var(--surface-raised);
+  --rec-row-selected: var(--accent);
+  --rec-chip-bg: var(--surface-raised);
+  --rec-chip-border: var(--border-strong);
+  --rec-focus: var(--primary);
+  --rec-focus-ring: var(--ring);
+  --rec-hue-blue: var(--info);
+  --rec-hue-violet: var(--chart-5);
+  --rec-hue-amber: var(--warning);
+  --rec-hue-teal: var(--chart-2);
+  --rec-hue-green: var(--success);
+  --rec-hue-red: var(--danger);
+  --rec-hue-gray: var(--text-muted);
+  --rec-ease-out: var(--ease-standard);
+
+  color: var(--text);
+  font-family: var(--app-font-sans);
+  font-size: 13px;
+  line-height: 1.4;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.rec-root .sr-only,
+.rec-pop .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Table: 13px text, 32px rows, hairlines in the grid. */
+
+.rec-root {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  color: var(--text);
+  font-size: 13px;
+}
+.rec-trunc {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-num {
+  justify-content: flex-end;
+  margin-inline-start: auto;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* Scrolling */
+.rec-scroll {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.rec-viewport {
+  isolation: isolate;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  outline: none;
+}
+.rec-scrollbar {
+  display: flex;
+  padding: 2px;
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--rec-ease-out);
+}
+.rec-scrollbar[data-orientation="vertical"] {
+  width: 9px;
+}
+.rec-scrollbar[data-orientation="horizontal"] {
+  height: 9px;
+}
+.rec-scrollbar[data-scrolling] {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-scroll:hover .rec-scrollbar {
+    opacity: 1;
+  }
+}
+.rec-thumb {
+  flex: 1;
+  border-radius: 4px;
+  background: var(--border-strong);
+}
+
+/* Table */
+.rec-table {
+  font-variant-numeric: tabular-nums;
+  min-width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  table-layout: fixed;
+}
+.rec-th,
+.rec-td,
+.rec-extra-cell {
+  padding: 0;
+  border-right: 1px solid var(--rec-grid);
+  border-bottom: 1px solid var(--rec-grid);
+  background: var(--surface);
+}
+.rec-fill {
+  border-right: 0;
+}
+.rec-th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: 32px;
+  color: var(--rec-text-3);
+  font-weight: 500;
+  text-align: left;
+}
+.rec-extra-cell {
+  position: sticky;
+  top: 32px;
+  z-index: 3;
+  height: 24px;
+  padding: 0 8px;
+  color: var(--rec-text-3);
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+}
+.rec-sticky {
+  position: sticky;
+  z-index: 1;
+}
+.rec-th.rec-sticky,
+.rec-extra-cell.rec-sticky {
+  z-index: 4;
+}
+.rec-th-inner {
+  display: flex;
+  align-items: center;
+  height: 31px;
+  padding-inline-end: 4px;
+}
+.rec-th-btn {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  min-height: 24px;
+  align-items: center;
+  gap: 4px;
+  height: 31px;
+  padding: 0 8px;
+  color: var(--rec-text-3);
+  white-space: nowrap;
+  outline: none;
+}
+.rec-th-btn[data-open] {
+  background: var(--rec-row-hover);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-th-btn:hover {
+    background: var(--rec-row-hover);
+  }
+}
+.rec-th-btn:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--rec-focus-ring);
+}
+.rec-th-icon {
+  flex-shrink: 0;
+}
+
+.rec-td {
+  position: relative;
+  height: 32px;
+}
+/* After .rec-td, so sticky wins over relative on pinned columns. */
+.rec-td.rec-sticky {
+  position: sticky;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-tr:hover > .rec-td {
+    background: var(--rec-row-hover);
+  }
+}
+.rec-tr[data-selected] > .rec-td {
+  background: var(--rec-row-selected);
+}
+.rec-tr[data-open] > .rec-td {
+  background: color-mix(in srgb, var(--primary) 6%, var(--surface));
+}
+.rec-td[data-active]::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0 -1px;
+  z-index: 2;
+  border: 1.5px solid var(--rec-focus);
+  pointer-events: none;
+}
+.rec-td[data-active]:has(.rec-cellbtn:focus-visible)::after {
+  border: 2px solid var(--rec-focus-ring);
+}
+.rec-td[data-error]::after {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0 -1px;
+  z-index: 2;
+  border: 1.5px solid var(--rec-red);
+  pointer-events: none;
+}
+.rec-td[data-error] {
+  background: var(--danger-surface);
+}
+.rec-td[data-editing] {
+  z-index: 6;
+}
+.rec-cellbtn {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-height: 24px;
+  background: transparent;
+  cursor: pointer;
+  outline: none;
+}
+.rec-cell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  height: 31px;
+  padding: 0 8px;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.rec-edit-hint {
+  position: absolute;
+  top: 5px;
+  right: 4px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--rec-text-3);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 75ms var(--rec-ease-out);
+}
+.rec-td[data-active] .rec-edit-hint {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-td:hover .rec-edit-hint {
+    opacity: 1;
+  }
+}
+.rec-title-chip {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 4px;
+  background: var(--rec-chip-bg);
+  color: var(--text);
+  pointer-events: auto;
+  cursor: pointer;
+}
+.rec-title-chip:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-title-chip:hover {
+    background: var(--accent);
+    color: var(--accent-foreground);
+  }
+}
+.rec-bool {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rec-bool svg {
+  color: var(--rec-text-3);
+}
+.rec-checkcell {
+  display: grid;
+  place-items: center;
+  height: 31px;
+}
+.rec-check {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border: 1px solid var(--rec-text-4);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--rec-on-accent);
+  cursor: pointer;
+}
+.rec-check::after {
+  content: "";
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%, -50%);
+}
+.rec-check[data-checked],
+.rec-check[data-indeterminate] {
+  border-color: var(--rec-focus);
+  background: var(--rec-focus);
+  color: var(--rec-on-accent);
+}
+.rec-check:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: 2px;
+}
+.rec-check-ind {
+  display: grid;
+  place-items: center;
+}
+.rec-check-dash {
+  width: 7px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+
+/* Editing */
+.rec-editor {
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  width: max-content;
+  min-width: calc(100% + 2px);
+  max-width: 340px;
+  height: 34px;
+  padding: 0 8px;
+  border: 1.5px solid var(--rec-focus);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.rec-editor-input {
+  width: 100%;
+  min-width: 120px;
+  height: 100%;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+
+/* Bottom row: Calculate and add */
+.rec-foot .rec-td {
+  position: sticky;
+  bottom: 0;
+  z-index: 3;
+  border-top: 1px solid var(--rec-grid);
+  border-bottom: 0;
+}
+.rec-foot .rec-td.rec-sticky {
+  z-index: 4;
+}
+.rec-calc {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 24px;
+  height: 31px;
+  padding: 0 8px;
+  color: var(--rec-text-3);
+  white-space: nowrap;
+  outline: none;
+  transition: opacity 75ms var(--rec-ease-out);
+}
+.rec-calc[data-empty] {
+  opacity: 0;
+}
+.rec-calc[data-first],
+.rec-calc[data-open],
+.rec-calc:focus-visible {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-foot:hover .rec-calc {
+    opacity: 1;
+  }
+}
+.rec-calc[data-open] {
+  background: var(--rec-row-hover);
+  color: var(--text);
+}
+.rec-calc:focus-visible {
+  box-shadow: inset 0 0 0 2px var(--rec-focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-calc:hover {
+    background: var(--rec-row-hover);
+    color: var(--text);
+  }
+}
+.rec-calc-val {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.rec-addrow .rec-td {
+  border-bottom: 0;
+}
+
+/* Popups */
+.rec-pop {
+  z-index: 50;
+  min-width: 200px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--rec-shadow-pop);
+  color: var(--text);
+  font-size: 13px;
+  outline: none;
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 100ms var(--rec-ease-out),
+    transform 100ms var(--rec-ease-out);
+}
+.rec-pop[data-starting-style],
+.rec-pop[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.98);
+}
+.rec-combo {
+  max-height: min(280px, var(--available-height));
+  overflow: auto;
+}
+.rec-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 30px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 5px;
+  color: var(--text);
+  cursor: pointer;
+  outline: none;
+  white-space: nowrap;
+}
+.rec-item[data-highlighted] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+.rec-item[data-disabled] {
+  opacity: 0.45;
+}
+.rec-item-icon {
+  color: var(--rec-text-3);
+}
+.rec-item[data-highlighted] .rec-item-icon {
+  color: currentColor;
+}
+.rec-item-ind {
+  margin-inline-start: auto;
+  padding-inline-start: 12px;
+}
+.rec-label {
+  padding: 6px 8px 4px;
+  color: var(--rec-text-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.rec-sep {
+  height: 1px;
+  margin: 4px -4px;
+  background: var(--border);
+}
+
+/* Chips */
+.chip-domain {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid var(--rec-chip-border);
+  border-radius: 999px;
+  color: var(--text);
+}
+.chip-person {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: 5px;
+}
+.chip-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--rec-chip-bg);
+  color: var(--text);
+  white-space: nowrap;
+}
+.chip-tag-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  border-radius: 50%;
+}
+.rec-avatar {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--rec-chip-bg);
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: var(--rec-text-2);
+  font-weight: 600;
+  line-height: 1;
+}
+
+/* Filter row and filter editing */
+.rec-filterbar {
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--rec-grid);
+}
+.rec-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--rec-chip-bg);
+}
+.rec-filter-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0 4px 0 8px;
+  color: var(--rec-text-2);
+  white-space: nowrap;
+  outline: none;
+}
+.rec-filter-col {
+  color: var(--text);
+  font-weight: 500;
+}
+.rec-filter-val {
+  color: var(--text);
+}
+.rec-filter-x {
+  display: grid;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  color: var(--rec-text-3);
+  outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-filter-x:hover,
+  .rec-filter-edit:hover {
+    color: var(--text);
+  }
+}
+.rec-filter-edit:focus-visible,
+.rec-filter-x:focus-visible,
+.rec-filter-clear:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: -1px;
+  border-radius: 4px;
+}
+.rec-filter-clear {
+  min-height: 24px;
+  height: 24px;
+  padding: 0 8px;
+  margin-inline-start: auto;
+  border-radius: 5px;
+  color: var(--rec-text-3);
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-filter-clear:hover {
+    background: var(--rec-surface-3);
+    color: var(--text);
+  }
+}
+.rec-filter-pop {
+  min-width: 260px;
+  padding: 10px;
+}
+.rec-filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rec-filter-form > .rec-label {
+  padding: 0;
+}
+.rec-select {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  text-align: left;
+  outline: none;
+}
+.rec-select:focus-visible,
+.rec-filter-input:focus-visible {
+  border-color: var(--rec-focus-ring);
+  box-shadow: 0 0 0 1px var(--rec-focus-ring);
+}
+.rec-filter-input {
+  width: 100%;
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  outline: none;
+}
+.rec-filter-pick {
+  position: relative;
+  display: block;
+}
+.rec-filter-apply {
+  min-height: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-weight: 500;
+}
+.rec-filter-apply:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-filter-apply:hover {
+    background: var(--primary-hover);
+  }
+}
+.rec-hidden-btn {
+  flex: none;
+  width: auto;
+  gap: 4px;
+  padding: 0 8px;
+  border-left: 1px solid var(--rec-grid);
+}
+.rec-muted {
+  color: var(--rec-text-3);
+}
+.rec-empty {
+  padding: 8px;
+  color: var(--rec-text-3);
+}
+
+/* Press feedback on buttons */
+.rec-filter-apply:active {
+  transform: scale(0.97);
+}
+.rec-field-error {
+  color: var(--rec-red);
+  font-size: 12px;
+}
+.rec-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.rec-filter-input[aria-invalid="true"] {
+  border-color: var(--rec-red);
+}
+
+/* Touch: at least 16px in fields, so iOS does not zoom. The row makes room for it. */
+@media (pointer: coarse) {
+  .rec-editor-input,
+  .rec-filter-input,
+  .rec-select {
+    font-size: 16px;
+  }
+  .rec-editor {
+    height: 40px;
+  }
+}
+
+/* Moving columns: grab handle, placeholder and drop line */
+.rec-grip {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  min-width: 24px;
+  min-height: 24px;
+  width: 24px;
+  height: 24px;
+  margin-inline-start: 2px;
+  border-radius: 4px;
+  color: var(--rec-text-4);
+  cursor: grab;
+  opacity: 0;
+  touch-action: none;
+  user-select: none;
+  transition: opacity 75ms var(--rec-ease-out);
+}
+.rec-grip:focus-visible,
+.rec-th[data-grabbed] .rec-grip {
+  opacity: 1;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-th:hover .rec-grip {
+    opacity: 1;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .rec-grip:hover {
+    background: var(--rec-surface-3);
+    color: var(--text);
+  }
+}
+.rec-grip:focus-visible {
+  outline: 2px solid var(--rec-focus-ring);
+  outline-offset: -1px;
+}
+.rec-grip[aria-pressed="true"] {
+  color: var(--rec-focus);
+}
+.rec-th-inner .rec-grip + [data-slot="menu-trigger"] {
+  padding-inline-start: 2px;
+}
+/* The column being moved sits at its proposed position; a --rec-focus line shows where it lands. */
+.rec-th[data-grabbed],
+.rec-td[data-col-grabbed] {
+  background: color-mix(in srgb, var(--primary) 8%, var(--surface));
+}
+.rec-th[data-grabbed]::before,
+.rec-td[data-col-grabbed]::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -1px;
+  z-index: 3;
+  width: 2px;
+  background: var(--rec-focus);
+  pointer-events: none;
+}
+.rec-th[data-dragging] .rec-th-inner,
+.rec-td[data-col-grabbed] .rec-cell {
+  opacity: 0.45;
+}
+[data-drag-preview].rec-th {
+  display: block;
+  border: 1px solid var(--rec-focus);
+  border-radius: 4px;
+  background: var(--surface);
+  box-shadow: var(--rec-shadow-pop);
+  opacity: 0.95;
+}
+.rec-spacer td {
+  padding: 0;
+  border: 0;
+}
+
+/* Touch: 44px rows, headers and hit areas; disable drag grip on touch */
+@media (pointer: coarse) {
+  .rec-th,
+  .rec-td {
+    height: 44px;
+  }
+  .rec-th-inner,
+  .rec-th-btn,
+  .rec-cell,
+  .rec-checkcell,
+  .rec-calc {
+    height: 43px;
+  }
+  .rec-extra-cell {
+    top: 44px;
+  }
+  .rec-checkcell {
+    position: relative;
+  }
+  .rec-check {
+    position: relative;
+  }
+  .rec-check::after {
+    content: "";
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: 32px;
+    height: 44px;
+    transform: translate(-50%, -50%);
+  }
+  .rec-grip {
+    display: none;
+  }
+  .rec-edit-hint {
+    top: 11px;
+  }
+}
+
+/* Right-click menu and drag-to-select */
+.rec-ctx {
+  display: flex;
+  position: relative;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+/* The row the menu applies to, while the menu is open. */
+.rec-tr[data-ctx] > .rec-td {
+  background: var(--rec-row-hover);
+}
+.rec-tr[data-ctx] > .rec-td:first-child {
+  box-shadow: inset 2px 0 0 var(--rec-focus);
+}
+/* The checkbox column is where you drag. */
+.rec-checktd {
+  cursor: default;
+  touch-action: pan-y;
+}
+.rec-root[data-drag-selecting] {
+  user-select: none;
+  cursor: ns-resize;
+}
+.rec-root[data-drag-selecting] .rec-checktd {
+  cursor: ns-resize;
+}
+.rec-item[data-variant="danger"] {
+  color: var(--rec-red);
+}
+.rec-item[data-variant="danger"][data-highlighted] {
+  background: var(--danger-surface);
+  color: var(--rec-red);
+}
+
+/* Touch: controls that otherwise appear on hover are always shown. */
+@media (hover: none) {
+  .rec-foot .rec-calc {
+    opacity: 1;
+  }
+}
+
+/* Empty table or filter with no matches: holds the space of a few rows. */
+.rec-emptycell {
+  height: 160px;
+  padding: 24px 16px;
+  vertical-align: top;
+}
+.rec-emptycell > * {
+  position: sticky;
+  left: 16px;
+  max-width: 420px;
+}
+.rec-empty-title {
+  color: var(--text);
+  font-weight: 500;
+}
+.rec-empty-text {
+  margin-top: 2px;
+  color: var(--rec-text-3);
+  text-wrap: pretty;
+}
+.rec-empty-action {
+  margin-top: 10px;
+}
+
+/* Saving: a dot that turns into a check mark and fades out. The dot only shows after
+   150ms, so fast saves only show the check mark. */
+.rec-save {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  place-items: center;
+  color: var(--rec-text-3);
+  pointer-events: none;
+}
+.rec-save[data-state="saving"]::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation:
+    rec-save-in 150ms var(--rec-ease-out) 150ms both,
+    rec-save-pulse 800ms ease-in-out 300ms infinite alternate;
+}
+@keyframes rec-save-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rec-save-pulse {
+  to {
+    opacity: 0.35;
+  }
+}
+.rec-save[data-state="saved"] {
+  color: var(--rec-green);
+  animation: rec-save-out 300ms var(--rec-ease-out) 700ms both;
+}
+.rec-save[data-state="error"] {
+  color: var(--rec-red);
+}
+.rec-save svg path {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+  animation: rec-draw 240ms var(--rec-ease-out) both;
+}
+@keyframes rec-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes rec-save-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* Checkbox: the check mark draws as the box fills, slightly after the fill. */
+.rec-check-tick path {
+  fill: none;
+  stroke: currentColor;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 2;
+  animation: rec-draw 180ms var(--rec-ease-out) 40ms forwards;
+}
+
+/* Filter chips: a new chip fades in from 96%. */
+.rec-filter-chip {
+  transition:
+    opacity 180ms var(--rec-ease-out),
+    transform 180ms var(--rec-ease-out);
+}
+@starting-style {
+  .rec-filter-chip {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+/* Reduced motion: both media query and SSR-safe data-reduced-motion guard. */
+@media (prefers-reduced-motion: reduce) {
+  .rec-root *,
+  .rec-pop {
+    transition: none !important;
+  }
+  .rec-check-tick path,
+  .rec-save svg path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .rec-save[data-state="saving"]::before {
+    animation: none;
+  }
+  .rec-save[data-state="saved"] {
+    animation: none;
+  }
+  .rec-filter-chip {
+    transform: none;
+  }
+}
+.rec-root[data-reduced-motion] *,
+.rec-root[data-reduced-motion] .rec-pop {
+  transition: none !important;
+}
+.rec-root[data-reduced-motion] .rec-check-tick path,
+.rec-root[data-reduced-motion] .rec-save svg path {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+.rec-root[data-reduced-motion] .rec-save[data-state="saving"]::before,
+.rec-root[data-reduced-motion] .rec-save[data-state="saved"] {
+  animation: none;
+}
+.rec-root[data-reduced-motion] .rec-filter-chip {
+  transform: none;
+}
+
+/* The save indicator takes the place of the editing hint while it shows. */
+.rec-td:has(.rec-save) .rec-edit-hint {
+  display: none;
+}

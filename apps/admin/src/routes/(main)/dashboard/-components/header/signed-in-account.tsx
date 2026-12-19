@@ -46,7 +46,6 @@ export function SignedInAccount({ user }: { user: NonNullable<AuthState["user"]>
           </DropdownMenuItem>
           <DropdownMenuItem
             disabled={pending}
-            closeOnClick={false}
             onClick={async () => {
               if (pending) return;
               setPending(true);
