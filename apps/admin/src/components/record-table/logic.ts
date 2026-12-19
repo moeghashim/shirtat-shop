@@ -137,3 +137,7 @@ export function aggregate<T>(kind: Aggregate, col: RecordColumn<T>, rows: T[]): 
 }
 
 export const parseNumber = (s: string) => Number(s.replace(/[\s,$]/g, ""));
+
+/** Checkbox column and pinned title column, on the inline-start edge in LTR and RTL. */
+export const REC_PIN_CHECK = { insetInlineStart: 0 } as const;
+export const REC_PIN_TITLE = { insetInlineStart: 32 } as const;
