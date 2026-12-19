@@ -74,11 +74,6 @@ function sampleQueueSeeds(): DesignSuggestionView[] {
 
 const ratings = new Map<string, DesignSuggestionView>(sampleQueueSeeds().map((row) => [row.id, row]));
 
-export function resetSampleDesignSuggestions() {
-  ratings.clear();
-  for (const row of sampleQueueSeeds()) ratings.set(row.id, row);
-}
-
 function countView(all: DesignSuggestionView[]): DesignSuggestionsView["counts"] {
   const counts = {
     approved: 0,
