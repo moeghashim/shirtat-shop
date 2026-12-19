@@ -72,7 +72,10 @@ export function Overview({
   const last60 = view && salesKnown ? dailySales(view, asOf, 60) : [];
   const last30 = last60.slice(-30);
   const prior30 = view && salesKnown ? dailySales(view, asOf, 60).slice(0, 30) : [];
-  const royaltyTrend = salesKnown ? periodChange(sumSales(last30, "royalties"), sumSales(prior30, "royalties")) : null;
+  const royalties30 = salesKnown ? sumSales(last30, "royalties") : null;
+  const royaltyTrend = salesKnown ? periodChange(royalties30 ?? 0, sumSales(prior30, "royalties")) : null;
+  const chatsStoreError = Boolean(chats.data?.storeError);
+  const suggestionsStoreError = Boolean(suggestions.data?.storeError);
   const shares = view && salesKnown ? designerShares(view).slice(0, 5) : [];
   const salesRows = view ? recentSales(view) : [];
   const chartColors = ["bg-chart-1", "bg-chart-2", "bg-chart-3", "bg-chart-4", "bg-chart-5"] as const;
@@ -102,16 +105,16 @@ export function Overview({
           <AlertDescription>{designers.error}</AlertDescription>
         </Alert>
       ) : null}
-      {chats.error ? (
+      {chats.error || chatsStoreError ? (
         <Alert variant="destructive">
           <AlertTitle>{t("chatsUnavailable")}</AlertTitle>
-          <AlertDescription>{chats.error}</AlertDescription>
+          <AlertDescription>{chats.error ?? t("chatsStoreError")}</AlertDescription>
         </Alert>
       ) : null}
-      {suggestions.error ? (
+      {suggestions.error || suggestionsStoreError ? (
         <Alert variant="destructive">
-          <AlertTitle>{t("suggestionsTitle")}</AlertTitle>
-          <AlertDescription>{suggestions.error}</AlertDescription>
+          <AlertTitle>{t("suggestionsUnavailable")}</AlertTitle>
+          <AlertDescription>{suggestions.error ?? t("suggestionsStoreError")}</AlertDescription>
         </Alert>
       ) : null}
 
@@ -199,7 +202,7 @@ export function Overview({
               label={t("royalties30")}
               sparkline={last30.map((point) => point.royalties)}
               trend={royaltyTrend ? <Trend change={royaltyTrend.change} positive={royaltyTrend.positive} /> : undefined}
-              value={cash(glance.royalties30Usd)}
+              value={cash(royalties30)}
             />
           </div>
         ) : null}
@@ -350,7 +353,8 @@ export function Overview({
             title={t("chatsTitle")}
           />
           <CardContent>
-            {chats.data && sessions.length === 0 ? (
+            {chatsStoreError ? <p className="text-muted-foreground text-sm">{t("chatsStoreError")}</p> : null}
+            {chats.data && !chatsStoreError && sessions.length === 0 ? (
               <p className="text-muted-foreground text-sm">{t("noChats")}</p>
             ) : null}
             <ul className="grid">
@@ -386,23 +390,29 @@ export function Overview({
             title={t("suggestionsTitle")}
           />
           <CardContent className="grid gap-3">
-            <p className="text-2xl font-medium tabular-nums">{suggestions.data?.counts.pending ?? "—"}</p>
-            <p className="text-muted-foreground text-sm">{t("suggestionsPending")}</p>
-            {suggestions.data && pendingSuggestions.length === 0 ? (
-              <p className="text-muted-foreground text-sm">{t("noSuggestions")}</p>
-            ) : null}
-            <ul className="grid">
-              {pendingSuggestions.map((item) => (
-                <li className="border-b py-3 last:border-b-0" key={item.id}>
-                  <Link className="grid gap-1" search={lang(locale)} to="/dashboard/design-suggestions">
-                    <span className="text-sm font-medium underline" dir="auto">
-                      {locale === "ar" ? item.phraseAr : item.phraseEn || item.phraseAr}
-                    </span>
-                    <span className="text-muted-foreground text-sm">{item.title || item.category}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {suggestionsStoreError || suggestions.error ? (
+              <p className="text-muted-foreground text-sm">{t("suggestionsUnavailable")}</p>
+            ) : (
+              <>
+                <p className="text-2xl font-medium tabular-nums">{suggestions.data?.counts.pending ?? "—"}</p>
+                <p className="text-muted-foreground text-sm">{t("suggestionsPending")}</p>
+                {suggestions.data && pendingSuggestions.length === 0 ? (
+                  <p className="text-muted-foreground text-sm">{t("noSuggestions")}</p>
+                ) : null}
+                <ul className="grid">
+                  {pendingSuggestions.map((item) => (
+                    <li className="border-b py-3 last:border-b-0" key={item.id}>
+                      <Link className="grid gap-1" search={lang(locale)} to="/dashboard/design-suggestions">
+                        <span className="text-sm font-medium underline" dir="auto">
+                          {locale === "ar" ? item.phraseAr : item.phraseEn || item.phraseAr}
+                        </span>
+                        <span className="text-muted-foreground text-sm">{item.title || item.category}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
           </CardContent>
         </DashboardCard>
 
