@@ -2,10 +2,9 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 
 import { isOwner } from "@/lib/auth/roles";
 
+import { loadDashboardHome } from "./-components/functions";
 import { Overview } from "./-components/overview";
 import { SectionPending } from "./-components/section-pending";
-import { loadChats } from "./chats/-components/functions";
-import { loadDesigners } from "./designers/-components/functions";
 
 export const Route = createFileRoute("/(main)/dashboard/")({
   validateSearch: (search: Record<string, unknown>): { lang?: "ar" } => (search.lang === "ar" ? { lang: "ar" } : {}),
@@ -15,18 +14,14 @@ export const Route = createFileRoute("/(main)/dashboard/")({
       throw redirect({ to: "/dashboard/designers", replace: true });
     }
   },
-  loader: async () => {
-    const asOf = new Date().toISOString();
-    const [designers, chats] = await Promise.all([loadDesigners(), loadChats()]);
-    return { asOf, chats, designers };
-  },
+  loader: () => loadDashboardHome(),
   pendingComponent: SectionPending,
   pendingMs: 150,
   component: DashboardHome,
 });
 
 function DashboardHome() {
-  const { asOf, chats, designers } = Route.useLoaderData();
+  const { asOf, chats, designers, suggestions } = Route.useLoaderData();
   const { lang } = Route.useSearch();
   const navigate = useNavigate();
   const locale = lang === "ar" ? "ar" : "en";
@@ -43,6 +38,7 @@ function DashboardHome() {
           to: "/dashboard",
         });
       }}
+      suggestions={suggestions}
     />
   );
 }
