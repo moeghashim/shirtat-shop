@@ -4,6 +4,7 @@ import { TrendingDown, TrendingUp } from "lucide-react";
 
 import { DashboardCard, PageHeader, SectionHeader, StatCard } from "@/components/blocks";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { CardContent } from "@/components/ui/card";
 
 import type { ChatsView, DesignersView, DesignSuggestionsView } from "../../../../../../../lib/admin-api/types.ts";
@@ -11,24 +12,28 @@ import { money } from "../designers/-components/copy";
 import { designerGlance } from "../designers/-components/designer-stats";
 import { LanguageToggle } from "./language-toggle";
 import { OverviewChart } from "./overview-chart";
-import { type OverviewLocale, overviewText, paidSummary } from "./overview-copy";
-import { dailySales, designerShares, netSales60, periodChange, recentSales, sumSales, units60 } from "./overview-stats";
+import { type OverviewLocale, overviewText } from "./overview-copy";
+import { dailySales, designerShares, periodChange, recentSales, sumSales } from "./overview-stats";
 import { OverviewSalesTable } from "./overview-table";
 
 function lang(locale: OverviewLocale): { lang: "ar" } | Record<string, never> {
   return locale === "ar" ? { lang: "ar" } : {};
 }
 
-function Trend({ change, positive }: { change: string; positive: boolean }) {
+function TrendBadge({ change, favorable }: { change: string; favorable: boolean }) {
+  const rising = change.startsWith("+");
   return (
-    <span
+    <Badge
       className={
-        positive ? "text-success flex items-center gap-1 text-xs" : "text-danger flex items-center gap-1 text-xs"
+        favorable
+          ? "bg-success-surface text-success border-transparent"
+          : "bg-danger-surface text-danger border-transparent"
       }
+      variant="outline"
     >
-      {positive ? <TrendingUp className="size-4" /> : <TrendingDown className="size-4" />}
+      {rising ? <TrendingUp className="size-3" /> : <TrendingDown className="size-3" />}
       {change}
-    </span>
+    </Badge>
   );
 }
 
@@ -71,9 +76,15 @@ export function Overview({
   const salesKnown = Boolean(view && !view.performance.salesUnavailable);
   const last60 = view && salesKnown ? dailySales(view, asOf, 60) : [];
   const last30 = last60.slice(-30);
-  const prior30 = view && salesKnown ? dailySales(view, asOf, 60).slice(0, 30) : [];
+  const prior30 = last60.slice(0, 30);
   const royalties30 = salesKnown ? sumSales(last30, "royalties") : null;
+  const units30 = salesKnown ? sumSales(last30, "units") : null;
+  const earnings30 = salesKnown ? sumSales(last30, "earnings") : null;
+  const refunds30 = salesKnown ? sumSales(last30, "refunds") : null;
   const royaltyTrend = salesKnown ? periodChange(royalties30 ?? 0, sumSales(prior30, "royalties")) : null;
+  const unitsTrend = salesKnown ? periodChange(units30 ?? 0, sumSales(prior30, "units")) : null;
+  const earningsTrend = salesKnown ? periodChange(earnings30 ?? 0, sumSales(prior30, "earnings")) : null;
+  const refundsTrend = salesKnown ? periodChange(refunds30 ?? 0, sumSales(prior30, "refunds")) : null;
   const chatsStoreError = Boolean(chats.data?.storeError);
   const suggestionsStoreError = Boolean(suggestions.data?.storeError);
   const shares = view && salesKnown ? designerShares(view).slice(0, 5) : [];
@@ -118,100 +129,66 @@ export function Overview({
         </Alert>
       ) : null}
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12">
-        <div className="grid min-w-0 gap-4 xl:col-span-12 xl:grid-cols-12">
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:col-span-5">
-            {salesKnown && view ? (
-              <StatCard
-                comparison={t("netSalesHelp")}
-                density="compact"
-                emphasis="hero"
-                label={t("netSales")}
-                sparkline={last30.map((point) => point.units)}
-                value={<span dir="ltr">{money(locale, netSales60(view))}</span>}
-              />
-            ) : (
-              <StatCard
-                comparison={t("waitingHelp")}
-                density="compact"
-                emphasis="hero"
-                label={t("waiting")}
-                value={glance?.waiting ?? "—"}
-              />
-            )}
-            {salesKnown && view ? (
-              <StatCard
-                comparison={t("last60")}
-                density="compact"
-                label={t("units60")}
-                sparkline={last30.map((point) => point.units)}
-                value={units60(view)}
-              />
-            ) : null}
-            <StatCard
-              comparison={t("payableHelp")}
-              density="compact"
-              label={t("payable")}
-              value={
-                <Link className="underline" search={lang(locale)} to="/dashboard/payouts">
-                  {cash(glance?.payableUsd)}
-                </Link>
-              }
-            />
-            <StatCard
-              comparison={t("waitingHelp")}
-              density="compact"
-              label={t("waiting")}
-              value={
-                <Link className="underline" search={lang(locale)} to="/dashboard/designs">
-                  {glance?.waiting ?? "—"}
-                </Link>
-              }
-            />
-          </div>
-          <div className="min-w-0 xl:col-span-7">
-            {salesKnown ? (
-              <OverviewChart locale={locale} points={last60} />
-            ) : (
-              <DashboardCard className="h-full">
-                <SectionHeader description={t("salesUnavailable")} title={t("salesChart")} />
-              </DashboardCard>
-            )}
-          </div>
+      {salesKnown && view ? (
+        <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <StatCard
+            comparison={t("previousPeriod")}
+            emphasis="hero"
+            help={t("royaltiesHelp")}
+            label={t("royalties30")}
+            sparkline={last30.map((point) => point.royalties)}
+            trend={
+              royaltyTrend ? <TrendBadge change={royaltyTrend.change} favorable={royaltyTrend.positive} /> : undefined
+            }
+            value={cash(royalties30)}
+          />
+          <StatCard
+            comparison={t("previousPeriod")}
+            help={t("unitsHelp")}
+            label={t("units30")}
+            sparkline={last30.map((point) => point.units)}
+            trend={unitsTrend ? <TrendBadge change={unitsTrend.change} favorable={unitsTrend.positive} /> : undefined}
+            value={units30 ?? "—"}
+          />
+          <StatCard
+            comparison={t("previousPeriod")}
+            help={t("earningsHelp")}
+            label={t("earnings30")}
+            sparkline={last30.map((point) => point.earnings)}
+            trend={
+              earningsTrend ? (
+                <TrendBadge change={earningsTrend.change} favorable={earningsTrend.positive} />
+              ) : undefined
+            }
+            value={cash(earnings30)}
+          />
+          <StatCard
+            comparison={t("previousPeriod")}
+            help={t("refundsHelp")}
+            label={t("refunds30")}
+            sparkline={last30.map((point) => point.refunds)}
+            trend={
+              refundsTrend ? <TrendBadge change={refundsTrend.change} favorable={!refundsTrend.positive} /> : undefined
+            }
+            value={cash(refunds30)}
+          />
         </div>
+      ) : null}
 
-        {salesKnown && glance ? (
-          <div className="grid min-w-0 gap-4 sm:grid-cols-2 xl:col-span-12 xl:grid-cols-4">
-            <StatCard
-              comparison={paidSummary(locale, glance.payoutCount, glance.designersPaid)}
-              density="compact"
-              help={t("paidHelp")}
-              label={t("paid")}
-              value={cash(glance.paidUsd)}
-            />
-            <StatCard comparison={t("holdHelp")} density="compact" label={t("hold")} value={cash(glance.onHoldUsd)} />
-            <StatCard
-              comparison={t("balanceHelp")}
-              density="compact"
-              label={t("balance")}
-              value={cash(glance.balanceUsd)}
-            />
-            <StatCard
-              comparison={t("previousPeriod")}
-              density="compact"
-              label={t("royalties30")}
-              sparkline={last30.map((point) => point.royalties)}
-              trend={royaltyTrend ? <Trend change={royaltyTrend.change} positive={royaltyTrend.positive} /> : undefined}
-              value={cash(royalties30)}
-            />
-          </div>
-        ) : null}
+      {salesKnown && view ? (
+        <OverviewChart asOf={asOf} locale={locale} view={view} />
+      ) : (
+        <DashboardCard>
+          <SectionHeader description={t("salesUnavailable")} title={t("salesChart")} />
+        </DashboardCard>
+      )}
 
-        {view?.performance.salesUnavailable ? (
-          <p className="text-muted-foreground text-sm xl:col-span-12">{t("salesUnavailable")}</p>
-        ) : null}
+      {view?.performance.salesUnavailable ? (
+        <p className="text-muted-foreground text-sm">{t("salesUnavailable")}</p>
+      ) : null}
 
-        <DashboardCard className="h-full xl:col-span-4">
+      <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12">
+        <DashboardCard className="xl:col-span-4">
           <SectionHeader
             actions={
               <Link className="text-sm underline" search={lang(locale)} to="/dashboard/designers">
@@ -242,7 +219,7 @@ export function Overview({
           </CardContent>
         </DashboardCard>
 
-        <DashboardCard className="h-full xl:col-span-4">
+        <DashboardCard className="xl:col-span-4">
           <SectionHeader
             actions={
               <Link className="text-sm underline" search={lang(locale)} to="/dashboard/payouts">
@@ -273,7 +250,7 @@ export function Overview({
           </CardContent>
         </DashboardCard>
 
-        <DashboardCard className="h-full xl:col-span-4">
+        <DashboardCard className="xl:col-span-4">
           <SectionHeader
             actions={
               <Link className="text-sm underline" search={lang(locale)} to="/dashboard/designs">
@@ -342,7 +319,7 @@ export function Overview({
           </CardContent>
         </DashboardCard>
 
-        <DashboardCard className="h-full xl:col-span-6">
+        <DashboardCard className="xl:col-span-6">
           <SectionHeader
             actions={
               <Link className="text-sm underline" search={lang(locale)} to="/dashboard/chats">
@@ -379,7 +356,7 @@ export function Overview({
           </CardContent>
         </DashboardCard>
 
-        <DashboardCard className="h-full xl:col-span-6">
+        <DashboardCard className="xl:col-span-6">
           <SectionHeader
             actions={
               <Link className="text-sm underline" search={lang(locale)} to="/dashboard/design-suggestions">
