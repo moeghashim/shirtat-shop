@@ -13,6 +13,19 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-19",
+    entries: [
+      {
+        en: "The owner's admin dashboard at admin.shirtat.co was updated with refreshed components and data tables—including proper pinned columns and smoother scrolling—and a new store-overview homepage showing four 30-day sales cards above a full-width sales chart, alongside review queues and payouts.",
+        ar: "حُدِّثت لوحة الإدارة الخاصة بالمالك على admin.shirtat.co بمكوّنات وجداول بيانات مجدَّدة تشمل تثبيت الأعمدة وتمريرًا أكثر سلاسة، إلى جانب صفحة رئيسية جديدة لملخّص المتجر تعرض أربع بطاقات لمبيعات آخر 30 يومًا فوق رسم بياني بعرض الصفحة، مع قوائم المراجعة والمدفوعات.",
+      },
+      {
+        en: "Added a Design Suggestions approval queue to the admin dashboard so Arabic calligraphy phrase ideas can be reviewed, approved or declined with feedback notes before artwork is generated, with filters by status, category and dialect. Pagination and the default queue view were then fixed so declined suggestions stay out of the active list while remaining available under the Declined filter.",
+        ar: "أُضيفت قائمة اعتماد لاقتراحات التصاميم في لوحة الإدارة لمراجعة أفكار عبارات الخط العربي واعتمادها أو رفضها مع ملاحظات قبل توليد العمل الفني، مع تصفية حسب الحالة والفئة واللهجة. ثم أُصلح التنقّل بين الصفحات والعرض الافتراضي للقائمة بحيث تختفي الاقتراحات المرفوضة من القائمة النشطة مع بقائها متاحة تحت مرشّح المرفوضة.",
+      },
+    ],
+  },
+  {
     date: "2026-12-16",
     entries: [
       {
