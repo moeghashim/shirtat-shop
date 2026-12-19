@@ -1,6 +1,6 @@
 # Shirtat admin
 
-> Shirtat's admin app, built on the MIT tenboards template: React 19, TanStack Start, Tailwind v4, shadcn/Base UI blocks and Better Auth. It deploys to Vercel. Demo mode stays available when BETTER_AUTH_SECRET is unset.
+> Shirtat's admin app, built on the MIT tenboards template: React 19, TanStack Start, Tailwind v4, shadcn/UI SDK blocks and Better Auth. It deploys to Vercel. Demo mode stays available when BETTER_AUTH_SECRET is unset.
 
 Generated from registry.json, source blocks, package scripts, adopter guidance and Agent Skills. Do not edit generated assets.
 
@@ -25,6 +25,7 @@ The blocks kit still documents the assistant composition path. Shirtat's signed-
 - [DashboardTooltip](/r/dashboard-tooltip.json): Series samples, values, previous-point deltas and caller-owned formatting.
 - [DashboardLegend](/r/dashboard-legend.json): Wrapping legend with labelled, distinct line patterns.
 - [DataTable](/r/data-table.json): Caller-owned TanStack Table v9 with sorting, pagination, mobile reflow and empty state.
+- [RecordTable](/r/record-table.json): Spreadsheet-style record grid with inline editing, filters, sorting, column reorder, totals and virtualization.
 - [States](/r/states.json): Accessible empty and retry blocks with shape-matched pending companions.
 
 ## Generators

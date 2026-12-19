@@ -104,7 +104,7 @@ function Page() {
       >
         <div ref={tabStrip} className="touch-pan-x scrollbar-none overflow-x-auto overscroll-x-contain border-y">
           <TabsList
-            className="w-max min-w-full justify-start gap-4 px-4 *:data-[slot=tabs-trigger]:flex-none"
+            className="w-max min-w-full justify-start gap-4 px-4 *:data-[slot=tabs-tab]:flex-none"
             variant="line"
           >
             <TabsTrigger className="text-muted-foreground" value="overview">

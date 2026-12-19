@@ -12,7 +12,7 @@
   "files": [
     {
       "path": "src/components/blocks/charts.tsx",
-      "content": "import {\n  Children,\n  type ComponentProps,\n  cloneElement,\n  createContext,\n  isValidElement,\n  type ReactNode,\n  useContext,\n  useState,\n  useSyncExternalStore,\n} from \"react\";\n\nimport { cn } from \"cn\";\nimport { Area, Bar, LabelList, Line, ReferenceLine, Tooltip } from \"recharts\";\n\nimport { ChartContainer, type ChartLegendContent, ChartTooltipContent } from \"@/components/tenboards/ui/chart\";\n\n/** Opaque chart colors and distinct line patterns. chart-3 is danger red, kept off the default four-series set. */\nexport const chartSeries = [\n  { color: \"var(--chart-1)\", strokeDasharray: undefined },\n  { color: \"var(--chart-2)\", strokeDasharray: \"6 3\" },\n  { color: \"var(--chart-4)\", strokeDasharray: \"2 3\" },\n  { color: \"var(--chart-5)\", strokeDasharray: \"8 3 2 3\" },\n] as const;\n\n/** Accessible series identity shared by marks, tooltip and legend. */\nexport interface SeriesStyle {\n  /** Human-readable series name. */\n  label: string;\n  /** CSS token color for marks and legend samples. */\n  color: string;\n  /** Supplementary line pattern so color is not the only distinction. */\n  strokeDasharray?: string;\n}\n\n/** Assign shared colors/patterns to named series in insertion order; styles repeat after four series. */\nexport function seriesConfig<T extends string>(labels: Record<T, string>): Record<T, SeriesStyle> {\n  return Object.fromEntries(\n    Object.entries<string>(labels).map(([key, label], index) => [\n      key,\n      { label, ...chartSeries[index % chartSeries.length] },\n    ]),\n  ) as Record<T, SeriesStyle>;\n}\n\n/** Recharts axis props: muted 12px ticks without decorative axis lines. */\nexport const chartAxis = {\n  axisLine: false,\n  tickLine: false,\n  tickMargin: 8,\n  tick: { fill: \"var(--text-muted)\", fontSize: 12 },\n} as const;\n/** Recharts CartesianGrid props for decorative dashed horizontal separators. */\nexport const chartGrid = { vertical: false, stroke: \"var(--border)\", strokeDasharray: \"3 3\" } as const;\n/** Recharts tooltip cursor props using a dashed muted stroke. */\nexport const chartCursor = { stroke: \"var(--text-muted)\", strokeDasharray: \"3 3\" } as const;\n\n/** Format a number using the explicit en-US locale. */\nexport const formatNumber = (value: number) => new Intl.NumberFormat(\"en-US\").format(value);\n/** Format an amount using en-US and the supplied ISO currency (USD by default). */\nexport const formatCurrency = (value: number, currency = \"USD\") =>\n  new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency, maximumFractionDigits: 2 }).format(value);\n/** Format a ratio as an en-US percentage with at most one decimal place. */\nexport const formatPercent = (value: number) =>\n  new Intl.NumberFormat(\"en-US\", { style: \"percent\", maximumFractionDigits: 1 }).format(value);\n\nfunction subscribeMotion(onChange: () => void) {\n  const media = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n  media.addEventListener(\"change\", onChange);\n  return () => media.removeEventListener(\"change\", onChange);\n}\n// Static SSR and first client paint; enable short animations only after hydration.\n/** SSR-safe reduced-motion subscription. Spread onto every animated series and tooltip. */\nexport function useChartMotion() {\n  const reduced = useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches,\n    () => true,\n  );\n  return { isAnimationActive: !reduced, animationDuration: 200 } as const;\n}\n\n/** ChartContainer props, including required config/children and optional height/layout className. */\nexport type DashboardChartProps = ComponentProps<typeof ChartContainer> & {\n  /** Horizontal reference rules in axis units. */\n  annotations?: readonly { value: number; label: string }[];\n  /** Direct labels for up to four lines. Allow room in the chart margin. */\n  endLabels?: boolean;\n};\ntype Point = Record<string, unknown>;\ntype PlotProps = { data?: Point[]; children?: ReactNode; dataKey?: string; hide?: boolean; cursor?: unknown };\nconst Plot = createContext<{\n  rows: Point[];\n  config: DashboardChartProps[\"config\"];\n  hidden: string[];\n  toggle: (key: string, keys: string[]) => void;\n} | null>(null);\nexport type Granularity = \"day\" | \"week\" | \"month\";\nexport function GranularityControl({\n  value,\n  onChange,\n}: {\n  value: Granularity;\n  onChange: (value: Granularity) => void;\n}) {\n  return (\n    <fieldset aria-label=\"Granularity\" className=\"bg-muted inline-flex rounded-lg p-0.5\">\n      {([\"day\", \"week\", \"month\"] as const).map((unit) => (\n        <button\n          key={unit}\n          type=\"button\"\n          className=\"text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground min-h-8 rounded-md px-3 text-xs font-medium capitalize aria-pressed:shadow-sm\"\n          aria-pressed={value === unit}\n          onClick={() => onChange(unit)}\n        >\n          {unit}\n        </button>\n      ))}\n    </fieldset>\n  );\n}\n/** ChartTooltipContent props; Recharts supplies payload/active and callers own value/label formatters. */\nexport type DashboardTooltipProps = ComponentProps<typeof ChartTooltipContent>;\n/** Legend content props with the same named series config used by the marks. */\nexport type DashboardLegendProps = ComponentProps<typeof ChartLegendContent> & {\n  /** Series labels, token colors and line patterns, keyed by dataKey. */\n  config: Record<string, SeriesStyle>;\n};\n\n/** Bounded responsive chart container with keyboard focus treatment; provide an accessible data alternative. */\nexport function DashboardChart({ className, children, config, annotations, endLabels, ...props }: DashboardChartProps) {\n  const [muted, setMuted] = useState<string[]>([]);\n  const chart = isValidElement<PlotProps>(children) ? children : null;\n  const marks = Children.toArray(chart?.props.children).filter(isValidElement<PlotProps>);\n  const rows = chart?.props.data ?? marks.find((m) => m.props.data)?.props.data ?? [];\n  const series = marks\n    .filter((m) => m.type === Line || m.type === Area || m.type === Bar)\n    .map((m) => m.props.dataKey)\n    .filter((key): key is string => typeof key === \"string\");\n  const hidden = series.every((k) => muted.includes(k)) ? [] : muted;\n  const toggle = (key: string, keys: string[]) => {\n    if (hidden.includes(key)) setMuted(hidden.filter((k) => k !== key));\n    else if (keys.some((k) => k !== key && !hidden.includes(k))) setMuted([...hidden, key]);\n  };\n  const columns = Object.keys(rows[0] ?? {}).filter(\n    (k) => [\"number\", \"string\"].includes(typeof rows[0][k]) && k !== \"fill\",\n  );\n  const content = chart\n    ? cloneElement(\n        chart,\n        {},\n        Children.map(chart.props.children, (child) => {\n          if (!isValidElement<PlotProps>(child)) return child;\n          const key = child.props.dataKey;\n          if (child.type === Tooltip && series.length > 1) return cloneElement(child, { cursor: chartCursor });\n          if (!key || ![Line, Area, Bar].some((type) => type === child.type)) return child;\n          const hide = child.props.hide || hidden.includes(key);\n          if (!endLabels || series.length > 4 || child.type === Bar) return cloneElement(child, { hide });\n          return cloneElement(\n            child,\n            { hide },\n            child.props.children,\n            <LabelList\n              dataKey={key}\n              position=\"right\"\n              fill=\"var(--text)\"\n              fontSize={12}\n              content={(p) => {\n                if (p.index !== rows.length - 1 || !p.viewBox || !(\"x\" in p.viewBox)) return null;\n                return (\n                  <text\n                    x={Number(p.viewBox.x) + 8}\n                    y={Number(p.viewBox.y)}\n                    dominantBaseline=\"central\"\n                    fill=\"var(--text)\"\n                    fontSize={12}\n                  >\n                    {config[key]?.label ?? key}\n                  </text>\n                );\n              }}\n            />,\n          );\n        }),\n        annotations?.map((a) => (\n          <ReferenceLine\n            key={a.label}\n            y={a.value}\n            stroke=\"var(--text-muted)\"\n            strokeDasharray=\"4 4\"\n            label={{ value: a.label, position: \"insideTopRight\", fill: \"var(--text-muted)\", fontSize: 12 }}\n          />\n        )),\n      )\n    : children;\n  return (\n    <Plot.Provider value={{ rows, config, hidden, toggle }}>\n      <ChartContainer\n        config={config}\n        className={cn(\n          \"[&_.recharts-surface:focus-visible]:outline-ring aspect-auto h-64 w-full min-w-0 tabular-nums sm:h-80 [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-solid\",\n          className,\n        )}\n        {...props}\n      >\n        {content}\n      </ChartContainer>\n      {rows.length > 0 && (\n        <div className=\"sr-only\">\n          <table>\n            <caption>{props[\"aria-label\"] ?? \"Chart data\"}</caption>\n            <thead>\n              <tr>\n                {columns.map((k) => (\n                  <th key={k} scope=\"col\">\n                    {config[k]?.label ?? k}\n                  </th>\n                ))}\n              </tr>\n            </thead>\n            <tbody>\n              {rows.map((row, i) => (\n                // biome-ignore lint/suspicious/noArrayIndexKey: Read-only ordered points may repeat every value.\n                <tr key={String(row[columns[0]]) + i}>\n                  {columns.map((k) => (\n                    <td key={k}>{String(row[k] ?? \"—\")}</td>\n                  ))}\n                </tr>\n              ))}\n            </tbody>\n          </table>\n        </div>\n      )}\n    </Plot.Provider>\n  );\n}\n\n/** Token-colored tooltip content for a Recharts Tooltip. */\nexport function DashboardTooltip(props: DashboardTooltipProps) {\n  const plot = useContext(Plot);\n  if (plot && props.active && props.payload?.length && !props.formatter && props.payload.length > 0) {\n    const first = props.payload[0];\n    const index = plot.rows.indexOf(first.payload);\n    if (\n      index >= 0 &&\n      props.payload.every((item) => plot.config[String(item.dataKey)] && typeof item.value === \"number\")\n    ) {\n      const previous = plot.rows[index - 1];\n      return (\n        <div className=\"bg-popover text-popover-foreground grid gap-2 rounded-lg border p-3 text-xs shadow-md\">\n          <div className=\"font-medium\">\n            {props.labelFormatter ? props.labelFormatter(props.label, props.payload) : props.label}\n          </div>\n          {props.payload.map((item) => {\n            const key = String(item.dataKey),\n              series = plot.config[key] as SeriesStyle;\n            const prior = previous?.[key];\n            const delta = typeof prior === \"number\" ? Number(item.value) - prior : null;\n            return (\n              <div key={key} className=\"flex items-center gap-2\">\n                <svg width=\"18\" height=\"8\" aria-hidden=\"true\">\n                  <line\n                    x2=\"18\"\n                    y1=\"4\"\n                    y2=\"4\"\n                    stroke={series.color}\n                    strokeWidth=\"2\"\n                    strokeDasharray={series.strokeDasharray}\n                  />\n                </svg>\n                {series.label}\n                <strong className=\"ml-auto\">{formatNumber(Number(item.value))}</strong>\n                <span className=\"text-muted-foreground\">\n                  {delta === null\n                    ? \"—\"\n                    : new Intl.NumberFormat(\"en-US\", { signDisplay: \"exceptZero\", maximumFractionDigits: 2 }).format(\n                        delta,\n                      )}\n                </span>\n              </div>\n            );\n          })}\n          <span className=\"text-muted-foreground\">Change from previous point</span>\n        </div>\n      );\n    }\n  }\n  return (\n    <ChartTooltipContent\n      {...props}\n      className={cn(\"border-border bg-popover text-popover-foreground tabular-nums\", props.className)}\n    />\n  );\n}\n\n/** Wrapping legend with bar or distinct line samples matched to the marks. */\nexport function DashboardLegend({ config, payload, className }: DashboardLegendProps) {\n  const plot = useContext(Plot);\n  const keys = (payload ?? [])\n    .filter((entry) => entry.type !== \"none\")\n    .map((entry) => String(entry.dataKey ?? entry.value))\n    .filter((k) => config[k]);\n  return (\n    <div className={cn(\"text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-xs\", className)}>\n      {payload\n        ?.filter((entry) => entry.type !== \"none\")\n        .map((entry) => {\n          const key = String(entry.dataKey ?? entry.value);\n          const series = config[key];\n          if (!series) return null;\n          return (\n            <button\n              type=\"button\"\n              key={key}\n              aria-pressed={!plot?.hidden.includes(key)}\n              onClick={() => plot?.toggle(key, keys)}\n              className=\"hover:bg-muted flex min-h-7 items-center gap-1.5 rounded-md px-1 aria-[pressed=false]:line-through\"\n            >\n              <svg width=\"24\" height=\"12\" viewBox=\"0 0 24 12\" aria-hidden=\"true\" className=\"shrink-0\">\n                {entry.type === \"rect\" ? (\n                  <rect x=\"6\" y=\"0\" width=\"12\" height=\"12\" fill={series.color} />\n                ) : (\n                  <line\n                    x1=\"0\"\n                    y1=\"6\"\n                    x2=\"24\"\n                    y2=\"6\"\n                    stroke={series.color}\n                    strokeWidth=\"2\"\n                    strokeDasharray={series.strokeDasharray}\n                  />\n                )}\n              </svg>\n              {series.label}\n            </button>\n          );\n        })}\n    </div>\n  );\n}\n\n/** Recharts primitives share this public boundary; callers retain data and composition. */\nexport {\n  Area,\n  AreaChart,\n  Bar,\n  BarChart,\n  type BarShapeProps,\n  CartesianGrid,\n  ComposedChart,\n  Label,\n  LabelList,\n  type LabelProps,\n  Legend,\n  Line,\n  LineChart,\n  Pie,\n  PieChart,\n  Tooltip,\n  XAxis,\n  YAxis,\n} from \"recharts\";\n",
+      "content": "import {\n  Children,\n  type ComponentProps,\n  cloneElement,\n  createContext,\n  isValidElement,\n  type ReactNode,\n  useContext,\n  useState,\n  useSyncExternalStore,\n} from \"react\";\n\nimport { cn } from \"cn\";\nimport { Area, Bar, LabelList, Line, ReferenceLine, Tooltip } from \"recharts\";\n\nimport { ChartContainer, type ChartLegendContent, ChartTooltipContent } from \"@/components/tenboards/ui/chart\";\n\n/** Opaque chart colors and distinct line patterns across the five-colour chart palette. */\nexport const chartSeries = [\n  { color: \"var(--chart-1)\", strokeDasharray: undefined },\n  { color: \"var(--chart-2)\", strokeDasharray: \"6 3\" },\n  { color: \"var(--chart-3)\", strokeDasharray: \"2 3\" },\n  { color: \"var(--chart-4)\", strokeDasharray: \"8 3 2 3\" },\n  { color: \"var(--chart-5)\", strokeDasharray: \"4 2 1 2\" },\n] as const;\n\n/** Accessible series identity shared by marks, tooltip and legend. */\nexport interface SeriesStyle {\n  /** Human-readable series name. */\n  label: string;\n  /** CSS token color for marks and legend samples. */\n  color: string;\n  /** Supplementary line pattern so color is not the only distinction. */\n  strokeDasharray?: string;\n}\n\n/** Assign shared colors/patterns to named series in insertion order; styles repeat after five series. */\nexport function seriesConfig<T extends string>(labels: Record<T, string>): Record<T, SeriesStyle> {\n  return Object.fromEntries(\n    Object.entries<string>(labels).map(([key, label], index) => [\n      key,\n      { label, ...chartSeries[index % chartSeries.length] },\n    ]),\n  ) as Record<T, SeriesStyle>;\n}\n\n/** Recharts axis props: muted 12px ticks without decorative axis lines. */\nexport const chartAxis = {\n  axisLine: false,\n  tickLine: false,\n  tickMargin: 8,\n  tick: { fill: \"var(--text-muted)\", fontSize: 12 },\n} as const;\n/** Recharts CartesianGrid props for decorative dashed horizontal separators. */\nexport const chartGrid = { vertical: false, stroke: \"var(--border)\", strokeDasharray: \"3 3\" } as const;\n/** Recharts tooltip cursor props using a dashed muted stroke. */\nexport const chartCursor = { stroke: \"var(--text-muted)\", strokeDasharray: \"3 3\" } as const;\n\n/** Format a number using the explicit en-US locale. */\nexport const formatNumber = (value: number) => new Intl.NumberFormat(\"en-US\").format(value);\n/** Format an amount using en-US and the supplied ISO currency (USD by default). */\nexport const formatCurrency = (value: number, currency = \"USD\") =>\n  new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency, maximumFractionDigits: 2 }).format(value);\n/** Format a ratio as an en-US percentage with at most one decimal place. */\nexport const formatPercent = (value: number) =>\n  new Intl.NumberFormat(\"en-US\", { style: \"percent\", maximumFractionDigits: 1 }).format(value);\n\nfunction subscribeMotion(onChange: () => void) {\n  const media = window.matchMedia(\"(prefers-reduced-motion: reduce)\");\n  media.addEventListener(\"change\", onChange);\n  return () => media.removeEventListener(\"change\", onChange);\n}\n// Static SSR and first client paint; enable short animations only after hydration.\n/** SSR-safe reduced-motion subscription. Spread onto every animated series and tooltip. */\nexport function useChartMotion() {\n  const reduced = useSyncExternalStore(\n    subscribeMotion,\n    () => window.matchMedia(\"(prefers-reduced-motion: reduce)\").matches,\n    () => true,\n  );\n  return { isAnimationActive: !reduced, animationDuration: 200 } as const;\n}\n\n/** ChartContainer props, including required config/children and optional height/layout className. */\nexport type DashboardChartProps = ComponentProps<typeof ChartContainer> & {\n  /** Horizontal reference rules in axis units. */\n  annotations?: readonly { value: number; label: string }[];\n  /** Direct labels for up to four lines. Allow room in the chart margin. */\n  endLabels?: boolean;\n};\ntype Point = Record<string, unknown>;\ntype PlotProps = { data?: Point[]; children?: ReactNode; dataKey?: string; hide?: boolean; cursor?: unknown };\nconst Plot = createContext<{\n  rows: Point[];\n  config: DashboardChartProps[\"config\"];\n  hidden: string[];\n  toggle: (key: string, keys: string[]) => void;\n} | null>(null);\nexport type Granularity = \"day\" | \"week\" | \"month\";\nexport function GranularityControl({\n  value,\n  onChange,\n}: {\n  value: Granularity;\n  onChange: (value: Granularity) => void;\n}) {\n  return (\n    <fieldset aria-label=\"Granularity\" className=\"bg-muted inline-flex rounded-lg p-0.5\">\n      {([\"day\", \"week\", \"month\"] as const).map((unit) => (\n        <button\n          key={unit}\n          type=\"button\"\n          className=\"text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground min-h-8 rounded-md px-3 text-xs font-medium capitalize aria-pressed:shadow-sm\"\n          aria-pressed={value === unit}\n          onClick={() => onChange(unit)}\n        >\n          {unit}\n        </button>\n      ))}\n    </fieldset>\n  );\n}\n/** ChartTooltipContent props; Recharts supplies payload/active and callers own value/label formatters. */\nexport type DashboardTooltipProps = ComponentProps<typeof ChartTooltipContent>;\n/** Legend content props with the same named series config used by the marks. */\nexport type DashboardLegendProps = ComponentProps<typeof ChartLegendContent> & {\n  /** Series labels, token colors and line patterns, keyed by dataKey. */\n  config: Record<string, SeriesStyle>;\n};\n\n/** Bounded responsive chart container with keyboard focus treatment; provide an accessible data alternative. */\nexport function DashboardChart({ className, children, config, annotations, endLabels, ...props }: DashboardChartProps) {\n  const [muted, setMuted] = useState<string[]>([]);\n  const chart = isValidElement<PlotProps>(children) ? children : null;\n  const marks = Children.toArray(chart?.props.children).filter(isValidElement<PlotProps>);\n  const rows = chart?.props.data ?? marks.find((m) => m.props.data)?.props.data ?? [];\n  const series = marks\n    .filter((m) => m.type === Line || m.type === Area || m.type === Bar)\n    .map((m) => m.props.dataKey)\n    .filter((key): key is string => typeof key === \"string\");\n  const hidden = series.every((k) => muted.includes(k)) ? [] : muted;\n  const toggle = (key: string, keys: string[]) => {\n    if (hidden.includes(key)) setMuted(hidden.filter((k) => k !== key));\n    else if (keys.some((k) => k !== key && !hidden.includes(k))) setMuted([...hidden, key]);\n  };\n  const columns = Object.keys(rows[0] ?? {}).filter(\n    (k) => [\"number\", \"string\"].includes(typeof rows[0][k]) && k !== \"fill\",\n  );\n  const content = chart\n    ? cloneElement(\n        chart,\n        {},\n        Children.map(chart.props.children, (child) => {\n          if (!isValidElement<PlotProps>(child)) return child;\n          const key = child.props.dataKey;\n          if (child.type === Tooltip && series.length > 1) return cloneElement(child, { cursor: chartCursor });\n          if (!key || ![Line, Area, Bar].some((type) => type === child.type)) return child;\n          const hide = child.props.hide || hidden.includes(key);\n          if (!endLabels || series.length > 4 || child.type === Bar) return cloneElement(child, { hide });\n          return cloneElement(\n            child,\n            { hide },\n            child.props.children,\n            <LabelList\n              dataKey={key}\n              position=\"right\"\n              fill=\"var(--text)\"\n              fontSize={12}\n              content={(p) => {\n                if (p.index !== rows.length - 1 || !p.viewBox || !(\"x\" in p.viewBox)) return null;\n                return (\n                  <text\n                    x={Number(p.viewBox.x) + 8}\n                    y={Number(p.viewBox.y)}\n                    dominantBaseline=\"central\"\n                    fill=\"var(--text)\"\n                    fontSize={12}\n                  >\n                    {config[key]?.label ?? key}\n                  </text>\n                );\n              }}\n            />,\n          );\n        }),\n        annotations?.map((a) => (\n          <ReferenceLine\n            key={a.label}\n            y={a.value}\n            stroke=\"var(--text-muted)\"\n            strokeDasharray=\"4 4\"\n            label={{ value: a.label, position: \"insideTopRight\", fill: \"var(--text-muted)\", fontSize: 12 }}\n          />\n        )),\n      )\n    : children;\n  return (\n    <Plot.Provider value={{ rows, config, hidden, toggle }}>\n      <ChartContainer\n        config={config}\n        className={cn(\n          \"[&_.recharts-surface:focus-visible]:outline-ring aspect-auto h-64 w-full min-w-0 tabular-nums sm:h-80 [&_.recharts-surface:focus-visible]:outline-2 [&_.recharts-surface:focus-visible]:outline-offset-2 [&_.recharts-surface:focus-visible]:outline-solid\",\n          className,\n        )}\n        {...props}\n      >\n        {content}\n      </ChartContainer>\n      {rows.length > 0 && (\n        <div className=\"sr-only\">\n          <table>\n            <caption>{props[\"aria-label\"] ?? \"Chart data\"}</caption>\n            <thead>\n              <tr>\n                {columns.map((k) => (\n                  <th key={k} scope=\"col\">\n                    {config[k]?.label ?? k}\n                  </th>\n                ))}\n              </tr>\n            </thead>\n            <tbody>\n              {rows.map((row, i) => (\n                // biome-ignore lint/suspicious/noArrayIndexKey: Read-only ordered points may repeat every value.\n                <tr key={String(row[columns[0]]) + i}>\n                  {columns.map((k) => (\n                    <td key={k}>{String(row[k] ?? \"—\")}</td>\n                  ))}\n                </tr>\n              ))}\n            </tbody>\n          </table>\n        </div>\n      )}\n    </Plot.Provider>\n  );\n}\n\n/** Token-colored tooltip content for a Recharts Tooltip. */\nexport function DashboardTooltip(props: DashboardTooltipProps) {\n  const plot = useContext(Plot);\n  if (plot && props.active && props.payload?.length && !props.formatter && props.payload.length > 0) {\n    const first = props.payload[0];\n    const index = plot.rows.indexOf(first.payload);\n    if (\n      index >= 0 &&\n      props.payload.every((item) => plot.config[String(item.dataKey)] && typeof item.value === \"number\")\n    ) {\n      const previous = plot.rows[index - 1];\n      return (\n        <div className=\"bg-popover text-popover-foreground grid gap-2 rounded-lg border p-3 text-xs shadow-md\">\n          <div className=\"font-medium\">\n            {props.labelFormatter ? props.labelFormatter(props.label, props.payload) : props.label}\n          </div>\n          {props.payload.map((item) => {\n            const key = String(item.dataKey),\n              series = plot.config[key] as SeriesStyle;\n            const prior = previous?.[key];\n            const delta = typeof prior === \"number\" ? Number(item.value) - prior : null;\n            return (\n              <div key={key} className=\"flex items-center gap-2\">\n                <svg width=\"18\" height=\"8\" aria-hidden=\"true\">\n                  <line\n                    x2=\"18\"\n                    y1=\"4\"\n                    y2=\"4\"\n                    stroke={series.color}\n                    strokeWidth=\"2\"\n                    strokeDasharray={series.strokeDasharray}\n                  />\n                </svg>\n                {series.label}\n                <strong className=\"ml-auto\">{formatNumber(Number(item.value))}</strong>\n                <span className=\"text-muted-foreground\">\n                  {delta === null\n                    ? \"—\"\n                    : new Intl.NumberFormat(\"en-US\", { signDisplay: \"exceptZero\", maximumFractionDigits: 2 }).format(\n                        delta,\n                      )}\n                </span>\n              </div>\n            );\n          })}\n          <span className=\"text-muted-foreground\">Change from previous point</span>\n        </div>\n      );\n    }\n  }\n  return (\n    <ChartTooltipContent\n      {...props}\n      className={cn(\"border-border bg-popover text-popover-foreground tabular-nums\", props.className)}\n    />\n  );\n}\n\n/** Wrapping legend with bar or distinct line samples matched to the marks. */\nexport function DashboardLegend({ config, payload, className }: DashboardLegendProps) {\n  const plot = useContext(Plot);\n  const keys = (payload ?? [])\n    .filter((entry) => entry.type !== \"none\")\n    .map((entry) => String(entry.dataKey ?? entry.value))\n    .filter((k) => config[k]);\n  return (\n    <div className={cn(\"text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-2 py-3 text-xs\", className)}>\n      {payload\n        ?.filter((entry) => entry.type !== \"none\")\n        .map((entry) => {\n          const key = String(entry.dataKey ?? entry.value);\n          const series = config[key];\n          if (!series) return null;\n          return (\n            <button\n              type=\"button\"\n              key={key}\n              aria-pressed={!plot?.hidden.includes(key)}\n              onClick={() => plot?.toggle(key, keys)}\n              className=\"hover:bg-muted flex min-h-7 items-center gap-1.5 rounded-md px-1 aria-[pressed=false]:line-through\"\n            >\n              <svg width=\"24\" height=\"12\" viewBox=\"0 0 24 12\" aria-hidden=\"true\" className=\"shrink-0\">\n                {entry.type === \"rect\" ? (\n                  <rect x=\"6\" y=\"0\" width=\"12\" height=\"12\" fill={series.color} />\n                ) : (\n                  <line\n                    x1=\"0\"\n                    y1=\"6\"\n                    x2=\"24\"\n                    y2=\"6\"\n                    stroke={series.color}\n                    strokeWidth=\"2\"\n                    strokeDasharray={series.strokeDasharray}\n                  />\n                )}\n              </svg>\n              {series.label}\n            </button>\n          );\n        })}\n    </div>\n  );\n}\n\n/** Recharts primitives share this public boundary; callers retain data and composition. */\nexport {\n  Area,\n  AreaChart,\n  Bar,\n  BarChart,\n  type BarShapeProps,\n  CartesianGrid,\n  ComposedChart,\n  Label,\n  LabelList,\n  type LabelProps,\n  Legend,\n  Line,\n  LineChart,\n  Pie,\n  PieChart,\n  Tooltip,\n  XAxis,\n  YAxis,\n} from \"recharts\";\n",
       "type": "registry:component",
       "target": "@components/tenboards/charts.tsx"
     },
@@ -139,6 +139,12 @@
       "accent-graphite-dark": "#d1d8e4",
       "accent-shirtat-light": "#000000",
       "accent-shirtat-dark": "#ffffff",
+      "accent-cobalt-light": "#0b57f0",
+      "accent-cobalt-dark": "#7aa7ff",
+      "accent-violet-light": "#6435e9",
+      "accent-violet-dark": "#a993ff",
+      "accent-emerald-light": "#006b46",
+      "accent-emerald-dark": "#34d399",
       "background": "var(--bg)",
       "foreground": "var(--text)",
       "card": "var(--surface)",
@@ -149,8 +155,8 @@
       "secondary-foreground": "var(--text)",
       "muted": "var(--surface-raised)",
       "muted-foreground": "var(--text-muted)",
-      "accent": "var(--surface-raised)",
-      "accent-foreground": "var(--text)",
+      "accent": "color-mix(in srgb, var(--primary) 9%, var(--surface))",
+      "accent-foreground": "var(--action-accent)",
       "action-accent": "var(--primary)",
       "control-edge": "var(--border-strong)",
       "control-overlay": "0 12px 28px -6px color-mix(in srgb, var(--text) 18%, transparent), 0 4px 8px -4px color-mix(in srgb, var(--text) 8%, transparent)",
@@ -161,17 +167,17 @@
       "input": "var(--border-strong)",
       "ring": "var(--primary)",
       "chart-1": "var(--primary)",
-      "chart-2": "var(--text-muted)",
-      "chart-3": "var(--danger)",
-      "chart-4": "var(--success)",
-      "chart-5": "var(--warning)",
+      "chart-2": "#0d9488",
+      "chart-3": "#c2410c",
+      "chart-4": "#be185d",
+      "chart-5": "#6d28d9",
       "radius": "0.5rem",
       "sidebar": "var(--surface)",
       "sidebar-foreground": "var(--text)",
       "sidebar-primary": "var(--primary)",
       "sidebar-primary-foreground": "var(--primary-foreground)",
-      "sidebar-accent": "var(--surface-raised)",
-      "sidebar-accent-foreground": "var(--text)",
+      "sidebar-accent": "var(--accent)",
+      "sidebar-accent-foreground": "var(--accent-foreground)",
       "sidebar-border": "var(--border)",
       "sidebar-ring": "var(--ring)",
       "space-1": "0.25rem",
@@ -220,6 +226,12 @@
       "accent-graphite-dark": "#d1d8e4",
       "accent-shirtat-light": "#000000",
       "accent-shirtat-dark": "#ffffff",
+      "accent-cobalt-light": "#0b57f0",
+      "accent-cobalt-dark": "#7aa7ff",
+      "accent-violet-light": "#6435e9",
+      "accent-violet-dark": "#a993ff",
+      "accent-emerald-light": "#006b46",
+      "accent-emerald-dark": "#34d399",
       "background": "var(--bg)",
       "foreground": "var(--text)",
       "card": "var(--surface)",
@@ -230,8 +242,8 @@
       "secondary-foreground": "var(--text)",
       "muted": "var(--surface-raised)",
       "muted-foreground": "var(--text-muted)",
-      "accent": "var(--surface-raised)",
-      "accent-foreground": "var(--text)",
+      "accent": "color-mix(in srgb, var(--primary) 9%, var(--surface))",
+      "accent-foreground": "var(--action-accent)",
       "action-accent": "var(--primary)",
       "control-edge": "var(--border-strong)",
       "control-overlay": "var(--elevation-overlay)",
@@ -242,17 +254,17 @@
       "input": "var(--border-strong)",
       "ring": "var(--primary)",
       "chart-1": "var(--primary)",
-      "chart-2": "var(--text-muted)",
-      "chart-3": "var(--danger)",
-      "chart-4": "var(--success)",
-      "chart-5": "var(--warning)",
+      "chart-2": "#2dd4bf",
+      "chart-3": "#fb923c",
+      "chart-4": "#f472b6",
+      "chart-5": "#a78bfa",
       "radius": "0.5rem",
       "sidebar": "var(--surface)",
       "sidebar-foreground": "var(--text)",
       "sidebar-primary": "var(--primary)",
       "sidebar-primary-foreground": "var(--primary-foreground)",
-      "sidebar-accent": "var(--surface-raised)",
-      "sidebar-accent-foreground": "var(--text)",
+      "sidebar-accent": "var(--accent)",
+      "sidebar-accent-foreground": "var(--accent-foreground)",
       "sidebar-border": "var(--border)",
       "sidebar-ring": "var(--ring)",
       "space-1": "0.25rem",
@@ -275,6 +287,54 @@
   "css": {
     "@import \"@fontsource-variable/geist\"": {},
     "@import \"@fontsource-variable/geist-mono\"": {},
+    "@layer components": {
+      "[data-slot=\"button\"].hover\\:bg-muted:not(.border-border)": { "color": "var(--text-muted)" }
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *)": {
+      "border": "1px solid var(--control-edge)",
+      "background": "var(--surface)",
+      "box-shadow": "var(--control-depth)"
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *):hover:not(:disabled):not([data-disabled])": {
+      "border-color": "var(--text-muted)",
+      "background": "var(--surface)"
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *):focus-visible,\n:is([data-slot=\"input-group\"]):not(.filter-select > *):has([data-slot=\"input-group-control\"]:focus-visible)": {
+      "border-color": "var(--ring)",
+      "outline": "1px solid var(--ring)",
+      "outline-offset": "0",
+      "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent)"
+    },
+    ":is(\n  [data-slot=\"input\"],\n  [data-slot=\"textarea\"],\n  [data-slot=\"input-group\"],\n  [data-slot=\"select-trigger\"],\n  [data-slot=\"native-select\"],\n  [data-slot=\"button\"].border-border\n):not([data-slot=\"input-group-control\"]):not(.filter-select > *)[aria-invalid=\"true\"],\n:is([data-slot=\"input-group\"]):not(.filter-select > *):has([aria-invalid=\"true\"])": {
+      "border-color": "var(--destructive)",
+      "box-shadow": "0 0 0 3px color-mix(in srgb, var(--destructive) 20%, transparent)"
+    },
+    "[data-slot=\"button\"].bg-primary": {
+      "background": "linear-gradient(to bottom, var(--primary-top), var(--primary))",
+      "border-color": "color-mix(in srgb, var(--primary) 85%, var(--text))",
+      "box-shadow": "inset 0 1px 0 color-mix(in srgb, var(--primary-foreground) 18%, transparent),\n    var(--control-depth)"
+    },
+    "[data-slot=\"button\"].bg-primary:hover:not(:disabled):not([data-disabled])": {
+      "background": "var(--primary-hover)"
+    },
+    "[data-slot=\"button\"].bg-primary:focus-visible": {
+      "box-shadow": "0 0 0 3px color-mix(in srgb, var(--ring) 20%, transparent)",
+      "outline": "1px solid var(--ring)",
+      "outline-offset": "0"
+    },
+    ":is(\n  [data-slot=\"select-item\"],\n  [data-slot=\"combobox-item\"],\n  [data-slot=\"menu-checkbox-item\"],\n  [data-slot=\"menu-radio-item\"]\n)": {
+      "padding-left": "calc(var(--spacing) * 8)",
+      "padding-right": "calc(var(--spacing) * 1.5)"
+    },
+    ":is(\n    [data-slot=\"select-item\"],\n    [data-slot=\"combobox-item\"],\n    [data-slot=\"menu-checkbox-item\"],\n    [data-slot=\"menu-radio-item\"]\n  )\n  > .right-2": {
+      "right": "auto",
+      "left": "calc(var(--spacing) * 2)"
+    },
+    "[data-slot=\"input-group\"]:not(:has(> [data-slot=\"input-group-control\"]:disabled))": { "opacity": "1" },
+    ".filter-select-menu[data-slot=\"combobox-content\"]": {
+      "width": "auto",
+      "min-width": "calc(var(--spacing) * 64)"
+    },
     "@custom-variant dark (&:is(.dark *))": {},
     "@layer base": {
       "*": { "@apply border-border outline-ring/50": {} },
@@ -286,7 +346,7 @@
       "html": { "@apply font-sans": {}, "color-scheme": "light" },
       "html.dark": { "color-scheme": "dark" },
       ":lang(ar)": { "font-family": "var(--app-font-arabic)" },
-      ":is(button, [data-slot=\"button\"], [data-slot=\"select-trigger\"], [data-slot=\"input\"])": {
+      ":is(\n    button:not([role=\"checkbox\"], [role=\"radio\"], [role=\"switch\"]),\n    [data-slot=\"button\"],\n    [data-slot=\"select-trigger\"],\n    [data-slot=\"input\"]\n  )": {
         "min-height": "1.5rem",
         "min-width": "1.5rem"
       },
@@ -306,13 +366,10 @@
       "[data-slot=\"select-item\"], [data-slot=\"select-checkbox-item\"], [data-slot=\"select-radio-item\"], [data-slot=\"select-sub-trigger\"]": {
         "min-height": "30px"
       },
-      "[data-slot=\"dropdown-menu-item\"], [data-slot=\"dropdown-menu-checkbox-item\"], [data-slot=\"dropdown-menu-radio-item\"], [data-slot=\"dropdown-menu-sub-trigger\"]": {
+      "[data-slot=\"menu-item\"], [data-slot=\"menu-checkbox-item\"], [data-slot=\"menu-radio-item\"], [data-slot=\"menu-sub-trigger\"]": {
         "min-height": "30px"
       },
       "[data-slot=\"combobox-item\"], [data-slot=\"combobox-checkbox-item\"], [data-slot=\"combobox-radio-item\"], [data-slot=\"combobox-sub-trigger\"]": {
-        "min-height": "30px"
-      },
-      "[data-slot=\"context-menu-item\"], [data-slot=\"context-menu-checkbox-item\"], [data-slot=\"context-menu-radio-item\"], [data-slot=\"context-menu-sub-trigger\"]": {
         "min-height": "30px"
       },
       "[data-slot=\"menubar-item\"], [data-slot=\"menubar-checkbox-item\"], [data-slot=\"menubar-radio-item\"], [data-slot=\"menubar-sub-trigger\"]": {
@@ -321,7 +378,7 @@
     },
     "[data-slot=\"card\"][data-size=\"sm\"]": { "--card-spacing": "0.75rem" },
     ":is([data-slot=\"chart\"], .fc, [data-slot=\"calendar\"])": { "--spacing": "0.25rem" },
-    "[data-slot=\"select-trigger\"]:not(.w-full),\n[data-slot=\"tabs-trigger\"]": { "min-width": "max-content" },
+    "[data-slot=\"select-trigger\"]:not(.w-full),\n[data-slot=\"tabs-tab\"]": { "min-width": "max-content" },
     "[data-slot=\"avatar-fallback\"]": { "font-size": "max(0.75rem, 1em)" },
     "@media (max-width: 47.999rem)": {
       ":is([data-slot=\"input\"], [data-slot=\"textarea\"], select)": { "font-size": "1rem" }
@@ -472,14 +529,14 @@
       "min-height": "32px",
       "border-radius": "6px"
     },
-    "[data-slot=\"dropdown-menu-content\"], [data-slot=\"dropdown-menu-sub-content\"]": {
+    "[data-slot=\"menu-content\"], [data-slot=\"menu-sub-content\"]": {
       "border": "1px solid var(--border)",
       "border-radius": "10px",
       "padding": "5px",
       "box-shadow": "var(--control-overlay)"
     },
-    "[data-slot=\"dropdown-menu-group\"], [data-slot=\"dropdown-menu-list\"]": { "padding": "0" },
-    "[data-slot=\"dropdown-menu-item\"], [data-slot=\"dropdown-menu-checkbox-item\"], [data-slot=\"dropdown-menu-radio-item\"], [data-slot=\"dropdown-menu-sub-trigger\"]": {
+    "[data-slot=\"menu-group\"], [data-slot=\"menu-list\"]": { "padding": "0" },
+    "[data-slot=\"menu-item\"], [data-slot=\"menu-checkbox-item\"], [data-slot=\"menu-radio-item\"], [data-slot=\"menu-sub-trigger\"]": {
       "min-height": "32px",
       "border-radius": "6px"
     },
@@ -494,17 +551,6 @@
       "min-height": "32px",
       "border-radius": "6px"
     },
-    "[data-slot=\"context-menu-content\"], [data-slot=\"context-menu-sub-content\"]": {
-      "border": "1px solid var(--border)",
-      "border-radius": "10px",
-      "padding": "5px",
-      "box-shadow": "var(--control-overlay)"
-    },
-    "[data-slot=\"context-menu-group\"], [data-slot=\"context-menu-list\"]": { "padding": "0" },
-    "[data-slot=\"context-menu-item\"], [data-slot=\"context-menu-checkbox-item\"], [data-slot=\"context-menu-radio-item\"], [data-slot=\"context-menu-sub-trigger\"]": {
-      "min-height": "32px",
-      "border-radius": "6px"
-    },
     "[data-slot=\"menubar-content\"], [data-slot=\"menubar-sub-content\"]": {
       "border": "1px solid var(--border)",
       "border-radius": "10px",
@@ -516,14 +562,17 @@
       "min-height": "32px",
       "border-radius": "6px"
     },
-    ".filter-select [data-slot=\"combobox-trigger\"]": { "position": "relative", "padding-inline": "10px 36px" },
-    ".filter-select [data-slot=\"combobox-trigger\"] > svg": {
+    ".filter-select :is([data-slot=\"combobox-trigger\"], [data-slot=\"button\"]:not(.filter-select-clear))": {
+      "position": "relative",
+      "padding-inline": "10px 36px"
+    },
+    ".filter-select :is([data-slot=\"combobox-trigger\"], [data-slot=\"button\"]:not(.filter-select-clear)) > svg": {
       "position": "absolute",
-      "right": "10px",
+      "inset-inline-end": "10px",
       "width": "16px",
       "height": "16px"
     },
-    "body:has([data-slot=\"drawer-content\"], [data-slot=\"sheet-content\"]) [data-slot=\"toast-viewport\"]": {
+    "body:has([data-slot=\"drawer-content\"], [data-slot=\"dialog-content\"][data-side]) [data-slot=\"toast-region\"]": {
       "@apply bottom-20 z-60": {}
     }
   },

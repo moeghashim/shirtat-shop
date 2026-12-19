@@ -5,8 +5,16 @@ value: graphite
 
 :root[data-theme-preset="graphite"] {
   --primary: var(--accent-graphite-light);
+  --chart-2: #0f766e;
+  --chart-3: #c2410c;
+  --chart-4: #be185d;
+  --chart-5: #6d28d9;
 }
 
 .dark:root[data-theme-preset="graphite"] {
   --primary: var(--accent-graphite-dark);
+  --chart-2: #2dd4bf;
+  --chart-3: #fb923c;
+  --chart-4: #f472b6;
+  --chart-5: #a78bfa;
 }

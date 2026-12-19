@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import { DashboardCard, SectionHeader } from "@/components/blocks";
+import { DashboardCard, type RecordColumn, RecordTable, SectionHeader } from "@/components/blocks";
 import { CardContent } from "@/components/ui/card";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import type { DesignersView, PerformanceRow } from "../../../../../../../../lib/admin-api/types.ts";
 import type { DesignLocale } from "./copy";
@@ -31,18 +30,6 @@ const COLUMNS: { key: keyof PerformanceRow; label: string; money?: boolean }[] =
 
 const usd = new Intl.NumberFormat("en-US", { currency: "USD", style: "currency" });
 
-type Sort = { dir: 1 | -1; key: keyof PerformanceRow };
-
-function ariaSort(sort: Sort, key: keyof PerformanceRow) {
-  if (sort.key !== key) return "none" as const;
-  return sort.dir === 1 ? ("ascending" as const) : ("descending" as const);
-}
-
-function arrow(sort: Sort, key: keyof PerformanceRow): string {
-  if (sort.key !== key) return "";
-  return sort.dir === 1 ? " ▲" : " ▼";
-}
-
 function cellText(row: PerformanceRow, column: (typeof COLUMNS)[number]): string {
   if (column.key === "name") return `${row.name}${row.handle ? ` (@${row.handle})` : ""}`;
   if (column.key === "code") return row.code || "—";
@@ -52,6 +39,23 @@ function cellText(row: PerformanceRow, column: (typeof COLUMNS)[number]): string
   const value = row[column.key];
   if (column.money) return usd.format(Number(value));
   return String(value || "—");
+}
+
+function columnType(column: (typeof COLUMNS)[number]): RecordColumn<PerformanceRow>["type"] {
+  if (column.money) return "currency";
+  if (column.key === "status" || column.key === "tier") return "tag";
+  if (
+    column.key === "codeUses" ||
+    column.key === "units60" ||
+    column.key === "unitsQtd" ||
+    column.key === "designsSubmitted" ||
+    column.key === "designsLive" ||
+    column.key === "designsRejected" ||
+    column.key === "rate"
+  ) {
+    return "number";
+  }
+  return "text";
 }
 
 export function Performance({ locale = "en", view }: { locale?: DesignLocale; view: DesignersView }) {
@@ -107,51 +111,37 @@ export function Performance({ locale = "en", view }: { locale?: DesignLocale; vi
 }
 
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
-  const [sort, setSort] = useState<Sort>({ dir: -1, key: "net60" });
-  const sorted = useMemo(
+  const columns = useMemo<RecordColumn<PerformanceRow>[]>(
     () =>
-      [...rows].sort((a, b) => {
-        const x = a[sort.key];
-        const y = b[sort.key];
-        return (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * sort.dir;
-      }),
-    [rows, sort],
+      COLUMNS.map((column, index) => ({
+        accessor: (row) => {
+          if (column.money) return Number(row[column.key]) || 0;
+          if (columnType(column) === "number") return Number(row[column.key]) || 0;
+          return cellText(row, column);
+        },
+        aggregate: index === 0 ? "count" : column.money ? "sum" : undefined,
+        cell: (row) => cellText(row, column),
+        format: column.money ? (value) => usd.format(value) : undefined,
+        header: column.label,
+        id: column.key,
+        type: columnType(column),
+        width: column.key === "name" ? 200 : 120,
+      })),
+    [],
   );
   return (
     <DashboardCard density="compact">
-      <SectionHeader level={3} title="Designers by sales" description="Select a column to sort." />
-      <CardContent>
-        <Table className="w-max min-w-full">
-          <TableHeader>
-            <TableRow>
-              {COLUMNS.map((column) => (
-                <TableHead aria-sort={ariaSort(sort, column.key)} key={column.key}>
-                  <button
-                    className="min-h-6 cursor-pointer whitespace-nowrap"
-                    onClick={() =>
-                      setSort((s) => ({ dir: s.key === column.key && s.dir === -1 ? 1 : -1, key: column.key }))
-                    }
-                    type="button"
-                  >
-                    {column.label}
-                    {arrow(sort, column.key)}
-                  </button>
-                </TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {sorted.map((row) => (
-              <TableRow key={row.id}>
-                {COLUMNS.map((column) => (
-                  <TableCell className="whitespace-nowrap tabular-nums" key={column.key}>
-                    {cellText(row, column)}
-                  </TableCell>
-                ))}
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+      <SectionHeader level={3} title="Designers by sales" description="Select a column to sort or filter." />
+      <CardContent className="px-0 pb-0">
+        <div className="flex h-140 flex-col border-t">
+          <RecordTable
+            aria-label="Designers by sales"
+            columns={columns}
+            data={rows}
+            defaultSort={{ columnId: "net60", direction: "desc" }}
+            getRowId={(row) => row.id}
+          />
+        </div>
       </CardContent>
     </DashboardCard>
   );

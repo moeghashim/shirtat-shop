@@ -201,7 +201,10 @@ function NavLinkItem({ arabic, item, isActive, showIconFallback }: NavLinkItemPr
         {count ? <span className="sr-only">, {waiting}</span> : null}
       </SidebarMenuButton>
       {count ? (
-        <SidebarMenuBadge aria-hidden className="bg-primary text-primary-foreground">
+        <SidebarMenuBadge
+          aria-hidden
+          className="bg-primary text-primary-foreground peer-hover/menu-button:text-primary-foreground peer-data-active/menu-button:text-primary-foreground"
+        >
           {count > 99 ? "99+" : count}
         </SidebarMenuBadge>
       ) : (

@@ -57,9 +57,9 @@ export function TableExample() {
             onSelect: async () => {
               try {
                 await navigator.clipboard.writeText(row.id);
-                toast.add({ title: "Request ID copied", type: "success" });
+                toast({ title: "Request ID copied", type: "success" });
               } catch {
-                toast.add({ title: "Copy unavailable", description: row.id, type: "error" });
+                toast({ title: "Copy unavailable", description: row.id, type: "error" });
               }
             },
           },

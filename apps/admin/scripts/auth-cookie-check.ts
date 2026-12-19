@@ -31,7 +31,7 @@ try {
   }
   for (const [key, value] of Object.entries({
     theme_mode: "dark",
-    theme_preset: "pine",
+    theme_preset: "violet",
     font: "geist",
     sidebar_variant: "sidebar",
     sidebar_collapsible: "icon",

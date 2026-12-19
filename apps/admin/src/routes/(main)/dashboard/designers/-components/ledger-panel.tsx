@@ -1,14 +1,20 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 
-import { DashboardCard, SectionHeader, StatCard } from "@/components/blocks";
+import {
+  DashboardCard,
+  type RecordColumn,
+  RecordTable,
+  recordTableLabels,
+  SectionHeader,
+  StatCard,
+} from "@/components/blocks";
 import { CardContent } from "@/components/ui/card";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 import type { DesignerLedgerView } from "../../../../../../../../lib/admin-api/types.ts";
-import type { LedgerEntry } from "../../../../../../../../lib/creators/ledger.ts";
+import type { LedgerEntry, LedgerPeriod } from "../../../../../../../../lib/creators/ledger.ts";
 import { money, useDesignLocale, useText } from "./copy";
 
 function balanceNote(ledger: DesignerLedgerView, t: ReturnType<typeof useText>): string {
@@ -38,11 +44,159 @@ function detailLabel(t: ReturnType<typeof useText>, entry: LedgerEntry): string 
   return entry.title ? `${entry.title} · ${units}` : units;
 }
 
+type DesignRow = DesignerLedgerView["designs"][number] & { untied?: boolean };
+
 export function LedgerPanel({ ledgers, sample = false }: { ledgers: readonly DesignerLedgerView[]; sample?: boolean }) {
   const locale = useDesignLocale();
   const t = useText();
+  const navigate = useNavigate();
   const [creatorId, setCreatorId] = useState(ledgers[0]?.creatorId ?? "");
   const ledger = ledgers.find((item) => item.creatorId === creatorId) ?? ledgers[0];
+  const entryColumns = useMemo<RecordColumn<LedgerEntry>[]>(
+    () => [
+      {
+        accessor: (row) => row.at,
+        aggregate: "count",
+        cell: (row) => <span dir="ltr">{row.at}</span>,
+        header: t("date"),
+        id: "at",
+        type: "date",
+        width: 130,
+      },
+      {
+        accessor: (row) => `${kindLabel(t, row)}${row.held ? ` · ${t("held")}` : ""}`,
+        header: t("kind"),
+        id: "kind",
+        type: "text",
+        width: 160,
+      },
+      {
+        accessor: (row) => detailLabel(t, row),
+        cell: (row) => <span dir="auto">{detailLabel(t, row)}</span>,
+        header: t("detail"),
+        id: "detail",
+        type: "text",
+        width: 240,
+      },
+      {
+        accessor: (row) => row.amountUsd,
+        cell: (row) => <span dir="ltr">{money(locale, row.amountUsd)}</span>,
+        format: (value) => money(locale, value),
+        header: t("amount"),
+        id: "amountUsd",
+        type: "currency",
+        width: 130,
+      },
+      {
+        accessor: (row) => row.balanceUsd,
+        cell: (row) => <span dir="ltr">{row.balanceUsd === null ? "—" : money(locale, row.balanceUsd)}</span>,
+        header: t("running"),
+        id: "balanceUsd",
+        type: "currency",
+        width: 150,
+      },
+    ],
+    [locale, t],
+  );
+  const periodColumns = useMemo<RecordColumn<LedgerPeriod>[]>(
+    () => [
+      {
+        accessor: (row) => row.month,
+        aggregate: "count",
+        cell: (row) => <span dir="ltr">{row.month}</span>,
+        header: t("month"),
+        id: "month",
+        type: "text",
+        width: 120,
+      },
+      {
+        accessor: (row) => row.earnedUsd,
+        cell: (row) => <span dir="ltr">{money(locale, row.earnedUsd)}</span>,
+        format: (value) => money(locale, value),
+        header: t("earning"),
+        id: "earnedUsd",
+        type: "currency",
+        width: 130,
+      },
+      {
+        accessor: (row) => row.refundedCommissionUsd,
+        cell: (row) => <span dir="ltr">{money(locale, row.refundedCommissionUsd)}</span>,
+        format: (value) => money(locale, value),
+        header: t("refunds"),
+        id: "refundedCommissionUsd",
+        type: "currency",
+        width: 130,
+      },
+      {
+        accessor: (row) => row.netCommissionUsd,
+        cell: (row) => <span dir="ltr">{money(locale, row.netCommissionUsd)}</span>,
+        format: (value) => money(locale, value),
+        header: t("net"),
+        id: "netCommissionUsd",
+        type: "currency",
+        width: 180,
+      },
+      {
+        accessor: (row) => row.paidUsd,
+        cell: (row) => <span dir="ltr">{money(locale, row.paidUsd)}</span>,
+        format: (value) => money(locale, value),
+        header: t("paid"),
+        id: "paidUsd",
+        type: "currency",
+        width: 120,
+      },
+    ],
+    [locale, t],
+  );
+  const designColumns = useMemo<RecordColumn<DesignRow>[]>(
+    () => [
+      {
+        accessor: (row) => row.title,
+        aggregate: "count",
+        cell: (row) => (row.untied ? t("otherProducts") : <span dir="auto">{row.title}</span>),
+        header: t("designPage"),
+        id: "title",
+        type: "text",
+        width: 240,
+      },
+      {
+        accessor: (row) => {
+          if (row.untied || !row.unlisted) return "";
+          return t("notOnProduct");
+        },
+        header: t("listing"),
+        id: "listing",
+        type: "text",
+        width: 420,
+      },
+      {
+        accessor: (row) => row.units,
+        header: t("unitsSold"),
+        id: "units",
+        type: "number",
+        width: 120,
+      },
+      {
+        accessor: (row) => (ledger?.salesKnown ? row.commissionUsd : null),
+        cell: (row) => <span dir="ltr">{ledger?.salesKnown ? money(locale, row.commissionUsd) : "—"}</span>,
+        format: (value) => money(locale, value),
+        header: t("commission"),
+        id: "commissionUsd",
+        type: "currency",
+        width: 140,
+      },
+      {
+        accessor: (row) => (ledger?.salesKnown ? row.refundCommissionUsd : null),
+        cell: (row) => <span dir="ltr">{ledger?.salesKnown ? money(locale, row.refundCommissionUsd) : "—"}</span>,
+        format: (value) => money(locale, value),
+        header: t("refunds"),
+        id: "refundCommissionUsd",
+        type: "currency",
+        width: 130,
+      },
+    ],
+    [ledger?.salesKnown, locale, t],
+  );
   if (!ledger) {
     return (
       <section aria-labelledby="ledger-heading" className="grid gap-3" id="commission-ledger">
@@ -57,6 +211,24 @@ export function LedgerPanel({ ledgers, sample = false }: { ledgers: readonly Des
   }
   const tier = ledger.tier === "top" ? t("top") : t("standard");
   const balanceHelp = balanceNote(ledger, t);
+  const designRows: DesignRow[] = [
+    ...ledger.designs,
+    ...(ledger.untiedUnits > 0 || ledger.untiedCommissionUsd !== 0
+      ? [
+          {
+            commissionUsd: ledger.untiedCommissionUsd,
+            creatorId: ledger.creatorId,
+            designId: "untied",
+            refundCommissionUsd: 0,
+            refundedUnits: 0,
+            title: t("otherProducts"),
+            units: ledger.untiedUnits,
+            unlisted: false,
+            untied: true,
+          },
+        ]
+      : []),
+  ];
   return (
     <section
       aria-labelledby="ledger-heading"
@@ -128,133 +300,64 @@ export function LedgerPanel({ ledgers, sample = false }: { ledgers: readonly Des
       </div>
       <DashboardCard>
         <SectionHeader description={t("oldest")} id="ledger-lines-heading" title={t("entries")} />
-        <CardContent>
-          {ledger.entries.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("noLines")}</p>
-          ) : (
-            <Table className="w-max min-w-full whitespace-nowrap">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("date")}</TableHead>
-                  <TableHead>{t("kind")}</TableHead>
-                  <TableHead>{t("detail")}</TableHead>
-                  <TableHead className="text-end">{t("amount")}</TableHead>
-                  <TableHead className="text-end">{t("running")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {ledger.entries.map((entry) => (
-                  <TableRow className={entry.held ? "text-muted-foreground" : undefined} key={entry.id}>
-                    <TableCell dir="ltr">{entry.at}</TableCell>
-                    <TableCell>
-                      {kindLabel(t, entry)}
-                      {entry.held ? ` · ${t("held")}` : ""}
-                    </TableCell>
-                    <TableCell dir="auto">{detailLabel(t, entry)}</TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {money(locale, entry.amountUsd)}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {entry.balanceUsd === null ? "—" : money(locale, entry.balanceUsd)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
+        <CardContent className="px-0 pb-0">
+          <div className="flex h-72 flex-col border-t">
+            <RecordTable
+              aria-label={t("entries")}
+              columns={entryColumns}
+              data={[...ledger.entries]}
+              empty={<p className="text-muted-foreground text-sm">{t("noLines")}</p>}
+              getRowId={(row) => row.id}
+              labels={recordTableLabels(locale)}
+            />
+          </div>
         </CardContent>
       </DashboardCard>
       {ledger.periods.length > 0 ? (
         <DashboardCard>
           <SectionHeader id="ledger-periods-heading" title={t("period")} />
-          <CardContent>
-            <Table className="w-max min-w-full whitespace-nowrap">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("month")}</TableHead>
-                  <TableHead className="text-end">{t("earning")}</TableHead>
-                  <TableHead className="text-end">{t("refunds")}</TableHead>
-                  <TableHead className="text-end">{t("net")}</TableHead>
-                  <TableHead className="text-end">{t("paid")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {ledger.periods.map((period) => (
-                  <TableRow key={period.month}>
-                    <TableCell dir="ltr">{period.month}</TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {money(locale, period.earnedUsd)}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {money(locale, period.refundedCommissionUsd)}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {money(locale, period.netCommissionUsd)}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {money(locale, period.paidUsd)}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
+          <CardContent className="px-0 pb-0">
+            <div className="flex h-72 flex-col border-t">
+              <RecordTable
+                aria-label={t("period")}
+                columns={periodColumns}
+                data={[...ledger.periods]}
+                getRowId={(row) => row.month}
+                labels={recordTableLabels(locale)}
+              />
+            </div>
           </CardContent>
         </DashboardCard>
       ) : null}
       <DashboardCard>
         <SectionHeader description={t("byDesignHelp")} id="earnings-by-design-heading" title={t("byDesign")} />
-        <CardContent>
-          {ledger.designs.length === 0 ? (
-            <p className="text-muted-foreground text-sm">{t("noLines")}</p>
-          ) : (
-            <Table className="w-max min-w-full whitespace-nowrap">
-              <TableHeader>
-                <TableRow>
-                  <TableHead>{t("designPage")}</TableHead>
-                  <TableHead className="text-end">{t("unitsSold")}</TableHead>
-                  <TableHead className="text-end">{t("commission")}</TableHead>
-                  <TableHead className="text-end">{t("refunds")}</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {ledger.designs.map((design) => (
-                  <TableRow key={design.designId}>
-                    <TableCell>
-                      <Link
-                        className="underline"
-                        params={{ creatorId: design.creatorId, designId: design.designId }}
-                        to="/dashboard/designs/$creatorId/$designId"
-                      >
-                        <span dir="auto">{design.title}</span>
-                      </Link>
-                      {design.unlisted ? <p className="text-muted-foreground text-xs">{t("notOnProduct")}</p> : null}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {design.units}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {ledger.salesKnown ? money(locale, design.commissionUsd) : "—"}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {ledger.salesKnown ? money(locale, design.refundCommissionUsd) : "—"}
-                    </TableCell>
-                  </TableRow>
-                ))}
-                {ledger.untiedUnits > 0 || ledger.untiedCommissionUsd !== 0 ? (
-                  <TableRow>
-                    <TableCell>{t("otherProducts")}</TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {ledger.untiedUnits}
-                    </TableCell>
-                    <TableCell className="text-end" dir="ltr">
-                      {ledger.salesKnown ? money(locale, ledger.untiedCommissionUsd) : "—"}
-                    </TableCell>
-                    <TableCell />
-                  </TableRow>
-                ) : null}
-              </TableBody>
-            </Table>
-          )}
+        <CardContent className="px-0 pb-0">
+          <div className="flex h-72 flex-col border-t">
+            <RecordTable
+              aria-label={t("byDesign")}
+              columns={designColumns}
+              data={designRows}
+              empty={<p className="text-muted-foreground text-sm">{t("noLines")}</p>}
+              getRowId={(row) => row.designId}
+              labels={recordTableLabels(locale)}
+              onCellOpen={(rowId) => {
+                const row = designRows.find((item) => item.designId === rowId);
+                if (!row || row.untied) return;
+                void navigate({
+                  params: { creatorId: row.creatorId, designId: row.designId },
+                  to: "/dashboard/designs/$creatorId/$designId",
+                });
+              }}
+              onRowOpen={(rowId) => {
+                const row = designRows.find((item) => item.designId === rowId);
+                if (!row || row.untied) return;
+                void navigate({
+                  params: { creatorId: row.creatorId, designId: row.designId },
+                  to: "/dashboard/designs/$creatorId/$designId",
+                });
+              }}
+            />
+          </div>
         </CardContent>
       </DashboardCard>
     </section>

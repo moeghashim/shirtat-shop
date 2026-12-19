@@ -49,7 +49,7 @@ export async function captureSystem(
       router.invalidate();
     });
     await page.getByRole("heading", { name: "Something went wrong.", exact: true }).waitFor();
-    // Base UI renders this anchor with role=button; keep its existing semantics.
+    // The Button primitive renders this anchor with button styling; keep its existing semantics.
     const recoveryLink = page.getByRole("button", { name: "Go to dashboard", exact: true });
     if ((await recoveryLink.getAttribute("href")) !== "/dashboard/default")
       throw new Error("Root error recovery must open Default");

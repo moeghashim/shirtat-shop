@@ -6,7 +6,10 @@ export function getRouter() {
   const router = createTanStackRouter({
     routeTree,
     scrollRestoration: true,
-    defaultPreload: false,
+    defaultPreload: "intent",
+    defaultPreloadDelay: 50,
+    defaultStaleTime: 30_000,
+    defaultPreloadStaleTime: 30_000,
     defaultPendingMs: 180,
     defaultPendingMinMs: 150,
   });

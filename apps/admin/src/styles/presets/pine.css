@@ -5,8 +5,16 @@ value: pine
 
 :root[data-theme-preset="pine"] {
   --primary: var(--accent-pine-light);
+  --chart-2: #2f6bf6;
+  --chart-3: #c27803;
+  --chart-4: #d6336c;
+  --chart-5: #7c4dff;
 }
 
 .dark:root[data-theme-preset="pine"] {
   --primary: var(--accent-pine-dark);
+  --chart-2: #7ea6ff;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #a78bfa;
 }

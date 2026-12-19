@@ -4,7 +4,7 @@
 
 Studio Admin is a responsive admin dashboard built with TanStack Start, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui.
 
-This repository uses the shadcn `base-nova` style. When the shadcn CLI reports `base: "base"`, it refers to Base UI. Always inspect the local components in `src/components/ui/` because individual wrappers may use different primitives.
+This repository uses the shadcn `ui-sdk-nova` style (`@ui-sdk/react` + `@ui-sdk/core`). Never hand-edit generated files in `src/components/ui/`; inspect `src/components/ui-ext/` wrappers and `src/styles/ui-overrides.css` for tenboards customisations.
 
 ## TanStack Start and Router
 

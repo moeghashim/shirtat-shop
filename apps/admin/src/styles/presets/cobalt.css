@@ -1,0 +1,22 @@
+/*
+label: Cobalt
+value: cobalt
+*/
+
+:root[data-theme-preset="cobalt"] {
+  --primary: var(--accent-cobalt-light);
+  --chart-2: #0d9488;
+  --chart-3: #e0610a;
+  --chart-4: #d6336c;
+  --chart-5: #7c4dff;
+}
+
+.dark:root[data-theme-preset="cobalt"] {
+  --primary: var(--accent-cobalt-dark);
+  --chart-2: #2dd4bf;
+  --chart-3: #ff9a4d;
+  --chart-4: #f472b6;
+  --chart-5: #a78bfa;
+  /* 60% mix of #7aa7ff is 2.93:1 on Shirtat dark surface-raised. */
+  --filter-edge: color-mix(in srgb, var(--filter-accent) 70%, var(--surface));
+}

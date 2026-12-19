@@ -20,6 +20,22 @@ export const THEME_PRESET_OPTIONS = [
     },
   },
   {
+    label: "Cobalt",
+    value: "cobalt",
+    primary: {
+      light: "#0b57f0",
+      dark: "#7aa7ff",
+    },
+  },
+  {
+    label: "Emerald",
+    value: "emerald",
+    primary: {
+      light: "#006b46",
+      dark: "#34d399",
+    },
+  },
+  {
     label: "Graphite",
     value: "graphite",
     primary: {
@@ -49,6 +65,14 @@ export const THEME_PRESET_OPTIONS = [
     primary: {
       light: "#000000",
       dark: "#ffffff",
+    },
+  },
+  {
+    label: "Violet",
+    value: "violet",
+    primary: {
+      light: "#6435e9",
+      dark: "#a993ff",
     },
   },
 ] as const;

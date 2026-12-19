@@ -4,9 +4,10 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Field, FieldContent, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Field, FieldContent, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { toast } from "@/components/ui/toast";
+import { FieldError } from "@/components/ui-ext/field";
 import { authClient } from "@/lib/auth/client";
 
 import { AuthFeedback, useAuthFlow } from "./auth-flow";
@@ -25,7 +26,7 @@ export function LoginForm() {
   const real = auth.mode === "auth";
   const onSubmit = async (data: z.infer<ReturnType<typeof formSchema>>) => {
     if (!real) {
-      toast.add({ title: "Demo only", description: "This demonstration creates no account or session." });
+      toast({ title: "Demo only", description: "This demonstration creates no account or session." });
       return;
     }
     await submit(() =>

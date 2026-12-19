@@ -3,7 +3,12 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 
-const theme = registryTheme(await readFile("src/styles/styles.css", "utf8"));
+const theme = registryTheme(
+  (await readFile("src/styles/styles.css", "utf8")).replace(
+    '@import "./ui-overrides.css";',
+    await readFile("src/styles/ui-overrides.css", "utf8"),
+  ),
+);
 assert.equal(theme.cssVars.light.primary, "#000000");
 assert.equal(theme.cssVars.dark.primary, "#ffffff");
 assert.equal(theme.cssVars.dark.card, "var(--surface)");

@@ -1,6 +1,6 @@
 # Shirtat admin
 
-Owner and designer dashboards for Shirtat. This directory is its own Vercel project (`apps/admin`). It is adapted from [tenboards](https://github.com/moeghashim/tenboards), an MIT TanStack Start template. The default palette is Shirtat's. v0.12.1 keeps that palette, uses one field and outline-button recipe, and fixes the dark date icon and native select chevron. Quick search, shortcuts and the phone bottom bar use the Shirtat pages. The theme system, Tailwind setup and block installer stay inside this app. Do not install those blocks into the storefront: a block install applies the theme globally.
+Owner and designer dashboards for Shirtat. This directory is its own Vercel project (`apps/admin`). It is adapted from [tenboards](https://github.com/moeghashim/tenboards), an MIT TanStack Start template. The default palette is Shirtat's. v0.15.1 keeps that palette, migrates primitives to UI SDK, and uses RecordTable on Shirtat chats, ledger and designer sales. Quick search, shortcuts and the phone bottom bar use the Shirtat pages. The theme system, Tailwind setup and block installer stay inside this app. Do not install those blocks into the storefront: a block install applies the theme globally.
 
 Signed-in owners land on the SEO plan. Designers land on `/dashboard/designers`. Public sign-up is closed. See [docs/deploy.md](docs/deploy.md) for the Vercel project settings and Neon env vars.
 
@@ -8,7 +8,7 @@ The sections below are the inherited tenboards adopter guide. Demo dashboards fr
 
 # tenboards
 
-An agent-first, MIT-licensed dashboard template built with TanStack Start, React 19, TypeScript, Tailwind CSS v4 and shadcn/ui on Base UI.
+An agent-first, MIT-licensed dashboard template built with TanStack Start, React 19, TypeScript, Tailwind CSS v4 and shadcn/ui on UI SDK (`@ui-sdk/react` + `@ui-sdk/core`).
 
 Point Codex or Claude Code at a clone and ask for a dashboard or page. Agents get an adopter guide, Agent Skills, page generators and public blocks, so the on-system path is the shortest one. `npm run check` and `npm run verify:page` fail on off-system UI.
 
@@ -28,7 +28,7 @@ Start a fresh Codex or Claude Code session in your clone and ask, for example, �
 - **[AGENTS.md](AGENTS.md)** gives the stack, file map, build loop and invariants. Claude Code imports it through `CLAUDE.md`.
 - **Agent Skills:** [tenboards-build-ui](.agents/skills/tenboards-build-ui/SKILL.md) covers generators, blocks and page verification. [tenboards-connect-data](.agents/skills/tenboards-connect-data/SKILL.md) covers typed reads, migrations, seeds and demo/database parity. Codex discovers `.agents/skills/`; Claude Code discovers the symlinks in `.claude/skills/`.
 - **Generators:** `npm run new:dashboard sales` or `npm run new:page vendors` scaffold a route, navigation entry, guarded loader, typed reads and fixtures.
-- **Blocks:** import `PageHeader`, `DashboardCard`, `StatCard`, `DataTable`, `DashboardChart` and friends from `@/components/blocks`. Every block has a live example at `/dashboard/kit`.
+- **Blocks:** import `PageHeader`, `DashboardCard`, `StatCard`, `DataTable`, `RecordTable`, `DashboardChart` and friends from `@/components/blocks`. Every block has a live example at `/dashboard/kit`.
 - **Guardrails:** `npm run check` fails on raw colors, arbitrary sizes and look-alike cards. `npm run verify:page -- /dashboard/<slug>` captures light/dark × desktop/mobile and fails on axe violations and console or hydration errors. All 37 catalog routes pass.
 - **Outside this repo:** agents can read `/llms.txt` and `/llms-full.txt`. Other shadcn projects can install blocks with `npx shadcn add https://YOUR-HOST/r/stat-card.json`. Installing a block also applies the Shirtat default theme globally, so review the CSS changes.
 
@@ -78,7 +78,7 @@ The live site is a zero-config demo with sample data and auth off. Adopters conn
 
 - [Reference](docs/reference.md): commands, previews, visual QA, data layer, auth and per-milestone notes
 - [Design guardrails](docs/design-guardrails.md) · [Data layer](docs/data-layer.md) · [Auth](docs/auth.md) · [Assistant](docs/assistant.md) · [Deploy](docs/deploy.md)
-- [Changelog](CHANGELOG.md) and [releases](https://github.com/moeghashim/tenboards/releases). This admin is ported through tenboards v0.12.1. v0.11.0 brand colour is not applied. Demo dashboards from the template are not mounted.
+- [Changelog](CHANGELOG.md) and [releases](https://github.com/moeghashim/tenboards/releases). This admin is ported through tenboards v0.15.1. v0.11.0 brand colour is not applied. Demo dashboards from the template are not mounted.
 
 ## Contributing
 

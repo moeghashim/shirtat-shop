@@ -1,6 +1,6 @@
 import { toast } from "@/components/ui/toast";
 export function demoFeedback(action: string) {
-  toast.add({
+  toast({
     title: `${action} · Demo only`,
     description: "This example does not send or save changes.",
     type: "info",
@@ -9,8 +9,8 @@ export function demoFeedback(action: string) {
 export async function copyLink() {
   try {
     await navigator.clipboard.writeText(window.location.href);
-    toast.add({ title: "Page link copied", type: "success" });
+    toast({ title: "Page link copied", type: "success" });
   } catch {
-    toast.add({ title: "Copy unavailable", description: "Copy the address from your browser.", type: "error" });
+    toast({ title: "Copy unavailable", description: "Copy the address from your browser.", type: "error" });
   }
 }

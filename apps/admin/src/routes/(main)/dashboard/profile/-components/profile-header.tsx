@@ -74,7 +74,7 @@ export function ProfileHeader({ profile }: ProfileHeaderProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Button nativeButton={false} render={<a href={`mailto:${profile.workEmail}`} />} size="sm" variant="outline">
+        <Button render={<a href={`mailto:${profile.workEmail}`} />} size="sm" variant="outline">
           <Mail data-icon="inline-start" />
           Email
         </Button>

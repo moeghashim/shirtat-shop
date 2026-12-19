@@ -138,28 +138,6 @@ export function ThemeBootScript() {
           window.setTimeout(activateSelectedFont, 2000);
         }
 
-        function loadFontsInBackground() {
-          Object.keys(FONTS).forEach(function(key) {
-            if (key === defaultFontKey || key === selectedFontKey) return;
-
-            loadFont(key, FONTS[key], function() {});
-          });
-        }
-
-        function scheduleBackgroundFontLoading() {
-          if (window.requestIdleCallback) {
-            window.requestIdleCallback(loadFontsInBackground, { timeout: 2000 });
-            return;
-          }
-
-          window.setTimeout(loadFontsInBackground, 0);
-        }
-
-        if (document.readyState === "complete") {
-          scheduleBackgroundFontLoading();
-        } else {
-          window.addEventListener("load", scheduleBackgroundFontLoading, { once: true });
-        }
       } catch (e) {
         console.warn("ThemeBootScript error:", e);
       }

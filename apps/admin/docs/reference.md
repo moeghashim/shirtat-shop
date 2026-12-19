@@ -2,7 +2,7 @@
 
 The complete reference that previously lived in the root README: commands, previews, visual QA, data layer, authentication, deployment and per-milestone notes. Start with the [README](../README.md) for the overview; release history is in the [CHANGELOG](../CHANGELOG.md).
 
-An agent-first, MIT-licensed dashboard template built with TanStack Start, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui on Base UI.
+An agent-first, MIT-licensed dashboard template built with TanStack Start, React 19, TypeScript, Tailwind CSS v4, and shadcn/ui on UI SDK (`@ui-sdk/react` + `@ui-sdk/core`).
 
 Point Codex or Claude Code at a clone and ask for a dashboard or page. Agents get an adopter guide ([AGENTS.md](../AGENTS.md)), two Agent Skills, page generators and public blocks, so the on-system path is the shortest one. `npm run check` and `npm run verify:page` fail on off-system UI: raw colors, arbitrary sizes, look-alike cards, accessibility violations and hydration errors. External agents can read [`/llms.txt`](https://tenboards.mohanadgh.workers.dev/llms.txt) and install blocks from the shadcn registry. See [Building with agents](#building-with-agents).
 

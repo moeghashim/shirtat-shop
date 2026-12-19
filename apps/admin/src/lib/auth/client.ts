@@ -1,6 +1,7 @@
 import { createAuthClient } from "better-auth/react";
 
 import { authDestination } from "./redirect";
+import { clearAuthStateCache } from "./state-cache";
 
 export const authClient = createAuthClient();
 export function authError(error?: { code?: string; status?: number } | null) {
@@ -15,10 +16,13 @@ export function authError(error?: { code?: string; status?: number } | null) {
 }
 export function finishSignIn(destination: unknown) {
   // A fresh document discards all router/user caches and revalidates server state.
+  clearAuthStateCache();
   window.location.replace(authDestination(destination));
 }
 export async function signOut() {
+  clearAuthStateCache();
   const result = await authClient.signOut();
   if (result.error) throw new Error(authError(result.error));
+  clearAuthStateCache();
   window.location.replace("/auth/v2/login");
 }

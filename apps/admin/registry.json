@@ -187,8 +187,20 @@
       "type": "registry:style",
       "title": "DataTable",
       "description": "Caller-owned TanStack Table v9 with sorting, pagination, mobile reflow and empty state.",
-      "dependencies": ["cn", "@tanstack/react-table", "lucide-react", "@base-ui/react", "class-variance-authority"],
+      "dependencies": [
+        "cn",
+        "@tanstack/react-table",
+        "lucide-react",
+        "@ui-sdk/react",
+        "@ui-sdk/core",
+        "class-variance-authority"
+      ],
       "files": [
+        {
+          "path": "src/components/ui/dropdown-menu.tsx",
+          "type": "registry:component",
+          "target": "@components/tenboards/ui/dropdown-menu.tsx"
+        },
         {
           "path": "src/components/blocks/data-table.tsx",
           "type": "registry:component",
@@ -216,11 +228,104 @@
       }
     },
     {
+      "name": "record-table",
+      "type": "registry:style",
+      "title": "RecordTable",
+      "description": "Spreadsheet-style record grid with inline editing, filters, sorting, column reorder, totals and virtualization.",
+      "dependencies": ["lucide-react", "@ui-sdk/react", "@ui-sdk/core"],
+      "files": [
+        {
+          "path": "src/components/blocks/record-table.ts",
+          "type": "registry:component",
+          "target": "@components/tenboards/record-table.ts"
+        },
+        {
+          "path": "src/components/record-table/record-table.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/record-table.tsx"
+        },
+        {
+          "path": "src/components/record-table/record-table.css",
+          "type": "registry:component",
+          "target": "@components/record-table/record-table.css"
+        },
+        {
+          "path": "src/components/record-table/cells.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/cells.tsx"
+        },
+        {
+          "path": "src/components/record-table/drag-select.ts",
+          "type": "registry:component",
+          "target": "@components/record-table/drag-select.ts"
+        },
+        {
+          "path": "src/components/record-table/filters.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/filters.tsx"
+        },
+        {
+          "path": "src/components/record-table/footer.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/footer.tsx"
+        },
+        {
+          "path": "src/components/record-table/header.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/header.tsx"
+        },
+        {
+          "path": "src/components/record-table/hooks.ts",
+          "type": "registry:component",
+          "target": "@components/record-table/hooks.ts"
+        },
+        {
+          "path": "src/components/record-table/labels.ts",
+          "type": "registry:component",
+          "target": "@components/record-table/labels.ts"
+        },
+        {
+          "path": "src/components/record-table/logic.ts",
+          "type": "registry:component",
+          "target": "@components/record-table/logic.ts"
+        },
+        {
+          "path": "src/components/record-table/option-picker.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/option-picker.tsx"
+        },
+        {
+          "path": "src/components/record-table/parts.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/parts.tsx"
+        },
+        {
+          "path": "src/components/record-table/reorder.ts",
+          "type": "registry:component",
+          "target": "@components/record-table/reorder.ts"
+        },
+        {
+          "path": "src/components/record-table/types.ts",
+          "type": "registry:component",
+          "target": "@components/record-table/types.ts"
+        },
+        {
+          "path": "src/components/record-table/virtual.tsx",
+          "type": "registry:component",
+          "target": "@components/record-table/virtual.tsx"
+        }
+      ],
+      "meta": {
+        "themeSource": "src/styles/styles.css",
+        "kitSection": "record-table"
+      }
+    },
+    {
       "name": "states",
       "type": "registry:style",
       "title": "States",
       "description": "Accessible empty and retry blocks with shape-matched pending companions.",
-      "dependencies": ["cn", "lucide-react", "@base-ui/react", "class-variance-authority"],
+      "dependencies": ["cn", "lucide-react", "@ui-sdk/react", "@ui-sdk/core", "class-variance-authority"],
       "files": [
         {
           "path": "src/components/blocks/states.tsx",

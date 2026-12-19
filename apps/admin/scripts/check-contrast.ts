@@ -74,6 +74,9 @@ try {
           for (const semantic of ["success", "warning", "danger", "info"]) compare(semantic, `${semantic}-surface`);
           compare("primary-foreground", "primary-top");
           compare("primary-foreground", "primary-hover");
+          compare("accent-foreground", "accent");
+          compare("sidebar-accent-foreground", "sidebar-accent");
+          for (const chart of ["chart-1", "chart-2", "chart-3", "chart-4", "chart-5"]) compare(chart, "surface", 3);
           probe.remove();
           return checks;
         },

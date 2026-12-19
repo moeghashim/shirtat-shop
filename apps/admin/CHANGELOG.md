@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.15.1 RecordTable and card layout (2026-12-18)
+
+Ported from [tenboards v0.13.0](https://github.com/moeghashim/tenboards/releases/tag/v0.13.0) through [v0.15.1](https://github.com/moeghashim/tenboards/releases/tag/v0.15.1).
+
+- Primitives now run on UI SDK (`@ui-sdk/react` / `@ui-sdk/core` 0.1.0-beta.25). `src/components/ui/` is generated, hash-locked output. Style through `src/styles/ui-overrides.css` and wrap behaviour in `src/components/ui-ext/`. `npm run ui:sync` and `npm run check:ui-upstream` keep the lock aligned. Unused Base UI, cmdk, day picker, carousel, OTP and resizable-panel packages are gone.
+- Hovered or focused links preload. Loaders stay fresh for 30 seconds. A client auth cache seeds from the dashboard layout; every app-data server function still calls `requireSession()`. Font-picker faces load on demand. Shared vendor chunks cut first-load requests. El Messiri stays in the Arabic fallback stack.
+- Shirtat keeps its white/ink neutrals, black/white primary, Arabic layout and Shirtat/Graphite/Pine/Iris presets. Cobalt, Violet and Emerald are extra presets. Each preset has a five-colour chart palette. Accent and sidebar accent pick up a primary tint. Light Emerald is darkened from upstream `#007a52` to `#006b46`, and Cobalt/Violet/Emerald filter edges are strengthened, so those presets clear Shirtat’s contrast floors on the white/ink surfaces.
+- `RecordTable` is on the kit and on Chat review, the commission ledger and Designers by sales. Those tables stay read-only: Shirtat has no safe inline-edit mutations for those records. Design review stays image cards. The SEO checklist stays grouped checkboxes with the existing toggle. Pending payouts stay action rows.
+
+Left out of this port:
+
+- Upstream cool-gray light neutrals and making Cobalt the default.
+- Removing Graphite, Pine and Iris.
+- Demo Users and Products pages, fixture inline editing, and Add product.
+- Brand colour (`tenboards.config.ts` and generated `brand.css`).
+
 ## v0.12.1 control fixes (2026-12-16)
 
 Ported from [tenboards v0.12.1](https://github.com/moeghashim/tenboards/releases/tag/v0.12.1), merged upstream as #95, and from v0.12.0 (#91–#94).

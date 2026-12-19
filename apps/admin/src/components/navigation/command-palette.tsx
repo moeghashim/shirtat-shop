@@ -2,7 +2,6 @@ import { useCallback, useContext, useEffect, useRef, useState } from "react";
 
 import { useNavigate, useRouterState } from "@tanstack/react-router";
 
-import { defaultFilter } from "cmdk";
 import { File, Keyboard, Link, LogOut, type LucideIcon, PanelLeft, Settings, Sun } from "lucide-react";
 
 import { EmptyState } from "@/components/blocks";
@@ -139,24 +138,7 @@ export function CommandPalette() {
 
   const connectInput = useCallback((field: HTMLInputElement | null) => {
     input.current = field;
-    const command = field?.closest("[cmdk-root]");
-    if (!field || !command) return;
-    const syncSelection = () => {
-      const active = command.querySelector('[cmdk-item][aria-selected="true"]');
-      const id = active?.id;
-      if (id && field.getAttribute("aria-activedescendant") !== id) field.setAttribute("aria-activedescendant", id);
-      else if (!id && field.hasAttribute("aria-activedescendant")) field.removeAttribute("aria-activedescendant");
-    };
-    const observer = new MutationObserver(syncSelection);
-    observer.observe(command, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["aria-selected", "aria-activedescendant"],
-    });
-    syncSelection();
     return () => {
-      observer.disconnect();
       input.current = null;
     };
   }, []);
@@ -183,9 +165,9 @@ export function CommandPalette() {
       run: async () => {
         try {
           await navigator.clipboard.writeText(window.location.href);
-          toast.add({ title: text("Page link copied", "تم نسخ رابط الصفحة"), type: "success" });
+          toast({ title: text("Page link copied", "تم نسخ رابط الصفحة"), type: "success" });
         } catch {
-          toast.add({
+          toast({
             title: text("Copy unavailable", "النسخ غير متاح"),
             description: text("Copy the address from your browser.", "انسخ العنوان من المتصفح."),
             type: "error",
@@ -251,7 +233,7 @@ export function CommandPalette() {
           try {
             await action.run();
           } catch {
-            toast.add({ title: text(`${action.label} failed`, "تعذر تنفيذ الإجراء"), type: "error" });
+            toast({ title: text(`${action.label} failed`, "تعذر تنفيذ الإجراء"), type: "error" });
           }
         },
       })),
@@ -264,7 +246,10 @@ export function CommandPalette() {
     const label = item.label.toLowerCase();
     if (label === term) return 3;
     if (label.startsWith(term)) return 2;
-    return defaultFilter(item.label, term, [item.context, item.path ?? ""]);
+    const haystack = `${label} ${item.context.toLowerCase()} ${(item.path ?? "").toLowerCase()}`;
+    if (haystack.includes(term)) return 1;
+    const tokens = term.split(/\s+/).filter(Boolean);
+    return tokens.length > 1 && tokens.every((token) => haystack.includes(token)) ? 0.5 : 0;
   };
   const filtered = groups
     .map(([heading, rows]) => {
@@ -323,8 +308,8 @@ export function CommandPalette() {
         <DialogContent
           data-command-palette
           className="top-[12dvh] max-h-[76dvh] translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-lg"
-          initialFocus={input}
-          finalFocus={() => (returnFocus.current?.isConnected ? returnFocus.current : false)}
+          initialFocus={() => input.current}
+          finalFocus={() => (returnFocus.current?.isConnected ? returnFocus.current : null)}
           showCloseButton
         >
           <DialogHeader className="border-b px-4 py-3 pe-12">
@@ -332,10 +317,15 @@ export function CommandPalette() {
             <DialogDescription>{text("Find pages and actions.", "ابحث عن صفحة أو إجراء.")}</DialogDescription>
           </DialogHeader>
           <Command
-            shouldFilter={false}
+            filter={false}
+            query={query}
+            onQueryChange={(value) => {
+              setSelected("");
+              setQuery(value);
+            }}
             value={ids.includes(selected) ? selected : (ids[0] ?? "")}
-            onValueChange={setSelected}
-            label={text("Search pages", "بحث في الصفحات")}
+            onValueChange={(value) => setSelected(value ?? "")}
+            aria-label={text("Search pages", "بحث في الصفحات")}
             className="[&_[data-slot=input-group]:focus-within]:outline-ring min-h-0 rounded-none! p-2 [&_[data-slot=input-group]:focus-within]:[outline:2px_solid_var(--ring)] [&_[data-slot=input-group]:focus-within]:outline-offset-2"
           >
             <CommandInput
@@ -343,10 +333,12 @@ export function CommandPalette() {
               className="focus-visible:outline-none!"
               aria-label={text("Search pages", "بحث في الصفحات")}
               placeholder={text("Search pages and actions", "ابحث في الصفحات والإجراءات")}
-              value={query}
-              onValueChange={(value) => {
-                setSelected("");
-                setQuery(value);
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  setOpen(false);
+                  setQuery("");
+                }
               }}
             />
             <CommandList className="max-h-[50dvh]">

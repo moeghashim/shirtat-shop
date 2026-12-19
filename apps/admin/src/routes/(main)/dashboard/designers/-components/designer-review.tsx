@@ -81,7 +81,6 @@ export function DesignerReviewList({ creators }: { creators: readonly AdminCreat
                       {t("pendingCount", { count: pending })}
                     </Badge>
                     <Button
-                      nativeButton={false}
                       render={
                         <Link
                           params={{ creatorId: creator.id }}

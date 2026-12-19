@@ -1,15 +1,23 @@
 import * as React from "react";
 
-import { format, subDays } from "date-fns";
-import type { DateRange } from "react-day-picker";
+import { format, parseISO, subDays } from "date-fns";
 
 import { Button } from "@/components/ui/button";
-import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Calendar } from "@/components/ui-ext/calendar";
+
+export interface DateRange {
+  from: Date | undefined;
+  to?: Date | undefined;
+}
 
 interface DateRangePickerProps {
   value?: DateRange;
   onChange?: (value: DateRange | undefined) => void;
+}
+
+function toIsoDate(date: Date): string {
+  return format(date, "yyyy-MM-dd");
 }
 
 export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
@@ -30,6 +38,10 @@ export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
     dateRangeLabel = `${format(dateRange.from, "d MMM yyyy")} - ${format(dateRange.to, "d MMM yyyy")}`;
   }
 
+  const calendarValue: [string, string] | null =
+    dateRange?.from && dateRange?.to ? [toIsoDate(dateRange.from), toIsoDate(dateRange.to)] : null;
+  const defaultMonth = dateRange?.from ? format(dateRange.from, "yyyy-MM") : undefined;
+
   const handleDateChange = (nextValue: DateRange | undefined) => {
     if (!value) {
       setInternalDateRange(nextValue);
@@ -49,10 +61,16 @@ export function DateRangePicker({ value, onChange }: DateRangePickerProps) {
       <PopoverContent className="w-auto overflow-hidden p-0" align="end">
         <Calendar
           mode="range"
-          defaultMonth={dateRange?.from}
-          selected={dateRange}
-          onSelect={handleDateChange}
-          numberOfMonths={2}
+          defaultMonth={defaultMonth}
+          value={calendarValue}
+          onValueChange={(next) => {
+            if (Array.isArray(next) && next.length === 2) {
+              handleDateChange({ from: parseISO(next[0]), to: parseISO(next[1]) });
+            } else {
+              handleDateChange(undefined);
+            }
+          }}
+          months={2}
         />
       </PopoverContent>
     </Popover>

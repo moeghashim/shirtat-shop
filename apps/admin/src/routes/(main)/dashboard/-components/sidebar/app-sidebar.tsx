@@ -126,7 +126,6 @@ export function AppSidebar({
             ].map(({ title, href, icon: Icon }) => (
               <Button
                 key={title}
-                nativeButton={false}
                 variant="ghost"
                 size="icon-sm"
                 render={<a href={href} target="_blank" rel="noreferrer" />}
