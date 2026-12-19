@@ -5,6 +5,8 @@ export type SalesGranularity = "day" | "month" | "week";
 
 export type DailySalesPoint = {
   date: string;
+  earnings: number;
+  refunds: number;
   royalties: number;
   units: number;
 };
@@ -42,13 +44,16 @@ function eachDay(start: string, end: string): string[] {
   return days;
 }
 
-/** Daily units and royalties from ledger earning and refund lines. */
-export function dailySales(view: DesignersView, asOf: string, days: number): DailySalesPoint[] {
+/** Daily units, royalties, earnings, and refunds from ledger earning and refund lines. */
+export function dailySales(view: DesignersView, asOf: string, days: number, creatorId?: string): DailySalesPoint[] {
   const today = dayStamp(asOf);
   const start = shiftDay(today, -(days - 1));
-  const points = new Map(eachDay(start, today).map((date) => [date, { date, royalties: 0, units: 0 }]));
+  const points = new Map(
+    eachDay(start, today).map((date) => [date, { date, earnings: 0, refunds: 0, royalties: 0, units: 0 }]),
+  );
   if (view.performance.salesUnavailable) return [...points.values()];
   for (const ledger of view.ledgers) {
+    if (creatorId && ledger.creatorId !== creatorId) continue;
     for (const entry of ledger.entries) {
       if (entry.kind !== "earning" && entry.kind !== "refund") continue;
       const point = points.get(entry.at);
@@ -56,12 +61,17 @@ export function dailySales(view: DesignersView, asOf: string, days: number): Dai
       const units = entry.kind === "refund" ? -entry.units : entry.units;
       point.units += units;
       point.royalties = roundMoney(point.royalties + entry.amountUsd);
+      if (entry.kind === "earning") point.earnings = roundMoney(point.earnings + entry.amountUsd);
+      else point.refunds = roundMoney(point.refunds + Math.abs(entry.amountUsd));
     }
   }
   return [...points.values()];
 }
 
-export function sumSales(points: readonly DailySalesPoint[], key: "royalties" | "units"): number {
+export function sumSales(
+  points: readonly DailySalesPoint[],
+  key: "earnings" | "refunds" | "royalties" | "units",
+): number {
   return points.reduce((total, point) => roundMoney(total + point[key]), 0);
 }
 
@@ -87,8 +97,10 @@ export function bucketSales(points: readonly DailySalesPoint[], unit: SalesGranu
   const buckets = new Map<string, DailySalesPoint>();
   for (const point of points) {
     const key = unit === "week" ? weekStart(point.date) : `${point.date.slice(0, 7)}-01`;
-    const bucket = buckets.get(key) ?? { date: key, royalties: 0, units: 0 };
+    const bucket = buckets.get(key) ?? { date: key, earnings: 0, refunds: 0, royalties: 0, units: 0 };
     bucket.units += point.units;
+    bucket.earnings = roundMoney(bucket.earnings + point.earnings);
+    bucket.refunds = roundMoney(bucket.refunds + point.refunds);
     bucket.royalties = roundMoney(bucket.royalties + point.royalties);
     buckets.set(key, bucket);
   }
