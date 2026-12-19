@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 
-import { get, list, put } from "@vercel/blob";
+import { BlobNotFoundError, get, list, put } from "@vercel/blob";
 
 import type { DesignSuggestion, DesignSuggestionFilters } from "./index";
 import { isSuggestionId, isSuggestionImagePath, normalizeSuggestion } from "./index";
@@ -14,7 +14,13 @@ function recordPath(id: string): string {
 }
 
 async function readJson(pathname: string): Promise<DesignSuggestion | null> {
-  const result = await get(pathname, { access: ACCESS, useCache: false });
+  let result: Awaited<ReturnType<typeof get>>;
+  try {
+    result = await get(pathname, { access: ACCESS, useCache: false });
+  } catch (error) {
+    if (error instanceof BlobNotFoundError) return null;
+    throw error;
+  }
   if (!result?.stream) return null;
   const raw = JSON.parse(await new Response(result.stream).text()) as Record<string, unknown>;
   return normalizeSuggestion(raw);
@@ -36,12 +42,8 @@ export function newSuggestionId(): string {
 
 export async function getSuggestion(id: string): Promise<DesignSuggestion | null> {
   if (!isSuggestionId(id)) return null;
-  try {
-    const stored = await readJson(recordPath(id));
-    if (stored) return stored;
-  } catch {
-    // fall through to seed
-  }
+  const stored = await readJson(recordPath(id));
+  if (stored) return stored;
   return seedById(id);
 }
 
@@ -88,13 +90,9 @@ function matchesFilters(record: DesignSuggestion, filters: DesignSuggestionFilte
 export async function listSuggestions(
   filters: DesignSuggestionFilters = {},
 ): Promise<DesignSuggestion[]> {
-  let stored: DesignSuggestion[] = [];
-  try {
-    stored = await listStoredSuggestions();
-  } catch {
-    stored = [];
-  }
-  return mergeSuggestionSeeds(stored).filter((record) => matchesFilters(record, filters));
+  return mergeSuggestionSeeds(await listStoredSuggestions()).filter((record) =>
+    matchesFilters(record, filters),
+  );
 }
 
 export async function uploadSuggestionImage(

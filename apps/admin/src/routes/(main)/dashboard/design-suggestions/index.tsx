@@ -127,6 +127,12 @@ function DesignSuggestionsPage() {
             <AlertDescription>{loaded.error}</AlertDescription>
           </Alert>
         ) : null}
+        {view?.storeError ? (
+          <Alert variant="destructive">
+            <AlertTitle>{t("notDone")}</AlertTitle>
+            <AlertDescription>{t("storeError")}</AlertDescription>
+          </Alert>
+        ) : null}
         {notice ? (
           <Alert variant={notice.ok ? "default" : "destructive"}>
             <AlertTitle>{notice.ok ? t("done") : t("notDone")}</AlertTitle>
@@ -139,7 +145,7 @@ function DesignSuggestionsPage() {
           </p>
         ) : null}
         <AddSuggestion notify={setNotice} />
-        {view ? (
+        {view && !view.storeError ? (
           <SuggestionsTable
             approvalStatus={search.approvalStatus ?? ""}
             category={search.category ?? ""}

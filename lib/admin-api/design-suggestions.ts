@@ -170,7 +170,11 @@ export async function createDesignSuggestion(form: FormData): Promise<AdminActio
     title,
     updatedAt: now,
   };
-  await saveSuggestion(suggestion);
+  try {
+    await saveSuggestion(suggestion);
+  } catch {
+    return fail("failed");
+  }
   return ok("created", id);
 }
 
@@ -183,33 +187,51 @@ export async function updateDesignSuggestionStatus(
   if (!id || !isDesignSuggestionApprovalStatus(approvalStatus)) return fail("invalid");
   if (approvalStatus === "pending") return fail("invalid", "approvalStatus");
 
-  const existing = await getSuggestion(id);
+  let existing: DesignSuggestion | null;
+  try {
+    existing = await getSuggestion(id);
+  } catch {
+    return fail("failed");
+  }
   if (!existing) return fail("missing");
 
   const now = new Date().toISOString();
   const nextFeedback =
     form.has("feedback") || form.has("feedbackNote") ? feedbackOf(form) : existing.feedback;
-  await saveSuggestion({
-    ...existing,
-    approvalStatus: approvalStatus as DesignSuggestionApprovalStatus,
-    feedback: nextFeedback,
-    reviewedAt: now,
-    reviewedBy: actor,
-    updatedAt: now,
-  });
+  try {
+    await saveSuggestion({
+      ...existing,
+      approvalStatus: approvalStatus as DesignSuggestionApprovalStatus,
+      feedback: nextFeedback,
+      reviewedAt: now,
+      reviewedBy: actor,
+      updatedAt: now,
+    });
+  } catch {
+    return fail("failed");
+  }
   return ok(approvalStatus === "approved" ? "approved" : "declined", id);
 }
 
 export async function updateDesignSuggestionNote(form: FormData): Promise<AdminActionResult> {
   const id = str(form, "id", 80);
   if (!id) return fail("invalid");
-  const existing = await getSuggestion(id);
+  let existing: DesignSuggestion | null;
+  try {
+    existing = await getSuggestion(id);
+  } catch {
+    return fail("failed");
+  }
   if (!existing) return fail("missing");
-  await saveSuggestion({
-    ...existing,
-    feedback: feedbackOf(form),
-    updatedAt: new Date().toISOString(),
-  });
+  try {
+    await saveSuggestion({
+      ...existing,
+      feedback: feedbackOf(form),
+      updatedAt: new Date().toISOString(),
+    });
+  } catch {
+    return fail("failed");
+  }
   return ok("noted", id);
 }
 
@@ -217,7 +239,12 @@ export async function updateDesignSuggestionNote(form: FormData): Promise<AdminA
 export async function attachDesignSuggestionArtwork(form: FormData): Promise<AdminActionResult> {
   const id = str(form, "id", 80);
   if (!id) return fail("invalid");
-  const existing = await getSuggestion(id);
+  let existing: DesignSuggestion | null;
+  try {
+    existing = await getSuggestion(id);
+  } catch {
+    return fail("failed");
+  }
   if (!existing) return fail("missing");
 
   const image = await resolveImage(form, id);
@@ -231,14 +258,18 @@ export async function attachDesignSuggestionArtwork(form: FormData): Promise<Adm
     ? designStatusRaw
     : "generated";
 
-  await saveSuggestion({
-    ...existing,
-    designStatus,
-    imageUrl: image ?? existing.imageUrl,
-    source: str(form, "source", 120) || existing.source || "arabicdesign.ai",
-    sourceUrl,
-    style,
-    updatedAt: new Date().toISOString(),
-  });
+  try {
+    await saveSuggestion({
+      ...existing,
+      designStatus,
+      imageUrl: image ?? existing.imageUrl,
+      source: str(form, "source", 120) || existing.source || "arabicdesign.ai",
+      sourceUrl,
+      style,
+      updatedAt: new Date().toISOString(),
+    });
+  } catch {
+    return fail("failed");
+  }
   return ok("attached", id);
 }
