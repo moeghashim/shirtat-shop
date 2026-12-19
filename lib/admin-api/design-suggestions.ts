@@ -10,6 +10,7 @@ import {
   isDesignSuggestionDesignStatus,
   isDesignSuggestionDialect,
   isSuggestionImageRef,
+  suggestionsForApprovalView,
 } from "@/lib/design-suggestions";
 import {
   getSuggestion,
@@ -69,10 +70,11 @@ function parseFilters(url: URL): DesignSuggestionFilters {
 export async function readDesignSuggestionsView(url: URL): Promise<DesignSuggestionsView> {
   try {
     const filters = parseFilters(url);
-    const items = (await listSuggestions(filters)).map(asView);
+    const listed = (await listSuggestions(filters)).map(asView);
+    const items = suggestionsForApprovalView(listed, filters.approvalStatus);
     const filtered =
       filters.approvalStatus || filters.designStatus || filters.category || filters.dialect;
-    const all = filtered ? await listSuggestions() : items;
+    const all = filtered ? await listSuggestions() : listed;
     const counts = {
       approved: 0,
       declined: 0,

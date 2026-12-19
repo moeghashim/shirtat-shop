@@ -1,9 +1,78 @@
 import type { DesignSuggestionsView, DesignSuggestionView } from "../../../../../lib/admin-api/types.ts";
+import {
+  isDesignSuggestionApprovalStatus,
+  suggestionsForApprovalView,
+} from "../../../../../lib/design-suggestions/index.ts";
 import { DESIGN_SUGGESTION_SEEDS, mergeSuggestionSeeds } from "../../../../../lib/design-suggestions/seed.ts";
 
-const ratings = new Map<string, DesignSuggestionView>(
-  DESIGN_SUGGESTION_SEEDS.map((row) => [row.id, structuredClone(row)]),
-);
+const SAMPLE_QUEUE_EXTRAS: readonly DesignSuggestionView[] = [
+  {
+    approvalStatus: "pending",
+    category: "baby",
+    createdAt: "2026-12-19T08:18:00.000Z",
+    description: "Soft welcome for a newborn.",
+    designStatus: "phrase_only",
+    dialect: "pan-arab",
+    feedback: null,
+    id: "phrase-ahlan-ya-saghir",
+    imageUrl: null,
+    phraseAr: "أهلاً يا صغير",
+    phraseEn: "Welcome, little one",
+    reviewedAt: null,
+    reviewedBy: null,
+    source: "phrase-suggestion",
+    sourceUrl: null,
+    style: null,
+    title: "Ahlan Ya Saghir",
+    updatedAt: "2026-12-19T08:18:00.000Z",
+  },
+  {
+    approvalStatus: "pending",
+    category: "humor",
+    createdAt: "2026-12-19T08:19:00.000Z",
+    description: "Playful Gulf reply — take it easy.",
+    designStatus: "phrase_only",
+    dialect: "gulf",
+    feedback: null,
+    id: "phrase-hadi-laab",
+    imageUrl: null,
+    phraseAr: "هدي اللعب",
+    phraseEn: "Take it easy",
+    reviewedAt: null,
+    reviewedBy: null,
+    source: "phrase-suggestion",
+    sourceUrl: null,
+    style: null,
+    title: "Hadi El Laab",
+    updatedAt: "2026-12-19T08:19:00.000Z",
+  },
+  {
+    approvalStatus: "pending",
+    category: "poetry",
+    createdAt: "2026-12-19T08:20:00.000Z",
+    description: "Short classical line about patience.",
+    designStatus: "phrase_only",
+    dialect: "classical",
+    feedback: null,
+    id: "phrase-sabr-jameel",
+    imageUrl: null,
+    phraseAr: "صبر جميل",
+    phraseEn: "Beautiful patience",
+    reviewedAt: null,
+    reviewedBy: null,
+    source: "phrase-suggestion",
+    sourceUrl: null,
+    style: null,
+    title: "Sabr Jameel",
+    updatedAt: "2026-12-19T08:20:00.000Z",
+  },
+];
+
+function sampleQueueSeeds(): DesignSuggestionView[] {
+  return [...DESIGN_SUGGESTION_SEEDS, ...SAMPLE_QUEUE_EXTRAS].map((row) => structuredClone(row));
+}
+
+const ratings = new Map<string, DesignSuggestionView>(sampleQueueSeeds().map((row) => [row.id, row]));
 
 function countView(all: DesignSuggestionView[]): DesignSuggestionsView["counts"] {
   const counts = {
@@ -36,11 +105,14 @@ export function sampleDesignSuggestionsView(filters?: {
   const all = mergeSuggestionSeeds([...ratings.values()]);
   for (const row of all) ratings.set(row.id, row);
   const approval = filters?.approvalStatus ?? filters?.status;
-  const items = all
-    .filter((row) => !approval || row.approvalStatus === approval)
+  const listed = all
     .filter((row) => !filters?.designStatus || row.designStatus === filters.designStatus)
     .filter((row) => !filters?.category || row.category === filters.category)
     .filter((row) => !filters?.dialect || row.dialect === filters.dialect);
+  const items = suggestionsForApprovalView(
+    listed,
+    approval && isDesignSuggestionApprovalStatus(approval) ? approval : undefined,
+  );
   return { counts: countView(all), items, storeError: false };
 }
 
