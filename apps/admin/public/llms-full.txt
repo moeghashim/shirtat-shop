@@ -2526,7 +2526,7 @@ import {
 import { Check, ChevronDown } from "lucide-react";
 
 import { useRecordTableLabels } from "./labels";
-import { aggregate, cx, isNum } from "./logic";
+import { aggregate, cx, isNum, REC_PIN_CHECK, REC_PIN_TITLE } from "./logic";
 import { Icon } from "./parts";
 import type { Aggregate, RecordColumn } from "./types";
 
@@ -2547,7 +2547,7 @@ export function AggregateRow<T>({
   return (
     <tfoot className="rec-foot">
       <tr>
-        <td className="rec-td rec-sticky" style={{ left: 0 }} aria-hidden="true" />
+        <td className="rec-td rec-sticky" style={REC_PIN_CHECK} aria-hidden="true" />
         {columns.map((c, ci) => {
           const kind = aggs[c.id] ?? c.aggregate ?? (ci === 0 ? "count" : "none");
           const val = aggregate(kind, c, rows);
@@ -2563,7 +2563,7 @@ export function AggregateRow<T>({
             <td
               key={c.id}
               className={cx("rec-td", ci === 0 && "rec-sticky")}
-              style={ci === 0 ? { left: 32 } : undefined}
+              style={ci === 0 ? REC_PIN_TITLE : undefined}
             >
               <Menu>
                 <MenuTrigger
@@ -2626,7 +2626,7 @@ import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, 
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, EyeOff, GripVertical, ListFilter, X } from "lucide-react";
 
 import { useRecordTableLabels } from "./labels";
-import { cx, isNum } from "./logic";
+import { cx, isNum, REC_PIN_TITLE } from "./logic";
 import { Icon } from "./parts";
 import type { RecordColumn, SortState } from "./types";
 
@@ -2674,7 +2674,7 @@ export function HeaderCell<T>({
       data-grabbed={grabbed ? "" : undefined}
       data-dragging={dragging ? "" : undefined}
       className={cx("rec-th", pinned && "rec-sticky")}
-      style={pinned ? { left: 32 } : undefined}
+      style={pinned ? REC_PIN_TITLE : undefined}
       aria-sort={ariaSort}
     >
       <span className="rec-th-inner">
@@ -3173,6 +3173,10 @@ export function aggregate<T>(kind: Aggregate, col: RecordColumn<T>, rows: T[]): 
 
 export const parseNumber = (s: string) => Number(s.replace(/[\s,$]/g, ""));
 
+/** Checkbox column and pinned title column, on the inline-start edge in LTR and RTL. */
+export const REC_PIN_CHECK = { insetInlineStart: 0 } as const;
+export const REC_PIN_TITLE = { insetInlineStart: 32 } as const;
+
 ```
 
 ## Source: src/components/record-table/option-picker.tsx
@@ -3504,7 +3508,7 @@ export function TextEditor({
   justify-content: flex-end;
   margin-inline-start: auto;
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 /* Scrolling */
@@ -3559,12 +3563,12 @@ export function TextEditor({
 .rec-td,
 .rec-extra-cell {
   padding: 0;
-  border-right: 1px solid var(--rec-grid);
+  border-inline-end: 1px solid var(--rec-grid);
   border-bottom: 1px solid var(--rec-grid);
   background: var(--surface);
 }
 .rec-fill {
-  border-right: 0;
+  border-inline-end: 0;
 }
 .rec-th {
   position: sticky;
@@ -3573,7 +3577,7 @@ export function TextEditor({
   height: 32px;
   color: var(--rec-text-3);
   font-weight: 500;
-  text-align: left;
+  text-align: start;
 }
 .rec-extra-cell {
   position: sticky;
@@ -3584,7 +3588,7 @@ export function TextEditor({
   color: var(--rec-text-3);
   font-size: 12px;
   font-weight: 400;
-  text-align: left;
+  text-align: start;
 }
 .rec-sticky {
   position: sticky;
@@ -3799,7 +3803,7 @@ export function TextEditor({
 .rec-editor {
   position: absolute;
   top: -1px;
-  left: -1px;
+  inset-inline-start: -1px;
   z-index: 6;
   display: flex;
   align-items: center;
@@ -4138,7 +4142,7 @@ export function TextEditor({
   width: auto;
   gap: 4px;
   padding: 0 8px;
-  border-left: 1px solid var(--rec-grid);
+  border-inline-start: 1px solid var(--rec-grid);
 }
 .rec-muted {
   color: var(--rec-text-3);
@@ -4231,7 +4235,7 @@ export function TextEditor({
   position: absolute;
   top: 0;
   bottom: 0;
-  left: -1px;
+  inset-inline-start: -1px;
   z-index: 3;
   width: 2px;
   background: var(--rec-focus);
@@ -4343,7 +4347,7 @@ export function TextEditor({
 }
 .rec-emptycell > * {
   position: sticky;
-  left: 16px;
+  inset-inline-start: 16px;
   max-width: 420px;
 }
 .rec-empty-title {
@@ -4533,7 +4537,7 @@ import { AggregateRow } from "./footer";
 import { type HeaderAction, HeaderCell, HiddenColumnsMenu } from "./header";
 import { prefersTouch, useControllableState, useReducedMotion } from "./hooks";
 import { RECORD_TABLE_LABELS_EN, RecordTableLabelsContext } from "./labels";
-import { cx, isEmpty, isNum, kindOf, matches, textEditable, valueless } from "./logic";
+import { cx, isEmpty, isNum, kindOf, matches, REC_PIN_CHECK, REC_PIN_TITLE, textEditable, valueless } from "./logic";
 import { OptionPicker } from "./option-picker";
 import { DefaultCell, Icon, RowCheck, TextEditor } from "./parts";
 import { useColumnReorder } from "./reorder";
@@ -4901,7 +4905,7 @@ function RecordTableRoot<T>({
             </colgroup>
             <thead>
               <tr aria-rowindex={1}>
-                <th className="rec-th rec-sticky" style={{ left: 0 }}>
+                <th className="rec-th rec-sticky" style={REC_PIN_CHECK}>
                   <span className="rec-checkcell">
                     <RowCheck
                       checked={headerCheckState}
@@ -4959,12 +4963,12 @@ function RecordTableRoot<T>({
               </tr>
               {headerExtra && (
                 <tr className="rec-extra">
-                  <td className="rec-extra-cell rec-sticky" style={{ left: 0 }} />
+                  <td className="rec-extra-cell rec-sticky" style={REC_PIN_CHECK} />
                   {columns.map((c, ci) => (
                     <th
                       key={c.id}
                       className={cx("rec-extra-cell", ci === 0 && "rec-sticky")}
-                      style={ci === 0 ? { left: 32 } : undefined}
+                      style={ci === 0 ? REC_PIN_TITLE : undefined}
                     >
                       {headerExtra(c.id)}
                     </th>
@@ -5005,7 +5009,7 @@ function RecordTableRoot<T>({
                     >
                       <td
                         className="rec-td rec-sticky rec-checktd"
-                        style={{ left: 0 }}
+                        style={REC_PIN_CHECK}
                         onPointerDown={(e) => dragSelect.onPointerDown(e, ri)}
                       >
                         <span className="rec-checkcell">
@@ -5030,7 +5034,7 @@ function RecordTableRoot<T>({
                             data-col={col.id}
                             aria-colindex={ci + 2}
                             className={cx("rec-td", ci === 0 && "rec-sticky")}
-                            style={ci === 0 ? { left: 32 } : undefined}
+                            style={ci === 0 ? REC_PIN_TITLE : undefined}
                             data-active={isActive && !isEditing ? "" : undefined}
                             data-editing={isEditing ? "" : undefined}
                             data-error={status === "error" && !isEditing ? "" : undefined}
@@ -5139,8 +5143,8 @@ function RecordTableRoot<T>({
               />
               {footer && (
                 <tr className="rec-addrow">
-                  <td className="rec-td rec-sticky" style={{ left: 0 }} aria-hidden="true" />
-                  <td className="rec-td rec-sticky" style={{ left: 32 }}>
+                  <td className="rec-td rec-sticky" style={REC_PIN_CHECK} aria-hidden="true" />
+                  <td className="rec-td rec-sticky" style={REC_PIN_TITLE}>
                     {footer}
                   </td>
                   <td colSpan={columns.length + (trailing ? 1 : 0)} className="rec-td rec-fill" aria-hidden="true" />
@@ -5664,7 +5668,19 @@ export function VirtualRows({
           <td colSpan={span} style={{ height: top }} />
         </tr>
       )}
-      {items.map((item) => renderRow(item.index))}
+      {items.flatMap((item, i) => {
+        const prev = items[i - 1];
+        // keep can retain a focused row outside the visible range, so items are not always adjacent.
+        const gap = prev ? item.start - (prev.start + prev.size) : 0;
+        const row = renderRow(item.index);
+        if (gap <= 0) return [row];
+        return [
+          <tr key={`gap-${item.index}`} className="rec-spacer">
+            <td colSpan={span} style={{ height: gap }} />
+          </tr>,
+          row,
+        ];
+      })}
       {bottom > 0 && (
         <tr className="rec-spacer">
           <td colSpan={span} style={{ height: bottom }} />

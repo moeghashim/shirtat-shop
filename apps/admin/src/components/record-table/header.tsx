@@ -9,7 +9,7 @@ import { Menu, MenuContent, MenuGroup, MenuGroupLabel, MenuItem, MenuSeparator, 
 import { ChevronDown, ChevronLeft, ChevronRight, ChevronUp, EyeOff, GripVertical, ListFilter, X } from "lucide-react";
 
 import { useRecordTableLabels } from "./labels";
-import { cx, isNum } from "./logic";
+import { cx, isNum, REC_PIN_TITLE } from "./logic";
 import { Icon } from "./parts";
 import type { RecordColumn, SortState } from "./types";
 
@@ -57,7 +57,7 @@ export function HeaderCell<T>({
       data-grabbed={grabbed ? "" : undefined}
       data-dragging={dragging ? "" : undefined}
       className={cx("rec-th", pinned && "rec-sticky")}
-      style={pinned ? { left: 32 } : undefined}
+      style={pinned ? REC_PIN_TITLE : undefined}
       aria-sort={ariaSort}
     >
       <span className="rec-th-inner">

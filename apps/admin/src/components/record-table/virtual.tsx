@@ -99,7 +99,19 @@ export function VirtualRows({
           <td colSpan={span} style={{ height: top }} />
         </tr>
       )}
-      {items.map((item) => renderRow(item.index))}
+      {items.flatMap((item, i) => {
+        const prev = items[i - 1];
+        // keep can retain a focused row outside the visible range, so items are not always adjacent.
+        const gap = prev ? item.start - (prev.start + prev.size) : 0;
+        const row = renderRow(item.index);
+        if (gap <= 0) return [row];
+        return [
+          <tr key={`gap-${item.index}`} className="rec-spacer">
+            <td colSpan={span} style={{ height: gap }} />
+          </tr>,
+          row,
+        ];
+      })}
       {bottom > 0 && (
         <tr className="rec-spacer">
           <td colSpan={span} style={{ height: bottom }} />

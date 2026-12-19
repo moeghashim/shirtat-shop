@@ -12,7 +12,7 @@ import {
 import { Check, ChevronDown } from "lucide-react";
 
 import { useRecordTableLabels } from "./labels";
-import { aggregate, cx, isNum } from "./logic";
+import { aggregate, cx, isNum, REC_PIN_CHECK, REC_PIN_TITLE } from "./logic";
 import { Icon } from "./parts";
 import type { Aggregate, RecordColumn } from "./types";
 
@@ -33,7 +33,7 @@ export function AggregateRow<T>({
   return (
     <tfoot className="rec-foot">
       <tr>
-        <td className="rec-td rec-sticky" style={{ left: 0 }} aria-hidden="true" />
+        <td className="rec-td rec-sticky" style={REC_PIN_CHECK} aria-hidden="true" />
         {columns.map((c, ci) => {
           const kind = aggs[c.id] ?? c.aggregate ?? (ci === 0 ? "count" : "none");
           const val = aggregate(kind, c, rows);
@@ -49,7 +49,7 @@ export function AggregateRow<T>({
             <td
               key={c.id}
               className={cx("rec-td", ci === 0 && "rec-sticky")}
-              style={ci === 0 ? { left: 32 } : undefined}
+              style={ci === 0 ? REC_PIN_TITLE : undefined}
             >
               <Menu>
                 <MenuTrigger

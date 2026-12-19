@@ -8,6 +8,7 @@ Ported from [tenboards v0.13.0](https://github.com/moeghashim/tenboards/releases
 - Hovered or focused links preload. Loaders stay fresh for 30 seconds. A client auth cache seeds from the dashboard layout; every app-data server function still calls `requireSession()`. Font-picker faces load on demand. Shared vendor chunks cut first-load requests. El Messiri stays in the Arabic fallback stack.
 - Shirtat keeps its white/ink neutrals, black/white primary, Arabic layout and Shirtat/Graphite/Pine/Iris presets. Cobalt, Violet and Emerald are extra presets. Each preset has a five-colour chart palette. Accent and sidebar accent pick up a primary tint. Light Emerald is darkened from upstream `#007a52` to `#006b46`, and Cobalt/Violet/Emerald filter edges are strengthened, so those presets clear Shirtat’s contrast floors on the white/ink surfaces.
 - `RecordTable` is on the kit and on Chat review, the commission ledger and Designers by sales. Those tables stay read-only: Shirtat has no safe inline-edit mutations for those records. Design review stays image cards. The SEO checklist stays grouped checkboxes with the existing toggle. Pending payouts stay action rows.
+- Pinned RecordTable columns stay on the inline-start edge in Arabic. Virtual rows keep a spacer when the focused row stays mounted outside the visible range.
 
 Left out of this port:
 

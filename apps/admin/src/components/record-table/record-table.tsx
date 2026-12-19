@@ -37,7 +37,7 @@ import { AggregateRow } from "./footer";
 import { type HeaderAction, HeaderCell, HiddenColumnsMenu } from "./header";
 import { prefersTouch, useControllableState, useReducedMotion } from "./hooks";
 import { RECORD_TABLE_LABELS_EN, RecordTableLabelsContext } from "./labels";
-import { cx, isEmpty, isNum, kindOf, matches, textEditable, valueless } from "./logic";
+import { cx, isEmpty, isNum, kindOf, matches, REC_PIN_CHECK, REC_PIN_TITLE, textEditable, valueless } from "./logic";
 import { OptionPicker } from "./option-picker";
 import { DefaultCell, Icon, RowCheck, TextEditor } from "./parts";
 import { useColumnReorder } from "./reorder";
@@ -405,7 +405,7 @@ function RecordTableRoot<T>({
             </colgroup>
             <thead>
               <tr aria-rowindex={1}>
-                <th className="rec-th rec-sticky" style={{ left: 0 }}>
+                <th className="rec-th rec-sticky" style={REC_PIN_CHECK}>
                   <span className="rec-checkcell">
                     <RowCheck
                       checked={headerCheckState}
@@ -463,12 +463,12 @@ function RecordTableRoot<T>({
               </tr>
               {headerExtra && (
                 <tr className="rec-extra">
-                  <td className="rec-extra-cell rec-sticky" style={{ left: 0 }} />
+                  <td className="rec-extra-cell rec-sticky" style={REC_PIN_CHECK} />
                   {columns.map((c, ci) => (
                     <th
                       key={c.id}
                       className={cx("rec-extra-cell", ci === 0 && "rec-sticky")}
-                      style={ci === 0 ? { left: 32 } : undefined}
+                      style={ci === 0 ? REC_PIN_TITLE : undefined}
                     >
                       {headerExtra(c.id)}
                     </th>
@@ -509,7 +509,7 @@ function RecordTableRoot<T>({
                     >
                       <td
                         className="rec-td rec-sticky rec-checktd"
-                        style={{ left: 0 }}
+                        style={REC_PIN_CHECK}
                         onPointerDown={(e) => dragSelect.onPointerDown(e, ri)}
                       >
                         <span className="rec-checkcell">
@@ -534,7 +534,7 @@ function RecordTableRoot<T>({
                             data-col={col.id}
                             aria-colindex={ci + 2}
                             className={cx("rec-td", ci === 0 && "rec-sticky")}
-                            style={ci === 0 ? { left: 32 } : undefined}
+                            style={ci === 0 ? REC_PIN_TITLE : undefined}
                             data-active={isActive && !isEditing ? "" : undefined}
                             data-editing={isEditing ? "" : undefined}
                             data-error={status === "error" && !isEditing ? "" : undefined}
@@ -643,8 +643,8 @@ function RecordTableRoot<T>({
               />
               {footer && (
                 <tr className="rec-addrow">
-                  <td className="rec-td rec-sticky" style={{ left: 0 }} aria-hidden="true" />
-                  <td className="rec-td rec-sticky" style={{ left: 32 }}>
+                  <td className="rec-td rec-sticky" style={REC_PIN_CHECK} aria-hidden="true" />
+                  <td className="rec-td rec-sticky" style={REC_PIN_TITLE}>
                     {footer}
                   </td>
                   <td colSpan={columns.length + (trailing ? 1 : 0)} className="rec-td rec-fill" aria-hidden="true" />

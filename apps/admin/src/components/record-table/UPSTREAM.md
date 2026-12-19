@@ -71,3 +71,6 @@ File names and module structure are kept aligned with upstream so future upstrea
    - Guard `setSelectionRange` in the text editor: `email` and `number` inputs throw `InvalidStateError`.
    - A blur commit no longer moves focus back to the edited cell, so a click on another cell or control keeps its focus; Enter, Escape and Tab still return to the grid.
    - `date` columns sort chronologically (`Date.parse`) instead of by string.
+9. **Shirtat RTL and virtual gaps (`record-table.tsx`, `header.tsx`, `footer.tsx`, `virtual.tsx`, `record-table.css`):**
+   - Pinned checkbox and title columns use `insetInlineStart` so Arabic tables keep those columns on the inline-start edge while scrolling.
+   - Virtual rows insert a spacer for any gap when `keep` retains a focused row outside the visible range.
