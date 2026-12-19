@@ -7,6 +7,11 @@ export const captureRoutes = [
   { route: "/dashboard/seo", path: "/dashboard/seo", ready: "SEO plan" },
   { route: "/dashboard/designers", path: "/dashboard/designers", ready: "Designers" },
   { route: "/dashboard/designs/", path: "/dashboard/designs", ready: "Design review" },
+  {
+    route: "/dashboard/design-suggestions/",
+    path: "/dashboard/design-suggestions",
+    ready: "Design Suggestions",
+  },
   { route: "/dashboard/payouts/", path: "/dashboard/payouts", ready: "Commission ledger" },
   { route: "/dashboard/chats/", path: "/dashboard/chats", ready: "Chat review" },
   { route: "/dashboard/profile", path: "/dashboard/profile", ready: "Profile" },

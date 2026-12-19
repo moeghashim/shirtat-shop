@@ -1,0 +1,172 @@
+import {
+  type DesignSuggestion,
+  type DesignSuggestionCategory,
+  type DesignSuggestionDialect,
+  type DesignSuggestionFilters,
+  type DesignSuggestionStatus,
+  isDesignSuggestionCategory,
+  isDesignSuggestionDialect,
+  isDesignSuggestionStatus,
+  isSuggestionImageRef,
+} from "@/lib/design-suggestions";
+import {
+  getSuggestion,
+  listSuggestions,
+  newSuggestionId,
+  saveSuggestion,
+  uploadSuggestionImage,
+} from "@/lib/design-suggestions/store";
+
+import type { AdminActionResult, DesignSuggestionView, DesignSuggestionsView } from "./types";
+
+/**
+ * Owner-only design suggestion review. Called only from the signed
+ * /api/internal/admin/design-suggestions routes; the admin app is the UI.
+ */
+
+const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
+const IMAGE_MAX_BYTES = 4 * 1024 * 1024;
+
+function str(form: FormData, key: string, max = 2000): string {
+  const value = form.get(key);
+  return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function ok(code: string, detail?: string): AdminActionResult {
+  return detail ? { code, detail, ok: true } : { code, ok: true };
+}
+
+function fail(code: string, detail?: string): AdminActionResult {
+  return detail ? { code, detail, ok: false } : { code, ok: false };
+}
+
+function asView(row: DesignSuggestion): DesignSuggestionView {
+  return row;
+}
+
+function parseFilters(url: URL): DesignSuggestionFilters {
+  const status = url.searchParams.get("status") ?? "";
+  const category = url.searchParams.get("category") ?? "";
+  return {
+    ...(isDesignSuggestionStatus(status) ? { status } : {}),
+    ...(isDesignSuggestionCategory(category) ? { category } : {}),
+  };
+}
+
+export async function readDesignSuggestionsView(url: URL): Promise<DesignSuggestionsView> {
+  try {
+    const filters = parseFilters(url);
+    const items = (await listSuggestions(filters)).map(asView);
+    const all = filters.status || filters.category ? await listSuggestions() : items;
+    const counts = { approved: 0, declined: 0, pending: 0, total: all.length };
+    for (const item of all) {
+      if (item.status === "approved") counts.approved += 1;
+      else if (item.status === "declined") counts.declined += 1;
+      else counts.pending += 1;
+    }
+    return { counts, items, storeError: false };
+  } catch {
+    return {
+      counts: { approved: 0, declined: 0, pending: 0, total: 0 },
+      items: [],
+      storeError: true,
+    };
+  }
+}
+
+async function resolveImage(
+  form: FormData,
+  suggestionId: string,
+): Promise<string | null | undefined> {
+  const imageUrl = str(form, "imageUrl", 2000);
+  if (imageUrl) {
+    if (!isSuggestionImageRef(imageUrl)) return undefined;
+    return imageUrl;
+  }
+  const file = form.get("image");
+  if (!(file instanceof File) || file.size === 0) return null;
+  if (!IMAGE_TYPES.has(file.type) || file.size > IMAGE_MAX_BYTES) return undefined;
+  const uploaded = await uploadSuggestionImage(suggestionId, file);
+  return uploaded.pathname;
+}
+
+export async function createDesignSuggestion(form: FormData): Promise<AdminActionResult> {
+  const phraseAr = str(form, "phraseAr", 500);
+  const phraseEn = str(form, "phraseEn", 500);
+  const description = str(form, "description", 1000);
+  const category = str(form, "category", 40);
+  const dialect = str(form, "dialect", 40);
+  const source = str(form, "source", 120) || "phrase-suggestion";
+  const sourceUrl = str(form, "sourceUrl", 500) || null;
+  const style = str(form, "style", 80) || null;
+  const title = str(form, "title", 200) || null;
+  if (!phraseAr || !phraseEn) return fail("invalid", "phrase");
+  if (!isDesignSuggestionCategory(category)) return fail("invalid", "category");
+  if (!isDesignSuggestionDialect(dialect)) return fail("invalid", "dialect");
+
+  const id = newSuggestionId();
+  const image = await resolveImage(form, id);
+  if (image === undefined) return fail("invalid", "image");
+
+  const now = new Date().toISOString();
+  const suggestion: DesignSuggestion = {
+    category: category as DesignSuggestionCategory,
+    createdAt: now,
+    description,
+    dialect: dialect as DesignSuggestionDialect,
+    feedbackNote: null,
+    id,
+    imageUrl: image,
+    phraseAr,
+    phraseEn,
+    reviewedAt: null,
+    reviewedBy: null,
+    source,
+    sourceUrl,
+    status: "pending",
+    style,
+    title,
+    updatedAt: now,
+  };
+  await saveSuggestion(suggestion);
+  return ok("created", id);
+}
+
+export async function updateDesignSuggestionStatus(
+  form: FormData,
+  actor: string,
+): Promise<AdminActionResult> {
+  const id = str(form, "id", 80);
+  const status = str(form, "status", 20);
+  if (!id || !isDesignSuggestionStatus(status)) return fail("invalid");
+  if (status === "pending") return fail("invalid", "status");
+
+  const existing = await getSuggestion(id);
+  if (!existing) return fail("missing");
+
+  const now = new Date().toISOString();
+  await saveSuggestion({
+    ...existing,
+    feedbackNote: form.has("feedbackNote")
+      ? str(form, "feedbackNote", 2000) || null
+      : existing.feedbackNote,
+    reviewedAt: now,
+    reviewedBy: actor,
+    status: status as DesignSuggestionStatus,
+    updatedAt: now,
+  });
+  return ok(status === "approved" ? "approved" : "declined", id);
+}
+
+export async function updateDesignSuggestionNote(form: FormData): Promise<AdminActionResult> {
+  const id = str(form, "id", 80);
+  if (!id) return fail("invalid");
+  const existing = await getSuggestion(id);
+  if (!existing) return fail("missing");
+  await saveSuggestion({
+    ...existing,
+    feedbackNote: str(form, "feedbackNote", 2000) || null,
+    updatedAt: new Date().toISOString(),
+  });
+  return ok("noted", id);
+}

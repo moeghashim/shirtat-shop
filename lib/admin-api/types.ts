@@ -5,6 +5,12 @@
 import type { GradedCheck, ProjectedTurn, TurnFeedback } from "../chat-review";
 import type { DesignEarnings, DesignerLedger } from "../creators/ledger";
 import type { CreatorRecord, DesignRecord } from "../creators/types";
+import type {
+  DesignSuggestion,
+  DesignSuggestionCategory,
+  DesignSuggestionDialect,
+  DesignSuggestionStatus,
+} from "../design-suggestions";
 
 export interface AdminDesign extends DesignRecord {
   /** Every suggested type, including a legacy submission that stored only productTypeId. */
@@ -165,4 +171,18 @@ export interface ChatDetailView {
   sessionId: string;
   storeError: boolean;
   turns: ChatTurnView[];
+}
+
+export type DesignSuggestionView = DesignSuggestion;
+export type { DesignSuggestionCategory, DesignSuggestionDialect, DesignSuggestionStatus };
+
+export interface DesignSuggestionsView {
+  counts: {
+    approved: number;
+    declined: number;
+    pending: number;
+    total: number;
+  };
+  items: DesignSuggestionView[];
+  storeError: boolean;
 }
