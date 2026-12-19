@@ -28,6 +28,7 @@ import { Route as mainAuthV2LoginRouteRouteImport } from './routes/(main)/auth/v
 import { Route as mainAuthV2RegisterRouteRouteImport } from './routes/(main)/auth/v2/register/route'
 import { Route as mainDashboardChatsIndexRouteImport } from './routes/(main)/dashboard/chats/index'
 import { Route as mainDashboardChatsSessionIdRouteImport } from './routes/(main)/dashboard/chats/$sessionId'
+import { Route as mainDashboardDesignSuggestionsIndexRouteImport } from './routes/(main)/dashboard/design-suggestions/index'
 import { Route as mainDashboardDesignsIndexRouteImport } from './routes/(main)/dashboard/designs/index'
 import { Route as mainDashboardKitIndexRouteImport } from './routes/(main)/dashboard/kit/index'
 import { Route as mainDashboardPayoutsIndexRouteImport } from './routes/(main)/dashboard/payouts/index'
@@ -133,6 +134,12 @@ const mainDashboardChatsSessionIdRoute =
     path: '/chats/$sessionId',
     getParentRoute: () => mainDashboardRouteRoute,
   } as any)
+const mainDashboardDesignSuggestionsIndexRoute =
+  mainDashboardDesignSuggestionsIndexRouteImport.update({
+    id: '/design-suggestions/',
+    path: '/design-suggestions/',
+    getParentRoute: () => mainDashboardRouteRoute,
+  } as any)
 const mainDashboardDesignsIndexRoute =
   mainDashboardDesignsIndexRouteImport.update({
     id: '/designs/',
@@ -189,6 +196,7 @@ export interface FileRoutesByFullPath {
   '/auth/v2/register': typeof mainAuthV2RegisterRouteRoute
   '/dashboard/chats/$sessionId': typeof mainDashboardChatsSessionIdRoute
   '/dashboard/chats/': typeof mainDashboardChatsIndexRoute
+  '/dashboard/design-suggestions/': typeof mainDashboardDesignSuggestionsIndexRoute
   '/dashboard/designs/': typeof mainDashboardDesignsIndexRoute
   '/dashboard/kit/': typeof mainDashboardKitIndexRoute
   '/dashboard/payouts/': typeof mainDashboardPayoutsIndexRoute
@@ -215,6 +223,7 @@ export interface FileRoutesByTo {
   '/auth/v2/register': typeof mainAuthV2RegisterRouteRoute
   '/dashboard/chats/$sessionId': typeof mainDashboardChatsSessionIdRoute
   '/dashboard/chats': typeof mainDashboardChatsIndexRoute
+  '/dashboard/design-suggestions': typeof mainDashboardDesignSuggestionsIndexRoute
   '/dashboard/designs': typeof mainDashboardDesignsIndexRoute
   '/dashboard/kit': typeof mainDashboardKitIndexRoute
   '/dashboard/payouts': typeof mainDashboardPayoutsIndexRoute
@@ -243,6 +252,7 @@ export interface FileRoutesById {
   '/(main)/auth/v2/register': typeof mainAuthV2RegisterRouteRoute
   '/(main)/dashboard/chats/$sessionId': typeof mainDashboardChatsSessionIdRoute
   '/(main)/dashboard/chats/': typeof mainDashboardChatsIndexRoute
+  '/(main)/dashboard/design-suggestions/': typeof mainDashboardDesignSuggestionsIndexRoute
   '/(main)/dashboard/designs/': typeof mainDashboardDesignsIndexRoute
   '/(main)/dashboard/kit/': typeof mainDashboardKitIndexRoute
   '/(main)/dashboard/payouts/': typeof mainDashboardPayoutsIndexRoute
@@ -272,6 +282,7 @@ export interface FileRouteTypes {
     | '/auth/v2/register'
     | '/dashboard/chats/$sessionId'
     | '/dashboard/chats/'
+    | '/dashboard/design-suggestions/'
     | '/dashboard/designs/'
     | '/dashboard/kit/'
     | '/dashboard/payouts/'
@@ -298,6 +309,7 @@ export interface FileRouteTypes {
     | '/auth/v2/register'
     | '/dashboard/chats/$sessionId'
     | '/dashboard/chats'
+    | '/dashboard/design-suggestions'
     | '/dashboard/designs'
     | '/dashboard/kit'
     | '/dashboard/payouts'
@@ -325,6 +337,7 @@ export interface FileRouteTypes {
     | '/(main)/auth/v2/register'
     | '/(main)/dashboard/chats/$sessionId'
     | '/(main)/dashboard/chats/'
+    | '/(main)/dashboard/design-suggestions/'
     | '/(main)/dashboard/designs/'
     | '/(main)/dashboard/kit/'
     | '/(main)/dashboard/payouts/'
@@ -481,6 +494,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof mainDashboardChatsSessionIdRouteImport
       parentRoute: typeof mainDashboardRouteRoute
     }
+    '/(main)/dashboard/design-suggestions/': {
+      id: '/(main)/dashboard/design-suggestions/'
+      path: '/design-suggestions'
+      fullPath: '/dashboard/design-suggestions/'
+      preLoaderRoute: typeof mainDashboardDesignSuggestionsIndexRouteImport
+      parentRoute: typeof mainDashboardRouteRoute
+    }
     '/(main)/dashboard/designs/': {
       id: '/(main)/dashboard/designs/'
       path: '/designs'
@@ -552,6 +572,7 @@ interface mainDashboardRouteRouteChildren {
   mainDashboardIndexRoute: typeof mainDashboardIndexRoute
   mainDashboardChatsSessionIdRoute: typeof mainDashboardChatsSessionIdRoute
   mainDashboardChatsIndexRoute: typeof mainDashboardChatsIndexRoute
+  mainDashboardDesignSuggestionsIndexRoute: typeof mainDashboardDesignSuggestionsIndexRoute
   mainDashboardDesignsIndexRoute: typeof mainDashboardDesignsIndexRoute
   mainDashboardKitIndexRoute: typeof mainDashboardKitIndexRoute
   mainDashboardPayoutsIndexRoute: typeof mainDashboardPayoutsIndexRoute
@@ -567,6 +588,8 @@ const mainDashboardRouteRouteChildren: mainDashboardRouteRouteChildren = {
   mainDashboardIndexRoute: mainDashboardIndexRoute,
   mainDashboardChatsSessionIdRoute: mainDashboardChatsSessionIdRoute,
   mainDashboardChatsIndexRoute: mainDashboardChatsIndexRoute,
+  mainDashboardDesignSuggestionsIndexRoute:
+    mainDashboardDesignSuggestionsIndexRoute,
   mainDashboardDesignsIndexRoute: mainDashboardDesignsIndexRoute,
   mainDashboardKitIndexRoute: mainDashboardKitIndexRoute,
   mainDashboardPayoutsIndexRoute: mainDashboardPayoutsIndexRoute,

@@ -2,6 +2,7 @@ import {
   Blocks,
   CircleDollarSign,
   LayoutDashboard,
+  Lightbulb,
   type LucideIcon,
   MessagesSquare,
   Palette,
@@ -54,7 +55,14 @@ export interface NavGroup {
 }
 
 /** Sidebar items only owners see. Designers keep Designers, Profile, and the blocks kit. */
-export const OWNER_ONLY_ITEMS: ReadonlySet<string> = new Set(["chats", "dashboard", "designs", "payouts", "seo"]);
+export const OWNER_ONLY_ITEMS: ReadonlySet<string> = new Set([
+  "chats",
+  "dashboard",
+  "design-suggestions",
+  "designs",
+  "payouts",
+  "seo",
+]);
 
 export const sidebarItems: NavGroup[] = [
   {
@@ -84,6 +92,12 @@ export const sidebarItems: NavGroup[] = [
         title: "Design review",
         url: "/dashboard/designs",
         icon: Palette,
+      },
+      {
+        id: "design-suggestions",
+        title: "Design Suggestions",
+        url: "/dashboard/design-suggestions",
+        icon: Lightbulb,
       },
       {
         id: "payouts",
