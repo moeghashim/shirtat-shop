@@ -2,6 +2,7 @@ import { shopConfig } from "@/lib/config";
 import { commerceLocale, localizePath, type Locale } from "@/lib/i18n";
 import { localizeProductTitle } from "@/lib/i18n/product";
 import { escapeMarkdown } from "@/lib/markdown";
+import { GUIDE_UPDATED_LABEL } from "@/lib/seo/paths";
 
 import { guideDirectAnswer, guideShop, guideVisibleFaqs } from "./fields";
 import { guidePrice } from "./index";
@@ -33,6 +34,9 @@ export async function guideToMarkdown(guide: Guide, locale: Locale): Promise<str
   const shop = guideShop(guide, locale);
   const blocks = [
     `# ${escapeMarkdown(pick(guide.h1, locale))}`,
+    escapeMarkdown(
+      `${shopConfig.site.name} · ${locale === "ar" ? GUIDE_UPDATED_LABEL.ar : GUIDE_UPDATED_LABEL.en}`,
+    ),
     answer ? escapeMarkdown(answer) : "",
     ...guide.intro.map((paragraph) => escapeMarkdown(pick(paragraph, locale))),
     ...(shop

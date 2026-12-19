@@ -64,6 +64,43 @@ function fact(locale: Locale, name: string, value: string | null | undefined): s
   return `- **${escapeMarkdown(name)}**: ${escapeMarkdown(value?.trim() || unknown(locale))}`;
 }
 
+function optionalFact(name: string, value: string | null | undefined): string | null {
+  const text = value?.trim();
+  if (!text) return null;
+  return `- **${escapeMarkdown(name)}**: ${escapeMarkdown(text)}`;
+}
+
+const LEGACY_SIZE_ROWS: Record<string, Array<[string, string, string]>> = {
+  hoodie: [
+    ["S", "51", "69"],
+    ["M", "56", "71"],
+    ["L", "61", "74"],
+    ["XL", "66", "76"],
+    ["2XL", "71", "79"],
+  ],
+  sweatshirt: [
+    ["S", "51", "69"],
+    ["M", "56", "71"],
+    ["L", "61", "74"],
+    ["XL", "66", "76"],
+    ["2XL", "71", "79"],
+  ],
+  tee: [
+    ["S", "46", "71"],
+    ["M", "51", "74"],
+    ["L", "56", "76"],
+    ["XL", "61", "79"],
+    ["2XL", "66", "81"],
+  ],
+};
+
+function legacySizeRows(handle: string): Array<[string, string, string]> | undefined {
+  if (handle.endsWith("-t-shirt")) return LEGACY_SIZE_ROWS.tee;
+  if (handle.endsWith("-hoodie")) return LEGACY_SIZE_ROWS.hoodie;
+  if (handle.endsWith("-sweatshirt")) return LEGACY_SIZE_ROWS.sweatshirt;
+  return undefined;
+}
+
 function summarize(product: ProductDetails): string {
   const description = product.description.replace(/\s+/g, " ").trim();
   const seoDescription = product.seo.description.replace(/\s+/g, " ").trim();
@@ -205,19 +242,19 @@ export function productToMarkdown(
   }
 
   sections.push(`## ${label(locale, "Materials", "الخامة")}`, "");
-  if (!specs) {
-    sections.push(fact(locale, label(locale, "Fabric", "القماش"), null), "");
-  } else {
+  if (specs) {
     const sizes = specs.sizes.map((size) => localizeOptionValue("Size", size, locale)).join(", ");
     sections.push(
-      fact(locale, label(locale, "Blank", "القطعة الأساسية"), blankName(specs, locale)),
-      fact(locale, label(locale, "Print partner", "مورّد الطباعة"), printPartner(specs, locale)),
-      fact(locale, label(locale, "Fabric", "القماش"), bilingual(locale, specs.fabric)),
-      fact(locale, label(locale, "Weight", "الوزن"), specs.weight),
-      fact(locale, label(locale, "Fit", "القصة"), bilingual(locale, specs.fit)),
-      fact(locale, label(locale, "Sizes", "المقاسات"), sizes || null),
-      fact(locale, label(locale, "Care", "العناية"), bilingual(locale, specs.care)),
-      fact(locale, label(locale, "Origin", "المنشأ"), bilingual(locale, specs.origin)),
+      ...[
+        optionalFact(label(locale, "Blank", "القطعة الأساسية"), blankName(specs, locale)),
+        optionalFact(label(locale, "Print partner", "مورّد الطباعة"), printPartner(specs, locale)),
+        optionalFact(label(locale, "Fabric", "القماش"), bilingual(locale, specs.fabric)),
+        optionalFact(label(locale, "Weight", "الوزن"), specs.weight),
+        optionalFact(label(locale, "Fit", "القصة"), bilingual(locale, specs.fit)),
+        optionalFact(label(locale, "Sizes", "المقاسات"), sizes || null),
+        optionalFact(label(locale, "Care", "العناية"), bilingual(locale, specs.care)),
+        optionalFact(label(locale, "Origin", "المنشأ"), bilingual(locale, specs.origin)),
+      ].filter((line): line is string => Boolean(line)),
       "",
     );
     if (specs.sizeChart) {
@@ -237,21 +274,40 @@ export function productToMarkdown(
         }),
         "",
       );
+    } else {
+      const rows = legacySizeRows(product.handle);
+      if (rows) {
+        const headers = [
+          label(locale, "Size", "المقاس"),
+          label(locale, "Chest width (cm)", "عرض الصدر (سم)"),
+          label(locale, "Length (cm)", "الطول (سم)"),
+        ];
+        sections.push(
+          `### ${label(locale, "Size chart (cm)", "جدول المقاسات (سم)")}`,
+          "",
+          `| ${headers.join(" | ")} |`,
+          `| ${headers.map(() => "---").join(" | ")} |`,
+          ...rows.map(([size, chest, length]) => `| ${size} | ${chest} | ${length} |`),
+          "",
+        );
+      }
     }
   }
 
   sections.push(`## ${label(locale, "Print method", "طريقة الطباعة")}`, "");
-  if (!print) {
-    sections.push(fact(locale, label(locale, "Method", "الطريقة"), null), "");
-  } else {
+  if (print) {
     sections.push(
-      fact(locale, label(locale, "Method", "الطريقة"), bilingual(locale, print.method)),
-      fact(locale, label(locale, "Placement", "موضع الطباعة"), bilingual(locale, print.placement)),
-      fact(
-        locale,
-        label(locale, "Print area", "مساحة الطباعة"),
-        print.printArea ? presentPrintArea(print.printArea, locale) : null,
-      ),
+      ...[
+        optionalFact(label(locale, "Method", "الطريقة"), bilingual(locale, print.method)),
+        optionalFact(
+          label(locale, "Placement", "موضع الطباعة"),
+          bilingual(locale, print.placement),
+        ),
+        optionalFact(
+          label(locale, "Print area", "مساحة الطباعة"),
+          print.printArea ? presentPrintArea(print.printArea, locale) : null,
+        ),
+      ].filter((line): line is string => Boolean(line)),
     );
     if (print.available.length > 0) {
       sections.push("", `### ${label(locale, "Vendor options", "خيارات المورّد")}`, "");

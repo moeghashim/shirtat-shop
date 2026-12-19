@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { RichTextPage, RichTextPageSkeleton } from "@/components/content/rich-text-page";
 import { getLocale } from "@/lib/i18n/server";
 import { getShopPolicies, getShopPolicy } from "@/lib/policies/server";
+import { isDuplicatePolicyHandle } from "@/lib/policies/types";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 import { PLACEHOLDER_HANDLE } from "@/lib/static-params";
 
@@ -29,14 +30,16 @@ export async function generateMetadata({
   });
   if (!policy) notFound();
   const pathname = `/policies/${policy.handle}`;
+  const locale = await getLocale();
   return {
-    alternates: buildAlternates({ locale: await getLocale(), pathname }),
+    alternates: buildAlternates({ locale, pathname }),
     openGraph: buildOpenGraph({
-      locale: await getLocale(),
+      locale,
       title: policy.title,
       type: "website",
       url: pathname,
     }),
+    ...(isDuplicatePolicyHandle(policy.handle) ? { robots: { follow: true, index: false } } : {}),
     title: policy.title,
   };
 }

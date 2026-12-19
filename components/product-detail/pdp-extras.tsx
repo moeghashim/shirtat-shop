@@ -25,7 +25,6 @@ const C: Copy = {
   shipping: { en: "Shipping", ar: "الشحن" },
   details: { en: "Details", ar: "التفاصيل" },
   printing: { en: "Printing", ar: "الطباعة" },
-  unknown: { en: "Unknown (not published by the vendor)", ar: "غير معروف (لم ينشره المورّد)" },
   more: { en: "More from this design", ar: "المزيد من هذا التصميم" },
   alsoLike: { en: "You might also like", ar: "قد يعجبك أيضاً" },
   outOfStock: { en: "Out of Stock", ar: "نفد المخزون" },
@@ -182,6 +181,51 @@ function Accordion({ title, children }: { title: string; children: React.ReactNo
       </summary>
       <div className="pb-4 text-sm text-muted-foreground">{children}</div>
     </details>
+  );
+}
+
+/** Short delivery and returns line under Add to Cart; wording matches /shipping and /refunds. */
+export function BuyBoxDeliveryReturns({ isArabic }: { isArabic: boolean }) {
+  return (
+    <p className="text-sm text-muted-foreground" dir={isArabic ? "rtl" : "ltr"}>
+      {isArabic ? (
+        <>
+          تُطبع خلال 2 إلى 5 أيام عمل، ثم عادةً 3 إلى 7 أيام عمل (الولايات المتحدة) أو 7 إلى 20 يوم عمل
+          (دوليًا). يُستبدل المعيب مجانًا.{" "}
+          <Link
+            href="/shipping"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            الشحن
+          </Link>
+          {" · "}
+          <Link
+            href="/refunds"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            الإرجاع
+          </Link>
+        </>
+      ) : (
+        <>
+          Printed in 2–5 business days, then usually 3–7 business days (US) or 7–20 (international).
+          Defects replaced free.{" "}
+          <Link
+            href="/shipping"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Shipping
+          </Link>
+          {" · "}
+          <Link
+            href="/refunds"
+            className="font-medium text-foreground underline underline-offset-4"
+          >
+            Returns
+          </Link>
+        </>
+      )}
+    </p>
   );
 }
 
@@ -463,8 +507,12 @@ export async function ProductSpecsBlock({
     const kind = productKind(handle);
     return <LegacySizeAndFabric kind={kind} rows={SIZE_ROWS[kind]} isArabic={isArabic} />;
   }
-  const unknown = t("unknown", isArabic);
-  const b = (v: Bilingual | null | undefined) => (v ? (isArabic ? v.ar : v.en) : unknown);
+  const kind = productKind(handle);
+  const legacyRows = SIZE_ROWS[kind];
+  const b = (v: Bilingual | null | undefined) => {
+    if (!v) return null;
+    return isArabic ? v.ar : v.en;
+  };
   const L = isArabic
     ? {
         blank: "القطعة الأساسية",
@@ -477,11 +525,12 @@ export async function ProductSpecsBlock({
         origin: "المنشأ",
         chart: "جدول المقاسات (سم)",
         size: "المقاس",
+        chest: "عرض الصدر (سم)",
+        length: "الطول (سم)",
         method: "طريقة الطباعة",
         placement: "موضع الطباعة",
         area: "مساحة الطباعة",
         options: "خيارات المورّد",
-        source: "المصدر: بيانات المورّد",
       }
     : {
         blank: "Blank",
@@ -494,12 +543,17 @@ export async function ProductSpecsBlock({
         origin: "Origin",
         chart: "Size chart (cm)",
         size: "Size",
+        chest: "Chest width (cm)",
+        length: "Length (cm)",
         method: "Method",
         placement: "Placement",
         area: "Print area",
         options: "Vendor options",
-        source: "Source: vendor data",
       };
+  const fabric = b(specs?.fabric);
+  const fit = b(specs?.fit);
+  const care = b(specs?.care);
+  const origin = b(specs?.origin);
   return (
     <>
       {specs ? (
@@ -519,82 +573,101 @@ export async function ProductSpecsBlock({
                   : `${specs.vendor} · ${isArabic ? (PROVIDER_AR[specs.provider] ?? specs.provider) : specs.provider}`
               }
             />
-            <SpecRow label={L.fabric} value={b(specs.fabric)} />
-            <SpecRow label={L.weight} value={<span dir="ltr">{specs.weight ?? unknown}</span>} />
-            <SpecRow label={L.fit} value={b(specs.fit)} />
-            <SpecRow
-              label={L.sizes}
-              value={
-                <span dir="ltr">
-                  {specs.sizes
-                    .map((size) => (isArabic ? (SIZE_AR[size] ?? size) : size))
-                    .join(" · ")}
-                </span>
-              }
-            />
-            <SpecRow label={L.care} value={b(specs.care)} />
-            <SpecRow label={L.origin} value={b(specs.origin)} />
+            {fabric ? <SpecRow label={L.fabric} value={fabric} /> : null}
+            {specs.weight ? (
+              <SpecRow label={L.weight} value={<span dir="ltr">{specs.weight}</span>} />
+            ) : null}
+            {fit ? <SpecRow label={L.fit} value={fit} /> : null}
+            {specs.sizes.length > 0 ? (
+              <SpecRow
+                label={L.sizes}
+                value={
+                  <span dir="ltr">
+                    {specs.sizes
+                      .map((size) => (isArabic ? (SIZE_AR[size] ?? size) : size))
+                      .join(" · ")}
+                  </span>
+                }
+              />
+            ) : null}
+            {care ? <SpecRow label={L.care} value={care} /> : null}
+            {origin ? <SpecRow label={L.origin} value={origin} /> : null}
           </dl>
-          <p className="mt-3 font-medium text-foreground">{L.chart}</p>
           {specs.sizeChart ? (
-            <div className="overflow-x-auto">
-              <table className="w-full text-start">
-                <thead>
-                  <tr className="text-foreground">
-                    <th className="py-1 text-start font-medium">{L.size}</th>
-                    {specs.sizeChart.columns.map((c) => (
-                      <th key={c.en} className="py-1 text-start font-medium">
-                        {isArabic ? c.ar : c.en}
-                      </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {specs.sizeChart.sizes.map((s, i) => (
-                    <tr key={s} className="border-t border-border">
-                      <td className="py-1">{s}</td>
-                      {specs.sizeChart!.columns.map((c) => (
-                        <td key={c.en} className="py-1">
-                          {c.values[i]}
-                        </td>
+            <>
+              <p className="mt-3 font-medium text-foreground">{L.chart}</p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-start">
+                  <thead>
+                    <tr className="text-foreground">
+                      <th className="py-1 text-start font-medium">{L.size}</th>
+                      {specs.sizeChart.columns.map((c) => (
+                        <th key={c.en} className="py-1 text-start font-medium">
+                          {isArabic ? c.ar : c.en}
+                        </th>
                       ))}
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <p>{unknown}</p>
-          )}
-          <p className="mt-2 text-xs">
-            <a
-              href={specs.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline underline-offset-4"
-            >
-              {L.source}
-            </a>
-          </p>
+                  </thead>
+                  <tbody>
+                    {specs.sizeChart.sizes.map((s, i) => (
+                      <tr key={s} className="border-t border-border">
+                        <td className="py-1">{s}</td>
+                        {specs.sizeChart!.columns.map((c) => (
+                          <td key={c.en} className="py-1">
+                            {c.values[i]}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : legacyRows ? (
+            <>
+              <p className="mt-3 font-medium text-foreground">{L.chart}</p>
+              <div className="overflow-x-auto">
+                <table className="w-full text-start">
+                  <thead>
+                    <tr className="text-foreground">
+                      <th className="py-1 text-start font-medium">{L.size}</th>
+                      <th className="py-1 text-start font-medium">{L.chest}</th>
+                      <th className="py-1 text-start font-medium">{L.length}</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {legacyRows.map(([s, w, l]) => (
+                      <tr key={s} className="border-t border-border">
+                        <td className="py-1">{s}</td>
+                        <td className="py-1">{w}</td>
+                        <td className="py-1">{l}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <p className="mt-2">
+                {isArabic
+                  ? "القياسات تقريبية وقد تختلف بمقدار 2–3 سم. القصة للجنسين."
+                  : "Measurements are approximate and may vary by 2–3 cm. Unisex fit."}
+              </p>
+            </>
+          ) : null}
         </Accordion>
       ) : null}
       {print ? (
         <Accordion title={t("printing", isArabic)}>
           <dl className="grid">
-            <SpecRow label={L.method} value={b(print.method)} />
-            <SpecRow label={L.placement} value={b(print.placement)} />
-            <SpecRow
-              label={L.area}
-              value={
-                <span dir="ltr">
-                  {print.printArea
-                    ? isArabic
-                      ? arPrintArea(print.printArea)
-                      : print.printArea
-                    : unknown}
-                </span>
-              }
-            />
+            {b(print.method) ? <SpecRow label={L.method} value={b(print.method)} /> : null}
+            {b(print.placement) ? <SpecRow label={L.placement} value={b(print.placement)} /> : null}
+            {print.printArea ? (
+              <SpecRow
+                label={L.area}
+                value={
+                  <span dir="ltr">{isArabic ? arPrintArea(print.printArea) : print.printArea}</span>
+                }
+              />
+            ) : null}
             {print.available.length > 0 ? (
               <SpecRow
                 label={L.options}
