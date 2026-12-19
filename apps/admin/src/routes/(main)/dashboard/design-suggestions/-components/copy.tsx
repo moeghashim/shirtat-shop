@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useContext } from "react";
+import { createContext, type ReactNode, useCallback, useContext } from "react";
 
 export type SuggestionLocale = "ar" | "en";
 
@@ -124,5 +124,5 @@ export function suggestionText(locale: SuggestionLocale, key: SuggestionCopyKey)
 
 export function useSuggestionText() {
   const locale = useSuggestionLocale();
-  return (key: SuggestionCopyKey) => suggestionText(locale, key);
+  return useCallback((key: SuggestionCopyKey) => suggestionText(locale, key), [locale]);
 }

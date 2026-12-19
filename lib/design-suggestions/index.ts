@@ -87,6 +87,14 @@ export function isDesignSuggestionApprovalStatus(
   return (DESIGN_SUGGESTION_APPROVAL_STATUSES as readonly string[]).includes(value);
 }
 
+/** Default owner queue hides declined rows; an explicit approval filter still returns that status. */
+export function suggestionsForApprovalView<
+  T extends { approvalStatus: DesignSuggestionApprovalStatus },
+>(items: readonly T[], approvalStatus?: DesignSuggestionApprovalStatus): T[] {
+  if (approvalStatus) return items.filter((item) => item.approvalStatus === approvalStatus);
+  return items.filter((item) => item.approvalStatus !== "declined");
+}
+
 /** @deprecated Use isDesignSuggestionApprovalStatus. */
 export const isDesignSuggestionStatus = isDesignSuggestionApprovalStatus;
 

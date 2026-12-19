@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 
 import { type ColumnDef, useTable } from "@tanstack/react-table";
 
@@ -246,10 +246,12 @@ export function SuggestionsTable({
 }) {
   const locale = useSuggestionLocale();
   const t = useSuggestionText();
+  const data = useMemo(() => items.slice(), [items]);
+  const columns = useMemo(() => buildColumns(locale, notify, t), [locale, notify, t]);
   const table = useTable({
     features: dataTableFeatures,
-    data: [...items],
-    columns: buildColumns(locale, notify, t),
+    data,
+    columns,
     getRowId: (row) => row.id,
     initialState: { pagination: { pageIndex: 0, pageSize: 12 } },
   });
