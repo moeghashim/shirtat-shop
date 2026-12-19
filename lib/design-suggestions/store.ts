@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { get, list, put } from "@vercel/blob";
 
 import type { DesignSuggestion, DesignSuggestionFilters } from "./index";
-import { isSuggestionId, isSuggestionImagePath } from "./index";
+import { isSuggestionId, isSuggestionImagePath, normalizeSuggestion } from "./index";
 import { mergeSuggestionSeeds, seedById } from "./seed";
 
 const ACCESS = "private" as const;
@@ -13,10 +13,11 @@ function recordPath(id: string): string {
   return `${PREFIX}${id}.json`;
 }
 
-async function readJson<T>(pathname: string): Promise<T | null> {
+async function readJson(pathname: string): Promise<DesignSuggestion | null> {
   const result = await get(pathname, { access: ACCESS, useCache: false });
   if (!result?.stream) return null;
-  return JSON.parse(await new Response(result.stream).text()) as T;
+  const raw = JSON.parse(await new Response(result.stream).text()) as Record<string, unknown>;
+  return normalizeSuggestion(raw);
 }
 
 async function writeJson(pathname: string, data: unknown): Promise<void> {
@@ -36,7 +37,7 @@ export function newSuggestionId(): string {
 export async function getSuggestion(id: string): Promise<DesignSuggestion | null> {
   if (!isSuggestionId(id)) return null;
   try {
-    const stored = await readJson<DesignSuggestion>(recordPath(id));
+    const stored = await readJson(recordPath(id));
     if (stored) return stored;
   } catch {
     // fall through to seed
@@ -66,9 +67,7 @@ async function listStoredSuggestions(): Promise<DesignSuggestion[]> {
   do {
     const page = await list({ cursor, limit: 1000, prefix: PREFIX });
     const records = await mapInBatches(page.blobs, 8, (blob) =>
-      blob.pathname.endsWith(".json")
-        ? readJson<DesignSuggestion>(blob.pathname)
-        : Promise.resolve(null),
+      blob.pathname.endsWith(".json") ? readJson(blob.pathname) : Promise.resolve(null),
     );
     for (const record of records) {
       if (record) out.push(record);
@@ -78,6 +77,14 @@ async function listStoredSuggestions(): Promise<DesignSuggestion[]> {
   return out;
 }
 
+function matchesFilters(record: DesignSuggestion, filters: DesignSuggestionFilters): boolean {
+  if (filters.approvalStatus && record.approvalStatus !== filters.approvalStatus) return false;
+  if (filters.designStatus && record.designStatus !== filters.designStatus) return false;
+  if (filters.category && record.category !== filters.category) return false;
+  if (filters.dialect && record.dialect !== filters.dialect) return false;
+  return true;
+}
+
 export async function listSuggestions(
   filters: DesignSuggestionFilters = {},
 ): Promise<DesignSuggestion[]> {
@@ -85,15 +92,9 @@ export async function listSuggestions(
   try {
     stored = await listStoredSuggestions();
   } catch {
-    // Blob unavailable: still serve seeded designs so the approval queue is usable.
     stored = [];
   }
-  const merged = mergeSuggestionSeeds(stored);
-  return merged.filter((record) => {
-    if (filters.status && record.status !== filters.status) return false;
-    if (filters.category && record.category !== filters.category) return false;
-    return true;
-  });
+  return mergeSuggestionSeeds(stored).filter((record) => matchesFilters(record, filters));
 }
 
 export async function uploadSuggestionImage(

@@ -1,12 +1,14 @@
 import {
   type DesignSuggestion,
+  type DesignSuggestionApprovalStatus,
   type DesignSuggestionCategory,
+  type DesignSuggestionDesignStatus,
   type DesignSuggestionDialect,
   type DesignSuggestionFilters,
-  type DesignSuggestionStatus,
+  isDesignSuggestionApprovalStatus,
   isDesignSuggestionCategory,
+  isDesignSuggestionDesignStatus,
   isDesignSuggestionDialect,
-  isDesignSuggestionStatus,
   isSuggestionImageRef,
 } from "@/lib/design-suggestions";
 import {
@@ -20,8 +22,8 @@ import {
 import type { AdminActionResult, DesignSuggestionView, DesignSuggestionsView } from "./types";
 
 /**
- * Owner-only design suggestion review. Called only from the signed
- * /api/internal/admin/design-suggestions routes; the admin app is the UI.
+ * Owner-only design suggestion review. Phrase-first: Picasso proposes a phrase,
+ * Moe approves or declines, then artwork attaches as designStatus generated.
  */
 
 const IMAGE_TYPES = new Set(["image/png", "image/jpeg", "image/webp"]);
@@ -30,6 +32,12 @@ const IMAGE_MAX_BYTES = 4 * 1024 * 1024;
 function str(form: FormData, key: string, max = 2000): string {
   const value = form.get(key);
   return typeof value === "string" ? value.trim().slice(0, max) : "";
+}
+
+function feedbackOf(form: FormData): string | null {
+  if (form.has("feedback")) return str(form, "feedback", 2000) || null;
+  if (form.has("feedbackNote")) return str(form, "feedbackNote", 2000) || null;
+  return null;
 }
 
 function ok(code: string, detail?: string): AdminActionResult {
@@ -45,11 +53,16 @@ function asView(row: DesignSuggestion): DesignSuggestionView {
 }
 
 function parseFilters(url: URL): DesignSuggestionFilters {
-  const status = url.searchParams.get("status") ?? "";
+  const approvalStatus =
+    url.searchParams.get("approvalStatus") ?? url.searchParams.get("status") ?? "";
+  const designStatus = url.searchParams.get("designStatus") ?? "";
   const category = url.searchParams.get("category") ?? "";
+  const dialect = url.searchParams.get("dialect") ?? "";
   return {
-    ...(isDesignSuggestionStatus(status) ? { status } : {}),
+    ...(isDesignSuggestionApprovalStatus(approvalStatus) ? { approvalStatus } : {}),
+    ...(isDesignSuggestionDesignStatus(designStatus) ? { designStatus } : {}),
     ...(isDesignSuggestionCategory(category) ? { category } : {}),
+    ...(isDesignSuggestionDialect(dialect) ? { dialect } : {}),
   };
 }
 
@@ -57,17 +70,38 @@ export async function readDesignSuggestionsView(url: URL): Promise<DesignSuggest
   try {
     const filters = parseFilters(url);
     const items = (await listSuggestions(filters)).map(asView);
-    const all = filters.status || filters.category ? await listSuggestions() : items;
-    const counts = { approved: 0, declined: 0, pending: 0, total: all.length };
+    const filtered =
+      filters.approvalStatus || filters.designStatus || filters.category || filters.dialect;
+    const all = filtered ? await listSuggestions() : items;
+    const counts = {
+      approved: 0,
+      declined: 0,
+      generated: 0,
+      pending: 0,
+      phraseOnly: 0,
+      published: 0,
+      total: all.length,
+    };
     for (const item of all) {
-      if (item.status === "approved") counts.approved += 1;
-      else if (item.status === "declined") counts.declined += 1;
+      if (item.approvalStatus === "approved") counts.approved += 1;
+      else if (item.approvalStatus === "declined") counts.declined += 1;
       else counts.pending += 1;
+      if (item.designStatus === "generated") counts.generated += 1;
+      else if (item.designStatus === "published") counts.published += 1;
+      else counts.phraseOnly += 1;
     }
     return { counts, items, storeError: false };
   } catch {
     return {
-      counts: { approved: 0, declined: 0, pending: 0, total: 0 },
+      counts: {
+        approved: 0,
+        declined: 0,
+        generated: 0,
+        pending: 0,
+        phraseOnly: 0,
+        published: 0,
+        total: 0,
+      },
       items: [],
       storeError: true,
     };
@@ -108,13 +142,22 @@ export async function createDesignSuggestion(form: FormData): Promise<AdminActio
   const image = await resolveImage(form, id);
   if (image === undefined) return fail("invalid", "image");
 
+  const designStatusRaw = str(form, "designStatus", 20);
+  const designStatus: DesignSuggestionDesignStatus = isDesignSuggestionDesignStatus(designStatusRaw)
+    ? designStatusRaw
+    : image || sourceUrl
+      ? "generated"
+      : "phrase_only";
+
   const now = new Date().toISOString();
   const suggestion: DesignSuggestion = {
+    approvalStatus: "pending",
     category: category as DesignSuggestionCategory,
     createdAt: now,
     description,
+    designStatus,
     dialect: dialect as DesignSuggestionDialect,
-    feedbackNote: null,
+    feedback: null,
     id,
     imageUrl: image,
     phraseAr,
@@ -123,7 +166,6 @@ export async function createDesignSuggestion(form: FormData): Promise<AdminActio
     reviewedBy: null,
     source,
     sourceUrl,
-    status: "pending",
     style,
     title,
     updatedAt: now,
@@ -137,25 +179,25 @@ export async function updateDesignSuggestionStatus(
   actor: string,
 ): Promise<AdminActionResult> {
   const id = str(form, "id", 80);
-  const status = str(form, "status", 20);
-  if (!id || !isDesignSuggestionStatus(status)) return fail("invalid");
-  if (status === "pending") return fail("invalid", "status");
+  const approvalStatus = str(form, "approvalStatus", 20) || str(form, "status", 20);
+  if (!id || !isDesignSuggestionApprovalStatus(approvalStatus)) return fail("invalid");
+  if (approvalStatus === "pending") return fail("invalid", "approvalStatus");
 
   const existing = await getSuggestion(id);
   if (!existing) return fail("missing");
 
   const now = new Date().toISOString();
+  const nextFeedback =
+    form.has("feedback") || form.has("feedbackNote") ? feedbackOf(form) : existing.feedback;
   await saveSuggestion({
     ...existing,
-    feedbackNote: form.has("feedbackNote")
-      ? str(form, "feedbackNote", 2000) || null
-      : existing.feedbackNote,
+    approvalStatus: approvalStatus as DesignSuggestionApprovalStatus,
+    feedback: nextFeedback,
     reviewedAt: now,
     reviewedBy: actor,
-    status: status as DesignSuggestionStatus,
     updatedAt: now,
   });
-  return ok(status === "approved" ? "approved" : "declined", id);
+  return ok(approvalStatus === "approved" ? "approved" : "declined", id);
 }
 
 export async function updateDesignSuggestionNote(form: FormData): Promise<AdminActionResult> {
@@ -165,8 +207,38 @@ export async function updateDesignSuggestionNote(form: FormData): Promise<AdminA
   if (!existing) return fail("missing");
   await saveSuggestion({
     ...existing,
-    feedbackNote: str(form, "feedbackNote", 2000) || null,
+    feedback: feedbackOf(form),
     updatedAt: new Date().toISOString(),
   });
   return ok("noted", id);
+}
+
+/** Attach arabicdesign.ai artwork after Moe approved the phrase. */
+export async function attachDesignSuggestionArtwork(form: FormData): Promise<AdminActionResult> {
+  const id = str(form, "id", 80);
+  if (!id) return fail("invalid");
+  const existing = await getSuggestion(id);
+  if (!existing) return fail("missing");
+
+  const image = await resolveImage(form, id);
+  if (image === undefined) return fail("invalid", "image");
+  if (!image && !str(form, "sourceUrl", 500)) return fail("invalid", "artwork");
+
+  const sourceUrl = str(form, "sourceUrl", 500) || existing.sourceUrl;
+  const style = str(form, "style", 80) || existing.style;
+  const designStatusRaw = str(form, "designStatus", 20);
+  const designStatus: DesignSuggestionDesignStatus = isDesignSuggestionDesignStatus(designStatusRaw)
+    ? designStatusRaw
+    : "generated";
+
+  await saveSuggestion({
+    ...existing,
+    designStatus,
+    imageUrl: image ?? existing.imageUrl,
+    source: str(form, "source", 120) || existing.source || "arabicdesign.ai",
+    sourceUrl,
+    style,
+    updatedAt: new Date().toISOString(),
+  });
+  return ok("attached", id);
 }

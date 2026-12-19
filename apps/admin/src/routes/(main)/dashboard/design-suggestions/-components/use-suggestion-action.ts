@@ -19,7 +19,7 @@ function message(result: AdminActionResult, locale: "ar" | "en"): string {
   if (result.code === "approved") return suggestionText(locale, "approvedMsg");
   if (result.code === "declined") return suggestionText(locale, "declinedMsg");
   if (result.code === "created") return suggestionText(locale, "createdMsg");
-  if (result.code === "noted") return suggestionText(locale, "noteSaved");
+  if (result.code === "noted" || result.code === "attached") return suggestionText(locale, "noteSaved");
   return suggestionText(locale, "noteSaved");
 }
 
@@ -29,7 +29,8 @@ export function useSuggestionAction(onDone: (notice: ActionNotice) => void) {
   const [pending, setPending] = useState(false);
   const lock = useRef(false);
   const submit =
-    (op: "create" | "note" | "status", extra?: Record<string, string>) => (event: FormEvent<HTMLFormElement>) => {
+    (op: "attach" | "create" | "note" | "status", extra?: Record<string, string>) =>
+    (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (pending || lock.current) return;
       lock.current = true;

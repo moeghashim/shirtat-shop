@@ -7,7 +7,9 @@ import type { DesignEarnings, DesignerLedger } from "../creators/ledger";
 import type { CreatorRecord, DesignRecord } from "../creators/types";
 import type {
   DesignSuggestion,
+  DesignSuggestionApprovalStatus,
   DesignSuggestionCategory,
+  DesignSuggestionDesignStatus,
   DesignSuggestionDialect,
   DesignSuggestionStatus,
 } from "../design-suggestions";
@@ -174,13 +176,22 @@ export interface ChatDetailView {
 }
 
 export type DesignSuggestionView = DesignSuggestion;
-export type { DesignSuggestionCategory, DesignSuggestionDialect, DesignSuggestionStatus };
+export type {
+  DesignSuggestionApprovalStatus,
+  DesignSuggestionCategory,
+  DesignSuggestionDesignStatus,
+  DesignSuggestionDialect,
+  DesignSuggestionStatus,
+};
 
 export interface DesignSuggestionsView {
   counts: {
     approved: number;
     declined: number;
+    generated: number;
     pending: number;
+    phraseOnly: number;
+    published: number;
     total: number;
   };
   items: DesignSuggestionView[];

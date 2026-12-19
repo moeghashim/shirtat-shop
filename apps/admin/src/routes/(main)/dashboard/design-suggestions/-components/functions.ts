@@ -10,11 +10,14 @@ import type { AdminActionResult, DesignSuggestionsView } from "../../../../../..
 
 export type Loaded<T> = { data: T; error: null; sample: boolean } | { data: null; error: string; sample: false };
 
-const OPS = ["create", "note", "status"] as const;
+const OPS = ["attach", "create", "note", "status"] as const;
 type SuggestionOp = (typeof OPS)[number];
 
 const listSchema = z.strictObject({
+  approvalStatus: z.string().max(20).optional(),
   category: z.string().max(40).optional(),
+  designStatus: z.string().max(20).optional(),
+  dialect: z.string().max(40).optional(),
   status: z.string().max(20).optional(),
 });
 
@@ -44,8 +47,11 @@ export const loadDesignSuggestions = createServerFn({ method: "GET" })
     }
     const { storefrontJson } = await import("@/server/shirtat/storefront.server");
     const params = new URLSearchParams();
-    if (data.status) params.set("status", data.status);
+    const approval = data.approvalStatus ?? data.status;
+    if (approval) params.set("approvalStatus", approval);
+    if (data.designStatus) params.set("designStatus", data.designStatus);
     if (data.category) params.set("category", data.category);
+    if (data.dialect) params.set("dialect", data.dialect);
     const query = params.size ? `?${params.toString()}` : "";
     try {
       return {

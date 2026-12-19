@@ -10,8 +10,10 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 
 import {
+  DESIGN_SUGGESTION_APPROVAL_STATUSES,
   DESIGN_SUGGESTION_CATEGORIES,
-  DESIGN_SUGGESTION_STATUSES,
+  DESIGN_SUGGESTION_DESIGN_STATUSES,
+  DESIGN_SUGGESTION_DIALECTS,
 } from "../../../../../../../lib/design-suggestions/index.ts";
 import { AddSuggestion } from "./-components/add-suggestion";
 import { type SuggestionLocale, SuggestionLocaleProvider, suggestionText } from "./-components/copy";
@@ -20,18 +22,27 @@ import { SuggestionsTable } from "./-components/suggestions-table";
 import type { ActionNotice } from "./-components/use-suggestion-action";
 
 const searchSchema = z.object({
+  approvalStatus: z.enum(DESIGN_SUGGESTION_APPROVAL_STATUSES).optional(),
   category: z.enum(DESIGN_SUGGESTION_CATEGORIES).optional(),
+  designStatus: z.enum(DESIGN_SUGGESTION_DESIGN_STATUSES).optional(),
+  dialect: z.enum(DESIGN_SUGGESTION_DIALECTS).optional(),
   lang: z.literal("ar").optional(),
-  status: z.enum(DESIGN_SUGGESTION_STATUSES).optional(),
 });
 
 export const Route = createFileRoute("/(main)/dashboard/design-suggestions/")({
   validateSearch: (search) => searchSchema.parse(search),
   beforeLoad: () => requireOwnerRoute(),
-  loaderDeps: ({ search }) => ({ category: search.category, status: search.status }),
+  loaderDeps: ({ search }) => ({
+    approvalStatus: search.approvalStatus,
+    category: search.category,
+    designStatus: search.designStatus,
+    dialect: search.dialect,
+  }),
   loader: ({ deps }) => loadDesignSuggestions({ data: deps }),
   component: DesignSuggestionsPage,
 });
+
+type SearchState = z.infer<typeof searchSchema>;
 
 function DesignSuggestionsPage() {
   const loaded = Route.useLoaderData();
@@ -48,20 +59,28 @@ function DesignSuggestionsPage() {
     return next;
   }
 
-  function setFilter(next: { category?: string; status?: string }) {
-    const statusValue = pickFilter(next.status, search.status);
-    const categoryValue = pickFilter(next.category, search.category);
+  function setFilter(next: { approvalStatus?: string; category?: string; designStatus?: string; dialect?: string }) {
+    const approvalStatus = pickFilter(next.approvalStatus, search.approvalStatus);
+    const designStatus = pickFilter(next.designStatus, search.designStatus);
+    const category = pickFilter(next.category, search.category);
+    const dialect = pickFilter(next.dialect, search.dialect);
+    const out: SearchState = {};
+    if (locale === "ar") out.lang = "ar";
+    if (approvalStatus && (DESIGN_SUGGESTION_APPROVAL_STATUSES as readonly string[]).includes(approvalStatus)) {
+      out.approvalStatus = approvalStatus as (typeof DESIGN_SUGGESTION_APPROVAL_STATUSES)[number];
+    }
+    if (designStatus && (DESIGN_SUGGESTION_DESIGN_STATUSES as readonly string[]).includes(designStatus)) {
+      out.designStatus = designStatus as (typeof DESIGN_SUGGESTION_DESIGN_STATUSES)[number];
+    }
+    if (category && (DESIGN_SUGGESTION_CATEGORIES as readonly string[]).includes(category)) {
+      out.category = category as (typeof DESIGN_SUGGESTION_CATEGORIES)[number];
+    }
+    if (dialect && (DESIGN_SUGGESTION_DIALECTS as readonly string[]).includes(dialect)) {
+      out.dialect = dialect as (typeof DESIGN_SUGGESTION_DIALECTS)[number];
+    }
     void navigate({
       replace: true,
-      search: {
-        ...(locale === "ar" ? { lang: "ar" as const } : {}),
-        ...(statusValue && (DESIGN_SUGGESTION_STATUSES as readonly string[]).includes(statusValue)
-          ? { status: statusValue as (typeof DESIGN_SUGGESTION_STATUSES)[number] }
-          : {}),
-        ...(categoryValue && (DESIGN_SUGGESTION_CATEGORIES as readonly string[]).includes(categoryValue)
-          ? { category: categoryValue as (typeof DESIGN_SUGGESTION_CATEGORIES)[number] }
-          : {}),
-      },
+      search: out,
       to: "/dashboard/design-suggestions",
     });
   }
@@ -79,13 +98,16 @@ function DesignSuggestionsPage() {
               ) : null}
               <Button
                 onClick={() => {
+                  const out: SearchState = {
+                    ...(search.approvalStatus ? { approvalStatus: search.approvalStatus } : {}),
+                    ...(search.designStatus ? { designStatus: search.designStatus } : {}),
+                    ...(search.category ? { category: search.category } : {}),
+                    ...(search.dialect ? { dialect: search.dialect } : {}),
+                    ...(locale === "ar" ? {} : { lang: "ar" as const }),
+                  };
                   void navigate({
                     replace: true,
-                    search: {
-                      ...(search.category ? { category: search.category } : {}),
-                      ...(search.status ? { status: search.status } : {}),
-                      ...(locale === "ar" ? {} : { lang: "ar" as const }),
-                    },
+                    search: out,
                     to: "/dashboard/design-suggestions",
                   });
                 }}
@@ -119,12 +141,16 @@ function DesignSuggestionsPage() {
         <AddSuggestion notify={setNotice} />
         {view ? (
           <SuggestionsTable
+            approvalStatus={search.approvalStatus ?? ""}
             category={search.category ?? ""}
+            designStatus={search.designStatus ?? ""}
+            dialect={search.dialect ?? ""}
             items={view.items}
             notify={setNotice}
+            onApprovalStatusChange={(value) => setFilter({ approvalStatus: value })}
             onCategoryChange={(value) => setFilter({ category: value })}
-            onStatusChange={(value) => setFilter({ status: value })}
-            status={search.status ?? ""}
+            onDesignStatusChange={(value) => setFilter({ designStatus: value })}
+            onDialectChange={(value) => setFilter({ dialect: value })}
           />
         ) : null}
       </div>

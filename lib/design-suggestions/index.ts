@@ -1,10 +1,18 @@
 /**
  * Arabic calligraphy design suggestions for owner review.
- * Phrases and generated artwork land here before they become products.
+ * Phrase-first: Picasso proposes a phrase, Moe approves or declines, then artwork is generated.
  */
 
-export const DESIGN_SUGGESTION_STATUSES = ["pending", "approved", "declined"] as const;
-export type DesignSuggestionStatus = (typeof DESIGN_SUGGESTION_STATUSES)[number];
+export const DESIGN_SUGGESTION_APPROVAL_STATUSES = ["pending", "approved", "declined"] as const;
+export type DesignSuggestionApprovalStatus = (typeof DESIGN_SUGGESTION_APPROVAL_STATUSES)[number];
+
+/** @deprecated Use DESIGN_SUGGESTION_APPROVAL_STATUSES. */
+export const DESIGN_SUGGESTION_STATUSES = DESIGN_SUGGESTION_APPROVAL_STATUSES;
+/** @deprecated Use DesignSuggestionApprovalStatus. */
+export type DesignSuggestionStatus = DesignSuggestionApprovalStatus;
+
+export const DESIGN_SUGGESTION_DESIGN_STATUSES = ["phrase_only", "generated", "published"] as const;
+export type DesignSuggestionDesignStatus = (typeof DESIGN_SUGGESTION_DESIGN_STATUSES)[number];
 
 export const DESIGN_SUGGESTION_CATEGORIES = [
   "baby",
@@ -19,6 +27,7 @@ export const DESIGN_SUGGESTION_CATEGORIES = [
 export type DesignSuggestionCategory = (typeof DESIGN_SUGGESTION_CATEGORIES)[number];
 
 export const DESIGN_SUGGESTION_DIALECTS = [
+  "classical",
   "egyptian",
   "gulf",
   "levantine",
@@ -32,11 +41,14 @@ export const DESIGN_SUGGESTION_SOURCES = ["arabicdesign.ai", "phrase-suggestion"
 export type DesignSuggestionSource = (typeof DESIGN_SUGGESTION_SOURCES)[number] | string;
 
 export interface DesignSuggestion {
+  approvalStatus: DesignSuggestionApprovalStatus;
   category: DesignSuggestionCategory;
   createdAt: string;
   description: string;
+  designStatus: DesignSuggestionDesignStatus;
   dialect: DesignSuggestionDialect;
-  feedbackNote: string | null;
+  /** Optional note from Moe so Picasso learns likes and dislikes. */
+  feedback: string | null;
   id: string;
   /** Public path (/design-suggestions/…), http(s) URL, or private blob under uploads/design-suggestions/. */
   imageUrl: string | null;
@@ -45,9 +57,8 @@ export interface DesignSuggestion {
   reviewedAt: string | null;
   reviewedBy: string | null;
   source: DesignSuggestionSource;
-  /** Full arabicdesign.ai (or other) design page when source is a generator. */
+  /** Full arabicdesign.ai (or other) design page when artwork exists. */
   sourceUrl: string | null;
-  status: DesignSuggestionStatus;
   /** Calligraphy style label from arabicdesign.ai (Bauhaus, Ateeq, …). */
   style: string | null;
   /** Short English name for the design. */
@@ -64,12 +75,25 @@ export function isPublicSuggestionImagePath(value: string): boolean {
 }
 
 export interface DesignSuggestionFilters {
+  approvalStatus?: DesignSuggestionApprovalStatus;
   category?: DesignSuggestionCategory;
-  status?: DesignSuggestionStatus;
+  designStatus?: DesignSuggestionDesignStatus;
+  dialect?: DesignSuggestionDialect;
 }
 
-export function isDesignSuggestionStatus(value: string): value is DesignSuggestionStatus {
-  return (DESIGN_SUGGESTION_STATUSES as readonly string[]).includes(value);
+export function isDesignSuggestionApprovalStatus(
+  value: string,
+): value is DesignSuggestionApprovalStatus {
+  return (DESIGN_SUGGESTION_APPROVAL_STATUSES as readonly string[]).includes(value);
+}
+
+/** @deprecated Use isDesignSuggestionApprovalStatus. */
+export const isDesignSuggestionStatus = isDesignSuggestionApprovalStatus;
+
+export function isDesignSuggestionDesignStatus(
+  value: string,
+): value is DesignSuggestionDesignStatus {
+  return (DESIGN_SUGGESTION_DESIGN_STATUSES as readonly string[]).includes(value);
 }
 
 export function isDesignSuggestionCategory(value: string): value is DesignSuggestionCategory {
@@ -96,6 +120,7 @@ export function categoryLabel(category: DesignSuggestionCategory, locale: "ar" |
 
 export function dialectLabel(dialect: DesignSuggestionDialect, locale: "ar" | "en"): string {
   const labels: Record<DesignSuggestionDialect, { ar: string; en: string }> = {
+    classical: { ar: "فصحى", en: "Classical Arabic" },
     egyptian: { ar: "مصري", en: "Egyptian" },
     gulf: { ar: "خليجي", en: "Gulf" },
     levantine: { ar: "شامي", en: "Levantine" },
@@ -104,6 +129,18 @@ export function dialectLabel(dialect: DesignSuggestionDialect, locale: "ar" | "e
     syrian: { ar: "سوري", en: "Syrian" },
   };
   return labels[dialect][locale];
+}
+
+export function designStatusLabel(
+  status: DesignSuggestionDesignStatus,
+  locale: "ar" | "en",
+): string {
+  const labels: Record<DesignSuggestionDesignStatus, { ar: string; en: string }> = {
+    generated: { ar: "مولَّد", en: "Generated" },
+    phrase_only: { ar: "عبارة فقط", en: "Phrase only" },
+    published: { ar: "منشور", en: "Published" },
+  };
+  return labels[status][locale];
 }
 
 export function sourceLabel(source: DesignSuggestionSource): string {
@@ -128,4 +165,53 @@ export function isSuggestionImageRef(value: string): boolean {
   return (
     isHttpImageUrl(value) || isPublicSuggestionImagePath(value) || isSuggestionImagePath(value)
   );
+}
+
+/** Accepts current records and an older `status`/`feedbackNote` shape from early blobs. */
+export function normalizeSuggestion(raw: Record<string, unknown>): DesignSuggestion | null {
+  const id = typeof raw.id === "string" ? raw.id : "";
+  if (!isSuggestionId(id)) return null;
+  const approval =
+    typeof raw.approvalStatus === "string" && isDesignSuggestionApprovalStatus(raw.approvalStatus)
+      ? raw.approvalStatus
+      : typeof raw.status === "string" && isDesignSuggestionApprovalStatus(raw.status)
+        ? raw.status
+        : null;
+  const design =
+    typeof raw.designStatus === "string" && isDesignSuggestionDesignStatus(raw.designStatus)
+      ? raw.designStatus
+      : raw.imageUrl || raw.sourceUrl
+        ? "generated"
+        : "phrase_only";
+  const category = typeof raw.category === "string" ? raw.category : "";
+  const dialect = typeof raw.dialect === "string" ? raw.dialect : "";
+  if (!approval || !isDesignSuggestionCategory(category) || !isDesignSuggestionDialect(dialect)) {
+    return null;
+  }
+  const feedback =
+    typeof raw.feedback === "string"
+      ? raw.feedback
+      : typeof raw.feedbackNote === "string"
+        ? raw.feedbackNote
+        : null;
+  return {
+    approvalStatus: approval,
+    category,
+    createdAt: typeof raw.createdAt === "string" ? raw.createdAt : new Date(0).toISOString(),
+    description: typeof raw.description === "string" ? raw.description : "",
+    designStatus: design,
+    dialect,
+    feedback: feedback || null,
+    id,
+    imageUrl: typeof raw.imageUrl === "string" ? raw.imageUrl : null,
+    phraseAr: typeof raw.phraseAr === "string" ? raw.phraseAr : "",
+    phraseEn: typeof raw.phraseEn === "string" ? raw.phraseEn : "",
+    reviewedAt: typeof raw.reviewedAt === "string" ? raw.reviewedAt : null,
+    reviewedBy: typeof raw.reviewedBy === "string" ? raw.reviewedBy : null,
+    source: typeof raw.source === "string" ? raw.source : "phrase-suggestion",
+    sourceUrl: typeof raw.sourceUrl === "string" ? raw.sourceUrl : null,
+    style: typeof raw.style === "string" ? raw.style : null,
+    title: typeof raw.title === "string" ? raw.title : null,
+    updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : new Date(0).toISOString(),
+  };
 }

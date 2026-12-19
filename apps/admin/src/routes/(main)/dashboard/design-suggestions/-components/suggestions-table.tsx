@@ -11,6 +11,8 @@ import type { DesignSuggestionView } from "../../../../../../../../lib/admin-api
 import {
   categoryLabel,
   DESIGN_SUGGESTION_CATEGORIES,
+  DESIGN_SUGGESTION_DIALECTS,
+  designStatusLabel,
   dialectLabel,
   sourceLabel,
 } from "../../../../../../../../lib/design-suggestions/index.ts";
@@ -18,13 +20,13 @@ import { useSuggestionLocale, useSuggestionText } from "./copy";
 import type { ActionNotice } from "./use-suggestion-action";
 import { stamp, thumbSrc, useSuggestionAction } from "./use-suggestion-action";
 
-function statusVariant(status: DesignSuggestionView["status"]) {
+function approvalVariant(status: DesignSuggestionView["approvalStatus"]) {
   if (status === "approved") return "default" as const;
   if (status === "declined") return "destructive" as const;
   return "secondary" as const;
 }
 
-function statusLabel(status: DesignSuggestionView["status"], t: ReturnType<typeof useSuggestionText>) {
+function approvalLabel(status: DesignSuggestionView["approvalStatus"], t: ReturnType<typeof useSuggestionText>) {
   if (status === "approved") return t("approved");
   if (status === "declined") return t("declined");
   return t("pending");
@@ -33,24 +35,27 @@ function statusLabel(status: DesignSuggestionView["status"], t: ReturnType<typeo
 function RowActions({ notify, row }: { notify: (notice: ActionNotice) => void; row: DesignSuggestionView }) {
   const t = useSuggestionText();
   const { pending, submit } = useSuggestionAction(notify);
-  const [note, setNote] = useState(row.feedbackNote ?? "");
+  const [note, setNote] = useState(row.feedback ?? "");
   return (
     <div className="grid min-w-48 gap-2">
       <div className="flex flex-wrap items-end gap-2">
-        {row.status !== "approved" ? (
-          <form onSubmit={submit("status", { id: row.id, status: "approved" })}>
+        {row.approvalStatus !== "approved" ? (
+          <form onSubmit={submit("status", { approvalStatus: "approved", id: row.id })}>
             <Button disabled={pending} size="sm" type="submit">
               {pending ? t("saving") : t("approve")}
             </Button>
           </form>
         ) : null}
-        {row.status !== "declined" ? (
-          <form className="grid min-w-48 flex-1 gap-2" onSubmit={submit("status", { id: row.id, status: "declined" })}>
+        {row.approvalStatus !== "declined" ? (
+          <form
+            className="grid min-w-48 flex-1 gap-2"
+            onSubmit={submit("status", { approvalStatus: "declined", id: row.id })}
+          >
             <label className="grid gap-1 text-xs" htmlFor={`decline-${row.id}`}>
               {t("reasonLabel")}
               <Textarea
                 id={`decline-${row.id}`}
-                name="feedbackNote"
+                name="feedback"
                 onChange={(event) => setNote(event.target.value)}
                 placeholder={t("feedbackPlaceholder")}
                 value={note}
@@ -68,7 +73,7 @@ function RowActions({ notify, row }: { notify: (notice: ActionNotice) => void; r
               {t("feedback")}
               <Textarea
                 id={`note-${row.id}`}
-                name="feedbackNote"
+                name="feedback"
                 onChange={(event) => setNote(event.target.value)}
                 placeholder={t("feedbackPlaceholder")}
                 value={note}
@@ -82,13 +87,13 @@ function RowActions({ notify, row }: { notify: (notice: ActionNotice) => void; r
           </form>
         )}
       </div>
-      {row.status === "approved" ? (
+      {row.approvalStatus === "approved" ? (
         <form className="grid gap-2" onSubmit={submit("note", { id: row.id })}>
           <label className="grid gap-1 text-xs" htmlFor={`approved-note-${row.id}`}>
             {t("feedback")}
             <Textarea
               id={`approved-note-${row.id}`}
-              name="feedbackNote"
+              name="feedback"
               onChange={(event) => setNote(event.target.value)}
               placeholder={t("feedbackPlaceholder")}
               value={note}
@@ -193,12 +198,15 @@ function buildColumns(
     {
       id: "status",
       header: t("status"),
-      accessorFn: (row) => row.status,
+      accessorFn: (row) => row.approvalStatus,
       cell: ({ row }) => (
         <div className="grid gap-1">
-          <Badge variant={statusVariant(row.original.status)}>{statusLabel(row.original.status, t)}</Badge>
-          {row.original.feedbackNote ? (
-            <span className="text-muted-foreground text-xs">{row.original.feedbackNote}</span>
+          <Badge variant={approvalVariant(row.original.approvalStatus)}>
+            {approvalLabel(row.original.approvalStatus, t)}
+          </Badge>
+          <Badge variant="outline">{designStatusLabel(row.original.designStatus, locale)}</Badge>
+          {row.original.feedback ? (
+            <span className="text-muted-foreground text-xs">{row.original.feedback}</span>
           ) : null}
         </div>
       ),
@@ -214,19 +222,27 @@ function buildColumns(
 }
 
 export function SuggestionsTable({
+  approvalStatus,
   category,
+  designStatus,
+  dialect,
   items,
   notify,
+  onApprovalStatusChange,
   onCategoryChange,
-  onStatusChange,
-  status,
+  onDesignStatusChange,
+  onDialectChange,
 }: {
+  approvalStatus: string;
   category: string;
+  designStatus: string;
+  dialect: string;
   items: readonly DesignSuggestionView[];
   notify: (notice: ActionNotice) => void;
+  onApprovalStatusChange: (value: string) => void;
   onCategoryChange: (value: string) => void;
-  onStatusChange: (value: string) => void;
-  status: string;
+  onDesignStatusChange: (value: string) => void;
+  onDialectChange: (value: string) => void;
 }) {
   const locale = useSuggestionLocale();
   const t = useSuggestionText();
@@ -235,7 +251,7 @@ export function SuggestionsTable({
     data: [...items],
     columns: buildColumns(locale, notify, t),
     getRowId: (row) => row.id,
-    initialState: { pagination: { pageIndex: 0, pageSize: 10 } },
+    initialState: { pagination: { pageIndex: 0, pageSize: 12 } },
   });
 
   return (
@@ -244,13 +260,24 @@ export function SuggestionsTable({
         <FilterSelect
           allValue="all"
           label={t("status")}
-          onValueChange={onStatusChange}
+          onValueChange={onApprovalStatusChange}
           options={[
             { label: t("pending"), value: "pending" },
             { label: t("approved"), value: "approved" },
             { label: t("declined"), value: "declined" },
           ]}
-          value={status || "all"}
+          value={approvalStatus || "all"}
+        />
+        <FilterSelect
+          allValue="all"
+          label={t("designStatus")}
+          onValueChange={onDesignStatusChange}
+          options={[
+            { label: t("designPhraseOnly"), value: "phrase_only" },
+            { label: t("designGenerated"), value: "generated" },
+            { label: t("designPublished"), value: "published" },
+          ]}
+          value={designStatus || "all"}
         />
         <FilterSelect
           allValue="all"
@@ -262,6 +289,17 @@ export function SuggestionsTable({
           }))}
           searchable
           value={category || "all"}
+        />
+        <FilterSelect
+          allValue="all"
+          label={t("dialect")}
+          onValueChange={onDialectChange}
+          options={DESIGN_SUGGESTION_DIALECTS.map((id) => ({
+            label: dialectLabel(id, locale),
+            value: id,
+          }))}
+          searchable
+          value={dialect || "all"}
         />
       </div>
       <DataTable empty={<EmptyState title={t("empty")} />} label={t("listTitle")} table={table} />

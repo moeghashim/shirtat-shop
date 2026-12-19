@@ -1,6 +1,7 @@
 import { connection } from "next/server";
 
 import {
+  attachDesignSuggestionArtwork,
   createDesignSuggestion,
   readDesignSuggestionsView,
   updateDesignSuggestionNote,
@@ -17,9 +18,10 @@ export async function GET(request: Request): Promise<Response> {
 }
 
 /**
- * ?op=create adds a suggestion or generated design.
- * ?op=status sets approved/declined with an optional feedback note.
+ * ?op=create adds a phrase (or generated design).
+ * ?op=status sets approvalStatus approved/declined with optional feedback.
  * ?op=note updates the feedback note only.
+ * ?op=attach attaches arabicdesign.ai artwork after phrase approval.
  */
 export async function POST(request: Request): Promise<Response> {
   await connection();
@@ -31,5 +33,6 @@ export async function POST(request: Request): Promise<Response> {
   if (op === "create") return json(await createDesignSuggestion(form));
   if (op === "status") return json(await updateDesignSuggestionStatus(form, authorized.actor));
   if (op === "note") return json(await updateDesignSuggestionNote(form));
+  if (op === "attach") return json(await attachDesignSuggestionArtwork(form));
   return json({ code: "invalid", ok: false }, 400);
 }
