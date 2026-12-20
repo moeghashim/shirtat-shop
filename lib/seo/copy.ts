@@ -78,16 +78,28 @@ const PRODUCT_PAGE_META: Record<string, Record<Locale, PageMeta>> = {
       title: "Ana Ibn Jala Bold Arabic Calligraphy Hoodie | Shirtat",
     },
   },
-  "bayni-wa-baynak-mock-neck-sweatshirt": {
+  "bayni-wa-baynak-camo-panel-hoodie": {
     ar: {
       description:
-        "سويتشيرت بياقة عالية بخط كوفي مربع وخطوط ذهبية لبيت «ليت الذي بيني وبينك عامر». السعر الحالي مكتوب في صفحة القطعة قبل أن تشتري. تصميم شيرتات.",
-      title: "سويتشيرت «بيني وبينك» بخط كوفي مربع وخطوط ذهب | شيرتات",
+        "هودي بألواح تمويه وخط كوفي مربّع لبيت «ليت الذي بيني وبينك عامر». المقاسات والسعر الحالي في الصفحة، والطباعة بعد الطلب. تصميم شيرتات.",
+      title: "هودي تمويه «بيني وبينك» بخط كوفي مربع | شيرتات",
     },
     en: {
       description:
-        "A mock-neck Arabic sweatshirt in square Kufic, with gold bars, of the line wishing what is between you and me were whole. The price is on the page.",
-      title: "Shop Bayni wa Baynak Square Kufic Sweatshirt | Shirtat",
+        "A camo-panel hoodie in square Kufic of Bayni wa Baynak — the line wishing what lies between you and me were whole. Sizes and the live price are on this page.",
+      title: "Bayni wa Baynak Camo Hoodie in Square Kufic | Shirtat",
+    },
+  },
+  "bayni-wa-baynak-mock-neck-sweatshirt": {
+    ar: {
+      description:
+        "سويتشيرت بياقة عالية بخط كوفي مربّع وخطوط ذهبية لبيت «ليت الذي بيني وبينك عامر». السعر الحالي والمقاس في صفحة القطعة قبل الشراء. تصميم شيرتات.",
+      title: "سويتشيرت بياقة عالية «بيني وبينك» كوفي مربع | شيرتات",
+    },
+    en: {
+      description:
+        "A mock-neck sweatshirt in square Kufic of Bayni wa Baynak, with gold bars on the line wishing that bond were whole. The live price and sizes are on this page.",
+      title: "Bayni wa Baynak Mock-Neck Sweatshirt | Square Kufic | Shirtat",
     },
   },
   "habibi-call-me-senator-mug": {
