@@ -76,7 +76,7 @@ function ThemeFilterChip({
       scroll={false}
     >
       {label}
-      {count !== undefined ? <span className="ms-1 opacity-70">({count})</span> : null}
+      {count !== undefined ? <span className="ms-1">({count})</span> : null}
     </Link>
   );
 }

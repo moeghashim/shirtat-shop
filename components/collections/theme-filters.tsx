@@ -1,4 +1,5 @@
 import { CollectionThemeFiltersNav } from "@/components/collections/theme-filters-client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getCollectionThemeFacets } from "@/lib/collections/server";
 import { CULTURES_HANDLE, themeFilterParam } from "@/lib/collections/theme";
 import { getCommerceLocale, getLocale, getT } from "@/lib/i18n/server";
@@ -26,5 +27,16 @@ export async function CollectionThemeFilters({ handle }: { handle: string }) {
 }
 
 export function CollectionThemeFiltersSkeleton() {
-  return <div aria-hidden="true" className="h-9" />;
+  return (
+    <div aria-hidden="true" className="grid gap-2">
+      <Skeleton className="h-5 w-16" />
+      <div className="flex flex-wrap gap-2">
+        <Skeleton className="h-8 w-28 rounded-full" />
+        <Skeleton className="h-8 w-32 rounded-full" />
+        <Skeleton className="h-8 w-28 rounded-full" />
+        <Skeleton className="h-8 w-32 rounded-full" />
+        <Skeleton className="h-8 w-28 rounded-full" />
+      </div>
+    </div>
+  );
 }
