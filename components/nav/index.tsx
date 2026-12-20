@@ -22,7 +22,7 @@ export async function Nav() {
   const locale = await getLocale();
   const country = await getCommerceCountry();
   const items: MenuItem[] = [
-    ...CATEGORIES.map((c) => ({
+    ...CATEGORIES.filter((c) => c.id !== "islamic-t-shirts").map((c) => ({
       id: `nav-category-${c.id}`,
       items: [],
       title: locale === "ar" ? c.labelAr : c.labelEn,
