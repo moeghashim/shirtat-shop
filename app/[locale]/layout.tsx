@@ -25,7 +25,7 @@ import { SiteSchema } from "@/components/schema/site-schema";
 import { DescriptionInHead } from "@/components/seo/description";
 import { WebMcp } from "@/components/shopify/webmcp";
 import { Link } from "@/components/ui/link";
-import { SALE_ANNOUNCEMENT_LABEL } from "@/lib/announcement";
+import { SALE_ANNOUNCEMENT_HREF, SALE_ANNOUNCEMENT_LABEL } from "@/lib/announcement";
 import { botIdProtectedRoutes } from "@/lib/botid";
 import { seedCartData } from "@/lib/cart/server";
 import { isShopifyScriptsEnabled, shopConfig } from "@/lib/config";
@@ -92,7 +92,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[locale]">)
 
         <LocaleProvider locale={locale}>
           <SaleBanner>
-            <Link className={`${SALE_BANNER_LINK_CLASS} block`} href="/collections/all">
+            <Link className={`${SALE_BANNER_LINK_CLASS} block`} href={SALE_ANNOUNCEMENT_HREF}>
               {t(SALE_ANNOUNCEMENT_LABEL)}
             </Link>
           </SaleBanner>

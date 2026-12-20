@@ -114,8 +114,8 @@ export const RAMADAN_EID_GUIDE: Guide = {
       en: "Ramadan 1448 is expected to begin on Monday 8 February 2027, and Eid al-Fitr on Tuesday 9 March or Wednesday 10 March 2027, depending on the moon sighting in your country. These are expected dates, not an announcement. For US shipping order weeks before Eid; for the UK, order earlier still.",
     },
     {
-      ar: "لا نعرض قطعة جاهزة على أنها «تيشيرت عيد» إلا إذا كانت في مجموعة المناسبات. العبارات الأخرى هدايا ممكنة لمعناها، لا لوسم الموسم. السعر المعروض «يبدأ من» أقل سعر حالي في Shopify في 2 ديسمبر 2026 (منطقة أوروبا/لندن)، ويتبدّل مع الكتالوج. صفحة المنتج هي المرجع.",
-      en: "A ready-made piece is not shown here as an “Eid t-shirt” unless it is in the occasions collection. Other phrases can still be gifts, because of what they say, not because they are tagged for the season. A price shown here is “from” the current Shopify minimum, read on 2 December 2026 (Europe/London), and it changes with the catalog. The product page is the source.",
+      ar: "لا نعرض قطعة جاهزة على أنها «تيشيرت عيد» إلا إذا كانت في مجموعة المناسبات. العبارات الأخرى هدايا ممكنة لمعناها، لا لوسم الموسم. يمكنك مع ذلك كتابة «عيد مبارك» أو اسمًا من صفحة التصميم. السعر المعروض «يبدأ من» أقل سعر حالي في Shopify في 2 ديسمبر 2026 (منطقة أوروبا/لندن)، ويتبدّل مع الكتالوج. صفحة المنتج هي المرجع.",
+      en: "A ready-made piece is not shown here as an “Eid t-shirt” unless it is in the occasions collection. Other phrases can still be gifts, because of what they say, not because they are tagged for the season. You can still write “Eid Mubarak” or a name on the design page. A price shown here is “from” the current Shopify minimum, read on 2 December 2026 (Europe/London), and it changes with the catalog. The product page is the source.",
     },
   ],
   links: [
@@ -131,7 +131,10 @@ export const RAMADAN_EID_GUIDE: Guide = {
     { href: "/collections/kids", label: { ar: "أطفال", en: "Kids" } },
     { href: "/collections/baby", label: { ar: "رضّع", en: "Baby" } },
     { href: "/gift-guide", label: { ar: "دليل الهدايا العام", en: "Year-round gift guide" } },
-    { href: "/eid-gift-t-shirt", label: { ar: "تيشيرت هدية للعيد", en: "Eid gift t-shirt" } },
+    {
+      href: "/collections/t-shirts",
+      label: { ar: "كل تيشيرتات الخط العربي", en: "All Arabic calligraphy t-shirts" },
+    },
     { href: "/shipping", label: { ar: "سياسة الشحن", en: "Shipping policy" } },
   ],
   // Do not use kind: "gift": that rails the whole catalog, including designs this page does not pick.

@@ -5,9 +5,11 @@ import { DesignBuilder } from "@/components/custom/design-builder";
 import { DESIGN_FONT_VARIABLES } from "@/components/custom/fonts";
 import { DesignSchema } from "@/components/custom/schema";
 import { Container } from "@/components/ui/container";
+import { Link } from "@/components/ui/link";
 import { Page } from "@/components/ui/page";
 import { compactForm } from "@/lib/custom/compact";
 import {
+  DESIGN_COLLECTION_LINK,
   DESIGN_EXAMPLES,
   DESIGN_H1,
   DESIGN_LEDE,
@@ -101,6 +103,13 @@ export default async function DesignPage() {
               {paragraph}
             </p>
           ))}
+          <p className="text-base leading-7 text-muted-foreground sm:text-lg">
+            {DESIGN_COLLECTION_LINK.prefix[locale]}{" "}
+            <Link className="underline underline-offset-4" href={DESIGN_COLLECTION_LINK.href}>
+              {DESIGN_COLLECTION_LINK.label[locale]}
+            </Link>{" "}
+            {DESIGN_COLLECTION_LINK.suffix[locale]}
+          </p>
         </header>
         <Examples locale={locale} />
         {facts.length > 0 ? (

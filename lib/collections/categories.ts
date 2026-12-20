@@ -229,11 +229,13 @@ const ISLAMIC_T_SHIRTS: CollectionCopy = {
     "تيشيرتات إسلامية بالخط العربي: عبارات من القرآن، وأدعية، والبسملة، والحمد لله، وماشاء الله، وعبارات إيمانية أخرى.",
     "كل تيشيرت مطبوع بعد الطلب، والسعر على البطاقة هو السعر الحالي من Shopify.",
     "المقاسات والألوان مذكورة في صفحة المنتج، والعبارة الظاهرة على القطعة موضحة هناك.",
+    "لكل تيشيرتات الخط العربي الجاهزة، تصفّح [[/collections/t-shirts|كل تيشيرتات الخط العربي]].",
   ],
   leadEn: [
     "Islamic t-shirts in Arabic calligraphy: phrases from the Quran, duas, Bismillah, Alhamdulillah, Mashallah, and other expressions of faith.",
     "Each shirt is printed on demand, and the price on the card is the current Shopify price.",
     "Sizes and colours are listed on the product page, and the phrase shown on the piece is explained there.",
+    "For every ready-made calligraphy tee, browse [[/collections/t-shirts|all Arabic calligraphy t-shirts]].",
   ],
   seoDescriptionAr:
     "تيشيرتات إسلامية بخط عربي: آيات، أدعية، البسملة، الحمد لله، ماشاء الله. السعر على البطاقة هو سعر الكتالوج الحالي.",
@@ -266,8 +268,8 @@ const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
       "تيشيرتات بخط عربي حقيقي، من كلمة إلى بيت شعر. قصّة رجالي ونسائي، واكتب اسمك بالعربي من صفحة التصميم. تُطبع بعد الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة.",
     seoDescriptionEn:
       "Arabic t-shirts with real calligraphy, from one word to a line of poetry. Men's and women's fits, S–3XL. Add your own name on the design page. Ships to the US and UK.",
-    seoTitleAr: "تيشيرتات بالخط العربي للرجال والنساء | شيرتات",
-    seoTitleEn: "Arabic T-Shirts with Calligraphy, Men's & Women's | Shirtat",
+    seoTitleAr: "تيشيرتات بالخط العربي | شيرتات",
+    seoTitleEn: "Arabic Calligraphy T-Shirts | Shirtat",
   },
   {
     descriptionAr: "هوديز بخط عربي.",
@@ -278,14 +280,12 @@ const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
     leadAr: [
       "هوديز شيرتات تحمل خطًا عربيًا مرسومًا، ومنها تصاميم بالكوفي الهندسي والكوفي المربّع وأيدٍ أخرى.",
       "الشبكة كل هودي ينشره المتجر الآن، بالسعر المباشر. تُطبع عند الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة.",
-      "جملتك أو اسمك يمكن أن يُرسما على هودي مخصّص من صفحة التصميم.",
-      "لأساليب الخط والأسئلة الشائعة والهودي بكتابة عربية، افتح [[/arabic-calligraphy-hoodie|دليل هودي الخط العربي]].",
+      "جملتك أو اسمك يمكن أن يُرسما على هودي مخصّص من [[/design?product=hoodie|صفحة التصميم]].",
     ],
     leadEn: [
       "Shirtat Arabic hoodies carry calligraphy drawn by Arab designers, including geometric and square Kufic on some designs and other hands on the rest.",
       "The grid is every hoodie the shop is publishing now, with the live price. Printed on demand, with shipping to the United States and the UK.",
-      "A sentence or name of your own can be drawn on a personalised Arabic hoodie from the design page.",
-      "For scripts, buyer FAQs and hoodies with Arabic writing, open the [[/arabic-calligraphy-hoodie|Arabic calligraphy hoodie guide]].",
+      "A sentence or name of your own can be drawn on a personalised Arabic hoodie from the [[/design?product=hoodie|design page]].",
     ],
     seoDescriptionAr:
       "هوديز عربية بخط مرسوم، ومنها الكوفي. أو اكتب اسمك بالعربي. تُطبع بعد الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة.",

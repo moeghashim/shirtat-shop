@@ -1,6 +1,6 @@
-/** Midnight Pacific on Black Friday through 11:59 PM Pacific on Cyber Monday. End is exclusive. */
-export const SALE_ANNOUNCEMENT_START = "2026-11-27T08:00:00Z";
-export const SALE_ANNOUNCEMENT_END = "2026-12-01T07:59:00Z";
+/** Seasonal Ramadan & Eid 2027 bar: from 20 Dec 2026 through end of Eid week (Pacific). End is exclusive. */
+export const SALE_ANNOUNCEMENT_START = "2026-12-20T08:00:00Z";
+export const SALE_ANNOUNCEMENT_END = "2027-03-15T07:00:00Z";
 
 export const SALE_ANNOUNCEMENT_START_MS = Date.parse(SALE_ANNOUNCEMENT_START);
 export const SALE_ANNOUNCEMENT_END_MS = Date.parse(SALE_ANNOUNCEMENT_END);
@@ -9,7 +9,9 @@ export const SALE_ANNOUNCEMENT_ATTRIBUTE = "data-sale-announcement";
 
 /** English source string. Arabic lives in the message catalog under the same key. */
 export const SALE_ANNOUNCEMENT_LABEL =
-  "Black Friday / Cyber Monday. 15% off everything. Applied at checkout, no code needed. Ends tonight.";
+  "Ramadan & Eid 2027 gifts in Arabic calligraphy. Shop the gift guide.";
+
+export const SALE_ANNOUNCEMENT_HREF = "/ramadan-eid-gifts";
 
 export function isSaleAnnouncementVisible(now: number): boolean {
   return now >= SALE_ANNOUNCEMENT_START_MS && now < SALE_ANNOUNCEMENT_END_MS;
