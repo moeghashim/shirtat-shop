@@ -5,6 +5,10 @@ import { BrowseResultsFallback } from "@/components/collections/browse";
 import { CollectionBrowseFrame } from "@/components/collections/collection-browse-provider";
 import { CollectionFiltersSkeleton } from "@/components/collections/filters";
 import { PublishedCollectionFilters } from "@/components/collections/filters-client";
+import {
+  CollectionThemeFilters,
+  CollectionThemeFiltersSkeleton,
+} from "@/components/collections/theme-filters";
 import { BrowseFallback, BrowseToolbar } from "@/components/collections/toolbar";
 import { BreadcrumbSchema } from "@/components/schema/breadcrumb-schema";
 import { CollectionSchema } from "@/components/schema/collection-schema";
@@ -14,6 +18,7 @@ import { Page } from "@/components/ui/page";
 import { Sections } from "@/components/ui/sections";
 import { Skeleton } from "@/components/ui/skeleton";
 import { collectionLeads } from "@/lib/collections/categories";
+import { themeFilterParam } from "@/lib/collections/theme";
 import type { Collection, SortValue } from "@/lib/collections/types";
 import { getLocale, getT } from "@/lib/i18n/server";
 
@@ -50,6 +55,11 @@ export function CatalogBrowseLayout({
           <Sections className="gap-5">
             {header}
             <CollectionBrowseFrame handle={storeKey} path={path}>
+              {themeFilterParam(storeKey) ? (
+                <Suspense fallback={<CollectionThemeFiltersSkeleton />}>
+                  <CollectionThemeFilters handle={storeKey} />
+                </Suspense>
+              ) : null}
               <BrowseToolbar
                 filters={<PublishedCollectionFilters fallback={<CollectionFiltersSkeleton />} />}
                 sortExclude={sortExclude}

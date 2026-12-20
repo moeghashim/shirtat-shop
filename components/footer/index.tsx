@@ -51,6 +51,11 @@ const FOOTER_LEGAL = [
   { href: "/privacy", label: "Privacy" },
 ] as const;
 
+const FOOTER_CATEGORY_LINKS = [
+  { href: "/collections/islamic-t-shirts", label: "Islamic T-Shirts" },
+  { href: "/collections/egyptian", label: "Egyptian Arabic Shirts" },
+] as const;
+
 export async function Footer() {
   const t = await getT();
 
@@ -100,6 +105,23 @@ export async function Footer() {
               </div>
             </nav>
           </div>
+          <nav aria-label={t("Shop by category")} className="grid gap-3">
+            <h2 className="text-xs font-medium tracking-[0.2em] text-muted-foreground uppercase rtl:tracking-normal">
+              {t("Shop by category")}
+            </h2>
+            <ul className="flex flex-wrap gap-x-6 gap-y-1">
+              {FOOTER_CATEGORY_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    className="inline-flex min-h-8 cursor-pointer items-center py-1 text-sm transition-opacity hover:opacity-70"
+                    href={link.href}
+                  >
+                    {t(link.label)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
           <div className="flex flex-col gap-3 border-t border-border pt-6 text-xs leading-5 text-muted-foreground lg:flex-row lg:items-center lg:justify-between">
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
               <p>{t("© {name}. All rights reserved.", { name: shopConfig.site.name })}</p>

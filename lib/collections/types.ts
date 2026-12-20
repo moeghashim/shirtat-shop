@@ -7,8 +7,10 @@ import type { ProductPage } from "@/lib/product/types";
 import type { SEO } from "@/lib/seo/types";
 
 export interface BrowseState {
+  culture?: string;
   dataSearch: string;
   filters: ProductFilter[];
+  occasion?: string;
   sort?: string;
 }
 
@@ -18,8 +20,10 @@ export type BrowseSource =
   | { query?: string; type: "search" };
 
 export interface BrowseResults extends ProductPage {
+  culture?: string;
   dataSearch: string;
   facets: Facets;
+  occasion?: string;
   source: BrowseSource;
   total?: number;
 }

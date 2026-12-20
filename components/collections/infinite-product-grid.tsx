@@ -5,7 +5,6 @@ import { LoaderCircleIcon } from "lucide-react";
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 
 import { ProductCard } from "@/components/product-card/product-card";
-import { getBrowseSearch } from "@/lib/collections";
 import { loadMoreBrowseProductsAction } from "@/lib/collections/action";
 import type { BrowseSource } from "@/lib/collections/types";
 import { useT } from "@/lib/i18n/client";
@@ -26,8 +25,6 @@ export function InfiniteProductGrid({
   source,
 }: InfiniteProductGridProps) {
   const t = useT();
-  // The store, not a server snapshot, is the single source of truth for filters and sort mid-scroll.
-  const search = useCollection(getBrowseSearch);
   const isPending = useCollection((state) => state.status === "loading");
   const [additionalProducts, setAdditionalProducts] = useState<ProductCardType[]>([]);
   const [pageInfo, setPageInfo] = useState<PageInfo>(initialPageInfo);
@@ -43,7 +40,7 @@ export function InfiniteProductGrid({
     try {
       const result = await loadMoreBrowseProductsAction({
         cursor: pageInfo.endCursor,
-        search,
+        search: window.location.search.slice(1),
         source,
       });
       // Live cursor pages can re-emit a boundary product if the ranking shifts mid-scroll; skip ids already shown.

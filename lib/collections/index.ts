@@ -6,6 +6,7 @@ import {
   serializeCollectionParams,
 } from "@shopify/hydrogen";
 
+import { readThemeFilter } from "@/lib/collections/theme";
 import type { BrowseState, Collection, SortValue } from "@/lib/collections/types";
 import { shopConfig } from "@/lib/config";
 import { summarizeText } from "@/lib/content";
@@ -47,13 +48,19 @@ export function getBrowseSort(
   return state.sortKey ? getSortByValue(state.sortKey, state.reverse) : undefined;
 }
 
-export function resolveBrowseParams(search: string | URLSearchParams): BrowseState {
-  const state = parseCollectionParams(
-    typeof search === "string" ? new URLSearchParams(search) : search,
-  );
+export function resolveBrowseParams(
+  search: string | URLSearchParams,
+  handle?: string,
+): BrowseState {
+  const params = typeof search === "string" ? new URLSearchParams(search) : search;
+  const state = parseCollectionParams(params);
+  const culture = params.get("culture")?.trim().toLowerCase() || undefined;
+  const occasion = params.get("occasion")?.trim().toLowerCase() || undefined;
   return {
+    ...(handle === "cultures" || !handle ? (culture ? { culture } : {}) : {}),
     dataSearch: serializeCollectionParams(state).toString(),
     filters: state.filters,
+    ...(handle === "occasions" || !handle ? (occasion ? { occasion } : {}) : {}),
     sort: getBrowseSort(state),
   };
 }
@@ -64,7 +71,10 @@ const REFINED_COLLECTION_PATH = /^\/collections\/[^/]+\/refine\/?$/;
 // The default view never reads search params so its products stay in the static shell and prefetches; filtered and sorted views render from the request-time `refine` route.
 export function getRefinedCollectionPath(pathname: string, search: string): string | null {
   const handle = COLLECTION_PATH.exec(pathname)?.[1];
-  return handle && resolveBrowseParams(search).dataSearch ? `/collections/${handle}/refine` : null;
+  if (!handle) return null;
+  return resolveBrowseParams(search).dataSearch || readThemeFilter(handle, search)
+    ? `/collections/${handle}/refine`
+    : null;
 }
 
 export function isRefinedCollectionPath(pathname: string): boolean {
@@ -75,6 +85,18 @@ export function getBrowseSearch(
   state: Pick<CollectionState, "filters" | "reverse" | "sortKey">,
 ): string {
   return serializeCollectionParams(state).toString();
+}
+
+// Hydrogen dataSearch ignores culture and occasion, so the grid remounts from this identity instead.
+export function browseResultsKey({
+  culture,
+  dataSearch,
+  occasion,
+}: Pick<BrowseState, "culture" | "dataSearch" | "occasion">): string {
+  const theme = [culture ? `culture=${culture}` : "", occasion ? `occasion=${occasion}` : ""]
+    .filter(Boolean)
+    .join("&");
+  return theme ? `${dataSearch}&${theme}` : dataSearch;
 }
 
 export function parseFilterInput(input: string): ProductFilter | undefined {

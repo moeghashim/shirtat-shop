@@ -193,6 +193,30 @@ const BABY: CollectionCopy = {
   seoTitleEn: "Arabic Calligraphy Baby Bodysuits | Shirtat",
 };
 
+const EGYPTIAN: CollectionCopy = {
+  descriptionAr: "عبارات وأمثال مصرية بالخط العربي على تيشيرتات وهوديز وهدايا.",
+  descriptionEn: "Egyptian Arabic phrases and slang in calligraphy on t-shirts, hoodies and gifts.",
+  id: "egyptian",
+  labelAr: "ملابس وعبارات مصرية بالخط العربي",
+  labelEn: "Egyptian Arabic Calligraphy Apparel",
+  leadAr: [
+    "هذه قطع شيرتات بعبارات مصرية يومية وأمثال تُكتب بالخط العربي.",
+    "المجموعة الأوسع في [[/collections/cultures|الثقافات]]، وعبارات الشارع في [[/collections/humor|الفكاهة]].",
+    "السعر على كل بطاقة هو السعر المباشر من Shopify، والقطعة تُطبع بعد الطلب.",
+  ],
+  leadEn: [
+    "These Shirtat pieces carry everyday Egyptian phrases, slang and proverbs drawn in Arabic calligraphy.",
+    "Browse the wider [[/collections/cultures|cultures]] collection, or the street phrases in [[/collections/humor|humor]].",
+    "The price on each card is the live Shopify price, and the piece is printed after you order.",
+  ],
+  seoDescriptionAr:
+    "تسوّق تيشيرتات وهوديز وهدايا بعبارات وأمثال مصرية بالخط العربي الأصيل. طباعة عند الطلب وبأسعار الكتالوج المباشرة.",
+  seoDescriptionEn:
+    "Shop Egyptian Arabic calligraphy t-shirts, hoodies and gifts featuring everyday Egyptian phrases and slang. Printed to order with live catalog prices.",
+  seoTitleAr: "تيشيرتات وهوديز بعبارات مصرية بالخط العربي | شيرتات",
+  seoTitleEn: "Egyptian Arabic T-Shirts & Calligraphy Apparel | Shirtat",
+};
+
 const ISLAMIC_T_SHIRTS: CollectionCopy = {
   descriptionAr:
     "تيشيرتات إسلامية بالخط العربي: آيات قرآنية، أدعية، البسملة، الحمد لله، ماشاء الله وعبارات إيمانية.",
@@ -386,7 +410,7 @@ function asCategory(copy: CollectionCopy): CategoryConfig {
 export const CATEGORIES: CategoryConfig[] = THEME_COLLECTIONS.map(asCategory);
 
 const OVERLAY = new Map<string, CollectionCopy>(
-  [...THEME_COLLECTIONS, ...PRODUCT_TYPE_COLLECTIONS].map((copy) => [copy.id, copy]),
+  [...THEME_COLLECTIONS, ...PRODUCT_TYPE_COLLECTIONS, EGYPTIAN].map((copy) => [copy.id, copy]),
 );
 
 const ALL_PRODUCTS: Pick<

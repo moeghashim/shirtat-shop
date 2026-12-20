@@ -31,6 +31,6 @@ async function RefinedCollectionResults({
   searchParams,
 }: PageProps<"/[locale]/collections/[handle]/refine">) {
   const { handle } = await params;
-  const statePromise = readBrowseState(searchParams);
+  const statePromise = readBrowseState(searchParams, handle);
   return <CollectionResults results={fetchCollectionResults({ handle, statePromise })} />;
 }

@@ -9,6 +9,18 @@ import {
   collectionLeads,
   localizeCategory,
 } from "@/lib/collections/categories";
+import {
+  CULTURES_HANDLE,
+  cultureFacets,
+  isVirtualCollection,
+  occasionFacets,
+  OCCASIONS_HANDLE,
+  productMatchesCulture,
+  productMatchesOccasion,
+  type ThemeFacetValue,
+  themePageCursor,
+  themePageOffset,
+} from "@/lib/collections/theme";
 import type {
   BrowseResults,
   BrowseState,
@@ -131,8 +143,9 @@ async function getCollectionsListingCached({
 
 export async function readBrowseState(
   searchParamsPromise: Promise<Record<string, string | string[] | undefined>>,
+  handle?: string,
 ): Promise<BrowseState> {
-  return resolveBrowseParams(recordToSearchParams(await searchParamsPromise));
+  return resolveBrowseParams(recordToSearchParams(await searchParamsPromise), handle);
 }
 
 function recordToSearchParams(
@@ -161,6 +174,24 @@ export async function getCollectionResults(params: {
     CACHE_TAGS.collectionHandle(params.handle),
     CACHE_TAGS.productsIndex,
   );
+
+  if (isVirtualCollection(params.handle)) {
+    const catalog = await loadThemeCatalog({
+      handle: CULTURES_HANDLE,
+      locale: params.locale,
+    });
+    const products = catalog.filter((product) => productMatchesCulture(product, "egyptian"));
+    tagProductCards(products);
+    cacheTag(CACHE_TAGS.collectionHandle(CULTURES_HANDLE));
+    return themeBrowsePage({
+      culture: "egyptian",
+      dataSearch: "",
+      facets: { filters: [] },
+      handle: params.handle,
+      offset: 0,
+      products,
+    });
+  }
 
   const { collectionId, facets, pageInfo, products } = await fetchCollectionProducts({
     collection: params.handle,
@@ -202,10 +233,21 @@ export async function fetchCollectionResults({
   handle: string;
   statePromise: Promise<BrowseState>;
 }): Promise<BrowseResults> {
-  const [{ dataSearch, filters, sort }, locale] = await Promise.all([
+  const [{ culture, dataSearch, filters, occasion, sort }, locale] = await Promise.all([
     statePromise,
     getCommerceLocale(),
   ]);
+  if (isVirtualCollection(handle) || culture || occasion) {
+    return fetchThemeCollectionResults({
+      culture: isVirtualCollection(handle) ? "egyptian" : culture,
+      dataSearch,
+      filters,
+      handle,
+      locale,
+      occasion,
+      sort,
+    });
+  }
   const { facets, pageInfo, products } = await fetchCollectionProducts({
     collection: handle,
     filters,
@@ -222,6 +264,153 @@ export async function fetchCollectionResults({
   };
 }
 
+async function loadThemeCatalog({
+  filters,
+  handle,
+  locale,
+  sort,
+}: {
+  filters?: BrowseState["filters"];
+  handle: string;
+  locale?: CommerceLocale;
+  sort?: string;
+}): Promise<ProductCard[]> {
+  return collectCatalogProducts(async (cursor) => {
+    const page = await fetchCollectionProducts({
+      collection: handle,
+      cursor: cursor ?? undefined,
+      filters,
+      limit: COLLECTION_CATALOG_PAGE_SIZE,
+      locale,
+      sortKey: sort,
+    });
+    return page;
+  });
+}
+
+function themeBrowsePage({
+  culture,
+  dataSearch,
+  facets,
+  handle,
+  occasion,
+  offset,
+  products,
+}: {
+  culture?: string;
+  dataSearch: string;
+  facets: BrowseResults["facets"];
+  handle: string;
+  occasion?: string;
+  offset: number;
+  products: ProductCard[];
+}): BrowseResults {
+  const page = products.slice(offset, offset + PRODUCTS_PER_PAGE);
+  const next = offset + page.length;
+  return {
+    ...(culture ? { culture } : {}),
+    dataSearch,
+    facets,
+    pageInfo: {
+      endCursor: next < products.length ? themePageCursor(next) : null,
+      hasNextPage: next < products.length,
+      hasPreviousPage: offset > 0,
+      startCursor: offset > 0 ? themePageCursor(offset) : null,
+    },
+    ...(occasion ? { occasion } : {}),
+    products: page,
+    source: { collection: handle, type: "collection" },
+    total: products.length,
+  };
+}
+
+async function fetchThemeCollectionResults({
+  culture,
+  cursor,
+  dataSearch,
+  filters,
+  handle,
+  locale,
+  occasion,
+  sort,
+}: {
+  culture?: string;
+  cursor?: string;
+  dataSearch: string;
+  filters: BrowseState["filters"];
+  handle: string;
+  locale?: CommerceLocale;
+  occasion?: string;
+  sort?: string;
+}): Promise<BrowseResults> {
+  const sourceHandle = isVirtualCollection(handle) ? CULTURES_HANDLE : handle;
+  const [catalog, facetPage] = await Promise.all([
+    loadThemeCatalog({ filters, handle: sourceHandle, locale, sort }),
+    fetchCollectionProducts({
+      collection: sourceHandle,
+      filters,
+      limit: 1,
+      locale,
+      sortKey: sort,
+    }),
+  ]);
+  const products = catalog.filter((product) => {
+    if (culture && !productMatchesCulture(product, culture)) return false;
+    if (occasion && !productMatchesOccasion(product, occasion)) return false;
+    return true;
+  });
+  return themeBrowsePage({
+    culture,
+    dataSearch,
+    facets: isVirtualCollection(handle) ? { filters: [] } : facetPage.facets,
+    handle,
+    occasion,
+    offset: themePageOffset(cursor),
+    products,
+  });
+}
+
+export async function fetchThemeBrowsePage({
+  cursor,
+  handle,
+  locale,
+  search,
+}: {
+  cursor: string;
+  handle: string;
+  locale?: CommerceLocale;
+  search: string;
+}): Promise<BrowseResults> {
+  const state = resolveBrowseParams(search, handle);
+  return fetchThemeCollectionResults({
+    culture: isVirtualCollection(handle) ? "egyptian" : state.culture,
+    cursor,
+    dataSearch: state.dataSearch,
+    filters: state.filters,
+    handle,
+    locale,
+    occasion: state.occasion,
+    sort: state.sort,
+  });
+}
+
+export async function getCollectionThemeFacets(params: {
+  handle: string;
+  locale?: CommerceLocale;
+}): Promise<ThemeFacetValue[]> {
+  "use cache: remote";
+  cacheLife("max");
+  cacheTag(
+    CACHE_TAGS.collections,
+    CACHE_TAGS.collectionHandle(params.handle),
+    CACHE_TAGS.productsIndex,
+  );
+  if (params.handle !== CULTURES_HANDLE && params.handle !== OCCASIONS_HANDLE) return [];
+  const products = await loadThemeCatalog({ handle: params.handle, locale: params.locale });
+  tagProductCards(products);
+  return params.handle === CULTURES_HANDLE ? cultureFacets(products) : occasionFacets(products);
+}
+
 const COLLECTION_CATALOG_PAGE_SIZE = 50;
 
 export async function getCollectionCatalog(params: {
@@ -235,6 +424,17 @@ export async function getCollectionCatalog(params: {
     CACHE_TAGS.collectionHandle(params.handle),
     CACHE_TAGS.productsIndex,
   );
+
+  if (isVirtualCollection(params.handle)) {
+    const catalog = await loadThemeCatalog({
+      handle: CULTURES_HANDLE,
+      locale: params.locale,
+    });
+    const products = catalog.filter((product) => productMatchesCulture(product, "egyptian"));
+    tagProductCards(products);
+    cacheTag(CACHE_TAGS.collectionHandle(CULTURES_HANDLE));
+    return products;
+  }
 
   const products = await collectCatalogProducts(async (cursor) => {
     const page = await fetchCollectionProducts({

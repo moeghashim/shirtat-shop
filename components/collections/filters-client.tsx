@@ -10,6 +10,7 @@ import {
 import { useCollection, useCollectionActions } from "@shopify/hydrogen/react";
 import { cn } from "cn";
 import { CheckIcon, LoaderCircleIcon, XIcon } from "lucide-react";
+import { useRouter } from "next/navigation";
 import {
   type KeyboardEvent,
   type MouseEventHandler,
@@ -39,14 +40,18 @@ interface ClearFiltersLinkProps {
 
 export function ClearFiltersLink({ className, label }: ClearFiltersLinkProps) {
   const locale = useLocale();
+  const router = useRouter();
   const { path, urlSearch } = useBrowseLocation();
   const activeCount = useCollection((state) => state.filters.length);
   const { setFilters } = useCollectionActions();
-  if (activeCount === 0) return null;
-
   const nextParams = new URLSearchParams(urlSearch);
+  const hasThemeFilter = nextParams.has("culture") || nextParams.has("occasion");
+  if (activeCount === 0 && !hasThemeFilter) return null;
+
   for (const key of [...nextParams.keys()]) {
-    if (key.startsWith("filter.")) nextParams.delete(key);
+    if (key.startsWith("filter.") || key === "culture" || key === "occasion") {
+      nextParams.delete(key);
+    }
   }
   const query = nextParams.toString();
   const href = localizeHref(locale, query ? `${path}?${query}` : path);
@@ -70,6 +75,7 @@ export function ClearFiltersLink({ className, label }: ClearFiltersLinkProps) {
         }
         event.preventDefault();
         setFilters([]);
+        if (hasThemeFilter) router.push(href, { scroll: false });
       }}
     >
       {label}
