@@ -87,6 +87,18 @@ export function getBrowseSearch(
   return serializeCollectionParams(state).toString();
 }
 
+// Hydrogen dataSearch ignores culture and occasion, so the grid remounts from this identity instead.
+export function browseResultsKey({
+  culture,
+  dataSearch,
+  occasion,
+}: Pick<BrowseState, "culture" | "dataSearch" | "occasion">): string {
+  const theme = [culture ? `culture=${culture}` : "", occasion ? `occasion=${occasion}` : ""]
+    .filter(Boolean)
+    .join("&");
+  return theme ? `${dataSearch}&${theme}` : dataSearch;
+}
+
 export function parseFilterInput(input: string): ProductFilter | undefined {
   try {
     return JSON.parse(input) as ProductFilter;

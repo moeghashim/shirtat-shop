@@ -20,8 +20,10 @@ export type BrowseSource =
   | { query?: string; type: "search" };
 
 export interface BrowseResults extends ProductPage {
+  culture?: string;
   dataSearch: string;
   facets: Facets;
+  occasion?: string;
   source: BrowseSource;
   total?: number;
 }

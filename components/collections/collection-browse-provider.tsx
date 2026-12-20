@@ -30,8 +30,10 @@ interface CollectionBrowseFrameProps {
 }
 
 interface BrowsePublisherProps {
+  culture?: string;
   dataSearch: string;
   facets: Facets;
+  occasion?: string;
 }
 
 interface BrowseStoreProps {
@@ -43,8 +45,10 @@ interface BrowseStoreProps {
 }
 
 interface BrowsePublication {
+  culture?: string;
   dataSearch: string;
   facets: Facets | null;
+  occasion?: string;
   urlSearch: string;
 }
 
@@ -59,7 +63,11 @@ export function useBrowseLocation(): { path: string; urlSearch: string } {
 }
 
 function createBrowsePublicationStore() {
-  let publication: BrowsePublication = { dataSearch: "", facets: null, urlSearch: "" };
+  let publication: BrowsePublication = {
+    dataSearch: "",
+    facets: null,
+    urlSearch: "",
+  };
   let isPublished = false;
   const listeners = new Set<() => void>();
   const notify = () => {
@@ -125,11 +133,17 @@ export function CollectionBrowseFrame({ children, handle, path }: CollectionBrow
 }
 
 // Next.js updates the URL in an insertion effect, so location already matches the page being committed, unrelated params such as utm_* included.
-export function BrowsePublisher({ dataSearch, facets }: BrowsePublisherProps) {
+export function BrowsePublisher({ culture, dataSearch, facets, occasion }: BrowsePublisherProps) {
   const store = use(BrowsePublicationContext);
   useLayoutEffect(() => {
-    store?.publish({ dataSearch, facets, urlSearch: window.location.search.slice(1) });
-  }, [dataSearch, facets, store]);
+    store?.publish({
+      culture,
+      dataSearch,
+      facets,
+      occasion,
+      urlSearch: window.location.search.slice(1),
+    });
+  }, [culture, dataSearch, facets, occasion, store]);
   return null;
 }
 

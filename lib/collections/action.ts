@@ -59,6 +59,7 @@ export async function loadMoreBrowseProductsAction(input: {
     const page = await fetchThemeBrowsePage({
       cursor,
       handle: source.collection,
+      locale,
       search,
     });
     return { pageInfo: page.pageInfo, products: page.products };

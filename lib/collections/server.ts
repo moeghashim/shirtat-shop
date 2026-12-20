@@ -184,6 +184,7 @@ export async function getCollectionResults(params: {
     tagProductCards(products);
     cacheTag(CACHE_TAGS.collectionHandle(CULTURES_HANDLE));
     return themeBrowsePage({
+      culture: "egyptian",
       dataSearch: "",
       facets: { filters: [] },
       handle: params.handle,
@@ -288,21 +289,26 @@ async function loadThemeCatalog({
 }
 
 function themeBrowsePage({
+  culture,
   dataSearch,
   facets,
   handle,
+  occasion,
   offset,
   products,
 }: {
+  culture?: string;
   dataSearch: string;
   facets: BrowseResults["facets"];
   handle: string;
+  occasion?: string;
   offset: number;
   products: ProductCard[];
 }): BrowseResults {
   const page = products.slice(offset, offset + PRODUCTS_PER_PAGE);
   const next = offset + page.length;
   return {
+    ...(culture ? { culture } : {}),
     dataSearch,
     facets,
     pageInfo: {
@@ -311,6 +317,7 @@ function themeBrowsePage({
       hasPreviousPage: offset > 0,
       startCursor: offset > 0 ? themePageCursor(offset) : null,
     },
+    ...(occasion ? { occasion } : {}),
     products: page,
     source: { collection: handle, type: "collection" },
     total: products.length,
@@ -353,9 +360,11 @@ async function fetchThemeCollectionResults({
     return true;
   });
   return themeBrowsePage({
+    culture,
     dataSearch,
     facets: isVirtualCollection(handle) ? { filters: [] } : facetPage.facets,
     handle,
+    occasion,
     offset: themePageOffset(cursor),
     products,
   });
@@ -364,10 +373,12 @@ async function fetchThemeCollectionResults({
 export async function fetchThemeBrowsePage({
   cursor,
   handle,
+  locale,
   search,
 }: {
   cursor: string;
   handle: string;
+  locale?: CommerceLocale;
   search: string;
 }): Promise<BrowseResults> {
   const state = resolveBrowseParams(search, handle);
@@ -377,7 +388,7 @@ export async function fetchThemeBrowsePage({
     dataSearch: state.dataSearch,
     filters: state.filters,
     handle,
-    locale: await getCommerceLocale(),
+    locale,
     occasion: state.occasion,
     sort: state.sort,
   });
