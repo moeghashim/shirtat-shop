@@ -23,6 +23,8 @@ import type {
 import { readAuthState } from "../../lib/auth/session.server.ts";
 import { readSeoTaskChecks, type SavedTaskCheck } from "./checks.server.ts";
 import { formatCheckDate, type SeoChecklistLocale, seoText } from "./copy.ts";
+import { loadOutreachQueue } from "./outreach.server.ts";
+import { type OutreachProspect, type OutreachSummary, outreachCategories, outreachSummary } from "./outreach.ts";
 import { countAdminSitemapUrls } from "./sitemap.server.ts";
 import {
   applyTaskChecks,
@@ -36,9 +38,11 @@ import { canToggleSeoTasks } from "./toggle.ts";
 export interface SeoQuery {
   area?: string;
   checked?: string;
+  lang?: "ar";
   owner?: string;
   phase?: string;
   status?: string;
+  tab?: "outreach" | "plan";
   window?: string;
 }
 
@@ -61,6 +65,11 @@ export interface SeoChecklistTask {
 export interface SeoDashboardData {
   approvals: ApprovalsPayload;
   kpis: KpisPayload;
+  outreach: {
+    categories: string[];
+    prospects: OutreachProspect[];
+    summary: OutreachSummary;
+  };
   progress: ProgressPayload;
   reference: ReferencePayload;
   site: string;
@@ -118,7 +127,7 @@ function checklistTask(
 }
 
 export async function readSeoDashboard(query: SeoQuery): Promise<SeoDashboardData> {
-  const locale: SeoChecklistLocale = "en";
+  const locale: SeoChecklistLocale = query.lang === "ar" ? "ar" : "en";
   const [catalog, gsc, sitemapUrls, checks, auth] = await Promise.all([
     getCatalogCounts(),
     fetchSearchConsole(query.window ?? null),
@@ -139,6 +148,7 @@ export async function readSeoDashboard(query: SeoQuery): Promise<SeoDashboardDat
         (statusFilter === "all" || row.status === statusFilter) && matchesCheckedFilter(row.status, checkedFilter),
     );
   const actorName = auth.mode === "auth" && auth.user ? auth.user.name : null;
+  const prospects = loadOutreachQueue();
   return {
     approvals: { ...presentApprovals(locale), ready: true },
     kpis: {
@@ -147,6 +157,11 @@ export async function readSeoDashboard(query: SeoQuery): Promise<SeoDashboardDat
       gsc,
       ready: true,
       sitemapUrls,
+    },
+    outreach: {
+      categories: outreachCategories(prospects),
+      prospects,
+      summary: outreachSummary(prospects),
     },
     progress: { ...progressOf(applyTaskChecks(seoPlan.tasks, checks.checks), locale), ready: true },
     reference: { ...presentReference(locale), ready: true },

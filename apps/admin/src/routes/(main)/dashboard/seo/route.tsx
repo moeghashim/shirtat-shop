@@ -14,6 +14,7 @@ const seoQuerySchema = z.object({
   owner: z.string().optional(),
   phase: z.string().optional(),
   status: z.string().optional(),
+  tab: z.enum(["outreach", "plan"]).optional(),
   window: z.string().optional(),
 });
 
@@ -23,8 +24,7 @@ export const loadSeoDashboard = createServerFn({ method: "GET" })
     const { assertSeoReader } = await import("@/server/seo/access.server");
     await assertSeoReader();
     const { readSeoDashboard } = await import("@/server/seo/read.server");
-    const { lang: _lang, ...query } = data;
-    return readSeoDashboard(query);
+    return readSeoDashboard(data);
   });
 
 export const Route = createFileRoute("/(main)/dashboard/seo")({
