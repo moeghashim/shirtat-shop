@@ -43,6 +43,37 @@ export async function LegalPageView({ slug }: { slug: LegalSlug }) {
                   )}
                 </p>
               ))}
+              {s.table ? (
+                <div className="mt-2 grid gap-2">
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-start text-sm">
+                      <thead>
+                        <tr className="border-b border-border">
+                          {s.table.headers.map((header) => (
+                            <th key={header} className="py-2 pe-4 text-start font-medium">
+                              {header}
+                            </th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {s.table.rows.map((row) => (
+                          <tr key={row.join("|")} className="border-b border-border">
+                            {row.map((cell) => (
+                              <td key={cell} className="py-2 pe-4">
+                                {cell}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {s.table.footnote ? (
+                    <p className="text-sm text-muted-foreground">{s.table.footnote}</p>
+                  ) : null}
+                </div>
+              ) : null}
             </section>
           ))}
         </div>

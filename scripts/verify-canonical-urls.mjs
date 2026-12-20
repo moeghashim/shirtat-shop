@@ -27,6 +27,7 @@ const ALLOWED_FILES = new Set([
   "lib/cart/index.ts", // Cart checkout redirect
   "lib/log/index.ts", // Log messages
   "lib/roadmap/index.ts", // Historical roadmap entries
+  "lib/seo/index.ts", // Redirects checkout.shirtat.co hosts to shirtat.co
   "lib/seo-plan/index.ts", // SEO plan documentation (mentions the issue)
   "SHOPIFY_CANONICAL_FIX.md", // This documentation file
   "scripts/verify-canonical-urls.mjs", // This script
