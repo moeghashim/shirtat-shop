@@ -9,6 +9,7 @@ export const SITEMAP_STATIC_PATHS = [
   "/",
   "/collections",
   "/collections/all",
+  "/collections/egyptian",
   "/creators",
   "/design",
   "/designers",

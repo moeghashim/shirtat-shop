@@ -3,6 +3,8 @@
 import { z } from "zod";
 
 import { PRODUCTS_PER_PAGE, resolveBrowseParams } from "@/lib/collections";
+import { fetchThemeBrowsePage } from "@/lib/collections/server";
+import { isVirtualCollection } from "@/lib/collections/theme";
 import type { BrowseSource } from "@/lib/collections/types";
 import { commerceLocaleFromHeaders } from "@/lib/commerce/server";
 import type { ProductPage } from "@/lib/product/types";
@@ -34,16 +36,40 @@ export async function loadMoreBrowseProductsAction(input: {
   if (!parsed.success) return EMPTY_PAGE;
   const { cursor, search, source } = parsed.data;
 
-  const { filters, sort } = resolveBrowseParams(search);
   const locale = await commerceLocaleFromHeaders();
-  const page = { cursor, filters, limit: PRODUCTS_PER_PAGE, locale, sortKey: sort };
   if (source.type === "search") {
+    const { filters, sort } = resolveBrowseParams(search);
     // Storefront `search` cursor is anchored to the original `first`; using a different page size returns count=0.
-    return fetchSearchIndexProducts({ ...page, query: source.query });
+    return fetchSearchIndexProducts({
+      cursor,
+      filters,
+      limit: PRODUCTS_PER_PAGE,
+      locale,
+      query: source.query,
+      sortKey: sort,
+    });
+  }
+  const { culture, filters, occasion, sort } = resolveBrowseParams(search, source.collection);
+  if (
+    isVirtualCollection(source.collection) ||
+    culture ||
+    occasion ||
+    cursor.startsWith("theme:")
+  ) {
+    const page = await fetchThemeBrowsePage({
+      cursor,
+      handle: source.collection,
+      search,
+    });
+    return { pageInfo: page.pageInfo, products: page.products };
   }
   const { pageInfo, products } = await fetchCollectionProducts({
-    ...page,
     collection: source.collection,
+    cursor,
+    filters,
+    limit: PRODUCTS_PER_PAGE,
+    locale,
+    sortKey: sort,
   });
   return { pageInfo, products };
 }
