@@ -2,7 +2,7 @@ import { defineTool } from "eve/tools";
 import { z } from "zod";
 
 import { toAgentProductDetails } from "../../lib/agent/products";
-import { isCustomDesignHandle } from "../../lib/custom/products";
+import { isCustomTextProductHandle } from "../../lib/custom/products";
 import { fetchProductWithVariants } from "../../lib/shopify/operations/products/server";
 import { productHandleSchema, toModelProductDetails } from "../lib/catalog";
 import { shopperCommerce } from "../lib/market";
@@ -17,7 +17,7 @@ export default defineTool({
       ? {
           product: {
             ...toAgentProductDetails(product),
-            customDesign: isCustomDesignHandle(product.handle),
+            customDesign: isCustomTextProductHandle(product.handle),
           },
         }
       : { error: "Product not found." };

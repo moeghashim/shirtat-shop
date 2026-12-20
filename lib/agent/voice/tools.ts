@@ -8,7 +8,7 @@ import type { AgentProduct, AgentProductDetails } from "@/lib/agent/products/typ
 import { commerceFromRequest } from "@/lib/commerce";
 import { shopConfig } from "@/lib/config";
 import type { CommerceLocale } from "@/lib/config/types";
-import { CUSTOM_SKU_PREFIX, CUSTOM_TAG, isCustomDesignHandle } from "@/lib/custom/products";
+import { CUSTOM_SKU_PREFIX, CUSTOM_TAG, isCustomTextProductHandle } from "@/lib/custom/products";
 import { fetchCollections } from "@/lib/shopify/operations/collections/server";
 import {
   fetchCollectionProducts,
@@ -213,7 +213,7 @@ async function productDetails(handle: string, locale: CommerceLocale): Promise<V
   if (!product) return done({ error: "Product not found." }, emptyView());
   const details: AgentProductDetails = {
     ...toAgentProductDetails(product),
-    customDesign: isCustomDesignHandle(product.handle),
+    customDesign: isCustomTextProductHandle(product.handle),
   };
   const model = toModelProductDetails({ product: details });
   return done(model.type === "json" ? model.value : { error: "Product not found." }, {
@@ -252,7 +252,7 @@ async function addToCart(
   if (!variant) return done({ error: "That variant is not available." }, emptyView());
   const url = `/products/${variant.handle}`;
   if (
-    isCustomDesignHandle(variant.handle) ||
+    isCustomTextProductHandle(variant.handle) ||
     variant.tags.includes(CUSTOM_TAG) ||
     variant.sku?.startsWith(CUSTOM_SKU_PREFIX)
   )

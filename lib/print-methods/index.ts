@@ -446,7 +446,11 @@ function isDtgGarment(handle: string): boolean {
 }
 
 export function methodForProduct(product: PrintMethodProduct): PrintMethod["id"] | null {
-  if (product.handle.startsWith("custom-calligraphy-") || product.tags.includes("example")) {
+  if (
+    product.handle.startsWith("custom-calligraphy-") ||
+    product.handle.startsWith("custom-arabic-name-") ||
+    product.tags.includes("example")
+  ) {
     return null;
   }
   const text = methodText(product);

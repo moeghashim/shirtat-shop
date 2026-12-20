@@ -33,16 +33,25 @@ import type {
 import { BuyWithShopLogo } from "./buy-with-shop-logo";
 
 interface BuyButtonsProps {
+  /** Cart line attributes written with the add (e.g. custom Text / Style). */
+  attributes?: ReadonlyArray<{ key: string; value: string }>;
   availableForSale?: boolean;
   buyWithShop?: boolean;
+  /** When false, add-to-cart is blocked (empty custom name, invalid text, …). */
+  canAdd?: boolean;
+  /** Shown under the actions when `canAdd` is false. */
+  canAddHint?: string | null;
   fallbackVariant: ProductFormVariant | undefined;
   onAddToCart?: () => void;
   quantityPicker?: boolean;
 }
 
 export function BuyButtons({
+  attributes,
   availableForSale = true,
   buyWithShop = true,
+  canAdd = true,
+  canAddHint = null,
   fallbackVariant,
   onAddToCart,
   quantityPicker = true,
@@ -126,6 +135,7 @@ export function BuyButtons({
             isOutOfStock ||
             requiresBundleConfiguration ||
             missingRequiredPlan ||
+            !canAdd ||
             pending
           ) {
             event.preventDefault();
@@ -166,6 +176,13 @@ export function BuyButtons({
       <input type="hidden" name="sellingPlanId" value={selectedPlan?.sellingPlan.id ?? ""} />
       <input type="hidden" {...register("merchandiseId", {})} />
       <input type="hidden" {...register("quantity", { value: quantity })} />
+      {(attributes ?? []).map((attribute) => (
+        <input
+          key={attribute.key}
+          type="hidden"
+          {...register("attributeValue", { key: attribute.key, value: attribute.value })}
+        />
+      ))}
       <div ref={rowRef} className="flex flex-wrap gap-2.5">
         {quantityPicker ? (
           <div
@@ -208,6 +225,7 @@ export function BuyButtons({
             isOutOfStock ||
             requiresBundleConfiguration ||
             missingRequiredPlan ||
+            !canAdd ||
             pending
           }
           className="h-12 min-w-40 flex-1 justify-center data-[selection-unresolved=true]:disabled:opacity-100"
@@ -215,6 +233,7 @@ export function BuyButtons({
           {getButtonText()}
         </Button>
       </div>
+      {!canAdd && canAddHint ? <p className="text-xs text-muted-foreground">{canAddHint}</p> : null}
       {buyWithShop && !selectedPlan && !selectedVariant.requiresSellingPlan ? (
         <a
           aria-busy={isBuyingNow || undefined}
@@ -309,10 +328,12 @@ export function BuyButtons({
         <Button
           type="button"
           tabIndex={showSticky ? 0 : -1}
-          disabled={isOutOfStock || requiresBundleConfiguration || missingRequiredPlan || pending}
+          disabled={
+            isOutOfStock || requiresBundleConfiguration || missingRequiredPlan || !canAdd || pending
+          }
           className="h-12 flex-1 justify-center"
           onClick={() => {
-            if (isSelectionUnresolved) {
+            if (isSelectionUnresolved || !canAdd) {
               rowRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
               return;
             }
