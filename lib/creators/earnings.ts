@@ -127,7 +127,7 @@ const ORDERS_QUERY = `query CreatorOrders($cursor: String) {
         nodes {
           id
           quantity
-          product { id }
+          product { id tags }
           originalTotalSet { shopMoney { amount currencyCode } presentmentMoney { amount currencyCode } }
           discountAllocations { allocatedAmountSet { shopMoney { amount } presentmentMoney { amount } } }
         }
@@ -162,7 +162,7 @@ interface OrdersJson {
             discountAllocations: { allocatedAmountSet: MoneyBag }[];
             id: string;
             originalTotalSet: MoneyBag;
-            product: { id: string } | null;
+            product: { id: string; tags: string[] } | null;
             quantity: number;
           }[];
         };
@@ -192,6 +192,7 @@ export interface OrderLine {
   quantity: number;
   refundedQty: number;
   refundedUsd: number;
+  tags: string[];
 }
 
 function quarterStart(now: Date): number {
@@ -290,6 +291,7 @@ export async function getOrderLines(): Promise<OrderLine[] | null> {
           quantity: line.quantity,
           refundedQty: Math.min(r?.qty ?? 0, line.quantity),
           refundedUsd: refunded.usd,
+          tags: line.product.tags,
         });
       }
     }

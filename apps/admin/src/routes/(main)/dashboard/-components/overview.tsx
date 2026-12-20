@@ -74,15 +74,16 @@ export function Overview({
     suggestions.sample ||
     Boolean(chats.data?.sessions.some((item) => item.sessionId === "sample-layout"));
   const salesKnown = Boolean(view && !view.performance.salesUnavailable);
-  const last60 = view && salesKnown ? dailySales(view, asOf, 60) : [];
+  const storeUnitsKnown = Boolean(view?.storeSales && !view.storeSales.salesUnavailable);
+  const last60 = view && (salesKnown || storeUnitsKnown) ? dailySales(view, asOf, 60, { kind: "store" }) : [];
   const last30 = last60.slice(-30);
   const prior30 = last60.slice(0, 30);
   const royalties30 = salesKnown ? sumSales(last30, "royalties") : null;
-  const units30 = salesKnown ? sumSales(last30, "units") : null;
+  const units30 = storeUnitsKnown || salesKnown ? sumSales(last30, "units") : null;
   const earnings30 = salesKnown ? sumSales(last30, "earnings") : null;
   const refunds30 = salesKnown ? sumSales(last30, "refunds") : null;
   const royaltyTrend = salesKnown ? periodChange(royalties30 ?? 0, sumSales(prior30, "royalties")) : null;
-  const unitsTrend = salesKnown ? periodChange(units30 ?? 0, sumSales(prior30, "units")) : null;
+  const unitsTrend = storeUnitsKnown || salesKnown ? periodChange(units30 ?? 0, sumSales(prior30, "units")) : null;
   const earningsTrend = salesKnown ? periodChange(earnings30 ?? 0, sumSales(prior30, "earnings")) : null;
   const refundsTrend = salesKnown ? periodChange(refunds30 ?? 0, sumSales(prior30, "refunds")) : null;
   const chatsStoreError = Boolean(chats.data?.storeError);
@@ -129,7 +130,7 @@ export function Overview({
         </Alert>
       ) : null}
 
-      {salesKnown && view ? (
+      {(salesKnown || storeUnitsKnown) && view ? (
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             comparison={t("previousPeriod")}
@@ -175,7 +176,7 @@ export function Overview({
         </div>
       ) : null}
 
-      {salesKnown && view ? (
+      {(salesKnown || storeUnitsKnown) && view ? (
         <OverviewChart asOf={asOf} locale={locale} view={view} />
       ) : (
         <DashboardCard>

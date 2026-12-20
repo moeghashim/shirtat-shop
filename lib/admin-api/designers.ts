@@ -8,7 +8,7 @@ import {
   readDiscountUsage,
   shopHandleFromDomain,
 } from "@/lib/creators/discount-shopify";
-import { getCreatorEarnings, getOrderLines } from "@/lib/creators/earnings";
+import { getCreatorEarnings, getOrderLines, type OrderLine } from "@/lib/creators/earnings";
 import { sendApprovalEmail } from "@/lib/creators/email";
 import {
   buildDesignerLedger,
@@ -41,6 +41,7 @@ import type {
   DesignRecord,
   TierOverride,
 } from "@/lib/creators/types";
+import { SHIRTAT_DESIGNER, designerHandleFromTags } from "@/lib/designers";
 import { avatarOf, initialsOf } from "@/lib/designers/server";
 
 import type {
@@ -50,6 +51,8 @@ import type {
   DesignerOp,
   DesignersView,
   PerformanceRow,
+  StoreSaleDay,
+  StoreSalesView,
 } from "./types";
 
 /**
@@ -99,12 +102,42 @@ function ledgerView(
   };
 }
 
+function storeSalesFromLines(
+  lines: OrderLine[] | null,
+  designerHandles: ReadonlySet<string>,
+): StoreSalesView {
+  if (!lines) return { days: [], salesUnavailable: true };
+  const days = new Map<string, StoreSaleDay>();
+  for (const line of lines) {
+    const date = new Date(line.createdAt).toISOString().slice(0, 10);
+    const units = line.quantity - line.refundedQty;
+    const handle = designerHandleFromTags(line.tags);
+    const house = !handle || handle === SHIRTAT_DESIGNER.handle || !designerHandles.has(handle);
+    const daySales = days.get(date) ?? { date, houseUnits: 0, units: 0 };
+    daySales.units += units;
+    if (house) daySales.houseUnits += units;
+    days.set(date, daySales);
+  }
+  return {
+    days: [...days.values()].sort((left, right) => left.date.localeCompare(right.date)),
+    salesUnavailable: false,
+  };
+}
+
 async function performance(creators: CreatorRecord[]): Promise<{
   ledgers: DesignerLedgerView[];
   rows: PerformanceRow[];
   salesUnavailable: boolean;
+  storeSales: StoreSalesView;
 }> {
   const lines = await getOrderLines().catch(() => null);
+  const designerHandles = new Set(
+    creators.flatMap((creator) =>
+      creator.status === "approved" && creator.handle && creator.handle !== SHIRTAT_DESIGNER.handle
+        ? [creator.handle]
+        : [],
+    ),
+  );
   const now = new Date();
   const built = await Promise.all(
     creators.map(async (c) => {
@@ -162,6 +195,7 @@ async function performance(creators: CreatorRecord[]): Promise<{
     ledgers: built.flatMap((item) => (item.view ? [item.view] : [])),
     rows: built.map((item) => item.row),
     salesUnavailable: lines === null && built.every((item) => !item.salesKnown),
+    storeSales: storeSalesFromLines(lines, designerHandles),
   };
 }
 
@@ -248,6 +282,7 @@ export async function readDesignersView(): Promise<DesignersView> {
     ledgers: sales.ledgers,
     performance: { rows: sales.rows, salesUnavailable: sales.salesUnavailable },
     storefrontUrl: siteUrl(),
+    storeSales: sales.storeSales,
     waiting,
   };
 }
