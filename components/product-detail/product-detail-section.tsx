@@ -2,6 +2,7 @@ import { cn } from "cn";
 import { MinusIcon, PlusIcon } from "lucide-react";
 import { type ReactNode, Suspense } from "react";
 
+import { MexicanFloralBuyBox } from "@/components/custom/mexican-floral-buy-box";
 import { T } from "@/components/i18n/t";
 import { BundleRelationships } from "@/components/product-detail/bundle-components";
 import {
@@ -49,6 +50,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
 import { breadcrumbCollectionId, collectionLabel } from "@/lib/collections/categories";
 import { shopConfig } from "@/lib/config";
+import { isMexicanFloralHandle } from "@/lib/custom/products";
 import { type Locale } from "@/lib/i18n";
 import { getCommerceLocale, getLocale, getT } from "@/lib/i18n/server";
 import {
@@ -428,6 +430,15 @@ function ProductInfoContent({
         {hasOptions ? <ProductFormOptions handle={product.handle} /> : null}
         {product.isGiftCard ? (
           <GiftCardPurchaseForm />
+        ) : isMexicanFloralHandle(product.handle) ? (
+          <>
+            <MexicanFloralBuyBox
+              availableForSale={product.availableForSale}
+              fallbackVariant={fallbackVariant}
+              quantityPicker={shopConfig.pdp.quantityPicker.isEnabled}
+            />
+            <BuyBoxDeliveryReturns isArabic={isArabic} />
+          </>
         ) : (
           <>
             <BuyButtons
@@ -473,9 +484,11 @@ function ProductInfoFallback({
         <GiftCardPurchaseFormFallback />
       ) : (
         <>
+          {isMexicanFloralHandle(product.handle) ? <MexicanFloralNameFallback /> : null}
           <BuyButtonsFallback
             allInStock={allInStock}
             showLabel={showLabel}
+            showShopPay={!isMexicanFloralHandle(product.handle)}
             variant={product.defaultVariant}
           />
           <BuyBoxDeliveryReturns isArabic={isArabic} />
@@ -544,13 +557,26 @@ function QuantityPickerFallback({ value = 1 }: { value?: number }) {
   );
 }
 
+function MexicanFloralNameFallback() {
+  return (
+    <div aria-hidden="true" className="grid gap-2">
+      <Skeleton className="h-5 w-36" />
+      <Skeleton className="h-12 w-full rounded-lg" />
+      <Skeleton className="h-4 w-5/6" />
+      <Skeleton className="h-4 w-24" />
+    </div>
+  );
+}
+
 async function BuyButtonsFallback({
   allInStock,
   showLabel,
+  showShopPay = true,
   variant,
 }: {
   allInStock: boolean;
   showLabel: boolean;
+  showShopPay?: boolean;
   variant: ProductVariant | undefined;
 }) {
   const t = await getT();
@@ -584,7 +610,10 @@ async function BuyButtonsFallback({
           {showLabel ? (allInStock ? t("Add to Cart") : t("Out of Stock")) : null}
         </div>
       </div>
-      {shopConfig.pdp.buyWithShop.isEnabled && !selectedPlan && !variant?.requiresSellingPlan ? (
+      {showShopPay &&
+      shopConfig.pdp.buyWithShop.isEnabled &&
+      !selectedPlan &&
+      !variant?.requiresSellingPlan ? (
         <div
           className={cn(
             "flex h-12 items-center justify-center rounded-lg bg-shop px-4 text-white",

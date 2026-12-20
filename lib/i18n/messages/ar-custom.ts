@@ -7,6 +7,10 @@ export const arCustom = {
   "Choose a product": "اختر المنتج",
   "Design your own": "صمّم بنفسك",
   "Design your own | Shirtat": "صمّم بنفسك | شيرتات",
+  "Enter an Arabic name to continue.": "أدخل اسمًا عربيًا للمتابعة.",
+  "e.g. مريم": "مثال: مريم",
+  "Handcrafted in the Mexican Floral embroidery style (إنسيابي عمودي + تطريز مكسيكي).":
+    "مصنوع يدويًا بنمط التطريز المكسيكي (إنسيابي عمودي + تطريز مكسيكي).",
   "Keep it under {max} characters.": "اجعلها أقل من {max} حرفًا.",
   "Links, handles and phone numbers can't be printed.":
     "لا يمكن طباعة الروابط والحسابات وأرقام الهاتف.",
@@ -32,6 +36,7 @@ export const arCustom = {
     "استخدم الحروف العربية أو الإنجليزية والأرقام وعلامات الترقيم الأساسية فقط.",
   "Write your sentence, pick a calligraphy style, then choose a tee, a hoodie or a mug. A designer finalises the artwork before anything is printed, which adds 1 to 2 days to production.":
     "اكتب جملتك، واختر نمط الخط، ثم اختر تيشيرت أو هودي أو كوبًا. يُنهي أحد المصممين العمل الفني قبل أي طباعة، وهذا يضيف يومًا أو يومين إلى مدة التنفيذ.",
+  "Your Arabic name": "اسمك بالعربية",
   "Your sentence": "جملتك",
   "Your sentence in Arabic calligraphy.": "جملتك بالخط العربي.",
   "Your text, in Arabic, English or both": "نصك بالعربية أو الإنجليزية أو كليهما",

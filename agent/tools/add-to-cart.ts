@@ -1,7 +1,11 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 
-import { CUSTOM_SKU_PREFIX, CUSTOM_TAG, isCustomDesignHandle } from "../../lib/custom/products";
+import {
+  CUSTOM_SKU_PREFIX,
+  CUSTOM_TAG,
+  isCustomTextProductHandle,
+} from "../../lib/custom/products";
 import { fetchVariantForCart } from "../../lib/shopify/operations/products/server";
 import { commitCartWrite, getSessionCartId, mutateCart } from "../lib/cart";
 import { shopperCommerce } from "../lib/market";
@@ -22,7 +26,7 @@ export default defineTool({
       if (!variant) return { error: "That variant is not available." };
       const url = `/products/${variant.handle}`;
       if (
-        isCustomDesignHandle(variant.handle) ||
+        isCustomTextProductHandle(variant.handle) ||
         variant.tags.includes(CUSTOM_TAG) ||
         variant.sku?.startsWith(CUSTOM_SKU_PREFIX)
       )

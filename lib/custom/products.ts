@@ -6,14 +6,39 @@ import {
   CUSTOM_HOODIE_HANDLE,
   CUSTOM_MUG_HANDLE,
   CUSTOM_TEE_HANDLE,
+  MEXICAN_FLORAL_HANDLES,
 } from "./handles";
 import regions from "./regions.json" with { type: "json" };
 
-export { CUSTOM_HOODIE_HANDLE, CUSTOM_MUG_HANDLE, CUSTOM_TEE_HANDLE };
+export {
+  CUSTOM_HOODIE_HANDLE,
+  CUSTOM_MUG_HANDLE,
+  CUSTOM_TEE_HANDLE,
+  MEXICAN_FLORAL_HANDLES,
+} from "./handles";
 
 export function isCustomDesignHandle(handle: string) {
   return CUSTOM_DESIGN_HANDLES.has(handle);
 }
+
+/** PDP products with a locked Mexican Floral style and an Arabic name field. */
+export function isMexicanFloralHandle(handle: string) {
+  return MEXICAN_FLORAL_HANDLES.has(handle);
+}
+
+/**
+ * Products that need shopper-authored design text before cart. Eve must not invent Text/Style.
+ * Design-builder handles redirect to /design; Mexican Floral stays on the PDP.
+ */
+export function isCustomTextProductHandle(handle: string) {
+  return isCustomDesignHandle(handle) || isMexicanFloralHandle(handle);
+}
+
+/**
+ * Cart/order Style value for Mexican Floral products. Locked: Fluid Vertical calligraphy
+ * (إنسيابي عمودي, style 16) plus Mexican Floral embroidery (تطريز مكسيكي).
+ */
+export const MEXICAN_FLORAL_STYLE_LABEL = "Mexican Floral (إنسيابي عمودي + تطريز مكسيكي)" as const;
 
 /** HTML design-builder path for a custom product, in the shopper's locale. */
 export function customDesignPath(handle: string, locale: Locale): string | null {
