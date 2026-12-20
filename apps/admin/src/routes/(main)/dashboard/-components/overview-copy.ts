@@ -78,6 +78,7 @@ const COPY = {
     seoHelp: "The plan lives on its own page. This dashboard does not call Search Console.",
     seoTitle: "SEO plan",
     share: "Share",
+    storeUnitsUnavailable: "Store units could not be read. Designer royalties are still listed.",
     suggestionsHelp: "Phrases and generated designs waiting for a decision.",
     suggestionsPending: "Suggestions pending",
     suggestionsStoreError:
@@ -173,6 +174,7 @@ const COPY = {
     seoHelp: "الخطة في صفحتها. هذه اللوحة لا تتصل بـ Search Console.",
     seoTitle: "خطة البحث",
     share: "الحصة",
+    storeUnitsUnavailable: "تعذّرت قراءة وحدات المتجر. عوائد المصممين ما زالت ظاهرة.",
     suggestionsHelp: "عبارات وتصاميم مولّدة بانتظار قرار.",
     suggestionsPending: "اقتراحات معلّقة",
     suggestionsStoreError: "تعذّر قراءة مخزن الاقتراحات. أعد التحميل بعد توفّر مخزن Blob في المتجر.",

@@ -36,6 +36,7 @@ import {
   type SalesRange,
   type SalesScope,
   salesPeriodLabel,
+  storeUnitsKnown,
 } from "./overview-stats";
 
 const RANGES: SalesRange[] = [7, 30, 60];
@@ -126,8 +127,13 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
   const chartData = useMemo(() => bucketSales(points, unit), [points, unit]);
   const config = seriesConfig({ royalties: t("royalties"), units: t("units"), refunds: t("refunds") });
   const motion = useChartMotion();
-  const empty = chartData.every((row) => row.units === 0 && row.royalties === 0 && row.refunds === 0);
+  const unitsKnown = storeUnitsKnown(view);
+  const showUnits = scope.kind === "designer" || unitsKnown;
+  const empty = chartData.every(
+    (row) => (showUnits ? row.units === 0 : true) && row.royalties === 0 && row.refunds === 0,
+  );
   const labelFor = (value: string) => salesPeriodLabel(locale, value, unit, asOf, rangeStart);
+  const houseUnitsMissing = scope.kind === "house" && !unitsKnown;
   return (
     <DashboardCard>
       <SectionHeader
@@ -160,11 +166,11 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
             </Button>
           </>
         }
-        description={t(chartHelp(scope))}
+        description={showUnits ? t(chartHelp(scope)) : t("storeUnitsUnavailable")}
         title={t("salesChart")}
       />
       <CardContent className="grid gap-3">
-        {showReport ? (
+        {showReport && !houseUnitsMissing ? (
           <div className="max-h-64 overflow-auto">
             <Table aria-label={t("salesChart")}>
               <TableHeader>
@@ -172,9 +178,11 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                   <TableHead className="text-start" scope="col">
                     {t("chartDate")}
                   </TableHead>
-                  <TableHead className="text-start" scope="col">
-                    {t("units")}
-                  </TableHead>
+                  {showUnits ? (
+                    <TableHead className="text-start" scope="col">
+                      {t("units")}
+                    </TableHead>
+                  ) : null}
                   <TableHead className="text-start" scope="col">
                     {t("royalties")}
                   </TableHead>
@@ -187,7 +195,7 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                 {chartData.map((row) => (
                   <TableRow key={row.date}>
                     <TableCell className="text-start">{labelFor(row.date)}</TableCell>
-                    <TableCell className="text-start">{row.units}</TableCell>
+                    {showUnits ? <TableCell className="text-start">{row.units}</TableCell> : null}
                     <TableCell className="text-start">
                       <span dir="ltr">{formatCurrency(row.royalties)}</span>
                     </TableCell>
@@ -200,7 +208,7 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
             </Table>
           </div>
         ) : null}
-        {empty ? (
+        {houseUnitsMissing ? null : empty ? (
           <p className="text-muted-foreground text-sm">{t("noSales")}</p>
         ) : (
           <div dir="ltr">
@@ -225,7 +233,7 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                   width={56}
                   yAxisId="money"
                 />
-                <YAxis {...chartAxis} orientation="right" width={40} yAxisId="units" />
+                {showUnits ? <YAxis {...chartAxis} orientation="right" width={40} yAxisId="units" /> : null}
                 <ChartTooltip
                   {...motion}
                   content={
@@ -259,16 +267,18 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                   type="monotone"
                   yAxisId="money"
                 />
-                <Line
-                  {...motion}
-                  dataKey="units"
-                  dot={false}
-                  stroke="var(--color-units)"
-                  strokeDasharray={config.units.strokeDasharray}
-                  strokeWidth={2}
-                  type="monotone"
-                  yAxisId="units"
-                />
+                {showUnits ? (
+                  <Line
+                    {...motion}
+                    dataKey="units"
+                    dot={false}
+                    stroke="var(--color-units)"
+                    strokeDasharray={config.units.strokeDasharray}
+                    strokeWidth={2}
+                    type="monotone"
+                    yAxisId="units"
+                  />
+                ) : null}
                 <Line
                   {...motion}
                   dataKey="refunds"

@@ -102,8 +102,15 @@ export function dailySales(
     return [...points.values()];
   }
   const storeUnits = applyStoreUnits(view, points, false);
-  applyLedgers(view, points, undefined, !storeUnits);
+  // Older payloads omit storeSales. A failed store read must not reuse designer-only units.
+  applyLedgers(view, points, undefined, !view.storeSales && !storeUnits);
   return [...points.values()];
+}
+
+/** Store units are known from storeSales, or from designer ledgers on older payloads that omit it. */
+export function storeUnitsKnown(view: DesignersView): boolean {
+  if (view.storeSales) return !view.storeSales.salesUnavailable;
+  return !view.performance.salesUnavailable;
 }
 
 export function sumSales(

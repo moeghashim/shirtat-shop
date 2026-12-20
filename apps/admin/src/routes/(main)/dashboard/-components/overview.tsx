@@ -13,7 +13,7 @@ import { designerGlance } from "../designers/-components/designer-stats";
 import { LanguageToggle } from "./language-toggle";
 import { OverviewChart } from "./overview-chart";
 import { type OverviewLocale, overviewText } from "./overview-copy";
-import { dailySales, designerShares, periodChange, recentSales, sumSales } from "./overview-stats";
+import { dailySales, designerShares, periodChange, recentSales, storeUnitsKnown, sumSales } from "./overview-stats";
 import { OverviewSalesTable } from "./overview-table";
 
 function lang(locale: OverviewLocale): { lang: "ar" } | Record<string, never> {
@@ -74,16 +74,16 @@ export function Overview({
     suggestions.sample ||
     Boolean(chats.data?.sessions.some((item) => item.sessionId === "sample-layout"));
   const salesKnown = Boolean(view && !view.performance.salesUnavailable);
-  const storeUnitsKnown = Boolean(view?.storeSales && !view.storeSales.salesUnavailable);
-  const last60 = view && (salesKnown || storeUnitsKnown) ? dailySales(view, asOf, 60, { kind: "store" }) : [];
+  const unitsKnown = Boolean(view && storeUnitsKnown(view));
+  const last60 = view && (salesKnown || unitsKnown) ? dailySales(view, asOf, 60, { kind: "store" }) : [];
   const last30 = last60.slice(-30);
   const prior30 = last60.slice(0, 30);
   const royalties30 = salesKnown ? sumSales(last30, "royalties") : null;
-  const units30 = storeUnitsKnown || salesKnown ? sumSales(last30, "units") : null;
+  const units30 = unitsKnown ? sumSales(last30, "units") : null;
   const earnings30 = salesKnown ? sumSales(last30, "earnings") : null;
   const refunds30 = salesKnown ? sumSales(last30, "refunds") : null;
   const royaltyTrend = salesKnown ? periodChange(royalties30 ?? 0, sumSales(prior30, "royalties")) : null;
-  const unitsTrend = storeUnitsKnown || salesKnown ? periodChange(units30 ?? 0, sumSales(prior30, "units")) : null;
+  const unitsTrend = unitsKnown ? periodChange(units30 ?? 0, sumSales(prior30, "units")) : null;
   const earningsTrend = salesKnown ? periodChange(earnings30 ?? 0, sumSales(prior30, "earnings")) : null;
   const refundsTrend = salesKnown ? periodChange(refunds30 ?? 0, sumSales(prior30, "refunds")) : null;
   const chatsStoreError = Boolean(chats.data?.storeError);
@@ -130,7 +130,7 @@ export function Overview({
         </Alert>
       ) : null}
 
-      {(salesKnown || storeUnitsKnown) && view ? (
+      {(salesKnown || unitsKnown) && view ? (
         <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             comparison={t("previousPeriod")}
@@ -176,7 +176,7 @@ export function Overview({
         </div>
       ) : null}
 
-      {(salesKnown || storeUnitsKnown) && view ? (
+      {(salesKnown || unitsKnown) && view ? (
         <OverviewChart asOf={asOf} locale={locale} view={view} />
       ) : (
         <DashboardCard>
@@ -186,6 +186,8 @@ export function Overview({
 
       {view?.performance.salesUnavailable ? (
         <p className="text-muted-foreground text-sm">{t("salesUnavailable")}</p>
+      ) : view?.storeSales?.salesUnavailable ? (
+        <p className="text-muted-foreground text-sm">{t("storeUnitsUnavailable")}</p>
       ) : null}
 
       <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12">
