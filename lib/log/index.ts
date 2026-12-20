@@ -13,6 +13,35 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-20",
+    entries: [
+      {
+        en: "Added a dedicated Shop by category footer band below the main footer, linking to collections including Islamic T-Shirts and the new Egyptian Arabic collection page in English and Arabic, while removing Islamic T-Shirts from the top header menu to keep navigation tidy. Also added URL-synced culture and occasion filters on /collections/cultures and /collections/occasions with accessible contrast and smooth pagination across large culture views.",
+        ar: "أُضيف شريط مخصص بعنوان «تسوّق حسب الفئة» أسفل التذييل الرئيسي يربط بالمجموعات، بما فيها التيشيرتات الإسلامية وصفحة مجموعة العربية المصرية الجديدة بالإنجليزية والعربية، مع إزالة التيشيرتات الإسلامية من القائمة العلوية لإبقاء التصفح مرتبًا. كما أُضيفت مرشّحات للثقافات والمناسبات متزامنة مع الرابط في /collections/cultures و/collections/occasions بتباين واضح وتنقّل سلس بين الصفحات في المجموعات الكبيرة.",
+      },
+      {
+        en: "Added an on-page Arabic name input directly to the six Custom Arabic Name – Mexican Floral product pages so shoppers can enter their name right on the product page with the Mexican Floral style locked on the cart line, and kept the Mexican Floral style suffix in product headings and page titles.",
+        ar: "أُضيف حقل إدخال للاسم العربي مباشرةً في صفحات منتجات Custom Arabic Name – Mexican Floral الست، بحيث يكتب المتسوق الاسم في صفحة المنتج نفسها مع تثبيت نمط Mexican Floral في سطر السلة، مع الإبقاء على لاحقة نمط Mexican Floral في عناوين صفحات المنتجات.",
+      },
+      {
+        en: "Consolidated competing search pages into the canonical Hoodies, T-Shirts and Ramadan gift guide pages, sharpened glossary and collection search titles and descriptions (including Bayni wa Baynak product links), and replaced the expired Black Friday announcement bar with a Ramadan 2027 promo.",
+        ar: "دُمجت صفحات البحث المتنافسة في الصفحات الأساسية للهوديز والتيشيرتات ودليل هدايا رمضان، وصُقلت عناوين البحث وأوصافه في المسرد والمجموعات (بما فيها روابط منتجات Bayni wa Baynak)، واستُبدل بشريط إعلان الجمعة السوداء المنتهي عرض لرمضان 2027.",
+      },
+      {
+        en: "Retired duplicate Shopify policy addresses from search indexing in favour of /shipping and /refunds, added a destination delivery-times table on /shipping, updated product pages with a buy-box delivery and returns summary, built-in size-table fallback and cleaner product details, and added author/updated dates and quick picks to shopper guides.",
+        ar: "أُزيلت عناوين سياسات Shopify المكررة من فهرسة البحث لصالح /shipping و/refunds، وأُضيف جدول بمدد التوصيل حسب الوجهة في /shipping، وحُدّثت صفحات المنتجات بملخّص للتوصيل والإرجاع في صندوق الشراء وجدول مقاسات احتياطي مدمج وتفاصيل أنظف للمنتج، كما أُضيفت تواريخ التحديث واسم الكاتب واختيارات سريعة إلى أدلة المتسوقين.",
+      },
+      {
+        en: "Updated the owner's admin dashboard to count store-wide units—including house designs alongside creator pieces—and label weekly sales buckets with full date ranges through today, and added a 506-prospect gift-guide outreach queue to the admin SEO dashboard with status, category and weekday send-batch filters.",
+        ar: "حُدّثت لوحة الإدارة الخاصة بالمالك لاحتساب الوحدات المباعة على مستوى المتجر كاملًا، بما يشمل تصاميم المتجر إلى جانب قطع المصممين، وتسمية أسابيع المبيعات بنطاقات تواريخ كاملة حتى اليوم، كما أُضيفت قائمة تواصل تضم 506 جهات محتملة لأدلة الهدايا في لوحة تحسين محركات البحث مع مرشّحات حسب الحالة والفئة ودفعات الإرسال اليومية.",
+      },
+      {
+        en: "Updated Shirtat's Shopify staff order notification settings and sent a new Custom Arabic Name – Mexican Floral baby bodysuit order into production with a US Printify print partner.",
+        ar: "حُدّثت إعدادات إشعارات الطلبات لفريق Shirtat على Shopify، وأُرسل طلب جديد لبدلة بودي للرضّع بتصميم Custom Arabic Name – Mexican Floral إلى الإنتاج عبر شريك طباعة لـ Printify في الولايات المتحدة.",
+      },
+    ],
+  },
+  {
     date: "2026-12-19",
     entries: [
       {
