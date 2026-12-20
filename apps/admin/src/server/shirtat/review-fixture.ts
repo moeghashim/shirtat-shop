@@ -4,6 +4,7 @@ import type {
   AdminDesign,
   DesignersView,
   PerformanceRow,
+  StoreSaleDay,
   WaitingReviewItem,
 } from "../../../../../lib/admin-api/types.ts";
 import {
@@ -163,7 +164,46 @@ const sampleSales = [
     refundedUnits: 0,
     units: 2,
   },
+  {
+    grossUsd: 60,
+    id: "sale-recent",
+    orderId: "order-recent",
+    orderedAt: `${new Date().toISOString().slice(0, 10)}T12:00:00.000Z`,
+    productId: "gid://shopify/Product/1",
+    productTitle: "Already on the shop",
+    refundUsd: 0,
+    refundedUnits: 0,
+    units: 2,
+  },
 ];
+
+function shiftDay(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00.000Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+function fixtureStoreSales(ledgers: DesignersView["ledgers"]): DesignersView["storeSales"] {
+  const today = new Date().toISOString().slice(0, 10);
+  const days = new Map<string, StoreSaleDay>();
+  const bump = (date: string, units: number, house: boolean) => {
+    const row = days.get(date) ?? { date, houseUnits: 0, units: 0 };
+    row.units += units;
+    if (house) row.houseUnits += units;
+    days.set(date, row);
+  };
+  for (const ledger of ledgers) {
+    for (const entry of ledger.entries) {
+      if (entry.kind !== "earning" && entry.kind !== "refund") continue;
+      bump(entry.at, entry.kind === "refund" ? -entry.units : entry.units, false);
+    }
+  }
+  bump(shiftDay(today, -1), 1, true);
+  bump(shiftDay(today, -8), 2, true);
+  bump(shiftDay(today, -20), 1, true);
+  return {
+    days: [...days.values()].sort((left, right) => left.date.localeCompare(right.date)),
+    salesUnavailable: false,
+  };
+}
 
 const PAYOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
@@ -348,6 +388,28 @@ export function reviewInboxFixture(): DesignersView {
       salesUnavailable: false,
     },
     storefrontUrl: "https://shirtat.co",
+    storeSales: fixtureStoreSales([
+      {
+        ...ledger,
+        creatorId: creator.id,
+        designs: byDesign.rows.map((row) => ({ ...row, creatorId: creator.id })),
+        handle: creator.handle ?? "",
+        name: creator.name,
+        salesKnown: true,
+        untiedCommissionUsd: byDesign.untiedCommissionUsd,
+        untiedUnits: byDesign.untiedUnits,
+      },
+      {
+        ...settled,
+        creatorId: hana.id,
+        designs: [],
+        handle: hana.handle ?? "",
+        name: hana.name,
+        salesKnown: true,
+        untiedCommissionUsd: 0,
+        untiedUnits: 0,
+      },
+    ]),
     waiting,
   };
 }

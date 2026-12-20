@@ -27,14 +27,36 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 
 import type { DesignersView } from "../../../../../../../lib/admin-api/types.ts";
 import { type OverviewLocale, overviewText } from "./overview-copy";
-import { bucketSales, dailySales, type SalesGranularity } from "./overview-stats";
+import {
+  bucketSales,
+  dailySales,
+  defaultGranularity,
+  rangeStartDay,
+  type SalesGranularity,
+  type SalesRange,
+  type SalesScope,
+  salesPeriodLabel,
+  storeUnitsKnown,
+} from "./overview-stats";
 
-function tickDate(locale: OverviewLocale, value: string): string {
-  return new Date(`${value}T12:00:00.000Z`).toLocaleDateString(locale === "ar" ? "ar" : "en-US", {
-    day: "numeric",
-    month: "short",
-    timeZone: "UTC",
-  });
+const RANGES: SalesRange[] = [7, 30, 60];
+
+function rangeKey(range: SalesRange): "range30" | "range60" | "range7" {
+  if (range === 7) return "range7";
+  if (range === 30) return "range30";
+  return "range60";
+}
+
+function scopeFromValue(value: string): SalesScope {
+  if (value === "store") return { kind: "store" };
+  if (value === "house") return { kind: "house" };
+  return { creatorId: value, kind: "designer" };
+}
+
+function chartHelp(scope: SalesScope): "salesChartHelp" | "salesChartHelpDesigner" | "salesChartHelpHouse" {
+  if (scope.kind === "designer") return "salesChartHelpDesigner";
+  if (scope.kind === "house") return "salesChartHelpHouse";
+  return "salesChartHelp";
 }
 
 function Granularity({
@@ -64,19 +86,54 @@ function Granularity({
   );
 }
 
+function RangeControl({
+  locale,
+  onChange,
+  value,
+}: {
+  locale: OverviewLocale;
+  onChange: (value: SalesRange) => void;
+  value: SalesRange;
+}) {
+  return (
+    <fieldset aria-label={overviewText(locale, "salesRange")} className="bg-muted inline-flex rounded-lg p-0.5">
+      {RANGES.map((item) => (
+        <button
+          aria-pressed={value === item}
+          className="text-muted-foreground aria-pressed:bg-card aria-pressed:text-foreground min-h-8 cursor-pointer rounded-md px-3 text-xs font-medium aria-pressed:shadow-sm"
+          key={item}
+          onClick={() => onChange(item)}
+          type="button"
+        >
+          {overviewText(locale, rangeKey(item))}
+        </button>
+      ))}
+    </fieldset>
+  );
+}
+
 export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: OverviewLocale; view: DesignersView }) {
   const t = (key: Parameters<typeof overviewText>[1]) => overviewText(locale, key);
-  const [designerId, setDesignerId] = useState("all");
-  const [unit, setUnit] = useState<SalesGranularity>("week");
+  const [scopeValue, setScopeValue] = useState("store");
+  const [range, setRange] = useState<SalesRange>(30);
+  const [unit, setUnit] = useState<SalesGranularity>(defaultGranularity(30));
   const [showReport, setShowReport] = useState(false);
+  const scope = scopeFromValue(scopeValue);
+  const rangeStart = rangeStartDay(asOf, range);
   const points = useMemo(
-    () => dailySales(view, asOf, 60, designerId === "all" ? undefined : designerId),
-    [asOf, designerId, view],
+    () => dailySales(view, asOf, range, scopeFromValue(scopeValue)),
+    [asOf, range, scopeValue, view],
   );
   const chartData = useMemo(() => bucketSales(points, unit), [points, unit]);
   const config = seriesConfig({ royalties: t("royalties"), units: t("units"), refunds: t("refunds") });
   const motion = useChartMotion();
-  const empty = chartData.every((row) => row.units === 0 && row.royalties === 0 && row.refunds === 0);
+  const unitsKnown = storeUnitsKnown(view);
+  const showUnits = scope.kind === "designer" || unitsKnown;
+  const empty = chartData.every(
+    (row) => (showUnits ? row.units === 0 : true) && row.royalties === 0 && row.refunds === 0,
+  );
+  const labelFor = (value: string) => salesPeriodLabel(locale, value, unit, asOf, rangeStart);
+  const houseUnitsMissing = scope.kind === "house" && !unitsKnown;
   return (
     <DashboardCard>
       <SectionHeader
@@ -84,46 +141,65 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
           <>
             <NativeSelect
               aria-label={t("salesFilter")}
-              onChange={(event) => setDesignerId(event.target.value)}
-              value={designerId}
+              onChange={(event) => setScopeValue(event.target.value)}
+              value={scopeValue}
             >
-              <NativeSelectOption value="all">{t("allDesigners")}</NativeSelectOption>
+              <NativeSelectOption value="store">{t("wholeStore")}</NativeSelectOption>
+              <NativeSelectOption value="house">{t("houseDesigner")}</NativeSelectOption>
               {view.ledgers.map((ledger) => (
                 <NativeSelectOption key={ledger.creatorId} value={ledger.creatorId}>
                   {ledger.name}
                 </NativeSelectOption>
               ))}
             </NativeSelect>
+            <RangeControl
+              locale={locale}
+              onChange={(next) => {
+                setRange(next);
+                setUnit(defaultGranularity(next));
+              }}
+              value={range}
+            />
             <Granularity locale={locale} onChange={setUnit} value={unit} />
             <Button aria-expanded={showReport} onClick={() => setShowReport(!showReport)} size="sm" variant="outline">
               {showReport ? t("hideReport") : t("viewReport")}
             </Button>
           </>
         }
-        description={t("salesChartHelp")}
+        description={showUnits ? t(chartHelp(scope)) : t("storeUnitsUnavailable")}
         title={t("salesChart")}
       />
       <CardContent className="grid gap-3">
-        {showReport ? (
+        {showReport && !houseUnitsMissing ? (
           <div className="max-h-64 overflow-auto">
             <Table aria-label={t("salesChart")}>
               <TableHeader>
                 <TableRow>
-                  <TableHead scope="col">{t("chartDate")}</TableHead>
-                  <TableHead scope="col">{t("units")}</TableHead>
-                  <TableHead scope="col">{t("royalties")}</TableHead>
-                  <TableHead scope="col">{t("refund")}</TableHead>
+                  <TableHead className="text-start" scope="col">
+                    {t("chartDate")}
+                  </TableHead>
+                  {showUnits ? (
+                    <TableHead className="text-start" scope="col">
+                      {t("units")}
+                    </TableHead>
+                  ) : null}
+                  <TableHead className="text-start" scope="col">
+                    {t("royalties")}
+                  </TableHead>
+                  <TableHead className="text-start" scope="col">
+                    {t("refunds")}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {chartData.map((row) => (
                   <TableRow key={row.date}>
-                    <TableCell>{tickDate(locale, row.date)}</TableCell>
-                    <TableCell>{row.units}</TableCell>
-                    <TableCell>
+                    <TableCell className="text-start">{labelFor(row.date)}</TableCell>
+                    {showUnits ? <TableCell className="text-start">{row.units}</TableCell> : null}
+                    <TableCell className="text-start">
                       <span dir="ltr">{formatCurrency(row.royalties)}</span>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="text-start">
                       <span dir="ltr">{formatCurrency(row.refunds)}</span>
                     </TableCell>
                   </TableRow>
@@ -132,7 +208,7 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
             </Table>
           </div>
         ) : null}
-        {empty ? (
+        {houseUnitsMissing ? null : empty ? (
           <p className="text-muted-foreground text-sm">{t("noSales")}</p>
         ) : (
           <div dir="ltr">
@@ -149,7 +225,7 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                   {...chartAxis}
                   dataKey="date"
                   minTickGap={32}
-                  tickFormatter={(value: string) => tickDate(locale, value)}
+                  tickFormatter={(value: string) => labelFor(value)}
                 />
                 <YAxis
                   {...chartAxis}
@@ -157,7 +233,7 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                   width={56}
                   yAxisId="money"
                 />
-                <YAxis {...chartAxis} orientation="right" width={40} yAxisId="units" />
+                {showUnits ? <YAxis {...chartAxis} orientation="right" width={40} yAxisId="units" /> : null}
                 <ChartTooltip
                   {...motion}
                   content={
@@ -169,7 +245,7 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                         return `${label}: ${amount}`;
                       }}
                       indicator="line"
-                      labelFormatter={(value) => tickDate(locale, String(value))}
+                      labelFormatter={(value) => labelFor(String(value))}
                     />
                   }
                   cursor={chartCursor}
@@ -191,16 +267,18 @@ export function OverviewChart({ asOf, locale, view }: { asOf: string; locale: Ov
                   type="monotone"
                   yAxisId="money"
                 />
-                <Line
-                  {...motion}
-                  dataKey="units"
-                  dot={false}
-                  stroke="var(--color-units)"
-                  strokeDasharray={config.units.strokeDasharray}
-                  strokeWidth={2}
-                  type="monotone"
-                  yAxisId="units"
-                />
+                {showUnits ? (
+                  <Line
+                    {...motion}
+                    dataKey="units"
+                    dot={false}
+                    stroke="var(--color-units)"
+                    strokeDasharray={config.units.strokeDasharray}
+                    strokeWidth={2}
+                    type="monotone"
+                    yAxisId="units"
+                  />
+                ) : null}
                 <Line
                   {...motion}
                   dataKey="refunds"

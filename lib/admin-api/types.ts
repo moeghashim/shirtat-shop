@@ -90,6 +90,19 @@ export interface DesignerLedgerView extends DesignerLedger {
   untiedUnits: number;
 }
 
+/** One UTC day of Shopify order lines, after refunded units. */
+export interface StoreSaleDay {
+  date: string;
+  /** House designs and products with no approved designer handle. */
+  houseUnits: number;
+  units: number;
+}
+
+export interface StoreSalesView {
+  days: StoreSaleDay[];
+  salesUnavailable: boolean;
+}
+
 export interface DesignersView {
   catalog: {
     categories: { id: string; labelAr: string; labelEn: string }[];
@@ -107,6 +120,8 @@ export interface DesignersView {
   ledgers: DesignerLedgerView[];
   performance: { rows: PerformanceRow[]; salesUnavailable: boolean };
   storefrontUrl: string;
+  /** All Shopify order lines in the orders window, including house designs. */
+  storeSales?: StoreSalesView;
   /** Submitted designs that are not on a product yet, newest first. */
   waiting: WaitingReviewItem[];
 }
