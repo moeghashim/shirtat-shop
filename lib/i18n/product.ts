@@ -272,8 +272,9 @@ export function parseProductTitle(title: string): ParsedProductTitle | undefined
   for (const garment of GARMENT_KEYS) {
     const escaped = garment.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const match = trimmed.match(new RegExp(`^(.*)\\s+${escaped}$`, "i"));
+    // Keep dash-separated style suffixes (e.g. "Custom Arabic Name – Mexican Floral").
     const design = match?.[1]?.trim();
-    if (design) return { design: designName(design), garment };
+    if (design) return { design, garment };
   }
   return undefined;
 }
@@ -293,7 +294,9 @@ export function productHeading(title: string, scriptSource: string, locale: Loca
     }
     return `${typeAr} ${parsed.design}`;
   }
-  const lead = parsed.phrase ? `${parsed.design} (${parsed.phrase})` : parsed.design;
+  // Without an Arabic phrase, keep the Shopify title so style suffixes stay intact.
+  if (!parsed.phrase) return title.trim();
+  const lead = `${parsed.design} (${parsed.phrase})`;
   const tail = [
     script?.en,
     calligraphy ? "Arabic Calligraphy" : undefined,
