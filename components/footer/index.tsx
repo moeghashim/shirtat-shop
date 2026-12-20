@@ -54,6 +54,7 @@ const FOOTER_LEGAL = [
 const FOOTER_CATEGORY_LINKS = [
   { href: "/collections/islamic-t-shirts", label: "Islamic T-Shirts" },
   { href: "/collections/egyptian", label: "Egyptian Arabic Shirts" },
+  { href: "/ramadan-eid-gifts", label: "Ramadan & Eid gifts" },
 ] as const;
 
 export async function Footer() {

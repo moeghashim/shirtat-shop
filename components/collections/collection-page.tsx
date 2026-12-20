@@ -2,6 +2,7 @@ import { type ReactNode, Suspense } from "react";
 
 import { CollectionViewedTracker } from "@/components/analytics/trackers";
 import { BrowseResultsFallback } from "@/components/collections/browse";
+import { CollectionBuyingGuide } from "@/components/collections/buying-guide";
 import { CollectionBrowseFrame } from "@/components/collections/collection-browse-provider";
 import { CollectionFiltersSkeleton } from "@/components/collections/filters";
 import { PublishedCollectionFilters } from "@/components/collections/filters-client";
@@ -93,6 +94,7 @@ export function CollectionLayout({
       }
     >
       {children}
+      <CollectionBuyingGuide handle={handle} />
     </CatalogBrowseLayout>
   );
 }

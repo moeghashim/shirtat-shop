@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 
 import "./globals.css";
 import { SALE_BANNER_LINK_CLASS, SaleBanner } from "@/components/announcement/sale-banner";
-import { SALE_ANNOUNCEMENT_LABEL } from "@/lib/announcement";
+import { SALE_ANNOUNCEMENT_HREF, SALE_ANNOUNCEMENT_LABEL } from "@/lib/announcement";
 import { translate } from "@/lib/i18n";
 
 export const metadata: Metadata = {
@@ -18,8 +18,8 @@ export default function GlobalNotFound() {
     <html lang="en" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <SaleBanner>
-          {/* oxlint-disable-next-line next/no-html-link-for-pages -- this document has no router, so the catalog is a full navigation */}
-          <a className={`${SALE_BANNER_LINK_CLASS} grid gap-0.5`} href="/collections/all">
+          {/* oxlint-disable-next-line next/no-html-link-for-pages -- this document has no router, so the gift guide is a full navigation */}
+          <a className={`${SALE_BANNER_LINK_CLASS} grid gap-0.5`} href={SALE_ANNOUNCEMENT_HREF}>
             <span>{SALE_ANNOUNCEMENT_LABEL}</span>
             <span className="font-arabic" dir="rtl" lang="ar">
               {translate("ar", SALE_ANNOUNCEMENT_LABEL)}

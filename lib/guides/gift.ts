@@ -24,14 +24,13 @@ export const GIFT_GUIDE: Guide = {
     { href: "/design", label: { ar: "هدية باسم", en: "A gift with a name" } },
     { href: "/collections/kids", label: { ar: "أطفال", en: "Kids" } },
     { href: "/collections/baby", label: { ar: "رضّع", en: "Baby" } },
-    { href: "/eid-gift-t-shirt", label: { ar: "هدية العيد", en: "Eid gift" } },
     { href: "/ramadan-eid-gifts", label: { ar: "رمضان والعيد 2027", en: "Ramadan and Eid 2027" } },
     {
       href: "/collections/islamic-t-shirts",
       label: { ar: "تيشيرتات إسلامية", en: "Islamic t-shirts" },
     },
     { href: "/collections/t-shirts", label: { ar: "تيشيرتات", en: "T-shirts" } },
-    { href: "/arabic-calligraphy-hoodie", label: { ar: "هوديز الخط", en: "Calligraphy hoodies" } },
+    { href: "/collections/hoodies", label: { ar: "هوديز الخط", en: "Calligraphy hoodies" } },
   ],
   match: { kind: "gift" },
   metaDescription: {
@@ -52,8 +51,8 @@ export const GIFT_GUIDE: Guide = {
           en: "Hoodies, sweatshirts and meaning-led tees make a clear everyday gift for him. Ready-made pieces are unisex fits; for a clearer men's cut, open the design page on the men's tee, or a hoodie in the one unisex fit.",
         },
         {
-          ar: "ابدأ من مجموعة الهوديز أو من دليل هودي الخط العربي، أو اكتب اسمًا من صفحة التصميم.",
-          en: "Start from the hoodies collection or the Arabic calligraphy hoodie guide, or write a name on the design page.",
+          ar: "ابدأ من مجموعة الهوديز، أو اكتب اسمًا من صفحة التصميم.",
+          en: "Start from the hoodies collection, or write a name on the design page.",
         },
       ],
     },

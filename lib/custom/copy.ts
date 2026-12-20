@@ -34,6 +34,23 @@ export const DESIGN_LEDE = {
   ],
 } as const;
 
+/** Internal link under the design lede that consolidates tee intent onto the collection. */
+export const DESIGN_COLLECTION_LINK = {
+  href: "/collections/t-shirts",
+  label: {
+    ar: "كل تيشيرتات الخط العربي",
+    en: "all Arabic calligraphy t-shirts",
+  },
+  prefix: {
+    ar: "للقطع الجاهزة تصفّح",
+    en: "For ready-made pieces, browse",
+  },
+  suffix: {
+    ar: "في المتجر.",
+    en: "in the shop.",
+  },
+} as const;
+
 export interface DesignExample {
   glossAr: string;
   glossEn: string;
