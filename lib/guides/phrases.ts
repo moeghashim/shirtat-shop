@@ -9,8 +9,8 @@ export const PHRASE_GUIDES: Guide[] = [
     h1: { ar: "عبارات عربية تُلبس، ومعانيها", en: "Arabic phrases people wear, and what they mean" },
     intro: [
       {
-        ar: "شروح قصيرة وواضحة لست عبارات عربية يومية: حبيبي، ويلا، ويلا حبيبي، وإن شاء الله، وما شاء الله، وخلاص. في كل صفحة المعنى والنطق والكتابة العربية، وكيف يستعملها الناس فعلًا، وطريقة لكتابة العبارة على قطعة تلبسها.",
-        en: "Short, plain explanations of six everyday Arabic phrases: habibi, yalla, yalla habibi, inshallah, mashallah and khalas. Each page gives the meaning, the pronunciation, the Arabic spelling and how people really use the phrase, plus a way to put it on something you can wear.",
+        ar: "شروح قصيرة وواضحة لعبارات عربية يومية وأبيات تُلبس: حبيبي، ويلا، ويلا حبيبي، وبيني وبينك، وإن شاء الله، وما شاء الله، وخلاص. في كل صفحة المعنى والنطق والكتابة العربية، وكيف يستعملها الناس فعلًا، وطريقة لكتابة العبارة على قطعة تلبسها.",
+        en: "Short, plain explanations of everyday Arabic phrases and lines people wear: habibi, yalla, yalla habibi, bayni wa baynak, inshallah, mashallah and khalas. Each page gives the meaning, the pronunciation, the Arabic spelling and how people really use the phrase, plus a way to put it on something you can wear.",
       },
       {
         ar: "المنتج الجاهز يُدرج في صفحة العبارة فقط إذا كان عنوانه أو رابطه أو وصفه يحمل الكلمة. فإن لم توجد قطعة جاهزة، فصفحة التصميم تكتب العبارة بالخط العربي على تيشيرت أو هودي أو كوب، والسعر يظهر قبل السلة.",
@@ -22,6 +22,7 @@ export const PHRASE_GUIDES: Guide[] = [
       { href: "/glossary/yalla", label: { ar: "يلا", en: "Yalla" } },
       { href: "/glossary/inshallah", label: { ar: "إن شاء الله", en: "Inshallah" } },
       { href: "/glossary/yalla-habibi", label: { ar: "يلا حبيبي", en: "Yalla habibi" } },
+      { href: "/glossary/bayni-wa-baynak", label: { ar: "بيني وبينك", en: "Bayni wa Baynak" } },
       { href: "/glossary/khalas", label: { ar: "خلاص", en: "Khalas" } },
       { href: "/glossary/mashallah", label: { ar: "ما شاء الله", en: "Mashallah" } },
       { href: "/design", label: { ar: "اكتب عبارتك بالخط العربي", en: "Write your own phrase" } },
@@ -45,6 +46,10 @@ export const PHRASE_GUIDES: Guide[] = [
             en: "Yalla habibi (يلا حبيبي): “come on, my dear”, a friendly nudge between friends and family.",
           },
           {
+            ar: "بيني وبينك: «ما بيني وبينك»، من البيت «ليت الذي بيني وبينك عامر».",
+            en: "Bayni wa Baynak (بيني وبينك): “between me and you”, from the line wishing that bond were whole.",
+          },
+          {
             ar: "إن شاء الله: «إذا أراد الله»، تُقال للمستقبل: عزمًا صادقًا أو «سنرى».",
             en: "Inshallah (إن شاء الله): “if God wills”, said about the future, either as a sincere intention or a soft “we’ll see”.",
           },
@@ -60,12 +65,12 @@ export const PHRASE_GUIDES: Guide[] = [
       },
     ],
     seoDescription: {
-      ar: "معاني حبيبي ويلا وإن شاء الله وما شاء الله وخلاص ويلا حبيبي، مع النطق والكتابة العربية، وكيف تلبس العبارة على قطعة بالخط العربي.",
-      en: "What habibi, yalla, inshallah, mashallah, khalas and yalla habibi mean in Arabic, with pronunciation, Arabic spelling and how to wear them.",
+      ar: "معاني حبيبي ويلا ويلا حبيبي وبيني وبينك وإن شاء الله وما شاء الله وخلاص، مع النطق والكتابة العربية، وكيف تلبس العبارة على قطعة بالخط العربي.",
+      en: "What habibi, yalla, yalla habibi, bayni wa baynak, inshallah, mashallah and khalas mean in Arabic, with pronunciation, Arabic spelling and how to wear them.",
     },
     seoTitle: {
-      ar: "معاني العبارات العربية: حبيبي ويلا وغيرها | شيرتات",
-      en: "Arabic Phrase Meanings: Habibi, Yalla, Inshallah | Shirtat",
+      ar: "معاني العبارات العربية: حبيبي ويلا وبيني وبينك | شيرتات",
+      en: "Arabic Phrase Meanings: Habibi, Yalla, Bayni | Shirtat",
     },
   },
   {
@@ -323,8 +328,8 @@ export const PHRASE_GUIDES: Guide[] = [
   },
   {
     empty: {
-      ar: "لا قطعة جاهزة تجمع «يلا» و«حبيبي» الآن. صفحة التصميم تكتب العبارتين بالخط العربي على تيشيرت أو هودي أو كوب.",
-      en: "No ready-made piece has both “yalla” and “habibi” right now. The design page can write the two words in Arabic calligraphy on a t-shirt, hoodie or mug.",
+      ar: "لا قطعة جاهزة تجمع «يلا» و«حبيبي» الآن. صفحة التصميم تكتب العبارتين بالخط العربي على تيشيرت أو هودي أو كوب، ومجموعة الفكاهة تعرض عبارات يومية جاهزة للبس.",
+      en: "No ready-made piece has both “yalla” and “habibi” right now. The design page can write the two words in Arabic calligraphy on a t-shirt, hoodie or mug, and the humor collection has other everyday phrases ready to wear.",
     },
     h1: { ar: "ماذا تعني يلا حبيبي؟", en: "What does yalla habibi mean?" },
     intro: [
@@ -347,7 +352,10 @@ export const PHRASE_GUIDES: Guide[] = [
       },
       { href: "/glossary/yalla", label: { ar: "يلا", en: "Yalla" } },
       { href: "/glossary/habibi", label: { ar: "حبيبي", en: "Habibi" } },
-      { href: "/collections/hoodies", label: { ar: "هوديز جاهزة", en: "Ready-made hoodies" } },
+      {
+        href: "/collections/humor",
+        label: { ar: "تيشيرتات وهوديز مرحة", en: "Funny Arabic shirts and hoodies" },
+      },
       { href: "/glossary", label: { ar: "معجم العبارات", en: "Phrase glossary" } },
     ],
     match: {
@@ -399,19 +407,160 @@ export const PHRASE_GUIDES: Guide[] = [
         heading: { ar: "يلا حبيبي على قطعة ملابس", en: "Yalla habibi on a shirt" },
         paragraphs: [
           {
-            ar: "عبارة دافئة ومرحة تناسب هدية لصديق. إن لم تجد قطعة جاهزة أدناه، فصفحة التصميم تكتبها لك بالخط العربي على تيشيرت أو هودي أو كوب، والسعر يظهر قبل السلة.",
-            en: "A warm, playful phrase that suits a gift for a friend. If no ready-made piece appears below, the design page writes it for you in Arabic calligraphy on a t-shirt, hoodie or mug, with the price shown before the cart.",
+            ar: "عبارة دافئة ومرحة تناسب هدية لصديق أو قطعة يومية بالخط العربي. إن لم تظهر قطعة جاهزة تحمل الكلمتين معًا أدناه، فاكتب «يلا حبيبي» من صفحة التصميم على تيشيرت أو هودي أو كوب، أو تصفّح مجموعة الفكاهة لعبارات عربية يومية جاهزة للبس، والسعر يظهر قبل السلة.",
+            en: "A warm, playful phrase that suits a gift for a friend or everyday Arabic calligraphy apparel. If no ready-made piece carrying both words appears below, write “yalla habibi” from the design page on a t-shirt, hoodie or mug, or browse the humor collection for other everyday Arabic phrases ready to wear, with the price shown before the cart.",
           },
         ],
       },
     ],
     seoDescription: {
-      ar: "يلا حبيبي تعني هيّا يا عزيزي أو لنذهب يا صديقي. اعرف النطق، ومتى تُقال، والفرق عن «والله حبيبي»، وكيف تردّ عليها.",
-      en: "Yalla habibi means “come on, my dear” or “let’s go, my friend”. Pronunciation, when to say it, yalla habibi vs wallah habibi, and how to reply.",
+      ar: "يلا حبيبي تعني «هيّا يا عزيزي». المعنى والأصل والنطق، ثم اكتبها بالخط العربي على تيشيرت أو هودي من شيرتات.",
+      en: "Yalla habibi means “come on, my dear” in Arabic. Meaning, origin and pronunciation — then wear it in calligraphy on a Shirtat tee or hoodie.",
     },
     seoTitle: {
-      ar: "معنى يلا حبيبي بالعربي والإنجليزي | شيرتات",
-      en: "Yalla Habibi Meaning in English & Arabic | Shirtat",
+      ar: "معنى يلا حبيبي: هيّا يا عزيزي | شيرتات",
+      en: "Yalla Habibi Meaning: “Come On, My Dear” | Shirtat",
+    },
+    shop: {
+      heading: { ar: "البس العبارة أو ما يشبهها", en: "Wear the phrase, or something close" },
+      links: [
+        {
+          href: "/collections/humor",
+          label: { ar: "مجموعة الفكاهة: عبارات يومية", en: "Humor collection: everyday phrases" },
+        },
+        {
+          href: "/collections/t-shirts",
+          label: { ar: "تيشيرتات بالخط العربي", en: "Arabic calligraphy t-shirts" },
+        },
+        {
+          href: "/products/habibi-call-me-senator-t-shirt",
+          label: {
+            ar: "تيشيرت Habibi, Call Me Senator",
+            en: "Habibi, Call Me Senator t-shirt",
+          },
+        },
+        {
+          href: "/products/habibi-call-me-senator-hoodie",
+          label: {
+            ar: "هودي Habibi, Call Me Senator",
+            en: "Habibi, Call Me Senator hoodie",
+          },
+        },
+      ],
+    },
+  },
+  {
+    empty: {
+      ar: "لا قطعة جاهزة تحمل «بيني وبينك» الآن. صفحة التصميم تكتب البيت بالخط العربي على تيشيرت أو هودي أو كوب.",
+      en: "No ready-made piece uses “bayni wa baynak” right now. The design page can write the line in Arabic calligraphy on a t-shirt, hoodie or mug.",
+    },
+    h1: { ar: "ماذا تعني بيني وبينك؟", en: "What does bayni wa baynak mean?" },
+    intro: [
+      {
+        ar: "بيني وبينك، bayni wa baynak، تعني «ما بيني وبينك» أو «العلاقة بيني وبينك». العبارة جزء من البيت المشهور «ليت الذي بيني وبينك عامرٌ … وبيني وبين العالمين خرابُ»: تمنّي أن يبقى ما بينكما عامرًا، ولو صار ما بين القائل والعالم خرابًا. في الكلام اليومي قد تُقال «بيني وبينك» وحدها بمعنى «بيننا» أو «بصراحة بيننا».",
+        en: "Bayni wa Baynak, بيني وبينك, means “between me and you” — the bond or space that joins two people. It is the heart of the line “If only what lies between you and me were flourishing, even if all between me and the world lay in ruins” (ليت الذي بيني وبينك عامرٌ … وبيني وبين العالمين خرابُ). In everyday speech, bayni wa baynak alone can also mean “between us” or “just between you and me”.",
+      },
+      {
+        ar: "النطق: بَيْني وَ بَيْنَك، وBAY-nee wa BAY-nak باللاتينية. وللمؤنث المخاطَبة: بيني وبينكِ. وتُكتب أيضًا bayni w baynak أو beni wa benak.",
+        en: "Pronunciation: BAY-nee wa BAY-nak. Said to a woman, the ending softens in Arabic (bayni wa baynaki). It is also typed bayni w baynak or beni wa benak. The Arabic is بيني وبينك.",
+      },
+    ],
+    links: [
+      {
+        href: "/design",
+        label: {
+          ar: "اكتب «بيني وبينك» بالخط العربي",
+          en: "Write bayni wa baynak in Arabic calligraphy",
+        },
+      },
+      {
+        href: "/collections/poetry",
+        label: { ar: "مجموعة الشعر", en: "Poetry collection" },
+      },
+      {
+        href: "/scripts/kufic",
+        label: { ar: "الخط الكوفي", en: "Kufic calligraphy" },
+      },
+      { href: "/glossary", label: { ar: "معجم العبارات", en: "Phrase glossary" } },
+    ],
+    match: {
+      kind: "needles",
+      needles: ["bayni wa baynak", "bayni-wa-baynak", "بيني وبينك", "ليت الذي بيني وبينك"],
+    },
+    path: "/glossary/bayni-wa-baynak",
+    sections: [
+      {
+        heading: { ar: "المعنى والأصل", en: "Meaning and origin" },
+        paragraphs: [
+          {
+            ar: "«بيني» من «بين» مع ياء المتكلم، و«بينك» للمخاطَب. فالمعنى الحرفي: المسافة أو الصلة التي تفصلني عنك أو تصلني بك. والبيت الذي تحمله قطع شيرتات يتمنّى أن تبقى تلك الصلة عامرة، حتى لو انقطع ما بين القائل وسائر العالم.",
+            en: "Bayni is “between” plus “my”, and baynak is “between you”. Literally it is the space or bond between the speaker and the person addressed. The couplet on Shirtat’s pieces wishes that bond were flourishing, even if everything between the speaker and the rest of the world lay in ruins.",
+          },
+        ],
+      },
+      {
+        heading: { ar: "البيت كاملًا", en: "The full line" },
+        paragraphs: [
+          {
+            ar: "البيت كما يظهر على التصاميم: «ليت الذي بيني وبينك عامرٌ … وبيني وبين العالمين خرابُ». المعنى: ليت ما بيننا يبقى حيًّا عامرًا، ولو صار ما بيني وبين العالمين خرابًا.",
+            en: "As lettered on the designs: “If only what lies between you and me were flourishing … and what lies between me and the worlds were ruins.” The wish is that the private bond stay whole, even at the cost of everything else.",
+          },
+        ],
+      },
+      {
+        heading: { ar: "كيف تُقال اليوم؟", en: "How is it used today?" },
+        paragraphs: [
+          {
+            ar: "قد تُقال «بيني وبينك» لفتح حديث خاص: «بيني وبينك، أريد أن أقول لك شيئًا». وقد تبقى إشارة إلى البيت الشعري حين تُكتب بالخط، فتحمل معنى الودّ والصلة لا المزاح وحده.",
+            en: "People still say bayni wa baynak to open a private aside: “between you and me, I need to tell you something.” When the words are written in calligraphy, they also carry the poetic wish for a bond that lasts.",
+          },
+        ],
+      },
+      {
+        heading: { ar: "بيني وبينك على قطعة ملابس", en: "Bayni wa Baynak on a shirt" },
+        paragraphs: [
+          {
+            ar: "البيت مكتوب بخط كوفي مربّع مع خطوط ذهبية على تيشيرتات وهوديز وسويتشيرتات شيرتات. اختر قطعة جاهزة أدناه، أو اكتب العبارة من صفحة التصميم، والسعر يظهر قبل السلة.",
+            en: "Shirtat sets the line in square Kufic with gold bars on t-shirts, hoodies and sweatshirts. Pick a ready-made piece below, or write the phrase from the design page, with the price shown before the cart.",
+          },
+        ],
+      },
+    ],
+    seoDescription: {
+      ar: "بيني وبينك تعني ما بيني وبينك، من البيت «ليت الذي بيني وبينك عامر». المعنى والأصل، ثم القطع بالخط الكوفي من شيرتات.",
+      en: "Bayni wa Baynak means “between me and you,” from the line wishing that bond were whole. Meaning, origin, and Shirtat’s square-Kufic apparel.",
+    },
+    seoTitle: {
+      ar: "معنى بيني وبينك: ما بيني وبينك | شيرتات",
+      en: "Bayni wa Baynak Meaning: Between Me and You | Shirtat",
+    },
+    shop: {
+      heading: { ar: "قطع بيني وبينك في المتجر", en: "Bayni wa Baynak pieces in the shop" },
+      links: [
+        {
+          href: "/products/bayni-wa-baynak-t-shirt",
+          label: { ar: "تيشيرت بيني وبينك", en: "Bayni wa Baynak t-shirt" },
+        },
+        {
+          href: "/products/bayni-wa-baynak-camo-panel-hoodie",
+          label: { ar: "هودي تمويه بيني وبينك", en: "Bayni wa Baynak camo hoodie" },
+        },
+        {
+          href: "/products/bayni-wa-baynak-mock-neck-sweatshirt",
+          label: {
+            ar: "سويتشيرت بياقة عالية بيني وبينك",
+            en: "Bayni wa Baynak mock-neck sweatshirt",
+          },
+        },
+        {
+          href: "/products/bayni-wa-baynak-heavyweight-hoodie",
+          label: { ar: "هودي ثقيل بيني وبينك", en: "Bayni wa Baynak heavyweight hoodie" },
+        },
+        {
+          href: "/collections/poetry",
+          label: { ar: "مجموعة الشعر", en: "Poetry collection" },
+        },
+      ],
     },
   },
   {

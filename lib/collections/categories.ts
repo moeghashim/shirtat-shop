@@ -40,11 +40,11 @@ const POETRY: CollectionCopy = {
     "Prices and sizes in the grid are the live Shopify catalog, and the piece is printed after you order.",
   ],
   seoDescriptionAr:
-    "شعر عربي بخطٍ على تيشيرتات وهوديز وحقائب. البيت مذكور في صفحة المنتج، والسعر من الكتالوج المباشر.",
+    "تيشيرتات وملابس بالشعر العربي والخط: أبيات جاهزة على تيشيرتات وهوديز وحقائب، مع السعر المباشر من الكتالوج.",
   seoDescriptionEn:
-    "Arabic poetry in calligraphy on shirts, hoodies and totes. Each product names the verse, and the price is live.",
-  seoTitleAr: "ملابس وهدايا بأبيات الشعر العربي | شيرتات",
-  seoTitleEn: "Arabic Poetry Shirts & Hoodies | Shirtat",
+    "Shop Arabic poetry t-shirts and calligraphy clothing: classic and modern verses on tees, hoodies and totes, with live catalog prices.",
+  seoTitleAr: "تيشيرتات الشعر العربي وملابس الخط | شيرتات",
+  seoTitleEn: "Arabic Poetry T-Shirts & Calligraphy Clothing | Shirtat",
 };
 
 const HUMOR: CollectionCopy = {
@@ -64,11 +64,11 @@ const HUMOR: CollectionCopy = {
     "A phrase you do not see here can be written on a shirt from the design page, which shows the price before you add it to the cart.",
   ],
   seoDescriptionAr:
-    "عبارات يومية ونكات بخط عربي على تيشيرتات وهوديز. السعر على البطاقة هو سعر الكتالوج الحالي.",
+    "تيشيرتات عربية مضحكة وملابس فكاهة بعبارات الشارع والأمثال اليومية بخط عربي. السعر على البطاقة هو سعر الكتالوج الحالي.",
   seoDescriptionEn:
-    "Everyday Arab phrases and jokes in Arabic script on shirts and hoodies. The price on each card is current.",
-  seoTitleAr: "تيشيرتات وهوديز بعبارات عربية طريفة | شيرتات",
-  seoTitleEn: "Funny Arabic Shirts & Hoodies | Shirtat",
+    "Shop funny Arabic t-shirts and humor apparel: everyday street phrases and jokes in Arabic script on tees and hoodies. Card prices are current.",
+  seoTitleAr: "تيشيرتات عربية مضحكة وملابس فكاهة | شيرتات",
+  seoTitleEn: "Funny Arabic T-Shirts & Humor Apparel | Shirtat",
 };
 
 const CULTURES: CollectionCopy = {
@@ -404,11 +404,11 @@ const ALL_PRODUCTS: Pick<
     "A name that is not in the catalog can be made on the design page, and that page shows the price before the cart.",
   ],
   seoDescriptionAr:
-    "كل ملابس شيرتات وهداياها بالخط العربي. السعر من Shopify، والاسم المخصص من صفحة التصميم.",
+    "تسوّق ملابس وهدايا الخط العربي: تيشيرتات وهوديز وسويتشيرتات وحقائب بالخط العربي. السعر من Shopify، والاسم المخصص من صفحة التصميم.",
   seoDescriptionEn:
-    "The full Shirtat catalog of Arabic calligraphy apparel and gifts. Prices come from Shopify. Custom names start on the design page.",
-  seoTitleAr: "كل ملابس وهدايا الخط العربي | شيرتات",
-  seoTitleEn: "All Arabic Calligraphy Apparel | Shirtat",
+    "Shop Arabic calligraphy apparel, shirts and hoodies: the full Shirtat catalog of tees, sweatshirts, totes and gifts. Prices from Shopify; custom names on the design page.",
+  seoTitleAr: "ملابس وهدايا الخط العربي: تيشيرتات وهوديز | شيرتات",
+  seoTitleEn: "Arabic Calligraphy Apparel, Shirts & Hoodies | Shirtat",
 };
 
 export function getCategory(id: string): CategoryConfig | undefined {

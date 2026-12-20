@@ -19,9 +19,9 @@ export const SITEMAP_STATIC_PATHS = [
   ...GUIDE_PATHS,
 ] as const;
 
-export const GUIDE_LASTMOD = "2026-12-16";
+export const GUIDE_LASTMOD = "2026-12-20";
 export const GUIDE_PUBLISHED = "2026-11-10";
 export const GUIDE_UPDATED_LABEL = {
-  ar: "آخر تحديث: 16 ديسمبر 2026",
-  en: "Updated 16 Dec 2026",
+  ar: "آخر تحديث: 20 ديسمبر 2026",
+  en: "Updated 20 Dec 2026",
 } as const;
