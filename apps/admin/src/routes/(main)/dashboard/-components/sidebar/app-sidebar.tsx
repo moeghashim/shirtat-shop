@@ -33,6 +33,9 @@ const AR_GROUPS: Record<string, string> = {
 };
 
 const AR_TITLES: Record<string, string> = {
+  ads: "الإعلانات",
+  "ads-funnel": "القمع",
+  "ads-performance": "الأداء",
   chats: "مراجعة المحادثات",
   dashboard: "لوحة المتابعة",
   designers: "المصممون",
@@ -66,7 +69,20 @@ export function AppSidebar({
           return !OWNER_ONLY_ITEMS.has(item.id);
         })
         .map((item) => {
-          const titled = arabic ? { ...item, title: AR_TITLES[item.id] ?? item.title } : item;
+          const titled = arabic
+            ? {
+                ...item,
+                title: AR_TITLES[item.id] ?? item.title,
+                ...("subItems" in item && item.subItems
+                  ? {
+                      subItems: item.subItems.map((sub) => ({
+                        ...sub,
+                        title: AR_TITLES[sub.id] ?? sub.title,
+                      })),
+                    }
+                  : {}),
+              }
+            : item;
           return "url" in titled && titled.id === "designs" && reviewCount && reviewCount > 0
             ? { ...titled, count: reviewCount }
             : titled;

@@ -87,6 +87,7 @@ export const metricDimensions = pgTable(
   ],
 );
 
+export * from "./ads-funnel-schema.ts";
 export * from "./auth-schema.ts";
 export * from "./commerce-schema.ts";
 export * from "./communications-schema.ts";

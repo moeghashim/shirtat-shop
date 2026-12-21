@@ -13,12 +13,15 @@ import { Route as AdsRouteRouteImport } from './routes/ads/route'
 import { Route as externalIndexRouteImport } from './routes/(external)/index'
 import { Route as mainDashboardRouteRouteImport } from './routes/(main)/dashboard/route'
 import { Route as mainUnauthorizedRouteImport } from './routes/(main)/unauthorized'
+import { Route as AdsIndexRouteImport } from './routes/ads/index'
+import { Route as AdsFunnelRouteImport } from './routes/ads/funnel'
 import { Route as mainAuthV2RouteRouteImport } from './routes/(main)/auth/v2/route'
 import { Route as mainDashboardIndexRouteImport } from './routes/(main)/dashboard/index'
 import { Route as mainDashboardSplatRouteImport } from './routes/(main)/dashboard/$'
 import { Route as mainDashboardDesignersRouteRouteImport } from './routes/(main)/dashboard/designers/route'
 import { Route as mainDashboardProfileRouteRouteImport } from './routes/(main)/dashboard/profile/route'
 import { Route as mainDashboardSeoRouteRouteImport } from './routes/(main)/dashboard/seo/route'
+import { Route as ApiAdsFunnelRouteImport } from './routes/api/ads/funnel'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiChatsExportRouteImport } from './routes/api/chats/export'
 import { Route as ApiDesignersFileRouteImport } from './routes/api/designers/file'
@@ -56,6 +59,16 @@ const mainUnauthorizedRoute = mainUnauthorizedRouteImport.update({
   path: '/unauthorized',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdsIndexRoute = AdsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdsRouteRoute,
+} as any)
+const AdsFunnelRoute = AdsFunnelRouteImport.update({
+  id: '/funnel',
+  path: '/funnel',
+  getParentRoute: () => AdsRouteRoute,
+} as any)
 const mainAuthV2RouteRoute = mainAuthV2RouteRouteImport.update({
   id: '/(main)/auth/v2',
   path: '/auth/v2',
@@ -87,6 +100,11 @@ const mainDashboardSeoRouteRoute = mainDashboardSeoRouteRouteImport.update({
   id: '/seo',
   path: '/seo',
   getParentRoute: () => mainDashboardRouteRoute,
+} as any)
+const ApiAdsFunnelRoute = ApiAdsFunnelRouteImport.update({
+  id: '/api/ads/funnel',
+  path: '/api/ads/funnel',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
@@ -177,15 +195,18 @@ const mainDashboardDesignsCreatorIdDesignIdRoute =
   } as any)
 
 export interface FileRoutesByFullPath {
-  '/ads': typeof AdsRouteRoute
+  '/ads': typeof AdsRouteRouteWithChildren
   '/dashboard': typeof mainDashboardRouteRouteWithChildren
   '/unauthorized': typeof mainUnauthorizedRoute
+  '/ads/funnel': typeof AdsFunnelRoute
   '/': typeof externalIndexRoute
+  '/ads/': typeof AdsIndexRoute
   '/auth/v2': typeof mainAuthV2RouteRouteWithChildren
   '/dashboard/designers': typeof mainDashboardDesignersRouteRouteWithChildren
   '/dashboard/profile': typeof mainDashboardProfileRouteRoute
   '/dashboard/seo': typeof mainDashboardSeoRouteRoute
   '/dashboard/$': typeof mainDashboardSplatRoute
+  '/api/ads/funnel': typeof ApiAdsFunnelRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/chats/export': typeof ApiChatsExportRoute
   '/api/designers/file': typeof ApiDesignersFileRoute
@@ -205,14 +226,16 @@ export interface FileRoutesByFullPath {
   '/dashboard/designers/$creatorId/': typeof mainDashboardDesignersCreatorIdIndexRoute
 }
 export interface FileRoutesByTo {
-  '/ads': typeof AdsRouteRoute
   '/unauthorized': typeof mainUnauthorizedRoute
+  '/ads/funnel': typeof AdsFunnelRoute
   '/': typeof externalIndexRoute
+  '/ads': typeof AdsIndexRoute
   '/auth/v2': typeof mainAuthV2RouteRouteWithChildren
   '/dashboard/designers': typeof mainDashboardDesignersRouteRouteWithChildren
   '/dashboard/profile': typeof mainDashboardProfileRouteRoute
   '/dashboard/seo': typeof mainDashboardSeoRouteRoute
   '/dashboard/$': typeof mainDashboardSplatRoute
+  '/api/ads/funnel': typeof ApiAdsFunnelRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/chats/export': typeof ApiChatsExportRoute
   '/api/designers/file': typeof ApiDesignersFileRoute
@@ -233,15 +256,18 @@ export interface FileRoutesByTo {
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
-  '/ads': typeof AdsRouteRoute
+  '/ads': typeof AdsRouteRouteWithChildren
   '/(main)/dashboard': typeof mainDashboardRouteRouteWithChildren
   '/(main)/unauthorized': typeof mainUnauthorizedRoute
+  '/ads/funnel': typeof AdsFunnelRoute
   '/(external)/': typeof externalIndexRoute
+  '/ads/': typeof AdsIndexRoute
   '/(main)/auth/v2': typeof mainAuthV2RouteRouteWithChildren
   '/(main)/dashboard/designers': typeof mainDashboardDesignersRouteRouteWithChildren
   '/(main)/dashboard/profile': typeof mainDashboardProfileRouteRoute
   '/(main)/dashboard/seo': typeof mainDashboardSeoRouteRoute
   '/(main)/dashboard/$': typeof mainDashboardSplatRoute
+  '/api/ads/funnel': typeof ApiAdsFunnelRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/chats/export': typeof ApiChatsExportRoute
   '/api/designers/file': typeof ApiDesignersFileRoute
@@ -266,12 +292,15 @@ export interface FileRouteTypes {
     | '/ads'
     | '/dashboard'
     | '/unauthorized'
+    | '/ads/funnel'
     | '/'
+    | '/ads/'
     | '/auth/v2'
     | '/dashboard/designers'
     | '/dashboard/profile'
     | '/dashboard/seo'
     | '/dashboard/$'
+    | '/api/ads/funnel'
     | '/api/auth/$'
     | '/api/chats/export'
     | '/api/designers/file'
@@ -291,14 +320,16 @@ export interface FileRouteTypes {
     | '/dashboard/designers/$creatorId/'
   fileRoutesByTo: FileRoutesByTo
   to:
-    | '/ads'
     | '/unauthorized'
+    | '/ads/funnel'
     | '/'
+    | '/ads'
     | '/auth/v2'
     | '/dashboard/designers'
     | '/dashboard/profile'
     | '/dashboard/seo'
     | '/dashboard/$'
+    | '/api/ads/funnel'
     | '/api/auth/$'
     | '/api/chats/export'
     | '/api/designers/file'
@@ -321,12 +352,15 @@ export interface FileRouteTypes {
     | '/ads'
     | '/(main)/dashboard'
     | '/(main)/unauthorized'
+    | '/ads/funnel'
     | '/(external)/'
+    | '/ads/'
     | '/(main)/auth/v2'
     | '/(main)/dashboard/designers'
     | '/(main)/dashboard/profile'
     | '/(main)/dashboard/seo'
     | '/(main)/dashboard/$'
+    | '/api/ads/funnel'
     | '/api/auth/$'
     | '/api/chats/export'
     | '/api/designers/file'
@@ -347,11 +381,12 @@ export interface FileRouteTypes {
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
-  AdsRouteRoute: typeof AdsRouteRoute
+  AdsRouteRoute: typeof AdsRouteRouteWithChildren
   mainDashboardRouteRoute: typeof mainDashboardRouteRouteWithChildren
   mainUnauthorizedRoute: typeof mainUnauthorizedRoute
   externalIndexRoute: typeof externalIndexRoute
   mainAuthV2RouteRoute: typeof mainAuthV2RouteRouteWithChildren
+  ApiAdsFunnelRoute: typeof ApiAdsFunnelRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiChatsExportRoute: typeof ApiChatsExportRoute
   ApiDesignersFileRoute: typeof ApiDesignersFileRoute
@@ -388,6 +423,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/unauthorized'
       preLoaderRoute: typeof mainUnauthorizedRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/ads/': {
+      id: '/ads/'
+      path: '/'
+      fullPath: '/ads/'
+      preLoaderRoute: typeof AdsIndexRouteImport
+      parentRoute: typeof AdsRouteRoute
+    }
+    '/ads/funnel': {
+      id: '/ads/funnel'
+      path: '/funnel'
+      fullPath: '/ads/funnel'
+      preLoaderRoute: typeof AdsFunnelRouteImport
+      parentRoute: typeof AdsRouteRoute
     }
     '/(main)/auth/v2': {
       id: '/(main)/auth/v2'
@@ -430,6 +479,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/dashboard/seo'
       preLoaderRoute: typeof mainDashboardSeoRouteRouteImport
       parentRoute: typeof mainDashboardRouteRoute
+    }
+    '/api/ads/funnel': {
+      id: '/api/ads/funnel'
+      path: '/api/ads/funnel'
+      fullPath: '/api/ads/funnel'
+      preLoaderRoute: typeof ApiAdsFunnelRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/auth/$': {
       id: '/api/auth/$'
@@ -546,6 +602,20 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdsRouteRouteChildren {
+  AdsFunnelRoute: typeof AdsFunnelRoute
+  AdsIndexRoute: typeof AdsIndexRoute
+}
+
+const AdsRouteRouteChildren: AdsRouteRouteChildren = {
+  AdsFunnelRoute: AdsFunnelRoute,
+  AdsIndexRoute: AdsIndexRoute,
+}
+
+const AdsRouteRouteWithChildren = AdsRouteRoute._addFileChildren(
+  AdsRouteRouteChildren,
+)
+
 interface mainDashboardDesignersRouteRouteChildren {
   mainDashboardDesignersCreatorIdReviewRoute: typeof mainDashboardDesignersCreatorIdReviewRoute
   mainDashboardDesignersCreatorIdIndexRoute: typeof mainDashboardDesignersCreatorIdIndexRoute
@@ -615,11 +685,12 @@ const mainAuthV2RouteRouteWithChildren = mainAuthV2RouteRoute._addFileChildren(
 )
 
 const rootRouteChildren: RootRouteChildren = {
-  AdsRouteRoute: AdsRouteRoute,
+  AdsRouteRoute: AdsRouteRouteWithChildren,
   mainDashboardRouteRoute: mainDashboardRouteRouteWithChildren,
   mainUnauthorizedRoute: mainUnauthorizedRoute,
   externalIndexRoute: externalIndexRoute,
   mainAuthV2RouteRoute: mainAuthV2RouteRouteWithChildren,
+  ApiAdsFunnelRoute: ApiAdsFunnelRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiChatsExportRoute: ApiChatsExportRoute,
   ApiDesignersFileRoute: ApiDesignersFileRoute,

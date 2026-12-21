@@ -141,6 +141,13 @@
       "when": 1794600000000,
       "tag": "0019_creator_payout_method",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1795200000000,
+      "tag": "0020_ads_funnel_snapshots",
+      "breakpoints": true
     }
   ]
 }
