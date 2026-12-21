@@ -5,6 +5,8 @@ export const captureRoutes = [
   { route: "/dashboard", path: "/dashboard", ready: "Dashboard" },
   { route: "/dashboard/", path: "/dashboard/", ready: "Dashboard" },
   { route: "/dashboard/seo", path: "/dashboard/seo", ready: "SEO plan" },
+  { route: "/ads", path: "/ads", ready: "Ads performance" },
+  { route: "/ads/funnel", path: "/ads/funnel", ready: "Ads funnel" },
   { route: "/dashboard/designers", path: "/dashboard/designers", ready: "Designers" },
   { route: "/dashboard/designs/", path: "/dashboard/designs", ready: "Design review" },
   {

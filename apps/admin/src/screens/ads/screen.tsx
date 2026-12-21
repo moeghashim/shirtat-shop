@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import type { AdsDashboard, AdsRange, ChannelRow, Money, OrderRow, SourceId } from "@/server/ads/read.server";
 
 import "./ads.css";
+import { AdsTabs } from "./ads-tabs";
 import { type AdsLocale, adsCopy } from "./copy";
 
 const CHANNELS = ["meta", "google", "direct", "organic"] as const;
@@ -45,6 +46,7 @@ export function AdsScreen({
           <span>{data.unavailableDetail}</span>
         </div>
       ) : null}
+      <AdsTabs active="performance" />
       <header className="ads-header">
         <div>
           <h1>{copy.title}</h1>

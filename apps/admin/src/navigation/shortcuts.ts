@@ -5,6 +5,7 @@ export const jumps = [
   ["p", "/dashboard/payouts"],
   ["c", "/dashboard/chats"],
   ["e", "/dashboard/seo"],
+  ["a", "/ads/funnel"],
   ["o", "/dashboard/profile"],
   ["k", "/dashboard/kit"],
 ].map(([key, path]) => ({ key, path, hint: `g ${key}` }));

@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Lightbulb,
   type LucideIcon,
+  Megaphone,
   MessagesSquare,
   Palette,
   Search,
@@ -56,6 +57,7 @@ export interface NavGroup {
 
 /** Sidebar items only owners see. Designers keep Designers, Profile, and the blocks kit. */
 export const OWNER_ONLY_ITEMS: ReadonlySet<string> = new Set([
+  "ads",
   "chats",
   "dashboard",
   "design-suggestions",
@@ -111,6 +113,23 @@ export const sidebarItems: NavGroup[] = [
     id: 3,
     label: "Shop",
     items: [
+      {
+        id: "ads",
+        title: "Ads",
+        icon: Megaphone,
+        subItems: [
+          {
+            id: "ads-performance",
+            title: "Performance",
+            url: "/ads",
+          },
+          {
+            id: "ads-funnel",
+            title: "Funnel",
+            url: "/ads/funnel",
+          },
+        ],
+      },
       {
         id: "chats",
         title: "Chat review",

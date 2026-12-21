@@ -87,7 +87,7 @@ function hasSubItems(item: NavMainItem): item is NavMainParentItem {
 function pathMatches(url: string, path: string) {
   const current = path.length > 1 ? path.replace(/\/$/, "") : path;
   const target = url.length > 1 ? url.replace(/\/$/, "") : url;
-  if (target === "/dashboard") return current === "/dashboard";
+  if (target === "/dashboard" || target === "/ads") return current === target;
   return current === target || current.startsWith(`${target}/`);
 }
 
