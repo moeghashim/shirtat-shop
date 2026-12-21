@@ -292,7 +292,7 @@ const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
     seoDescriptionEn:
       "Arabic hoodies with calligraphy drawn by Arab designers, including Kufic. Or write your own name in Arabic. Printed on demand, ships to the US and UK.",
     seoTitleAr: "هوديز عربية: خط وأسماء مخصّصة | شيرتات",
-    seoTitleEn: "Arabic Hoodies: Calligraphy & Custom Names | Shirtat",
+    seoTitleEn: "Arabic Calligraphy Hoodies & Custom Names | Shirtat",
   },
   {
     descriptionAr: "سويتشيرتات بخط عربي للارتداء اليومي.",
@@ -428,9 +428,9 @@ const ALL_PRODUCTS: Pick<
     "A name that is not in the catalog can be made on the design page, and that page shows the price before the cart.",
   ],
   seoDescriptionAr:
-    "تسوّق ملابس وهدايا الخط العربي: تيشيرتات وهوديز وسويتشيرتات وحقائب بالخط العربي. السعر من Shopify، والاسم المخصص من صفحة التصميم.",
+    "تسوّق ملابس وهدايا الخط العربي: تيشيرتات وهوديز وسويتشيرتات وحقائب بالخط العربي. تُطبع بعد الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة، والاسم المخصص من صفحة التصميم.",
   seoDescriptionEn:
-    "Shop Arabic calligraphy apparel, shirts and hoodies: the full Shirtat catalog of tees, sweatshirts, totes and gifts. Prices from Shopify; custom names on the design page.",
+    "Shop Arabic calligraphy apparel, shirts and hoodies: the full Shirtat catalog of tees, sweatshirts, totes and gifts. Printed on demand, ships to the US and UK; custom names on the design page.",
   seoTitleAr: "ملابس وهدايا الخط العربي: تيشيرتات وهوديز | شيرتات",
   seoTitleEn: "Arabic Calligraphy Apparel, Shirts & Hoodies | Shirtat",
 };
