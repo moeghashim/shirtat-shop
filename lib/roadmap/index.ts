@@ -382,8 +382,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Admin dashboard", ar: "لوحة الإدارة" },
     status: "done",
     summary: {
-      en: "A separate admin space at admin.shirtat.co in Shirtat's colours, with a dark mode. Its overview homepage brings together 30-day sales cards, a full-width sales chart, review queues and payouts, alongside designer sign-ups and approvals, the design suggestions queue, chat review and the search growth plan with task check-offs. The old shirtat.co/admin pages redirect to it.",
-      ar: "مساحة إدارة مستقلة على admin.shirtat.co بألوان Shirtat مع وضع داكن. تجمع صفحتها الرئيسية لملخّص المتجر بطاقات مبيعات آخر 30 يومًا ورسمًا بيانيًا للمبيعات بعرض الصفحة وقوائم المراجعة والمدفوعات، إلى جانب طلبات انضمام المصممين واعتمادها وقائمة اقتراحات التصاميم ومراجعة المحادثات وخطة النمو في البحث مع تأشير المهام، وتُحوَّل صفحات shirtat.co/admin القديمة إليها.",
+      en: "A separate admin space at admin.shirtat.co in Shirtat's colours, with a dark mode. Its overview homepage brings together 30-day sales cards, a full-width sales chart, review queues and payouts, alongside designer sign-ups and approvals, the design suggestions queue, chat review, the ads performance and funnel dashboard, and the search growth plan with task check-offs. The old shirtat.co/admin pages redirect to it.",
+      ar: "مساحة إدارة مستقلة على admin.shirtat.co بألوان Shirtat مع وضع داكن. تجمع صفحتها الرئيسية لملخّص المتجر بطاقات مبيعات آخر 30 يومًا ورسمًا بيانيًا للمبيعات بعرض الصفحة وقوائم المراجعة والمدفوعات، إلى جانب طلبات انضمام المصممين واعتمادها وقائمة اقتراحات التصاميم ومراجعة المحادثات ولوحة أداء وقمع الإعلانات وخطة النمو في البحث مع تأشير المهام، وتُحوَّل صفحات shirtat.co/admin القديمة إليها.",
     },
   },
   {

@@ -13,6 +13,19 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-21",
+    entries: [
+      {
+        en: "Added an owner-only Ads Funnel dashboard in admin.shirtat.co under Shop → Ads (alongside Performance) to track Meta ad funnel stages, on-site checkout drop-offs, 7-day trend sparklines, and daily snapshot updates in one view.",
+        ar: "أُضيفت لوحة قمع الإعلانات (Ads Funnel) الخاصة بالمالك في admin.shirtat.co ضمن Shop → Ads (إلى جانب صفحة الأداء) لمتابعة مراحل قمع إعلانات Meta ونقاط التسرّب أثناء إتمام الشراء على الموقع واتجاهات آخر 7 أيام وتحديثات اللقطات اليومية في شاشة واحدة.",
+      },
+      {
+        en: "Updated the hoodies collection English search title to lead with “Arabic Calligraphy Hoodies & Custom Names | Shirtat”, and cleaned up the /collections/all English and Arabic meta descriptions to highlight print-on-demand production, US and UK shipping, and custom Arabic names on the design page.",
+        ar: "حُدّث عنوان البحث الإنجليزي لمجموعة الهوديز ليبدأ بعبارة «Arabic Calligraphy Hoodies & Custom Names | Shirtat»، ونُقّح الوصف التعريفي لمجموعة جميع المنتجات (/collections/all) بالإنجليزية والعربية ليبرز الطباعة عند الطلب والشحن إلى الولايات المتحدة والمملكة المتحدة وتخصيص الأسماء العربية من صفحة التصميم.",
+      },
+    ],
+  },
+  {
     date: "2026-12-20",
     entries: [
       {
