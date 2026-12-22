@@ -13,6 +13,15 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-22",
+    entries: [
+      {
+        en: "Updated designer payout handling in admin.shirtat.co and the creator ledger so owners can record early payouts against unpaid commission, including amounts still in the 30-day hold window. Recorded payouts apply to matured commission first and then reduce the on-hold balance (even after a refund deficit), and edited Shopify order lines now use current quantities so removed items no longer count toward commission totals.",
+        ar: "حُدّثت آلية مدفوعات المصممين في admin.shirtat.co وسجلّ المصممين بحيث يمكن للمالك تسجيل دفعات مبكرة مقابل العمولات غير المدفوعة، بما يشمل المبالغ التي لا تزال ضمن فترة الحجز البالغة 30 يومًا. تُخصم الدفعات المسجّلة من العمولات المستحقة أولًا ثم تقلّص الرصيد قيد الحجز (حتى عند وجود عجز ناتج عن استرداد)، كما صارت بنود طلبات Shopify المعدّلة تعتمد الكميات الحالية بحيث لا تُحتسب القطع المحذوفة ضمن إجمالي العمولات.",
+      },
+    ],
+  },
+  {
     date: "2026-12-21",
     entries: [
       {
