@@ -316,6 +316,10 @@ test("refund deficits stay on the balance and are not taken from the hold", () =
   assert.equal(settled.balanceUsd, -9);
   assert.equal(settled.pendingUsd, 12);
 
+  const paidHold = settlePaidCommission({ matureUsd: -5, paidUsd: 30, pendingUsd: 30 });
+  assert.equal(paidHold.balanceUsd, -5);
+  assert.equal(paidHold.pendingUsd, 0);
+
   const ledger = buildDesignerLedger({
     now,
     payouts: [],
@@ -341,6 +345,33 @@ test("refund deficits stay on the balance and are not taken from the hold", () =
   assert.equal(ledger.balanceUsd, -9);
   assert.equal(ledger.unpaidUsd, 3);
   assert.equal(recordablePayoutUsd(ledger), 3);
+
+  const paid = buildDesignerLedger({
+    now,
+    payouts: [payout({ amountUsd: 3, id: "hold-after-refund", paidAt: "2026-12-02" })],
+    rate: 0.15,
+    sales: [
+      sale({
+        grossUsd: 40,
+        id: "loss",
+        orderedAt: "2026-10-01T00:00:00.000Z",
+        refundUsd: 100,
+        refundedUnits: 2,
+      }),
+      sale({
+        grossUsd: 80,
+        id: "held",
+        orderedAt: "2026-11-20T00:00:00.000Z",
+      }),
+    ],
+    tier: "standard",
+  });
+  assert.equal(paid.matureUsd, -9);
+  assert.equal(paid.paidUsd, 3);
+  assert.equal(paid.balanceUsd, -9);
+  assert.equal(paid.pendingUsd, 9);
+  assert.equal(paid.unpaidUsd, 0);
+  assert.equal(recordablePayoutUsd(paid), 0);
 });
 
 test("an overpayment beyond unpaid commission stays a deficit", () => {

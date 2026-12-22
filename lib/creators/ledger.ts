@@ -191,14 +191,16 @@ export function settlePaidCommission(input: {
   const matureUsd = money(input.matureUsd);
   const paidUsd = money(input.paidUsd);
   const pendingUsd = money(input.pendingUsd);
-  let balanceUsd = money(matureUsd - paidUsd);
-  let pendingOut = pendingUsd;
-  if (matureUsd >= 0 && paidUsd > matureUsd && pendingOut > 0) {
-    const absorbed = money(Math.min(pendingOut, money(paidUsd - matureUsd)));
-    pendingOut = money(pendingOut - absorbed);
-    balanceUsd = money(balanceUsd + absorbed);
+  const maturePositive = Math.max(matureUsd, 0);
+  if (paidUsd <= maturePositive) {
+    return { balanceUsd: money(matureUsd - paidUsd), pendingUsd };
   }
-  return { balanceUsd, pendingUsd: pendingOut };
+  const early = money(paidUsd - maturePositive);
+  const absorbed = pendingUsd > 0 ? money(Math.min(pendingUsd, early)) : 0;
+  return {
+    balanceUsd: money(Math.min(matureUsd, 0) - money(early - absorbed)),
+    pendingUsd: money(pendingUsd - absorbed),
+  };
 }
 
 /** Amount the owner may still record. Zero when nothing unpaid remains. */
