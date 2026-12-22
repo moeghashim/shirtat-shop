@@ -73,7 +73,7 @@ export function PayoutLedger({
       </p>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Stat
-          hint={t("Commission on orders from the last {days} days. It is not ready to pay yet.", {
+          hint={t("Commission still inside the {days}-day hold, after any early payout.", {
             days: ledger.holdDays,
           })}
           label={t("Pending hold")}

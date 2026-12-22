@@ -12,6 +12,7 @@ import {
   earningsByDesign,
   matchesRecordedPayout,
   parsePayoutInput,
+  recordablePayoutUsd,
   recordedPayoutCopy,
 } from "../../../../../lib/creators/ledger.ts";
 import { designReviewStatus } from "../../../../../lib/creators/review-status.ts";
@@ -485,7 +486,7 @@ export function applyFixtureDesignerAction(op: string, form: FormData): AdminAct
         payout: recordedPayoutCopy(existing),
       };
     }
-    const due = Math.max(fadiLedger().balanceUsd, 0);
+    const due = recordablePayoutUsd(fadiLedger());
     const parsed = parsePayoutInput({
       amount: String(form.get("amount") ?? ""),
       dueUsd: due,

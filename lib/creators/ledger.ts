@@ -45,7 +45,7 @@ export interface LedgerPeriod {
 }
 
 export interface DesignerLedger {
-  /** Available commission minus recorded payments. Negative when that remainder is negative. */
+  /** Mature commission minus recorded payments, after any early payout is taken from the hold. Negative when refunds or overpayment remain. */
   balanceUsd: number;
   currency: "USD";
   /** Net commission, including sales still on hold. */
@@ -59,7 +59,7 @@ export interface DesignerLedger {
   /** Balance once it reaches the minimum. Otherwise 0, and a positive remainder rolls over. */
   payableUsd: number;
   payoutDayOfMonth: number;
-  /** Commission still inside the hold. */
+  /** Commission still inside the hold, after any early payout that exceeded mature commission. */
   pendingUsd: number;
   periods: LedgerPeriod[];
   rate: number;
@@ -68,6 +68,8 @@ export interface DesignerLedger {
   /** True when the balance is positive and still under the payout minimum. */
   rollsOver: boolean;
   tier: "standard" | "top";
+  /** Unpaid earned commission, including amounts still on hold. Negative when payments or refunds exceed earnings. */
+  unpaidUsd: number;
 }
 
 export interface DesignEarnings {
@@ -177,11 +179,42 @@ export function ledgerAsOfNow(
 }
 
 /**
+ * Payments apply to mature commission first. Any remainder is an early payout against the hold.
+ * Refund deficits stay on the mature balance and are not absorbed by pending commission.
+ * Overpayment beyond mature plus pending stays negative and carries forward.
+ */
+export function settlePaidCommission(input: {
+  matureUsd: number;
+  paidUsd: number;
+  pendingUsd: number;
+}): { balanceUsd: number; pendingUsd: number } {
+  const matureUsd = money(input.matureUsd);
+  const paidUsd = money(input.paidUsd);
+  const pendingUsd = money(input.pendingUsd);
+  let balanceUsd = money(matureUsd - paidUsd);
+  let pendingOut = pendingUsd;
+  if (matureUsd >= 0 && paidUsd > matureUsd && pendingOut > 0) {
+    const absorbed = money(Math.min(pendingOut, money(paidUsd - matureUsd)));
+    pendingOut = money(pendingOut - absorbed);
+    balanceUsd = money(balanceUsd + absorbed);
+  }
+  return { balanceUsd, pendingUsd: pendingOut };
+}
+
+/** Amount the owner may still record. Zero when nothing unpaid remains. */
+export function recordablePayoutUsd(
+  ledger: Pick<DesignerLedger, "earnedUsd" | "paidUsd" | "unpaidUsd">,
+): number {
+  return Math.max(0, money(ledger.unpaidUsd));
+}
+
+/**
  * Commission ledger for one designer.
- * Sales inside the hold stay pending. Mature commission minus payments is the balance.
+ * Sales inside the hold stay pending. Payments apply to mature commission first.
+ * An early payout that exceeds mature commission reduces the hold.
  * The balance is payable only at or above the minimum; a smaller positive balance rolls over.
- * A negative balance (refunds larger than sales, or payments larger than mature commission)
- * stays negative and carries forward. Nothing here floors the balance at zero.
+ * A negative balance (refunds larger than sales, or payments larger than all unpaid commission)
+ * stays negative and carries forward. Nothing here floors a refund or overpayment deficit at zero.
  */
 export function buildDesignerLedger(input: {
   now: Date;
@@ -260,14 +293,25 @@ export function buildDesignerLedger(input: {
     (a, b) => a.at.localeCompare(b.at) || rank[a.kind] - rank[b.kind] || a.id.localeCompare(b.id),
   );
 
-  let balance = 0;
+  const pendingHeldUsd = pendingUsd;
+  let matureRunning = 0;
+  let paidRunning = 0;
   const entries = raw.map((entry) => {
     if (entry.held) return entry;
-    balance = money(balance + entry.amountUsd);
-    return { ...entry, balanceUsd: balance };
+    if (entry.kind === "payment") paidRunning = money(paidRunning + -entry.amountUsd);
+    else matureRunning = money(matureRunning + entry.amountUsd);
+    const shown = settlePaidCommission({
+      matureUsd: matureRunning,
+      paidUsd: paidRunning,
+      pendingUsd: pendingHeldUsd,
+    });
+    return { ...entry, balanceUsd: shown.balanceUsd };
   });
 
-  const balanceUsd = money(matureUsd - paidUsd);
+  const settled = settlePaidCommission({ matureUsd, paidUsd, pendingUsd: pendingHeldUsd });
+  const balanceUsd = settled.balanceUsd;
+  pendingUsd = settled.pendingUsd;
+  const unpaidUsd = money(earnedUsd - paidUsd);
   const rollsOver = balanceUsd > 0 && balanceUsd < terms.minimumPayoutUsd;
   const payableUsd = balanceUsd >= terms.minimumPayoutUsd ? balanceUsd : 0;
   const byMonth = new Map<string, LedgerPeriod>();
@@ -305,6 +349,7 @@ export function buildDesignerLedger(input: {
     refundsUsd,
     rollsOver,
     tier: input.tier,
+    unpaidUsd,
   };
 }
 

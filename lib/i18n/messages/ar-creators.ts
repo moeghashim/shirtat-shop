@@ -326,8 +326,8 @@ export const arCreators = {
   Declined: "مرفوض",
   "Approved · live in the store": "مقبول · متاح في المتجر",
   "Pending hold": "معلّق خلال فترة الانتظار",
-  "Commission on orders from the last {days} days. It is not ready to pay yet.":
-    "عمولة الطلبات خلال آخر {days} يومًا. ليست جاهزة للدفع بعد.",
+  "Commission still inside the {days}-day hold, after any early payout.":
+    "العمولة التي ما زالت ضمن انتظار {days} يومًا، بعد أي دفعة مبكرة.",
   "Payable now": "قابل للدفع الآن",
   "Under ${min}, so this balance rolls over to the next month.":
     "أقل من ‎${min}‎، لذا يُرحَّل هذا الرصيد إلى الشهر التالي.",

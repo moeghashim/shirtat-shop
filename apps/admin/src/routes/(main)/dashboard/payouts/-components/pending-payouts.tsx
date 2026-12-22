@@ -23,15 +23,19 @@ function cents(value: number): number {
   return Math.round(value * 100);
 }
 
+function unpaidUsd(ledger: DesignerLedgerView): number {
+  return Math.max(0, ledger.unpaidUsd);
+}
+
 function dueLedgers(ledgers: readonly DesignerLedgerView[]): DesignerLedgerView[] {
   return ledgers
-    .filter((ledger) => ledger.salesKnown && ledger.balanceUsd > 0)
-    .sort((a, b) => b.balanceUsd - a.balanceUsd || a.name.localeCompare(b.name));
+    .filter((ledger) => ledger.salesKnown && unpaidUsd(ledger) > 0)
+    .sort((a, b) => unpaidUsd(b) - unpaidUsd(a) || a.name.localeCompare(b.name));
 }
 
 function quietLedgers(ledgers: readonly DesignerLedgerView[]): DesignerLedgerView[] {
   return ledgers
-    .filter((ledger) => !ledger.salesKnown || ledger.balanceUsd <= 0)
+    .filter((ledger) => !ledger.salesKnown || unpaidUsd(ledger) <= 0)
     .sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -69,7 +73,7 @@ export function PendingPayouts({
                   {ledger.name}
                   {ledger.handle ? ` (@${ledger.handle})` : ""}
                 </span>
-                <span dir="ltr">{ledger.salesKnown ? money(locale, ledger.balanceUsd) : "—"}</span>
+                <span dir="ltr">{ledger.salesKnown ? money(locale, unpaidUsd(ledger)) : "—"}</span>
               </li>
             ))}
           </ul>
@@ -84,6 +88,7 @@ function PendingRow({ ledger, notify }: { ledger: DesignerLedgerView; notify: (n
   const t = useText();
   const [open, setOpen] = useState(false);
   const label = `${ledger.name}${ledger.handle ? ` (@${ledger.handle})` : ""}`;
+  const unpaid = unpaidUsd(ledger);
   return (
     <li className="flex items-center gap-3 rounded-lg border px-3 py-2">
       <div className="grid min-w-0 flex-1 gap-0.5">
@@ -91,7 +96,11 @@ function PendingRow({ ledger, notify }: { ledger: DesignerLedgerView; notify: (n
           {label}
         </span>
         <span className="text-muted-foreground text-sm">
-          {t("dueNow")} <span dir="ltr">{money(locale, ledger.balanceUsd)}</span>
+          {t("unpaidNow")} <span dir="ltr">{money(locale, unpaid)}</span>
+          {" · "}
+          {t("dueNow")} <span dir="ltr">{money(locale, Math.max(0, ledger.balanceUsd))}</span>
+          {" · "}
+          {t("payoutHold")} <span dir="ltr">{money(locale, ledger.pendingUsd)}</span>
           {ledger.rollsOver ? ` · ${t("rollover")}` : ""}
         </span>
       </div>
@@ -119,7 +128,8 @@ function PayoutDialog({
 }) {
   const locale = useDesignLocale();
   const t = useText();
-  const [amount, setAmount] = useState(ledger.balanceUsd.toFixed(2));
+  const unpaid = unpaidUsd(ledger);
+  const [amount, setAmount] = useState(unpaid.toFixed(2));
   const [error, setError] = useState<string | null>(null);
   const [payoutId] = useState(() => crypto.randomUUID());
   const { pending, submit } = useDesignerAction((notice) => {
@@ -129,7 +139,7 @@ function PayoutDialog({
   });
   const today = new Date().toISOString().slice(0, 10);
   const parsed = Number(amount);
-  const tooMuch = Number.isFinite(parsed) && cents(parsed) > cents(ledger.balanceUsd);
+  const tooMuch = Number.isFinite(parsed) && cents(parsed) > cents(unpaid);
   const badAmount = amount.trim() !== "" && (!Number.isFinite(parsed) || parsed <= 0);
   const field = (name: string) => `${name}-${ledger.creatorId}`;
   return (
@@ -140,7 +150,7 @@ function PayoutDialog({
           onSubmit={(event) => {
             if (tooMuch || badAmount) {
               event.preventDefault();
-              setError(tooMuch ? t("overMsg", { amount: ledger.balanceUsd.toFixed(2) }) : t("amountMsg"));
+              setError(tooMuch ? t("overMsg", { amount: unpaid.toFixed(2) }) : t("amountMsg"));
               return;
             }
             setError(null);
@@ -152,9 +162,14 @@ function PayoutDialog({
             <DialogDescription>
               <span dir="auto">{ledger.name}</span>
               {" · "}
-              {t("dueNow")} <span dir="ltr">{money(locale, ledger.balanceUsd)}</span>
+              {t("unpaidNow")} <span dir="ltr">{money(locale, unpaid)}</span>
             </DialogDescription>
           </DialogHeader>
+          <p className="text-muted-foreground text-sm">
+            {t("dueNow")} <span dir="ltr">{money(locale, Math.max(0, ledger.balanceUsd))}</span>
+            {" · "}
+            {t("payoutHold")} <span dir="ltr">{money(locale, ledger.pendingUsd)}</span>
+          </p>
           <p className="text-muted-foreground text-sm">{t("recordOnly")}</p>
           {error ? (
             <p className="text-destructive text-sm" role="alert">
@@ -167,7 +182,7 @@ function PayoutDialog({
             <Input
               id={field("payout-amount")}
               inputMode="decimal"
-              max={ledger.balanceUsd}
+              max={unpaid}
               min="0.01"
               name="amount"
               onChange={(event) => setAmount(event.currentTarget.value)}
@@ -179,7 +194,7 @@ function PayoutDialog({
           </label>
           {tooMuch ? (
             <p className="text-destructive text-sm" role="alert">
-              {t("overMsg", { amount: ledger.balanceUsd.toFixed(2) })}
+              {t("overMsg", { amount: unpaid.toFixed(2) })}
             </p>
           ) : null}
           {badAmount ? (

@@ -251,12 +251,9 @@ function ApprovedDashboard({
             <Stat
               label={t("Pending hold")}
               value={money(ledger.pendingUsd)}
-              hint={t(
-                "Commission on orders from the last {days} days. It is not ready to pay yet.",
-                {
-                  days: CREATOR_TERMS.holdDays,
-                },
-              )}
+              hint={t("Commission still inside the {days}-day hold, after any early payout.", {
+                days: CREATOR_TERMS.holdDays,
+              })}
             />
             <Stat
               label={t("Payable now")}

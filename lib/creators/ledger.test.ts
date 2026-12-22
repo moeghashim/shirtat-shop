@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { buildDesignerLedger, earningsByDesign, parsePayoutInput, type LedgerSale } from "./ledger";
+import {
+  buildDesignerLedger,
+  earningsByDesign,
+  parsePayoutInput,
+  recordablePayoutUsd,
+  settlePaidCommission,
+  type LedgerSale,
+} from "./ledger";
 import type { CreatorPayout } from "./types";
 
 const now = new Date("2026-12-06T12:00:00.000Z");
@@ -63,6 +70,7 @@ test("hold, threshold, rollover, and a PayPal payment", () => {
   assert.equal(ledger.balanceUsd, 5);
   assert.equal(ledger.rollsOver, true);
   assert.equal(ledger.payableUsd, 0);
+  assert.equal(ledger.unpaidUsd, 17);
   const held = ledger.entries.find((entry) => entry.id === "held:earn");
   assert.equal(held?.held, true);
   assert.equal(held?.balanceUsd, null);
@@ -220,6 +228,168 @@ test("payout input accepts PayPal and Wise and refuses a future date", () => {
     }),
     { code: "date", ok: false },
   );
+});
+
+test("an early payout reduces the hold after mature commission is covered", () => {
+  const ledger = buildDesignerLedger({
+    now,
+    payouts: [
+      payout({ amountUsd: 37.79, id: "early-1", paidAt: "2026-12-01", reference: "Advance" }),
+    ],
+    rate: 0.2,
+    sales: [
+      sale({
+        grossUsd: 188.95,
+        id: "held-top",
+        orderedAt: "2026-11-20T00:00:00.000Z",
+        productTitle: "Tee",
+      }),
+    ],
+    tier: "top",
+  });
+
+  assert.equal(ledger.earnedUsd, 37.79);
+  assert.equal(ledger.matureUsd, 0);
+  assert.equal(ledger.paidUsd, 37.79);
+  assert.equal(ledger.pendingUsd, 0);
+  assert.equal(ledger.balanceUsd, 0);
+  assert.equal(ledger.unpaidUsd, 0);
+  assert.equal(ledger.payableUsd, 0);
+  assert.equal(recordablePayoutUsd(ledger), 0);
+  const payment = ledger.entries.find((entry) => entry.id === "early-1");
+  assert.equal(payment?.balanceUsd, 0);
+});
+
+test("a partial early payout leaves the unpaid remainder on hold", () => {
+  const ledger = buildDesignerLedger({
+    now,
+    payouts: [payout({ amountUsd: 25, id: "early-2", paidAt: "2026-12-02" })],
+    rate: 0.15,
+    sales: [
+      sale({
+        grossUsd: 200,
+        id: "mature",
+        orderedAt: "2026-10-01T00:00:00.000Z",
+      }),
+      sale({
+        grossUsd: 80,
+        id: "held",
+        orderedAt: "2026-11-20T00:00:00.000Z",
+      }),
+    ],
+    tier: "standard",
+  });
+
+  assert.equal(ledger.matureUsd, 30);
+  assert.equal(ledger.paidUsd, 25);
+  assert.equal(ledger.balanceUsd, 5);
+  assert.equal(ledger.pendingUsd, 12);
+  assert.equal(ledger.unpaidUsd, 17);
+  assert.equal(recordablePayoutUsd(ledger), 17);
+
+  const advanced = buildDesignerLedger({
+    now,
+    payouts: [payout({ amountUsd: 35, id: "early-3", paidAt: "2026-12-02" })],
+    rate: 0.15,
+    sales: [
+      sale({
+        grossUsd: 200,
+        id: "mature",
+        orderedAt: "2026-10-01T00:00:00.000Z",
+      }),
+      sale({
+        grossUsd: 80,
+        id: "held",
+        orderedAt: "2026-11-20T00:00:00.000Z",
+      }),
+    ],
+    tier: "standard",
+  });
+  assert.equal(advanced.balanceUsd, 0);
+  assert.equal(advanced.pendingUsd, 7);
+  assert.equal(advanced.unpaidUsd, 7);
+  assert.equal(recordablePayoutUsd(advanced), 7);
+});
+
+test("refund deficits stay on the balance and are not taken from the hold", () => {
+  const settled = settlePaidCommission({ matureUsd: -9, paidUsd: 0, pendingUsd: 12 });
+  assert.equal(settled.balanceUsd, -9);
+  assert.equal(settled.pendingUsd, 12);
+
+  const ledger = buildDesignerLedger({
+    now,
+    payouts: [],
+    rate: 0.15,
+    sales: [
+      sale({
+        grossUsd: 40,
+        id: "loss",
+        orderedAt: "2026-10-01T00:00:00.000Z",
+        refundUsd: 100,
+        refundedUnits: 2,
+      }),
+      sale({
+        grossUsd: 80,
+        id: "held",
+        orderedAt: "2026-11-20T00:00:00.000Z",
+      }),
+    ],
+    tier: "standard",
+  });
+  assert.equal(ledger.matureUsd, -9);
+  assert.equal(ledger.pendingUsd, 12);
+  assert.equal(ledger.balanceUsd, -9);
+  assert.equal(ledger.unpaidUsd, 3);
+  assert.equal(recordablePayoutUsd(ledger), 3);
+});
+
+test("an overpayment beyond unpaid commission stays a deficit", () => {
+  const ledger = buildDesignerLedger({
+    now,
+    payouts: [payout({ amountUsd: 50, id: "over-1", paidAt: "2026-12-01" })],
+    rate: 0.15,
+    sales: [
+      sale({
+        grossUsd: 100,
+        id: "mature",
+        orderedAt: "2026-10-01T00:00:00.000Z",
+      }),
+      sale({
+        grossUsd: 80,
+        id: "held",
+        orderedAt: "2026-11-20T00:00:00.000Z",
+      }),
+    ],
+    tier: "standard",
+  });
+  assert.equal(ledger.matureUsd, 15);
+  assert.equal(ledger.pendingUsd, 0);
+  assert.equal(ledger.balanceUsd, -23);
+  assert.equal(ledger.unpaidUsd, -23);
+  assert.equal(recordablePayoutUsd(ledger), 0);
+});
+
+test("payout input refuses an amount above unpaid commission", () => {
+  assert.deepEqual(
+    parsePayoutInput({
+      amount: "37.80",
+      dueUsd: 37.79,
+      method: "paypal",
+      paidAt: "2026-12-06",
+      reference: "",
+      today: "2026-12-06",
+    }),
+    { code: "over", ok: false },
+  );
+  const ok = parsePayoutInput({
+    amount: "37.79",
+    dueUsd: 37.79,
+    method: "wise",
+    paidAt: "2026-12-06",
+    reference: "early",
+    today: "2026-12-06",
+  });
+  assert.equal(ok.ok, true);
 });
 
 test("earnings split by the design that owns the product", () => {
