@@ -15,6 +15,7 @@ import {
   earningsByDesign,
   matchesRecordedPayout,
   parsePayoutInput,
+  recordablePayoutUsd,
   recordedPayoutCopy,
 } from "@/lib/creators/ledger";
 import { salesForLedger } from "@/lib/creators/ledger-records";
@@ -604,7 +605,7 @@ async function create(form: FormData): Promise<AdminActionResult> {
 
 const PAYOUT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-/** Mature commission still unpaid. Unknown when Shopify and the stored sales are both missing. */
+/** Unpaid earned commission, including amounts still on hold. Unknown when Shopify and the stored sales are both missing. */
 async function amountDue(creator: CreatorRecord): Promise<{ dueUsd: number; known: boolean }> {
   const lines = await getOrderLines().catch(() => null);
   const earnings = lines ? await getCreatorEarnings(creator, lines).catch(() => null) : null;
@@ -620,7 +621,7 @@ async function amountDue(creator: CreatorRecord): Promise<{ dueUsd: number; know
     sales,
     tier: earnings?.tier === "top" ? "top" : "standard",
   });
-  return { dueUsd: known ? Math.max(ledger.balanceUsd, 0) : 0, known };
+  return { dueUsd: known ? recordablePayoutUsd(ledger) : 0, known };
 }
 
 async function recordPayout(form: FormData): Promise<AdminActionResult> {

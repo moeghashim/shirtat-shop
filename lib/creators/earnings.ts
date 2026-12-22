@@ -125,6 +125,7 @@ const ORDERS_QUERY = `query CreatorOrders($cursor: String) {
       id
       lineItems(first: 100) {
         nodes {
+          currentQuantity
           id
           quantity
           product { id tags }
@@ -159,6 +160,7 @@ interface OrdersJson {
         id: string;
         lineItems: {
           nodes: {
+            currentQuantity?: number | null;
             discountAllocations: { allocatedAmountSet: MoneyBag }[];
             id: string;
             originalTotalSet: MoneyBag;
@@ -197,6 +199,39 @@ export interface OrderLine {
 
 function quarterStart(now: Date): number {
   return Date.UTC(now.getUTCFullYear(), Math.floor(now.getUTCMonth() / 3) * 3, 1);
+}
+
+/**
+ * Units that still belong on the ledger.
+ * `quantity` includes refunded and removed units. `currentQuantity` excludes both.
+ * Older payloads without `currentQuantity` keep the ordered quantity.
+ */
+export function soldUnitsForLine(input: {
+  currentQuantity?: number | null;
+  quantity: number;
+  refundedQty: number;
+}): { keptUnits: number; soldUnits: number } {
+  const ordered = Number.isFinite(input.quantity) ? Math.max(0, input.quantity) : 0;
+  const refunded = Number.isFinite(input.refundedQty) ? Math.max(0, input.refundedQty) : 0;
+  const currentQuantity = input.currentQuantity;
+  if (typeof currentQuantity !== "number" || !Number.isFinite(currentQuantity)) {
+    return { keptUnits: Math.max(0, ordered - refunded), soldUnits: ordered };
+  }
+  const current = Math.max(0, currentQuantity);
+  const soldUnits = Math.min(ordered, current + Math.min(refunded, ordered));
+  return { keptUnits: current, soldUnits };
+}
+
+/** Drop merchandise for units removed by an order edit. Refunds stay on the refund fields. */
+export function scaledLineAmount(
+  amount: number,
+  soldUnits: number,
+  orderedQuantity: number,
+): number {
+  if (!Number.isFinite(amount)) return 0;
+  if (!(orderedQuantity > 0) || soldUnits >= orderedQuantity) return amount;
+  if (soldUnits <= 0) return 0;
+  return amount * (soldUnits / orderedQuantity);
 }
 
 /** All order lines from the last 60 days (Shopify read_orders limit), normalised to USD. */
@@ -280,16 +315,22 @@ export async function getOrderLines(): Promise<OrderLine[] | null> {
         const refunded = r
           ? await toUsd(r.bag, r.presentment, r.shop, shopCcy, date)
           : { converted: false, usd: 0 };
+        const refundedQty = Math.min(r?.qty ?? 0, line.quantity);
+        const units = soldUnitsForLine({
+          currentQuantity: line.currentQuantity,
+          quantity: line.quantity,
+          refundedQty,
+        });
         out.push({
           converted: net.converted || refunded.converted,
           createdAt: new Date(order.createdAt).getTime(),
           discountCodes: order.discountCodes ?? [],
           lineId: line.id,
-          netUsd: net.usd,
+          netUsd: scaledLineAmount(net.usd, units.soldUnits, line.quantity),
           orderId: order.id,
           productId: line.product.id,
-          quantity: line.quantity,
-          refundedQty: Math.min(r?.qty ?? 0, line.quantity),
+          quantity: units.soldUnits,
+          refundedQty: Math.min(refundedQty, units.soldUnits),
           refundedUsd: refunded.usd,
           tags: line.product.tags,
         });
