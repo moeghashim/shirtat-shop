@@ -13,6 +13,19 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-25",
+    entries: [
+      {
+        en: "Started onboarding two new US-based premium print-on-demand partners: NYC Factory POD (Shopify-native, offering oversized DTG, embroidery and sleeve prints on 500 GSM thermal hoodies, heavyweight garment-dyed and vintage-wash tees, heavyweight zip hoodies and carpenter jackets) and Apliiq (Shopify- and Etsy-native, adding sewn woven Shirtat neck and hem labels, woven-patch beanies, embroidered caps, heavyweight hoodies, canvas work jackets and relaxed crewnecks).",
+        ar: "بدأنا ضمّ شريكين أمريكيين جديدين للطباعة عند الطلب بجودة أعلى: NYC Factory POD (متصل مباشرة بـ Shopify، ويوفر طباعة DTG كبيرة المقاس وتطريزًا وطباعة على الأكمام على هوديز حرارية ثقيلة بوزن 500 GSM وتيشيرتات ثقيلة مصبوغة بالقطعة ومعتّقة وهوديز بسحّاب وجاكيتات كاربنتر)، وApliiq (متصل بـ Shopify وEtsy، ويضيف بطاقات Shirtat المنسوجة المخيطة عند الرقبة والحافة وقبعات شتوية بملصقات منسوجة وقبعات مطرّزة وهوديز ثقيلة وجاكيتات عمل من الكانفاس وسويتشيرتات بقصّة مريحة).",
+      },
+      {
+        en: "Expanded the Shirtat creator outreach pipeline with 15 newly vetted Arabic calligraphy and culture creators ready for upcoming invitation waves.",
+        ar: "وسّعنا قائمة التواصل مع المصممين بإضافة 15 مبدعًا جديدًا في الخط العربي والثقافة العربية بعد التحقق منهم، تمهيدًا لدفعات الدعوات القادمة.",
+      },
+    ],
+  },
+  {
     date: "2026-12-22",
     entries: [
       {

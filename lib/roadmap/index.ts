@@ -174,8 +174,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "More print partners", ar: "شركاء طباعة إضافيون" },
     status: "in-progress",
     summary: {
-      en: "Tapstitch is live alongside Printify, starting with the Ya Kulla pieces; next is comparing Wearform's prices to pick the best partner for each product.",
-      ar: "صارت Tapstitch تعمل إلى جانب Printify، بدءًا بقطع «يا كلّ كلّي»؛ والخطوة التالية مقارنة أسعار Wearform لاختيار أفضل شريك لكل منتج.",
+      en: "Tapstitch is live alongside Printify, starting with the Ya Kulla pieces. Next up: onboarding NYC Factory POD (500 GSM thermal hoodies, heavyweight garment-dyed tees, zip hoodies and carpenter jackets) and Apliiq (sewn woven Shirtat neck and hem labels, woven-patch beanies, embroidered caps and canvas work jackets), alongside comparing Wearform to pick the best partner for each product.",
+      ar: "صارت Tapstitch تعمل إلى جانب Printify، بدءًا بقطع «يا كلّ كلّي». والخطوة التالية: ضمّ NYC Factory POD (هوديز حرارية ثقيلة 500 GSM وتيشيرتات ثقيلة مصبوغة بالقطعة وهوديز بسحّاب وجاكيتات كاربنتر) وApliiq (بطاقات Shirtat المنسوجة المخيطة عند الرقبة والحافة وقبعات شتوية بملصقات منسوجة وقبعات مطرّزة وجاكيتات عمل من الكانفاس)، إلى جانب مقارنة Wearform لاختيار أفضل شريك لكل منتج.",
     },
   },
   {
