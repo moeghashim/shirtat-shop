@@ -52,9 +52,9 @@ export function useProductSelection(): ProductSelection | null {
 export const PRODUCT_MOBILE_HERO_SIZES = "(min-width: 1024px) 32px, 100vw";
 export const PRODUCT_DESKTOP_HERO_SIZES =
   "(max-width: 1023px) 32px, (min-width: 1536px) 858px, 55vw";
-// A quarter of the media column. The hidden breakpoint stays a 32px slot.
-export const PRODUCT_DESKTOP_THUMB_SIZES =
-  "(max-width: 1023px) 32px, (min-width: 1536px) 220px, 15vw";
+// Rail and strip thumbs. The hidden breakpoint stays a 32px slot.
+export const PRODUCT_DESKTOP_THUMB_SIZES = "(max-width: 1023px) 32px, 88px";
+export const PRODUCT_MOBILE_THUMB_SIZES = "(min-width: 1024px) 32px, 72px";
 const DESKTOP_MEDIA = "(min-width: 1024px)";
 
 const knownImages = new Map<string, Image>();

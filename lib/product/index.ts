@@ -370,41 +370,23 @@ export function getSharedImages(images: Image[], options: ProductOption[]): Imag
   return shared.length > 0 ? shared : images;
 }
 
-/** The first AI model (lifestyle) photo; shown right after the selected colour's mockup. */
-export function getLeadModelImage(images: Image[]): Image | undefined {
-  return images.find((image) => /^AI-generated model/i.test(image.altText ?? ""));
-}
-
-/** Non-colour images only (lifestyle, details); colour mockups are rendered by the colour slot. */
+/** Non-colour images only (lifestyle, details). Colour mockups stay with the selected swatch. */
 export function getNonColorImages(images: Image[], options: ProductOption[]): Image[] {
   const color = findColorOption(options);
   if (!color) return images;
   const colorUrls = new Set(
     color.values.map((value) => value.image).filter((url): url is string => Boolean(url)),
   );
-  const lead = getLeadModelImage(images);
-  return images.filter((image) => !colorUrls.has(image.url) && image.url !== lead?.url);
+  return images.filter((image) => !colorUrls.has(image.url));
 }
 
-/** Selected colour's image first, then the other colours' images. */
+/** The selected colour's mockup. Other colourways stay on the swatch picker. */
 export function getColorImagesOrdered(
   product: ColorGalleryProduct,
   selectedOptions: SelectedOptions,
 ): Image[] {
-  const color = findColorOption(product.options);
-  if (!color) return [];
   const selected = getSelectedColorImage(product, selectedOptions);
-  const seen = new Set<string>(selected ? [selected.url] : []);
-  const rest: Image[] = [];
-  for (const value of color.values) {
-    if (!value.image || seen.has(value.image)) continue;
-    seen.add(value.image);
-    const img = product.images.find((image) => image.url === value.image);
-    if (img) rest.push(img);
-  }
-  const lead = getLeadModelImage(product.images);
-  const others = lead && !seen.has(lead.url) ? [lead, ...rest] : rest;
-  return selected ? [selected, ...others] : others;
+  return selected ? [selected] : [];
 }
 
 export function getSelectedColor(

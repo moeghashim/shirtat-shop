@@ -35,12 +35,7 @@ import {
   ProductInfoDescription,
   ProductInfoOptions,
 } from "@/components/product-detail/product-info";
-import {
-  ColorImageCarouselItems,
-  ColorImageGrid,
-  ProductMedia,
-  SelectedColorImages,
-} from "@/components/product-detail/product-media";
+import { ProductMedia } from "@/components/product-detail/product-media";
 import { ProductPrice } from "@/components/product-detail/product-price";
 import { BreadcrumbSchema } from "@/components/schema/breadcrumb-schema";
 import { Input } from "@/components/ui/input";
@@ -55,8 +50,6 @@ import { type Locale } from "@/lib/i18n";
 import { getCommerceLocale, getLocale, getT } from "@/lib/i18n/server";
 import {
   defaultSelectedOptions,
-  getColorImagesOrdered,
-  getNonColorImages,
   getProductPurchaseOptions,
   getQuantityConstraints,
   getVolumePricingTiers,
@@ -64,9 +57,9 @@ import {
   imageColorNames,
   toProductFormInput,
   toStaticOptionGroups,
-  type ColorGalleryProduct,
 } from "@/lib/product";
 import { ProductSelectionProvider } from "@/lib/product/client";
+import type { GalleryProduct } from "@/lib/product/gallery";
 import { type SelectedOptions } from "@/lib/product/types";
 import type { ProductDetails, ProductVariant } from "@/lib/product/types";
 
@@ -103,53 +96,38 @@ function ProductMediaArea({
   selectedOptionsPromise: Promise<SelectedOptions>;
 }) {
   const colors = imageColorNames(product.options);
-  if (!hasColorImagePartitioning(product.options)) {
-    return (
-      <ProductMedia
-        colors={colors}
-        externalVideos={product.externalVideos}
-        otherImages={product.images}
-        videos={product.videos}
-        title={product.title}
-        className="lg:col-span-6"
-      />
-    );
-  }
-
-  const defaultImages = getColorImagesOrdered(product, defaultSelectedOptions(product));
-  return (
+  const media = galleryProduct(product);
+  const defaults = defaultSelectedOptions(product);
+  const gallery = (
     <ProductMedia
       colors={colors}
       externalVideos={product.externalVideos}
-      otherImages={getNonColorImages(product.images, product.options)}
-      videos={product.videos}
+      featuredImage={product.featuredImage}
+      images={product.images}
+      options={media.options}
+      serverSelected={defaults}
       title={product.title}
+      videos={product.videos}
       className="lg:col-span-6"
-      desktopSlot={
-        // Fallback is the default-colour image so the LCP image is in the first HTML flush.
-        <Suspense fallback={<ColorImageGrid images={defaultImages} title={product.title} />}>
-          <ResolvedColorImageGrid
-            product={product}
-            selectedOptionsPromise={selectedOptionsPromise}
-          />
-        </Suspense>
-      }
-      mobileSlot={
-        <Suspense
-          fallback={<ColorImageCarouselItems images={defaultImages} title={product.title} />}
-        >
-          <ResolvedColorImageCarousel
-            product={product}
-            selectedOptionsPromise={selectedOptionsPromise}
-          />
-        </Suspense>
-      }
     />
+  );
+  if (!hasColorImagePartitioning(product.options)) return gallery;
+
+  return (
+    // Fallback keeps the default-colour hero in the first HTML flush.
+    <Suspense fallback={gallery}>
+      <ResolvedProductMedia
+        colors={colors}
+        product={product}
+        selectedOptionsPromise={selectedOptionsPromise}
+      />
+    </Suspense>
   );
 }
 
-function galleryProduct(product: ProductDetails): ColorGalleryProduct {
+function galleryProduct(product: ProductDetails): GalleryProduct {
   return {
+    featuredImage: product.featuredImage,
     images: product.images,
     options: product.options.map((option) => ({
       name: option.name,
@@ -163,34 +141,27 @@ function galleryProduct(product: ProductDetails): ColorGalleryProduct {
   };
 }
 
-async function ResolvedColorImageGrid({
+async function ResolvedProductMedia({
+  colors,
   product,
   selectedOptionsPromise,
 }: {
+  colors: Record<string, string>;
   product: ProductDetails;
   selectedOptionsPromise: Promise<SelectedOptions>;
 }) {
+  const media = galleryProduct(product);
   return (
-    <SelectedColorImages
-      presentation="grid"
-      product={galleryProduct(product)}
+    <ProductMedia
+      colors={colors}
+      externalVideos={product.externalVideos}
+      featuredImage={product.featuredImage}
+      images={product.images}
+      options={media.options}
       serverSelected={await selectedOptionsPromise}
-    />
-  );
-}
-
-async function ResolvedColorImageCarousel({
-  product,
-  selectedOptionsPromise,
-}: {
-  product: ProductDetails;
-  selectedOptionsPromise: Promise<SelectedOptions>;
-}) {
-  return (
-    <SelectedColorImages
-      presentation="carousel"
-      product={galleryProduct(product)}
-      serverSelected={await selectedOptionsPromise}
+      title={product.title}
+      videos={product.videos}
+      className="lg:col-span-6"
     />
   );
 }
@@ -632,15 +603,17 @@ export function ProductDetailSkeleton() {
     <div aria-busy="true" className="grid gap-10 lg:grid-cols-10 lg:items-start lg:gap-5">
       <div className="lg:col-span-6">
         {/* Media blocks stay static; a pulsing skeleton in the LCP slot flashes harder than an empty image canvas. */}
-        <div className="grid gap-5 lg:hidden">
+        <div className="grid gap-3 lg:hidden">
           <div className="-mx-5 aspect-square w-[calc(100%+2.5rem)] bg-accent" />
-          <div aria-hidden="true" className="h-1.5" />
+          <div aria-hidden="true" className="h-16" />
         </div>
-        <div className="hidden grid-cols-2 gap-2.5 lg:grid">
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
-          <div className="aspect-square w-full bg-accent" />
+        <div className="hidden gap-3 lg:flex">
+          <div className="flex w-18 shrink-0 flex-col gap-2">
+            <div className="aspect-square w-full rounded-lg bg-accent" />
+            <div className="aspect-square w-full rounded-lg bg-accent" />
+            <div className="aspect-square w-full rounded-lg bg-accent" />
+          </div>
+          <div className="aspect-square min-w-0 flex-1 rounded-xl bg-accent" />
         </div>
       </div>
       <div className="grid gap-10 lg:sticky lg:top-20 lg:col-span-4">

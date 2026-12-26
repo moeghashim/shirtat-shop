@@ -1,11 +1,13 @@
 "use client";
 
 import { cn } from "cn";
-import { PlayIcon } from "lucide-react";
+import { ChevronLeftIcon, ChevronRightIcon, PlayIcon, ZoomInIcon } from "lucide-react";
 import Image from "next/image";
 import {
   createContext,
+  type KeyboardEvent,
   type ReactNode,
+  useCallback,
   useContext,
   useEffect,
   useMemo,
@@ -19,21 +21,27 @@ import { useLocale, useT } from "@/lib/i18n/client";
 import { describeProductImage } from "@/lib/i18n/product";
 import type { ExternalVideo, Image as ImageType, Video } from "@/lib/media/types";
 import {
-  type ColorGalleryProduct,
-  getColorImagesOrdered,
-  getSelectedColorImage,
-} from "@/lib/product";
-import {
   PRODUCT_DESKTOP_HERO_SIZES,
   PRODUCT_DESKTOP_THUMB_SIZES,
   PRODUCT_MOBILE_HERO_SIZES,
+  PRODUCT_MOBILE_THUMB_SIZES,
   preloadProductHero,
   rememberProductImages,
   useProductSelection,
 } from "@/lib/product/client";
+import {
+  clampGalleryIndex,
+  galleryIndexAfterColorChange,
+  galleryMediaKey,
+  type GalleryMediaItem,
+  type GalleryProduct,
+  orderGalleryMedia,
+  selectedGalleryColorKey,
+  stepGalleryIndex,
+} from "@/lib/product/gallery";
 import type { SelectedOptions } from "@/lib/product/types";
 
-import { Lightbox, LightboxTrigger, LightboxVideoTrigger } from "./lightbox";
+import { Lightbox, LightboxTrigger, LightboxVideoTrigger, useLightbox } from "./lightbox";
 
 const ProductImageContext = createContext<{ colors: Record<string, string>; title: string }>({
   colors: {},
@@ -51,23 +59,7 @@ function useImageCaption(image: ImageType): string {
   });
 }
 
-type MediaItem =
-  | { externalVideo: ExternalVideo; type: "externalVideo" }
-  | { image: ImageType; type: "image" }
-  | { type: "placeholder" }
-  | { type: "video"; video: Video };
-
-function mediaKey(item: MediaItem) {
-  if (item.type === "externalVideo") return item.externalVideo.id;
-  if (item.type === "image") return item.image.url;
-  if (item.type === "video") return item.video.url;
-  return "placeholder";
-}
-
-// The hidden breakpoint's copy uses a 32px slot so it does not download a second hero.
-
 const LCP_IMAGE_PROPS = { fetchPriority: "high", loading: "eager" } as const;
-
 const LAZY_IMAGE_PROPS = { fetchPriority: "low", loading: "lazy" } as const;
 
 function heroSizes(slot: "desktop" | "mobile"): string {
@@ -75,14 +67,42 @@ function heroSizes(slot: "desktop" | "mobile"): string {
 }
 
 function thumbSizes(slot: "desktop" | "mobile"): string {
-  return slot === "mobile" ? PRODUCT_MOBILE_HERO_SIZES : PRODUCT_DESKTOP_THUMB_SIZES;
+  return slot === "mobile" ? PRODUCT_MOBILE_THUMB_SIZES : PRODUCT_DESKTOP_THUMB_SIZES;
 }
 
 function preloadHero(image: ImageType, slot: "desktop" | "mobile") {
   preloadProductHero(image, slot, "high");
 }
 
-// Off-screen carousel slides stay out of the document until they meet the viewport.
+function isShopifyCdnUrl(url: string): boolean {
+  try {
+    return new URL(url).hostname === "cdn.shopify.com";
+  } catch {
+    return false;
+  }
+}
+
+function isRtl(node: HTMLElement): boolean {
+  return getComputedStyle(node).direction === "rtl";
+}
+
+// Normalise LTR and both RTL scrollLeft conventions to a 0-based slide index.
+function slideIndexFromScroll(container: HTMLElement): number {
+  const width = container.clientWidth;
+  if (width === 0) return 0;
+  const max = Math.max(0, container.scrollWidth - width);
+  const raw = container.scrollLeft;
+  const offset = !isRtl(container) ? raw : raw < 0 ? -raw : max - raw;
+  return Math.round(offset / width);
+}
+
+function scrollToSlide(container: HTMLElement, index: number, behavior: ScrollBehavior) {
+  const width = container.clientWidth;
+  if (width === 0) return;
+  const left = isRtl(container) ? -index * width : index * width;
+  container.scrollTo({ behavior, left });
+}
+
 function SlideFrame({ active, children }: { active: boolean; children: ReactNode }) {
   const frame = useRef<HTMLDivElement>(null);
   const [near, setNear] = useState(false);
@@ -99,7 +119,6 @@ function SlideFrame({ active, children }: { active: boolean; children: ReactNode
         setNear(true);
         observer.disconnect();
       },
-      // Downward only, and inset on the sides so the next full-bleed slide is not "near".
       { rootMargin: "0px -48px 200px -48px" },
     );
     observer.observe(node);
@@ -118,17 +137,19 @@ function MediaImage({
   idx,
   priority,
   slot,
+  variant = "hero",
   className,
 }: {
-  item: Extract<MediaItem, { type: "image" }>;
+  item: Extract<GalleryMediaItem, { type: "image" }>;
   title: string;
   idx: number;
   priority: boolean;
   slot: "desktop" | "mobile";
+  variant?: "hero" | "thumb";
   className?: string;
 }) {
   const caption = useImageCaption(item.image);
-  if (priority) preloadHero(item.image, slot);
+  if (priority && variant === "hero") preloadHero(item.image, slot);
   return (
     <Image
       src={item.image.url}
@@ -136,20 +157,12 @@ function MediaImage({
       height={item.image.height}
       width={item.image.width}
       className={cn("absolute inset-0 size-full object-cover", className)}
-      sizes={priority ? heroSizes(slot) : thumbSizes(slot)}
-      {...(priority ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
-      decoding={priority ? "sync" : "async"}
+      sizes={variant === "hero" && priority ? heroSizes(slot) : thumbSizes(slot)}
+      {...(priority && variant === "hero" ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
+      decoding={priority && variant === "hero" ? "sync" : "async"}
       draggable={false}
     />
   );
-}
-
-function isShopifyCdnUrl(url: string): boolean {
-  try {
-    return new URL(url).hostname === "cdn.shopify.com";
-  } catch {
-    return false;
-  }
 }
 
 function MediaExternalVideo({
@@ -159,7 +172,7 @@ function MediaExternalVideo({
   title,
 }: {
   className?: string;
-  item: Extract<MediaItem, { type: "externalVideo" }>;
+  item: Extract<GalleryMediaItem, { type: "externalVideo" }>;
   priority: boolean;
   title: string;
 }) {
@@ -203,7 +216,7 @@ function MediaVideo({
   priority,
   className,
 }: {
-  item: Extract<MediaItem, { type: "video" }>;
+  item: Extract<GalleryMediaItem, { type: "video" }>;
   priority: boolean;
   className?: string;
 }) {
@@ -229,175 +242,63 @@ function MediaVideo({
   );
 }
 
-function Carousel({
-  mediaItems,
-  title,
-  hasColorSlot,
-  children,
-}: {
-  mediaItems: MediaItem[];
-  title: string;
-  hasColorSlot: boolean;
-  children?: ReactNode;
-}) {
-  const t = useT();
-  const [selectedIndex, setSelectedIndex] = useState(0);
-  const [itemCount, setItemCount] = useState(mediaItems.length);
-  const [container, setContainer] = useState<HTMLDivElement | null>(null);
-  const scrollToImage = (index: number) => {
-    if (!container) return;
-    container.scrollTo({
-      left: index * container.offsetWidth,
-      behavior: "smooth",
-    });
-    setSelectedIndex(index);
-  };
-  useEffect(() => {
-    if (!container) return;
-
-    // Variant/video items arrive via slot children, so count the rendered DOM, not just mediaItems.
-    const sync = () => {
-      const width = container.offsetWidth;
-      if (width === 0) return;
-      const total = Math.max(1, container.children.length);
-      setItemCount(total);
-      setSelectedIndex(Math.min(Math.max(0, Math.round(container.scrollLeft / width)), total - 1));
-    };
-
-    // New media set: snap back to the first slide before observers take over.
-    container.scrollTo({ left: 0 });
-    sync();
-
-    // The colour slot is the first slide; when the colour changes, jump back to it.
-    let firstSrc = container.querySelector("img")?.getAttribute("src");
-    const onMutate = () => {
-      const src = container.querySelector("img")?.getAttribute("src");
-      if (src && src !== firstSrc) {
-        firstSrc = src;
-        container.scrollTo({ left: 0, behavior: "smooth" });
-      }
-      sync();
-    };
-
-    container.addEventListener("scroll", sync, { passive: true });
-    const resizeObserver = new ResizeObserver(sync);
-    resizeObserver.observe(container);
-    const mutationObserver = new MutationObserver(onMutate);
-    mutationObserver.observe(container, {
-      childList: true,
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["src"],
-    });
-
-    return () => {
-      container.removeEventListener("scroll", sync);
-      resizeObserver.disconnect();
-      mutationObserver.disconnect();
-    };
-  }, [container]);
-  return (
-    <div className="grid gap-5">
-      <div
-        ref={setContainer}
-        data-slot="pdp-carousel"
-        className="relative overflow-x-auto flex snap-x snap-mandatory overscroll-x-contain scrollbar-hide -mx-5 w-[calc(100%+2.5rem)]"
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        {children}
-        {mediaItems.map((item, idx) => {
-          const priority = !hasColorSlot && idx === 0;
-          return (
-            <div
-              key={mediaKey(item)}
-              className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square"
-            >
-              <SlideFrame active={priority}>
-                <MediaBody item={item} title={title} idx={idx} priority={priority} slot="mobile" />
-              </SlideFrame>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Dot indicators – reserve space but hide when there's only one image */}
-      <div className={cn("flex justify-center", itemCount <= 1 && "invisible")}>
-        {Array.from({ length: itemCount }, (_, idx) => (
-          <button
-            type="button"
-            key={idx}
-            onClick={() => scrollToImage(idx)}
-            className="group flex h-6 min-w-6 items-center justify-center px-1"
-            aria-label={t("Go to image {n}", { n: idx + 1 })}
-          >
-            <span
-              className={cn(
-                "h-1.5 rounded-full transition-all",
-                idx === selectedIndex
-                  ? "bg-foreground w-8"
-                  : "bg-muted-foreground/30 w-1.5 group-hover:bg-muted-foreground/50",
-              )}
-            />
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function GridItem({
+function ThumbPreview({
   item,
+  slot,
   title,
   idx,
-  priority,
 }: {
-  item: MediaItem;
-  title: string;
   idx: number;
-  priority: boolean;
-}) {
-  return (
-    <div className="relative w-full overflow-hidden aspect-square">
-      <SlideFrame active={priority}>
-        <MediaBody item={item} title={title} idx={idx} priority={priority} slot="desktop" />
-      </SlideFrame>
-    </div>
-  );
-}
-
-function Grid({
-  mediaItems,
-  title,
-  hasColorSlot,
-  interactive = true,
-  children,
-}: {
-  mediaItems: MediaItem[];
+  item: GalleryMediaItem;
+  slot: "desktop" | "mobile";
   title: string;
-  hasColorSlot: boolean;
-  interactive?: boolean;
-  children?: ReactNode;
 }) {
-  const grid = (
-    // Main image spans the full width; the rest sit below as a thumbnail strip.
-    <div className="grid grid-cols-4 gap-2.5 [&>*:first-child]:col-span-4 [&>*:not(:first-child)]:rounded-lg [&>*:first-child]:rounded-xl">
-      {children}
-      {mediaItems.map((item, idx) => (
-        <GridItem
-          key={mediaKey(item)}
-          item={item}
-          title={title}
-          idx={idx}
-          priority={!hasColorSlot && idx === 0}
-        />
-      ))}
-    </div>
-  );
-
-  return interactive ? <Lightbox label={title}>{grid}</Lightbox> : grid;
+  if (item.type === "image") {
+    return (
+      <MediaImage
+        item={item}
+        title={title}
+        idx={idx}
+        priority={false}
+        slot={slot}
+        variant="thumb"
+      />
+    );
+  }
+  if (item.type === "video") {
+    const preview = item.video.previewImage;
+    return preview ? (
+      <MediaImage
+        item={{ image: preview, type: "image" }}
+        title={title}
+        idx={idx}
+        priority={false}
+        slot={slot}
+        variant="thumb"
+      />
+    ) : (
+      <span className="absolute inset-0 bg-accent" />
+    );
+  }
+  if (item.type === "externalVideo") {
+    const preview = item.externalVideo.previewImage;
+    return preview ? (
+      <MediaImage
+        item={{ image: preview, type: "image" }}
+        title={title}
+        idx={idx}
+        priority={false}
+        slot={slot}
+        variant="thumb"
+      />
+    ) : (
+      <span className="absolute inset-0 bg-accent" />
+    );
+  }
+  return <ImagePlaceholder className="size-full" />;
 }
 
-function MediaBody({
+function StageBody({
   idx,
   item,
   priority,
@@ -405,173 +306,414 @@ function MediaBody({
   title,
 }: {
   idx: number;
-  item: MediaItem;
+  item: GalleryMediaItem;
   priority: boolean;
   slot: "desktop" | "mobile";
   title: string;
 }) {
+  const caption = useImageCaption(
+    item.type === "image" ? item.image : { altText: "", height: 0, url: "", width: 0 },
+  );
+  const open = useLightbox();
+  const tap = useRef<{ x: number; y: number } | null>(null);
   if (item.type === "video") return <MediaVideo item={item} priority={priority} />;
   if (item.type === "externalVideo") {
     return <MediaExternalVideo item={item} priority={priority} title={title} />;
   }
   if (item.type === "placeholder") return <ImagePlaceholder className="size-full" />;
-  if (slot === "desktop") {
-    return (
-      <CaptionedLightbox item={item} title={title} idx={idx} priority={priority} slot={slot} />
-    );
-  }
-  return <MediaImage item={item} title={title} idx={idx} priority={priority} slot={slot} />;
+  const image = (
+    <MediaImage
+      item={item}
+      title={title}
+      idx={idx}
+      priority={priority}
+      slot={slot}
+      variant="hero"
+    />
+  );
+  return (
+    <button
+      type="button"
+      className="relative h-full w-full cursor-zoom-in"
+      onPointerDown={(event) => {
+        tap.current = { x: event.clientX, y: event.clientY };
+      }}
+      onClick={(event) => {
+        const start = tap.current;
+        if (start) {
+          const dx = event.clientX - start.x;
+          const dy = event.clientY - start.y;
+          if (dx * dx + dy * dy > 100) return;
+        }
+        open?.({ image: { ...item.image, altText: caption }, type: "image" });
+      }}
+    >
+      {image}
+    </button>
+  );
 }
 
-function CaptionedLightbox({
+function GalleryCounter({ count, index }: { count: number; index: number }) {
+  if (count <= 1) return null;
+  return (
+    <span
+      data-slot="pdp-counter"
+      dir="ltr"
+      className="rounded-full bg-background/85 px-2.5 py-1 text-xs font-medium tabular-nums text-foreground shadow-sm backdrop-blur-sm"
+    >
+      {index + 1} / {count}
+    </span>
+  );
+}
+
+function GalleryArrow({ direction, onClick }: { direction: "next" | "prev"; onClick: () => void }) {
+  const t = useT();
+  const prev = direction === "prev";
+  return (
+    <button
+      type="button"
+      aria-label={prev ? t("Previous image") : t("Next image")}
+      onClick={onClick}
+      className={cn(
+        "absolute top-1/2 z-10 flex size-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm hover:bg-background focus-visible:outline-2",
+        prev ? "start-3" : "end-3",
+      )}
+    >
+      {prev ? (
+        <ChevronLeftIcon className="size-4 rtl:rotate-180" aria-hidden />
+      ) : (
+        <ChevronRightIcon className="size-4 rtl:rotate-180" aria-hidden />
+      )}
+    </button>
+  );
+}
+
+function ThumbnailButton({
+  active,
   idx,
   item,
-  priority,
+  onSelect,
   slot,
   title,
 }: {
+  active: boolean;
   idx: number;
-  item: Extract<MediaItem, { type: "image" }>;
-  priority: boolean;
+  item: GalleryMediaItem;
+  onSelect: () => void;
   slot: "desktop" | "mobile";
   title: string;
 }) {
-  const caption = useImageCaption(item.image);
+  const t = useT();
   return (
-    <LightboxTrigger image={{ ...item.image, altText: caption }}>
-      <MediaImage item={item} title={title} idx={idx} priority={priority} slot={slot} />
-    </LightboxTrigger>
+    <button
+      type="button"
+      data-slot="pdp-thumb"
+      data-active={active ? "true" : "false"}
+      aria-label={t("Go to image {n}", { n: idx + 1 })}
+      aria-current={active ? "true" : undefined}
+      onClick={onSelect}
+      className={cn(
+        "relative shrink-0 cursor-pointer overflow-hidden rounded-lg bg-accent outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        slot === "desktop" ? "aspect-square w-full" : "size-16",
+        active ? "ring-2 ring-foreground" : "ring-1 ring-border hover:ring-foreground/40",
+      )}
+    >
+      <ThumbPreview item={item} slot={slot} title={title} idx={idx} />
+      {item.type === "video" || item.type === "externalVideo" ? (
+        <span className="absolute inset-0 flex items-center justify-center bg-black/20">
+          <PlayIcon className="size-3.5 fill-current text-white" />
+        </span>
+      ) : null}
+    </button>
   );
 }
 
-export function ColorImageGrid({ images, title }: { images: ImageType[]; title: string }) {
-  return images.map((image, idx) => (
-    <GridItem
-      key={image.url}
-      item={{ type: "image", image }}
-      title={title}
-      idx={idx}
-      priority={idx === 0}
-    />
-  ));
-}
-
-function CaptionedCarouselImage({ idx, image }: { idx: number; image: ImageType }) {
-  const caption = useImageCaption(image);
-  const active = idx === 0;
-  if (active) preloadHero(image, "mobile");
-  return (
-    <SlideFrame active={active}>
-      <Image
-        src={image.url}
-        alt={caption}
-        height={image.height}
-        width={image.width}
-        className="absolute inset-0 size-full object-cover"
-        sizes={PRODUCT_MOBILE_HERO_SIZES}
-        {...(active ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
-        decoding={active ? "sync" : "async"}
-        draggable={false}
-      />
-    </SlideFrame>
-  );
-}
-
-export function SelectedColorImages({
-  presentation,
-  product,
-  serverSelected,
+function DesktopGallery({
+  index,
+  items,
+  onSelect,
+  title,
 }: {
-  presentation: "carousel" | "grid";
-  product: ColorGalleryProduct;
-  serverSelected: SelectedOptions;
+  index: number;
+  items: GalleryMediaItem[];
+  onSelect: (index: number) => void;
+  title: string;
 }) {
-  const live = useProductSelection();
-  const selected = live?.selected ?? serverSelected;
-  const ordered = useMemo(() => getColorImagesOrdered(product, selected), [product, selected]);
+  const t = useT();
+  const count = items.length;
+  const current = items[index] ?? items[0];
+  const many = count > 1;
+  const caption = useImageCaption(
+    current?.type === "image" ? current.image : { altText: "", height: 0, url: "", width: 0 },
+  );
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (!many) return;
+    const rtl = event.currentTarget.closest("[dir]")?.getAttribute("dir") === "rtl";
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      onSelect(stepGalleryIndex(index, rtl ? 1 : -1, count));
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      onSelect(stepGalleryIndex(index, rtl ? -1 : 1, count));
+    }
+  };
+
+  if (!current) return null;
+
+  return (
+    <Lightbox label={title}>
+      <div
+        data-slot="pdp-gallery"
+        className={cn("flex gap-3", many ? "items-stretch" : "justify-center")}
+        onKeyDown={onKeyDown}
+      >
+        {many ? (
+          <div className="flex w-18 shrink-0 flex-col gap-2 overflow-y-auto pe-0.5">
+            {items.map((item, idx) => (
+              <ThumbnailButton
+                key={galleryMediaKey(item)}
+                active={idx === index}
+                idx={idx}
+                item={item}
+                onSelect={() => onSelect(idx)}
+                slot="desktop"
+                title={title}
+              />
+            ))}
+          </div>
+        ) : null}
+        <div className="relative min-w-0 flex-1 overflow-hidden rounded-xl aspect-square">
+          <StageBody
+            idx={index}
+            item={current}
+            priority={index === 0}
+            slot="desktop"
+            title={title}
+          />
+          {many ? (
+            <>
+              <GalleryArrow
+                direction="prev"
+                onClick={() => onSelect(stepGalleryIndex(index, -1, count))}
+              />
+              <GalleryArrow
+                direction="next"
+                onClick={() => onSelect(stepGalleryIndex(index, 1, count))}
+              />
+              <div className="pointer-events-none absolute inset-x-3 bottom-3 z-10 flex items-end justify-between">
+                <GalleryCounter count={count} index={index} />
+                {current.type === "image" ? (
+                  <LightboxTrigger
+                    className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm"
+                    image={{ ...current.image, altText: caption }}
+                  >
+                    <ZoomInIcon className="size-4" aria-hidden />
+                    <span className="sr-only">{t("Zoom image")}</span>
+                  </LightboxTrigger>
+                ) : (
+                  <span />
+                )}
+              </div>
+            </>
+          ) : current.type === "image" ? (
+            <div className="pointer-events-none absolute end-3 bottom-3 z-10">
+              <LightboxTrigger
+                className="pointer-events-auto flex size-9 cursor-pointer items-center justify-center rounded-full bg-background/85 text-foreground shadow-sm backdrop-blur-sm"
+                image={{ ...current.image, altText: caption }}
+              >
+                <ZoomInIcon className="size-4" aria-hidden />
+                <span className="sr-only">{t("Zoom image")}</span>
+              </LightboxTrigger>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </Lightbox>
+  );
+}
+
+function MobileGallery({
+  index,
+  items,
+  onSelect,
+  title,
+}: {
+  index: number;
+  items: GalleryMediaItem[];
+  onSelect: (index: number) => void;
+  title: string;
+}) {
+  const count = items.length;
+  const many = count > 1;
+  const [container, setContainer] = useState<HTMLDivElement | null>(null);
+  const ignoreScroll = useRef(false);
 
   useEffect(() => {
-    rememberProductImages(product.images);
-    const current = ordered[0];
-    const serverHero = getSelectedColorImage(product, serverSelected)?.url;
-    if (current && current.url !== serverHero && current.width > 0 && current.height > 0) {
-      preloadProductHero(current, "mobile", "high");
-      preloadProductHero(current, "desktop", "high");
-    }
-  }, [ordered, product, serverSelected]);
+    if (!container) return;
+    ignoreScroll.current = true;
+    scrollToSlide(container, 0, "auto");
+    const id = window.setTimeout(() => {
+      ignoreScroll.current = false;
+    }, 50);
+    return () => window.clearTimeout(id);
+  }, [container]);
 
-  if (ordered.length === 0) return null;
-  return presentation === "grid" ? (
-    <ColorImageGrid images={ordered} title={product.title} />
-  ) : (
-    <ColorImageCarouselItems images={ordered} title={product.title} />
+  useEffect(() => {
+    if (!container) return;
+    if (slideIndexFromScroll(container) === index) return;
+    ignoreScroll.current = true;
+    scrollToSlide(container, index, "smooth");
+    const id = window.setTimeout(() => {
+      ignoreScroll.current = false;
+    }, 350);
+    return () => window.clearTimeout(id);
+  }, [container, index]);
+
+  useEffect(() => {
+    if (!container) return;
+    const sync = () => {
+      if (ignoreScroll.current) return;
+      onSelect(clampGalleryIndex(slideIndexFromScroll(container), count));
+    };
+    container.addEventListener("scroll", sync, { passive: true });
+    const resizeObserver = new ResizeObserver(sync);
+    resizeObserver.observe(container);
+    return () => {
+      container.removeEventListener("scroll", sync);
+      resizeObserver.disconnect();
+    };
+  }, [container, count, onSelect]);
+
+  const goTo = (next: number) => {
+    onSelect(next);
+    if (container) scrollToSlide(container, next, "smooth");
+  };
+
+  return (
+    <Lightbox label={title}>
+      <div className="grid gap-3">
+        <div
+          ref={setContainer}
+          data-slot="pdp-carousel"
+          className="relative -mx-5 flex w-[calc(100%+2.5rem)] snap-x snap-mandatory overflow-x-auto overscroll-x-contain scrollbar-hide"
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {items.map((item, idx) => {
+            const priority = idx === 0;
+            return (
+              <div
+                key={galleryMediaKey(item)}
+                className="relative aspect-square w-full shrink-0 snap-start snap-always overflow-hidden"
+              >
+                <SlideFrame active={priority || idx === index}>
+                  <StageBody
+                    idx={idx}
+                    item={item}
+                    priority={priority}
+                    slot="mobile"
+                    title={title}
+                  />
+                </SlideFrame>
+              </div>
+            );
+          })}
+        </div>
+        {many ? (
+          <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5">
+              {items.map((item, idx) => (
+                <ThumbnailButton
+                  key={galleryMediaKey(item)}
+                  active={idx === index}
+                  idx={idx}
+                  item={item}
+                  onSelect={() => goTo(idx)}
+                  slot="mobile"
+                  title={title}
+                />
+              ))}
+            </div>
+            <GalleryCounter count={count} index={index} />
+          </div>
+        ) : items[0]?.type === "image" ? (
+          <span className="sr-only">{title}</span>
+        ) : null}
+      </div>
+    </Lightbox>
   );
-}
-
-export function ColorImageCarouselItems({ images }: { images: ImageType[]; title: string }) {
-  return images.map((image, idx) => (
-    <div
-      key={image.url}
-      className="relative shrink-0 w-full snap-start snap-always overflow-hidden aspect-square"
-    >
-      <CaptionedCarouselImage image={image} idx={idx} />
-    </div>
-  ));
 }
 
 export function ProductMedia({
-  colors = {},
-  otherImages,
-  videos,
-  title,
   className,
-  desktopSlot,
+  colors = {},
   externalVideos = [],
-  mobileSlot,
+  featuredImage,
+  images,
+  options,
+  serverSelected,
+  title,
+  videos,
 }: {
-  colors?: Record<string, string>;
-  otherImages: ImageType[];
-  videos: Video[];
-  title: string;
   className?: string;
-  desktopSlot?: ReactNode;
+  colors?: Record<string, string>;
   externalVideos?: ExternalVideo[];
-  mobileSlot?: ReactNode;
+  featuredImage?: ImageType | null;
+  images: ImageType[];
+  options: GalleryProduct["options"];
+  serverSelected: SelectedOptions;
+  title: string;
+  videos: Video[];
 }) {
-  const sharedMediaItems: MediaItem[] = [
-    ...videos.map((video): MediaItem => ({ type: "video", video })),
-    ...otherImages.map((image): MediaItem => ({ image, type: "image" })),
-    ...externalVideos.map((externalVideo): MediaItem => ({ externalVideo, type: "externalVideo" })),
-  ];
+  const live = useProductSelection();
+  const selected = live?.selected ?? serverSelected;
+  const product = useMemo<GalleryProduct>(
+    () => ({ featuredImage, images, options, title }),
+    [featuredImage, images, options, title],
+  );
+  const items = useMemo(
+    () => orderGalleryMedia({ externalVideos, product, selectedOptions: selected, videos }),
+    [externalVideos, product, selected, videos],
+  );
+  const colorKey = selectedGalleryColorKey(options, selected);
+  const leadKey = items[0] ? galleryMediaKey(items[0]) : "";
+  const [index, setIndex] = useState(0);
+  const [seenColor, setSeenColor] = useState(colorKey);
+  const count = items.length;
+  if (seenColor !== colorKey) {
+    setSeenColor(colorKey);
+    setIndex(galleryIndexAfterColorChange(index, count));
+  }
+  const activeIndex = clampGalleryIndex(index, count);
 
-  const hasColorSlot = !!mobileSlot || !!desktopSlot;
-  const isEmpty = sharedMediaItems.length === 0 && !hasColorSlot;
-  const mediaItems: MediaItem[] = isEmpty ? [{ type: "placeholder" }] : sharedMediaItems;
+  useEffect(() => {
+    rememberProductImages(images);
+  }, [images]);
+
+  useEffect(() => {
+    const hero = items[0];
+    if (leadKey && hero?.type === "image" && hero.image.width > 0 && hero.image.height > 0) {
+      preloadProductHero(hero.image, "mobile", "high");
+      preloadProductHero(hero.image, "desktop", "high");
+    }
+  }, [leadKey, items]);
+
+  const select = useCallback((next: number) => setIndex(clampGalleryIndex(next, count)), [count]);
 
   return (
     <ProductImageContext.Provider value={{ colors, title }}>
       <div className={className}>
         <div className="lg:hidden">
-          <Lightbox label={title}>
-            <Carousel
-              key={mediaItems.map(mediaKey).join(",")}
-              mediaItems={mediaItems}
-              title={title}
-              hasColorSlot={hasColorSlot}
-            >
-              {mobileSlot}
-            </Carousel>
-          </Lightbox>
+          <MobileGallery
+            key={colorKey}
+            index={activeIndex}
+            items={items}
+            onSelect={select}
+            title={title}
+          />
         </div>
         <div className="hidden lg:block">
-          <Grid
-            mediaItems={mediaItems}
-            title={title}
-            hasColorSlot={hasColorSlot}
-            interactive={!isEmpty}
-          >
-            {desktopSlot}
-          </Grid>
+          <DesktopGallery index={activeIndex} items={items} onSelect={select} title={title} />
         </div>
       </div>
     </ProductImageContext.Provider>

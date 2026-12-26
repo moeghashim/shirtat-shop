@@ -87,13 +87,25 @@ export function Lightbox({ label, children }: { label: string; children: ReactNo
   );
 }
 
-export function LightboxTrigger({ image, children }: { image: ImageType; children: ReactNode }) {
+export function useLightbox() {
+  return useContext(LightboxContext);
+}
+
+export function LightboxTrigger({
+  children,
+  className,
+  image,
+}: {
+  children: ReactNode;
+  className?: string;
+  image: ImageType;
+}) {
   const open = useContext(LightboxContext);
   return (
     <button
       type="button"
       onClick={() => open?.({ image, type: "image" })}
-      className="relative h-full w-full cursor-zoom-in"
+      className={className ?? "relative h-full w-full cursor-zoom-in"}
     >
       {children}
     </button>
