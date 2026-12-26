@@ -13,6 +13,27 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-26",
+    entries: [
+      {
+        en: "Redesigned the product photo gallery: a thumbnail rail beside the main photo, tapping a thumbnail swaps the main photo in place, and each colour now shows its own photos in the right order. Thumbnail borders stay fully visible, and every photo in the main view loads at full resolution so nothing looks blurry.",
+        ar: "أعدنا تصميم معرض صور المنتج: شريط صور مصغّرة بجانب الصورة الرئيسية، والضغط على أي صورة مصغّرة يبدّل الصورة الرئيسية في مكانها، وصار كل لون يعرض صوره الخاصة بالترتيب الصحيح. وتبقى حدود الصور المصغّرة ظاهرة بالكامل، وتُحمَّل كل صورة في العرض الرئيسي بدقتها الكاملة فلا تبدو أي صورة ضبابية.",
+      },
+      {
+        en: "Every one of the 236 active products now has a lifestyle photo, with 201 new lifestyle photos added today across tees, hoodies, sweatshirts, caps, beanies, tote bags, mugs, stickers, kids' and baby pieces and custom items, checked live in English and Arabic.",
+        ar: "صار لكل منتج من المنتجات النشطة البالغ عددها 236 صورة في سياق الاستخدام الحقيقي، بعد إضافة 201 صورة جديدة اليوم تشمل التيشيرتات والهوديز والسويتشيرتات والقبعات والقبعات الشتوية والحقائب القماشية والأكواب والملصقات وقطع الأطفال والرضّع والقطع المخصصة، مع التحقق منها مباشرة على الموقع بالإنجليزية والعربية.",
+      },
+      {
+        en: "The first six NYC Factory POD pieces, including the Al-Shawq premium thermal hoodies, are now live on shirtat.co in English and Arabic.",
+        ar: "صارت أول ست قطع من NYC Factory POD، ومنها هوديز «الشوق» الحرارية الفاخرة، متاحة على shirtat.co بالإنجليزية والعربية.",
+      },
+      {
+        en: "Made product pages lighter: designer credits now come from a cached designer directory instead of re-reading every designer's profile on each page view.",
+        ar: "خفّفنا صفحات المنتجات: صارت بيانات المصمم تأتي من دليل مصممين محفوظ مؤقتًا بدل إعادة قراءة ملف كل مصمم عند كل زيارة للصفحة.",
+      },
+    ],
+  },
+  {
     date: "2026-12-25",
     entries: [
       {

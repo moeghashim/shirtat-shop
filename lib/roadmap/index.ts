@@ -22,8 +22,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Storefront", ar: "الواجهة" },
     status: "done",
     summary: {
-      en: "Built the site from Vercel's Shop template and deployed it live on Vercel, kept current with security updates (now Next.js 16.4.6).",
-      ar: "بنينا الموقع من قالب Shop من Vercel ونشرناه مباشرةً على Vercel، ونحدّثه بإصلاحات الأمان أولًا بأول (الإصدار الحالي Next.js 16.4.6).",
+      en: "Built the site from Vercel's Shop template and deployed it live on Vercel, kept current with security updates (now Next.js 16.5.2).",
+      ar: "بنينا الموقع من قالب Shop من Vercel ونشرناه مباشرةً على Vercel، ونحدّثه بإصلاحات الأمان أولًا بأول (الإصدار الحالي Next.js 16.5.2).",
     },
   },
   {
@@ -163,6 +163,14 @@ export const roadmapPhases: RoadmapPhase[] = [
     },
   },
   {
+    title: { en: "Product photo gallery", ar: "معرض صور المنتج" },
+    status: "done",
+    summary: {
+      en: "Product pages have a thumbnail rail that swaps the main photo in place, each colour shows its own photos in order, and every photo in the main view loads at full resolution.",
+      ar: "تضم صفحات المنتجات شريط صور مصغّرة يبدّل الصورة الرئيسية في مكانها، ويعرض كل لون صوره الخاصة بالترتيب، وتُحمَّل كل صورة في العرض الرئيسي بدقتها الكاملة.",
+    },
+  },
+  {
     title: { en: "Analytics", ar: "التحليلات" },
     status: "done",
     summary: {
@@ -174,8 +182,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "More print partners", ar: "شركاء طباعة إضافيون" },
     status: "in-progress",
     summary: {
-      en: "Tapstitch is live alongside Printify, starting with the Ya Kulla pieces. Next up: onboarding NYC Factory POD (500 GSM thermal hoodies, heavyweight garment-dyed tees, zip hoodies and carpenter jackets) and Apliiq (sewn woven Shirtat neck and hem labels, woven-patch beanies, embroidered caps and canvas work jackets), alongside comparing Wearform to pick the best partner for each product.",
-      ar: "صارت Tapstitch تعمل إلى جانب Printify، بدءًا بقطع «يا كلّ كلّي». والخطوة التالية: ضمّ NYC Factory POD (هوديز حرارية ثقيلة 500 GSM وتيشيرتات ثقيلة مصبوغة بالقطعة وهوديز بسحّاب وجاكيتات كاربنتر) وApliiq (بطاقات Shirtat المنسوجة المخيطة عند الرقبة والحافة وقبعات شتوية بملصقات منسوجة وقبعات مطرّزة وجاكيتات عمل من الكانفاس)، إلى جانب مقارنة Wearform لاختيار أفضل شريك لكل منتج.",
+      en: "Tapstitch is live alongside Printify, starting with the Ya Kulla pieces, and the first six NYC Factory POD pieces, including the Al-Shawq 500 GSM thermal hoodies, are now live. Next up: more NYC Factory POD heavyweight tees, zip hoodies and carpenter jackets, and onboarding Apliiq (sewn woven Shirtat neck and hem labels, woven-patch beanies, embroidered caps and canvas work jackets), alongside comparing Wearform to pick the best partner for each product.",
+      ar: "صارت Tapstitch تعمل إلى جانب Printify، بدءًا بقطع «يا كلّ كلّي»، كما صارت أول ست قطع من NYC Factory POD متاحة، ومنها هوديز «الشوق» الحرارية بوزن 500 GSM. والخطوة التالية: المزيد من تيشيرتات NYC Factory POD الثقيلة والهوديز بسحّاب وجاكيتات كاربنتر، وضمّ Apliiq (بطاقات Shirtat المنسوجة المخيطة عند الرقبة والحافة وقبعات شتوية بملصقات منسوجة وقبعات مطرّزة وجاكيتات عمل من الكانفاس)، إلى جانب مقارنة Wearform لاختيار أفضل شريك لكل منتج.",
     },
   },
   {
@@ -398,8 +406,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Real model photos", ar: "صور عارضين حقيقيين" },
     status: "in-progress",
     summary: {
-      en: "Every product shown worn by real models, a man and a woman for adult pieces and a boy and a girl for kids' pieces, using the print partner's own photos with only our design added. Next is adding a model in hijab and keeping every look modest, with no shorts.",
-      ar: "عرض كل منتج على عارضين حقيقيين، رجل وامرأة للقطع البالغة وولد وبنت لقطع الأطفال، باستخدام صور شريك الطباعة نفسها مع إضافة تصميمنا فقط. والخطوة التالية إضافة عارضة محجبة والحفاظ على إطلالات محتشمة دون سراويل قصيرة.",
+      en: "Every product shown worn by real models, a man and a woman for adult pieces and a boy and a girl for kids' pieces, using the print partner's own photos with only our design added. Every active product now also has a lifestyle photo. Next is adding a model in hijab and keeping every look modest, with no shorts.",
+      ar: "عرض كل منتج على عارضين حقيقيين، رجل وامرأة للقطع البالغة وولد وبنت لقطع الأطفال، باستخدام صور شريك الطباعة نفسها مع إضافة تصميمنا فقط. وصار لكل منتج نشط أيضًا صورة في سياق الاستخدام الحقيقي. والخطوة التالية إضافة عارضة محجبة والحفاظ على إطلالات محتشمة دون سراويل قصيرة.",
     },
   },
   {
