@@ -157,7 +157,7 @@ function MediaImage({
       height={item.image.height}
       width={item.image.width}
       className={cn("absolute inset-0 size-full object-cover", className)}
-      sizes={variant === "hero" && priority ? heroSizes(slot) : thumbSizes(slot)}
+      sizes={variant === "hero" ? heroSizes(slot) : thumbSizes(slot)}
       {...(priority && variant === "hero" ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
       decoding={priority && variant === "hero" ? "sync" : "async"}
       draggable={false}
@@ -413,9 +413,9 @@ function ThumbnailButton({
       aria-current={active ? "true" : undefined}
       onClick={onSelect}
       className={cn(
-        "relative shrink-0 cursor-pointer overflow-hidden rounded-lg bg-accent outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+        "relative shrink-0 cursor-pointer overflow-hidden rounded-lg border-2 bg-accent outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
         slot === "desktop" ? "aspect-square w-full" : "size-16",
-        active ? "ring-2 ring-foreground" : "ring-1 ring-border hover:ring-foreground/40",
+        active ? "border-foreground" : "border-border/60 hover:border-foreground/40",
       )}
     >
       <ThumbPreview item={item} slot={slot} title={title} idx={idx} />
@@ -469,7 +469,7 @@ function DesktopGallery({
         onKeyDown={onKeyDown}
       >
         {many ? (
-          <div className="flex w-18 shrink-0 flex-col gap-2 overflow-y-auto pe-0.5">
+          <div className="flex w-20 shrink-0 flex-col gap-2 overflow-y-auto p-1">
             {items.map((item, idx) => (
               <ThumbnailButton
                 key={galleryMediaKey(item)}
@@ -621,7 +621,7 @@ function MobileGallery({
         </div>
         {many ? (
           <div className="flex items-center gap-3">
-            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto pb-0.5">
+            <div className="flex min-w-0 flex-1 gap-2 overflow-x-auto p-1">
               {items.map((item, idx) => (
                 <ThumbnailButton
                   key={galleryMediaKey(item)}
