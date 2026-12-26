@@ -9,7 +9,7 @@ import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { BrowseResults, BrowseState } from "@/lib/collections/types";
 import type { CommerceLocale } from "@/lib/config/types";
 import { summarizeText } from "@/lib/content";
-import { listCreators } from "@/lib/creators/store";
+import { getCreatorDirectory } from "@/lib/creators/server";
 import type { CreatorRecord } from "@/lib/creators/types";
 import {
   type DesignerCredit,
@@ -127,7 +127,7 @@ function toPublic(c: CreatorRecord, count: number): PublicDesigner {
 }
 
 export async function listPublicDesigners(): Promise<PublicDesigner[]> {
-  const approved = (await listCreators()).filter(isPublicDesigner);
+  const approved = (await getCreatorDirectory()).filter(isPublicDesigner);
   const [house, ...others] = await Promise.all([
     fetchDesignerProducts(SHIRTAT_DESIGNER.handle).then((p) => ({
       ...HOUSE,
@@ -141,7 +141,7 @@ export async function listPublicDesigners(): Promise<PublicDesigner[]> {
 async function readPublicDesigner(handle: string): Promise<PublicDesigner | null> {
   const normalized = handle.toLowerCase();
   if (normalized === SHIRTAT_DESIGNER.handle) return { ...HOUSE, designCount: 0 };
-  const creator = (await listCreators()).find(
+  const creator = (await getCreatorDirectory()).find(
     (item) => isPublicDesigner(item) && item.handle === normalized,
   );
   if (!creator) return null;
@@ -332,9 +332,9 @@ export async function getDesignerCreditCard(tags: readonly string[]): Promise<De
   const handle = designerHandleFromTags(tags);
   if (!handle || handle === SHIRTAT_DESIGNER.handle) return SHIRTAT_CARD;
   try {
-    // Live directory read. connection() first so the blob client's Date.now() does not abort prerender.
+    // connection() first so a directory cache miss does not abort prerender on the blob client's Date.now().
     await connection();
-    const creators = await listCreators();
+    const creators = await getCreatorDirectory();
     const credit = resolveDesignerCredit(tags, publicDesignerCredits(creators));
     if (credit.handle === SHIRTAT_DESIGNER.handle) return SHIRTAT_CARD;
     const creator = creators.find(

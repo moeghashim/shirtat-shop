@@ -69,7 +69,8 @@ async function mapInBatches<T, R>(
   return out;
 }
 
-export async function listCreators(): Promise<CreatorRecord[]> {
+/** Creator JSON files only. Storefront directory reads skip payout files. */
+export async function listCreatorRecords(): Promise<CreatorRecord[]> {
   const out: CreatorRecord[] = [];
   let cursor: string | undefined;
   do {
@@ -77,15 +78,15 @@ export async function listCreators(): Promise<CreatorRecord[]> {
     const records = await mapInBatches(page.blobs, 8, (blob) =>
       readJson<CreatorRecord>(blob.pathname),
     );
-    const withPayouts = await mapInBatches(
-      records.filter((record): record is CreatorRecord => record !== null),
-      8,
-      (record) => applyPayoutRecords(record),
-    );
-    out.push(...withPayouts);
+    out.push(...records.filter((record): record is CreatorRecord => record !== null));
     cursor = page.hasMore ? page.cursor : undefined;
   } while (cursor);
   return out.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+}
+
+export async function listCreators(): Promise<CreatorRecord[]> {
+  const records = await listCreatorRecords();
+  return mapInBatches(records, 8, (record) => applyPayoutRecords(record));
 }
 
 export async function uploadDesignFile(

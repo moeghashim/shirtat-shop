@@ -1,4 +1,5 @@
-import { listCreators, readUpload } from "@/lib/creators/store";
+import { getCreatorDirectory } from "@/lib/creators/server";
+import { readUpload } from "@/lib/creators/store";
 import { avatarOf } from "@/lib/designers/server";
 
 /** Public logo or profile picture of an approved designer. */
@@ -7,7 +8,9 @@ export async function GET(
   { params }: { params: Promise<{ handle: string }> },
 ): Promise<Response> {
   const { handle } = await params;
-  const c = (await listCreators()).find((x) => x.status === "approved" && x.handle === handle);
+  const c = (await getCreatorDirectory()).find(
+    (x) => x.status === "approved" && x.handle === handle,
+  );
   const avatar = c ? avatarOf(c) : null;
   if (!avatar || !["image/png", "image/jpeg", "image/webp"].includes(avatar.contentType)) {
     return new Response("Not found", { status: 404 });
