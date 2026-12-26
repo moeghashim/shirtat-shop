@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { shopConfig } from "@/lib/config";
-import { listCreators } from "@/lib/creators/store";
+import { getCreatorDirectory } from "@/lib/creators/server";
 import { isPublicDesigner, SHIRTAT_DESIGNER } from "@/lib/designers";
 import { GUIDE_PATHS } from "@/lib/guides/copy";
 import { locales, localizePath, type Locale } from "@/lib/i18n";
@@ -78,7 +78,7 @@ function staticLastmod(pathname: string): string {
 async function publishedDesignerPaths(): Promise<string[]> {
   const house = `/designers/${SHIRTAT_DESIGNER.handle}`;
   try {
-    const published = (await listCreators()).flatMap((creator) =>
+    const published = (await getCreatorDirectory()).flatMap((creator) =>
       isPublicDesigner(creator) && creator.handle ? [`/designers/${creator.handle}`] : [],
     );
     return [house, ...published];
