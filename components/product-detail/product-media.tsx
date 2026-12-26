@@ -157,7 +157,7 @@ function MediaImage({
       height={item.image.height}
       width={item.image.width}
       className={cn("absolute inset-0 size-full object-cover", className)}
-      sizes={variant === "hero" && priority ? heroSizes(slot) : thumbSizes(slot)}
+      sizes={variant === "hero" ? heroSizes(slot) : thumbSizes(slot)}
       {...(priority && variant === "hero" ? LCP_IMAGE_PROPS : LAZY_IMAGE_PROPS)}
       decoding={priority && variant === "hero" ? "sync" : "async"}
       draggable={false}
