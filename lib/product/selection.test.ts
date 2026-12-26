@@ -113,7 +113,7 @@ test("the selection url writes through History.prototype so Next does not restor
   ]);
 });
 
-test("the selected colour's mockup leads the gallery and the other colours follow", () => {
+test("the selected colour's mockup is the only colour image in the gallery slot", () => {
   const product: ColorGalleryProduct = {
     images: [
       image("https://cdn.example/white.jpg", "White"),
@@ -127,12 +127,7 @@ test("the selected colour's mockup leads the gallery and the other colours follo
   const ordered = getColorImagesOrdered(product, { Color: "Sand", Size: "XL" });
   assert.deepEqual(
     ordered.map((item) => item.url),
-    [
-      "https://cdn.example/sand.jpg",
-      "https://cdn.example/model.jpg",
-      "https://cdn.example/white.jpg",
-      "https://cdn.example/grey.jpg",
-    ],
+    ["https://cdn.example/sand.jpg"],
   );
 });
 

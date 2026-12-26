@@ -272,7 +272,7 @@ async function clickColor(page, color) {
 }
 
 async function heroImageUrl(page) {
-  const img = page.locator("div.hidden.lg\\:block img").first();
+  const img = page.locator('[data-slot="pdp-gallery"] button.cursor-zoom-in img').first();
   await img.waitFor({ state: "visible", timeout: 10000 });
   return extractImgUrl((await img.getAttribute("src")) ?? "");
 }
