@@ -56,8 +56,8 @@ export const ar = {
     "يحمل كل تصميم كلمةً أو عبارةً اختيرت لمعناها، لا لشكلها فحسب.",
   Filters: "التصفية",
   'Find products matching "{query}"': "اعثر على منتجات تطابق «{query}»",
-  "Follow along as Shirtat is built with Grok Bot, an AI assistant, one milestone at a time.":
-    "تابِع بناء شيرتات خطوةً بخطوة مع Grok Bot، المساعد الذكي.",
+  "Follow along as Shirtat is built with Grok Bot, an AI assistant, from an empty shop to live orders.":
+    "تابِع بناء شيرتات خطوةً بخطوة مع Grok Bot، من المتجر الفارغ حتى الخط على القماش.",
   "For centuries, Arabic calligraphy has turned words into art. We bring that tradition off the page and onto clothing, so every piece is wearable art.":
     "على مدى قرون، حوّل الخط العربي الكلمات إلى فن. ونحن ننقل هذا الإرث من الورق إلى الملابس، لتصبح كل قطعة فنًّا يُرتدى.",
   "Friend's name (optional)": "اسم الصديق (اختياري)",

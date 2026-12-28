@@ -6,12 +6,22 @@ import { getLocale } from "@/lib/i18n/server";
 import { LAST_UPDATED, LEGAL, type LegalSlug } from "@/lib/legal/content";
 import { buildAlternates } from "@/lib/seo";
 
+function clipLegalDescription(text: string, max = 155): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const slice = clean.slice(0, max + 1);
+  const breakAt = Math.max(slice.lastIndexOf(" "), slice.lastIndexOf("،"), slice.lastIndexOf("."));
+  return (breakAt >= 40 ? slice.slice(0, breakAt) : clean.slice(0, max))
+    .trim()
+    .replace(/[.,;:،]+$/u, "");
+}
+
 export async function legalMetadata(slug: LegalSlug): Promise<Metadata> {
   const locale = await getLocale();
   const page = LEGAL[slug][locale];
   return {
     title: page.title,
-    description: page.intro.slice(0, 160),
+    description: clipLegalDescription(page.seoDescription ?? page.intro),
     alternates: buildAlternates({ locale, pathname: LEGAL[slug].path }),
   };
 }

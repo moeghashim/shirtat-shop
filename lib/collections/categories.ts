@@ -265,9 +265,9 @@ const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
       "Your own name or a short phrase can go on a personalised tee from the design builder, which shows its price before you add it to the cart — a gift for Eid, birthdays or everyday wear.",
     ],
     seoDescriptionAr:
-      "تيشيرتات بخط عربي حقيقي، من كلمة إلى بيت شعر. قصّة رجالي ونسائي، واكتب اسمك بالعربي من صفحة التصميم. تُطبع بعد الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة.",
+      "تيشيرتات بخط عربي حقيقي، من كلمة إلى بيت شعر. قصّة رجالي ونسائي، واكتب اسمك من صفحة التصميم. تُطبع بعد الطلب.",
     seoDescriptionEn:
-      "Arabic t-shirts with real calligraphy, from one word to a line of poetry. Men's and women's fits, S–3XL. Add your own name on the design page. Ships to the US and UK.",
+      "Arabic t-shirts with real calligraphy, from one word to a line of poetry. Men's and women's fits. Add your name on the design page.",
     seoTitleAr: "تيشيرتات بالخط العربي | شيرتات",
     seoTitleEn: "Arabic Calligraphy T-Shirts | Shirtat",
   },
@@ -310,7 +310,8 @@ const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
       "Each card shows the current price, and the product page lists size and colour.",
       "The piece is printed after you order. It is not sitting pre-made on a shelf.",
     ],
-    seoDescriptionAr: "سويتشيرتات بخط عربي. السعر على البطاقة حالي، والقطعة تُطبع بعد الطلب.",
+    seoDescriptionAr:
+      "سويتشيرتات بخط عربي للارتداء اليومي. السعر على البطاقة حالي، والقطعة تُطبع بعد الطلب.",
     seoDescriptionEn:
       "Sweatshirts in Arabic calligraphy. The card price is current, and the piece is printed after you order.",
     seoTitleAr: "سويتشيرتات بالخط العربي | شيرتات",
@@ -332,7 +333,8 @@ const PRODUCT_TYPE_COLLECTIONS: readonly CollectionCopy[] = [
       "The price on the card is the current price.",
       "Size and fabric details are on the product page.",
     ],
-    seoDescriptionAr: "حقائب قماشية بخط عربي. السعر على البطاقة هو سعر الكتالوج الحالي.",
+    seoDescriptionAr:
+      "حقائب قماشية بخط عربي. السعر على البطاقة هو سعر الكتالوج الحالي، والحقيبة تُطبع بعد الطلب.",
     seoDescriptionEn:
       "Tote bags printed with Arabic calligraphy. The price on each card is the current catalog price.",
     seoTitleAr: "حقائب قماشية بالخط العربي | شيرتات",
@@ -428,9 +430,9 @@ const ALL_PRODUCTS: Pick<
     "A name that is not in the catalog can be made on the design page, and that page shows the price before the cart.",
   ],
   seoDescriptionAr:
-    "تسوّق ملابس وهدايا الخط العربي: تيشيرتات وهوديز وسويتشيرتات وحقائب بالخط العربي. تُطبع بعد الطلب وتُشحن إلى الولايات المتحدة والمملكة المتحدة، والاسم المخصص من صفحة التصميم.",
+    "تسوّق ملابس وهدايا الخط العربي: تيشيرتات وهوديز وسويتشيرتات وحقائب. تُطبع بعد الطلب، والاسم المخصص من صفحة التصميم.",
   seoDescriptionEn:
-    "Shop Arabic calligraphy apparel, shirts and hoodies: the full Shirtat catalog of tees, sweatshirts, totes and gifts. Printed on demand, ships to the US and UK; custom names on the design page.",
+    "Shop Arabic calligraphy apparel: the full Shirtat catalog of tees, hoodies, sweatshirts, totes and gifts. Printed on demand.",
   seoTitleAr: "ملابس وهدايا الخط العربي: تيشيرتات وهوديز | شيرتات",
   seoTitleEn: "Arabic Calligraphy Apparel, Shirts & Hoodies | Shirtat",
 };

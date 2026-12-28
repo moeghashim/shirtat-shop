@@ -2,8 +2,8 @@
 export const arCreators = {
   "Sell on Shirtat": "بِع على شيرتات",
   "Shop by designer": "تسوّق حسب المصمم",
-  "Browse Shirtat designs by the designers who made them.":
-    "تصفّح تصاميم شيرتات حسب المصممين الذين أبدعوها.",
+  "Browse Shirtat designs by the designers who made them, from calligraphy to ready-made pieces.":
+    "تصفّح تصاميم شيرتات حسب المصممين الذين أبدعوها، من الخط العربي إلى القطع الجاهزة.",
   "Our first designers are on their way.": "مصممونا الأوائل في الطريق.",
   "1 design": "تصميم واحد",
   "{count} designs": "{count} تصاميم",

@@ -169,7 +169,7 @@ export const SCRIPT_GUIDES: Guide[] = [
     ],
     seoDescription: {
       ar: "الديواني خط الديوان العثماني، والجلي يُنسب إلى الحافظ عثمان. يُطلب من المصمّم، ولا قطعة جاهزة موصوفة به عندنا.",
-      en: "Diwani is the Ottoman chancery script, and Jali is attributed to Hafiz Osman. Shirtat's builder can draw it. No ready-made product we read is described as Diwani.",
+      en: "Diwani is the Ottoman chancery script, and Jali is attributed to Hafiz Osman. Shirtat's builder can draw it.",
     },
     seoTitle: { ar: "الخط الديواني | شيرتات", en: "Diwani Calligraphy | Shirtat" },
   },

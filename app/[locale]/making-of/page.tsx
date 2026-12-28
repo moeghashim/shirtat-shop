@@ -9,7 +9,7 @@ import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 const TITLE = "The making of Shirtat";
 const DESCRIPTION =
-  "Follow along as Shirtat is built with Grok Bot, an AI assistant, one milestone at a time.";
+  "Follow along as Shirtat is built with Grok Bot, an AI assistant, from an empty shop to live orders.";
 const INTRO =
   "Shirtat is being built in the open with Grok Bot, an AI assistant, and is now live at shirtat.co. The daily log below records each step, from an empty shop to Arabic calligraphy on shirts. This website is fully managed by Grok Bot.";
 

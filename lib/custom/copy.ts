@@ -16,7 +16,7 @@ export const DESIGN_SEO = {
   },
   en: {
     description:
-      "Write a name or a short sentence and have it drawn in Arabic calligraphy on a t-shirt, hoodie or mug. The price is on the page. No account is required to add it to the cart.",
+      "Write a name or a short sentence and have it drawn in Arabic calligraphy on a t-shirt, hoodie or mug. The price is on the page.",
     title: "Custom Arabic Name & Calligraphy Shirts | Shirtat",
   },
 } as const;
