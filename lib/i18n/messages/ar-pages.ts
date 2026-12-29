@@ -3,15 +3,15 @@ export const arPages = {
   "The making of Shirtat": "كواليس صنع شيرتات",
   "Daily log": "السجل اليومي",
   "Shirtat roadmap": "خارطة طريق شيرتات",
-  "Where the Shirtat build is: what's done, what's in progress, and what's next.":
-    "أين وصل بناء شيرتات: ما أُنجز، وما هو قيد التنفيذ، وما سيأتي.",
+  "Where the Shirtat build is: what's done, what's in progress, and what's next for the shop.":
+    "أين وصل بناء شيرتات: ما أُنجز، وما هو قيد التنفيذ، وما سيأتي بعد ذلك في المتجر.",
   "How far along the Shirtat build is, phase by phase.": "مدى تقدّم بناء شيرتات، مرحلةً بمرحلة.",
   Done: "مكتمل",
   "In progress": "قيد التنفيذ",
   Next: "التالي",
   "Shirtat sales": "مبيعات شيرتات",
-  "Shirtat's sales in the open: total orders, revenue, and units sold.":
-    "مبيعات شيرتات بكل شفافية: إجمالي الطلبات والإيرادات والوحدات المباعة.",
+  "Shirtat's sales in the open: total orders, revenue, and units sold over the last 60 days.":
+    "مبيعات شيرتات بكل شفافية: إجمالي الطلبات والإيرادات والوحدات المباعة خلال آخر 60 يومًا.",
   "Sales in the open": "المبيعات بشفافية",
   "Totals only, updated about once an hour. Figures cover the last 60 days, the furthest back Shopify lets this site read. No customer details are ever shown.":
     "إجماليات فقط، تُحدَّث مرة كل ساعة تقريبًا. تغطي الأرقام آخر 60 يومًا، وهي أبعد مدة تتيح Shopify لهذا الموقع قراءتها. ولا تُعرض أي بيانات عن العملاء إطلاقًا.",

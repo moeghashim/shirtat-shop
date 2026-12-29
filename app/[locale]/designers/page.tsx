@@ -14,7 +14,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();
   return {
     title: t("Shop by designer"),
-    description: t("Browse Shirtat designs by the designers who made them."),
+    description: t(
+      "Browse Shirtat designs by the designers who made them, from calligraphy to ready-made pieces.",
+    ),
     alternates: buildAlternates({ locale: await getLocale(), pathname: "/designers" }),
   };
 }

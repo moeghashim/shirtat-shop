@@ -23,6 +23,7 @@ export interface LegalSection {
 }
 export interface LegalPage {
   intro: string;
+  seoDescription?: string;
   sections: LegalSection[];
   title: string;
 }
@@ -92,6 +93,8 @@ export const LEGAL: Record<
     en: {
       title: "Terms & Conditions",
       intro: `These terms govern your use of shirtat.co and any purchase you make. The site is operated by ${COMPANY.name} ("Shirtat", "we", "us"), ${A}. By using the site or placing an order you agree to these terms.`,
+      seoDescription:
+        "Terms for using shirtat.co and buying Shirtat pieces, including made-to-order products, pricing, and orders.",
       sections: [
         {
           heading: "1. Products",
@@ -159,6 +162,8 @@ export const LEGAL: Record<
     ar: {
       title: "الشروط والأحكام",
       intro: `تحكم هذه الشروط استخدامك لموقع shirtat.co وأي عملية شراء تجريها. يُشغّل الموقعَ شركةُ ${COMPANY.name} ("شيرتات" أو "نحن")، ${A}. باستخدامك الموقع أو تقديم طلب فإنك توافق على هذه الشروط.`,
+      seoDescription:
+        "شروط استخدام shirtat.co والشراء من شيرتات، بما في ذلك القطع حسب الطلب والأسعار والطلبات.",
       sections: [
         {
           heading: "1. المنتجات",
@@ -229,6 +234,8 @@ export const LEGAL: Record<
       title: "Refund & Returns Policy",
       intro:
         "Blank items have no print or embroidery. Every other Shirtat piece is printed or embroidered to order. We will always put things right if something is wrong with your order.",
+      seoDescription:
+        "Shirtat refunds and returns: blank items can come back within 30 days, and made-to-order pieces are put right if something is wrong.",
       sections: [
         {
           heading: "Blank items",
@@ -273,6 +280,8 @@ export const LEGAL: Record<
       title: "سياسة الاسترداد والإرجاع",
       intro:
         "القطع السادة بلا طباعة أو تطريز، وكل قطعة أخرى من شيرتات تُطبع أو تُطرَّز حسب الطلب. ونصحح الأمر دائمًا إذا كان هناك خطأ في طلبك.",
+      seoDescription:
+        "استرداد شيرتات وإرجاعها: القطع السادة خلال 30 يومًا، والقطع حسب الطلب تُصحَّح إذا كان في الطلب خطأ.",
       sections: [
         {
           heading: "القطع السادة",
@@ -318,6 +327,8 @@ export const LEGAL: Record<
     en: {
       title: "Privacy Policy",
       intro: `This policy explains how ${COMPANY.name} ("Shirtat", "we") collects and uses personal information when you visit shirtat.co, buy from us, or join our designer program.`,
+      seoDescription:
+        "How Shirtat collects and uses personal information when you visit shirtat.co, buy a piece, or join the designer program.",
       sections: [
         {
           heading: "What we collect",
@@ -375,6 +386,8 @@ export const LEGAL: Record<
     ar: {
       title: "سياسة الخصوصية",
       intro: `توضح هذه السياسة كيف تجمع شركة ${COMPANY.name} ("شيرتات" أو "نحن") معلوماتك الشخصية وتستخدمها عند زيارتك shirtat.co أو الشراء منا أو انضمامك إلى برنامج المصممين.`,
+      seoDescription:
+        "كيف تجمع شيرتات معلوماتك الشخصية وتستخدمها عند زيارة shirtat.co أو الشراء أو الانضمام إلى برنامج المصممين.",
       sections: [
         {
           heading: "ما الذي نجمعه",
@@ -432,8 +445,10 @@ export const LEGAL: Record<
     legal: true,
     path: "/shipping",
     en: {
-      title: "Shipping Policy",
       intro: "Every item is printed to order, then shipped to you with tracking.",
+      seoDescription:
+        "Every Shirtat item is printed to order, then shipped to you with tracking. Production is usually 2–5 business days.",
+      title: "Shipping Policy",
       sections: [
         {
           heading: "Where we ship",
@@ -493,8 +508,10 @@ export const LEGAL: Record<
       ],
     },
     ar: {
-      title: "سياسة الشحن",
       intro: "تُطبع كل قطعة حسب الطلب، ثم تُشحن إليك مع رقم تتبع.",
+      seoDescription:
+        "تُطبع كل قطعة في شيرتات حسب الطلب، ثم تُشحن إليك مع رقم تتبع. الإنتاج عادةً خلال 2–5 أيام عمل.",
+      title: "سياسة الشحن",
       sections: [
         {
           heading: "وجهات الشحن",
@@ -553,8 +570,10 @@ export const LEGAL: Record<
     legal: false,
     path: "/contact",
     en: {
-      title: "Contact",
       intro: "We'd love to hear from you. We usually reply within 1–2 business days.",
+      seoDescription:
+        "Contact Shirtat about an order, a print issue, or the shop. We usually reply within 1–2 business days.",
+      title: "Contact",
       sections: [
         { heading: "Email", body: [E] },
         { heading: "Company", body: [`${COMPANY.name}`, A] },
@@ -567,8 +586,10 @@ export const LEGAL: Record<
       ],
     },
     ar: {
-      title: "تواصل معنا",
       intro: "يسعدنا أن نسمع منك، ونرد عادةً خلال يوم إلى يومي عمل.",
+      seoDescription:
+        "تواصل مع شيرتات بخصوص طلب أو مشكلة طباعة أو المتجر. نرد عادةً خلال يوم إلى يومي عمل.",
+      title: "تواصل معنا",
       sections: [
         { heading: "البريد الإلكتروني", body: [E] },
         { heading: "الشركة", body: [`${COMPANY.name}`, A] },

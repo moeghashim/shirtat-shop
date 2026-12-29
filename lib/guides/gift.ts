@@ -34,8 +34,8 @@ export const GIFT_GUIDE: Guide = {
   ],
   match: { kind: "gift" },
   metaDescription: {
-    ar: "هدايا بخط عربي على تيشيرت أو هودي أو سويتشيرت أو حقيبة أو كوب: له، ولها، وللأطفال. اختر عبارة جاهزة أو اكتب اسمًا، مع إرشاد للشحن إلى الولايات المتحدة والمملكة المتحدة.",
-    en: "Arabic gifts on a t-shirt, hoodie, sweatshirt, tote, cap or mug: for him, for her, and for kids. Pick a ready-made phrase, or a personalised name. Ships to the US and UK.",
+    ar: "هدايا بخط عربي على تيشيرت أو هودي أو سويتشيرت أو حقيبة أو كوب: له، ولها، وللأطفال. اختر عبارة جاهزة أو اكتب اسمًا.",
+    en: "Arabic gifts on a t-shirt, hoodie, sweatshirt, tote, cap or mug: for him, for her, and for kids. Pick a phrase or a name.",
   },
   metaTitle: {
     ar: "هدايا عربية: تيشيرت، هودي، حقيبة أو كوب هدية | شيرتات",

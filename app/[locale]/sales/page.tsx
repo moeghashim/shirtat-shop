@@ -8,7 +8,8 @@ import { getLocale, getT } from "@/lib/i18n/server";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 const TITLE = "Shirtat sales";
-const DESCRIPTION = "Shirtat's sales in the open: total orders, revenue, and units sold.";
+const DESCRIPTION =
+  "Shirtat's sales in the open: total orders, revenue, and units sold over the last 60 days.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();

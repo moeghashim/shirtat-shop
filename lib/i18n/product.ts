@@ -284,7 +284,8 @@ export function productHeading(title: string, scriptSource: string, locale: Loca
   if (!parsed) return localizeProductTitle(title, locale);
   const script = detectProductScript(scriptSource);
   const calligraphy =
-    Boolean(script) || Boolean(parsed.phrase) || /calligraphy|خط/i.test(scriptSource);
+    (Boolean(script) || Boolean(parsed.phrase) || /calligraphy|خط/i.test(scriptSource)) &&
+    !/arabic calligraphy/i.test(title);
   if (locale === "ar") {
     const typeAr = TYPE_AR[parsed.garment];
     if (!typeAr) return localizeProductTitle(title, locale);
@@ -307,21 +308,185 @@ export function productHeading(title: string, scriptSource: string, locale: Loca
   return `${lead} ${tail}`.replace(/\s+/g, " ").trim();
 }
 
-export function productDocumentTitle(heading: string, locale: Locale): string {
-  return `${heading} | ${locale === "ar" ? "شيرتات" : "Shirtat"}`;
+const TITLE_MAX = 60;
+const META_MIN = 70;
+const META_MAX = 155;
+
+function clipAtWord(text: string, max: number): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const slice = clean.slice(0, max + 1);
+  const breakAt = Math.max(
+    slice.lastIndexOf(" "),
+    slice.lastIndexOf("،"),
+    slice.lastIndexOf(","),
+    slice.lastIndexOf("."),
+  );
+  const clipped = (
+    breakAt >= Math.min(40, max - 10) ? slice.slice(0, breakAt) : clean.slice(0, max)
+  )
+    .trim()
+    .replace(/[.,;:،\-–—]+$/u, "");
+  return clipped.replace(/\s+(a|an|and|for|in|of|on|or|the|to|with)$/i, "").trim();
 }
 
-/** Search snippet: the product text, or a short bilingual line when Shopify sent none. */
+const HANDLE_GARMENT: Record<string, string> = {
+  "baby-bodysuit": "Baby Bodysuit",
+  beanie: "Beanie",
+  cap: "Cap",
+  "embroidered-t-shirt": "Embroidered T-Shirt",
+  "full-zip-boxy-hoodie": "Full-Zip Boxy Hoodie",
+  "garment-dyed-embroidered-t-shirt": "Garment-Dyed Embroidered T-Shirt",
+  hoodie: "Hoodie",
+  "kids-t-shirt": "Kids T-Shirt",
+  "mineral-wash-boxy-t-shirt": "Mineral Wash Boxy T-Shirt",
+  mug: "Mug",
+  "premium-thermal-hoodie": "Premium Thermal Hoodie",
+  sticker: "Sticker",
+  sweatshirt: "Sweatshirt",
+  "t-shirt": "T-Shirt",
+  "tote-bag": "Tote bag",
+  "track-jacket": "Track Jacket",
+  "zip-hoodie": "Zip hoodie",
+};
+
+const ITEM_TYPE_AR: Record<string, string> = {
+  ...TYPE_AR,
+  "Embroidered Cap": "قبعة مطرّزة",
+  "Embroidered T-Shirt": "تيشيرت مطرّز",
+  "Full-Zip Boxy Hoodie": "هودي بسحّاب كامل",
+  "Garment-Dyed Embroidered T-Shirt": "تيشيرت مصبوغ مطرّز",
+  "Garment-Dyed T-Shirt": "تيشيرت مصبوغ",
+  "Mineral Wash Boxy T-Shirt": "تيشيرت مغسول بقصّة واسعة",
+  "Premium Thermal Hoodie": "هودي حراري",
+  "Zip hoodie": "هودي بسحّاب",
+};
+
+const ITEM_TYPE_KEYS = Object.keys(ITEM_TYPE_AR).sort(
+  (a, b) => b.length - a.length || a.localeCompare(b),
+);
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function garmentFromHandle(handle: string): string | undefined {
+  const keys = Object.keys(HANDLE_GARMENT).sort((a, b) => b.length - a.length);
+  const match = keys.find((key) => handle === key || handle.includes(`-${key}`));
+  return match ? HANDLE_GARMENT[match] : undefined;
+}
+
+function itemTypeFromTitle(title: string): string | undefined {
+  const cleaned = title
+    .replace(/\s+[—–]\s+[^—–]+$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  for (const key of ITEM_TYPE_KEYS) {
+    const match = cleaned.match(new RegExp(`(?:^|\\s)(${escapeRegExp(key)})$`, "i"));
+    if (match?.[1]) return match[1];
+  }
+  const leading = ITEM_TYPE_KEYS.find((key) => {
+    const ar = ITEM_TYPE_AR[key];
+    return cleaned === ar || cleaned.startsWith(`${ar} `);
+  });
+  return leading;
+}
+
+function moreSpecificType(titleType: string | undefined, handleType: string | undefined) {
+  if (!titleType) return handleType;
+  if (!handleType) return titleType;
+  return handleType.length > titleType.length ? handleType : titleType;
+}
+
+function garmentLabel(title: string, locale: Locale, handle?: string): string | undefined {
+  const specific = moreSpecificType(
+    itemTypeFromTitle(title),
+    handle ? garmentFromHandle(handle) : undefined,
+  );
+  const parsed = parseProductTitle(title);
+  const garment = specific ?? parsed?.garment;
+  if (!garment) {
+    for (const key of GARMENT_KEYS) {
+      if (new RegExp(`${escapeRegExp(key)}$`, "i").test(title.trim())) {
+        return locale === "ar" ? (TYPE_AR[key] ?? key) : garmentEn(key);
+      }
+    }
+    return undefined;
+  }
+  if (locale === "ar") return ITEM_TYPE_AR[garment] ?? TYPE_AR[garment] ?? garment;
+  return garmentEn(garment);
+}
+
+export function productDocumentTitle(heading: string, locale: Locale): string {
+  const brand = locale === "ar" ? "شيرتات" : "Shirtat";
+  let core = heading.replace(/\s+/g, " ").trim();
+  const brandSuffix = new RegExp(`\\s*\\|\\s*(?:${brand}|Shirtat|شيرتات)\\s*$`, "i");
+  core = core.replace(brandSuffix, "").trim();
+  const full = () => `${core} | ${brand}`;
+  if (full().length <= TITLE_MAX) return full();
+  core = core
+    .replace(/\s+Arabic Calligraphy\b/gi, "")
+    .replace(/\s+بالخط العربي/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (full().length <= TITLE_MAX) return full();
+  if (core.includes("|")) {
+    const [lead, rest] = core.split("|").map((part) => part.trim());
+    const garment = rest
+      ? GARMENT_KEYS.find((key) => new RegExp(`${key}$`, "i").test(rest))
+      : undefined;
+    core = [lead, garment ? garmentEn(garment) : undefined].filter(Boolean).join(" ");
+  }
+  if (full().length <= TITLE_MAX) return full();
+  core = core
+    .replace(/\s*\([^)]*\)\s*/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (full().length <= TITLE_MAX) return full();
+  core = clipAtWord(core, TITLE_MAX - brand.length - 3);
+  return full();
+}
+
+/** Search snippet: unique per garment, kept between 70 and 155 characters. */
 export function productMetaDescription(input: {
   description: string;
+  handle?: string;
   locale: Locale;
   title: string;
 }): string {
-  const text = input.description.replace(/\s+/g, " ").trim();
-  if (text) return text;
-  return input.locale === "ar"
-    ? `${input.title}. ملابس بالخط العربي من شيرتات.`
-    : `${input.title}. Arabic calligraphy apparel from Shirtat.`;
+  const garment = garmentLabel(input.title, input.locale, input.handle);
+  let text = input.description.replace(/\s+/g, " ").trim();
+  const arabicLetters = text.match(/[\u0600-\u06FF]/g)?.length ?? 0;
+  const latinLetters = text.match(/[A-Za-z]/g)?.length ?? 0;
+  const mostlyEnglish = latinLetters > arabicLetters;
+
+  if (!text) {
+    text =
+      input.locale === "ar"
+        ? `${input.title}. قطعة بالخط العربي من شيرتات، تُطبع بعد الطلب.`
+        : `${input.title}. Arabic calligraphy from Shirtat, printed after you order.`;
+  } else if (input.locale === "ar" && mostlyEnglish) {
+    const lead = garment ? `${garment} من شيرتات.` : "قطعة من شيرتات.";
+    text = `${lead} ${text}`;
+  }
+
+  if (garment) {
+    const lead = input.locale === "ar" ? `${garment}.` : `${garment}:`;
+    const framed = input.locale === "ar" ? `${garment} من شيرتات.` : lead;
+    if (!text.startsWith(lead) && !text.startsWith(framed) && !text.startsWith(garment)) {
+      text = input.locale === "ar" ? `${garment}. ${text}` : `${garment}: ${text}`;
+    }
+  }
+
+  if (text.length < META_MIN) {
+    const pad =
+      input.locale === "ar"
+        ? " تُطبع القطعة بعد الطلب، والسعر الحالي مكتوب في صفحة المنتج."
+        : " Printed after you order. The current price is on this product page.";
+    text = `${text.replace(/[.。]?$/u, "")}.${pad}`.replace(/\.\s*\./g, ".");
+  }
+
+  return clipAtWord(text, META_MAX);
 }
 
 function translateEnglishParagraph(text: string): string | null {

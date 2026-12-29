@@ -64,14 +64,13 @@ async function buildProductMetadata(handle: string): Promise<Metadata> {
       ]
     : siteOgImages(locale);
   const pageMeta = productPageMeta(handle, locale);
-  const documentTitle = pageMeta?.title ?? productDocumentTitle(product.seo.title, locale);
-  const description =
-    pageMeta?.description ??
-    productMetaDescription({
-      description: product.seo.description || product.description,
-      locale,
-      title: product.title,
-    });
+  const documentTitle = productDocumentTitle(pageMeta?.title ?? product.seo.title, locale);
+  const description = productMetaDescription({
+    description: pageMeta?.description ?? (product.seo.description || product.description),
+    handle,
+    locale,
+    title: product.title,
+  });
   return {
     title: { absolute: documentTitle },
     description,

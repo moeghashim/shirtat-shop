@@ -91,6 +91,15 @@ export async function proxy(request: NextRequest): Promise<Response> {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
     return response;
   }
+  const canonical = canonicalPublicPath(pathname);
+  // Hydrogen turns ?variant= into a 302 toward ?Size=&Color=. Keep one clean product URL.
+  if (
+    request.nextUrl.searchParams.has("variant") &&
+    /^\/(?:(?:ar|en)(?:\.[a-z]{2})?\/)?products\/[^/]+\/?$/.test(pathname)
+  ) {
+    const cleanPath = (canonical ?? pathname).replace(/\/$/, "") || pathname;
+    return NextResponse.redirect(new URL(cleanPath, request.url), 308);
+  }
   const pageRoute = isLocalizablePagePath(pathname);
   const commerce = commerceForProxy({
     cookie: request.cookies.get(COUNTRY_COOKIE)?.value ?? null,
@@ -99,7 +108,6 @@ export async function proxy(request: NextRequest): Promise<Response> {
     pathname,
     referer: request.headers.get("referer"),
   });
-  const canonical = canonicalPublicPath(pathname);
   if (canonical) {
     const target = new URL(`${canonical}${request.nextUrl.search}`, request.url);
     return NextResponse.redirect(target, 308);

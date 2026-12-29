@@ -34,8 +34,8 @@ export const PRINT_METHOD_INDEX = {
     en: "How direct-to-garment, direct-to-film, embroidery and sublimation all-over printing work at Shirtat, and which pieces use each method.",
   },
   seoTitle: {
-    ar: "طرق الطباعة في شيرتات: مباشرة، وفيلم، وتطريز، وتسامٍ | شيرتات",
-    en: "Shirtat print methods: DTG, DTF, embroidery and all-over | Shirtat",
+    ar: "طرق الطباعة: مباشرة وفيلم وتطريز وتسامٍ | شيرتات",
+    en: "Print methods: DTG, DTF, embroidery | Shirtat",
   },
   shop: { ar: "تسوّق قطعًا صُنعت بهذه الطريقة", en: "Shop products made this way" },
   title: { ar: "أربع طرق للطباعة", en: "Four print methods" },

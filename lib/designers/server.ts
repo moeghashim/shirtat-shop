@@ -8,7 +8,6 @@ import { CACHE_TAGS } from "@/lib/cache-tags";
 import { PRODUCTS_PER_PAGE } from "@/lib/collections";
 import type { BrowseResults, BrowseState } from "@/lib/collections/types";
 import type { CommerceLocale } from "@/lib/config/types";
-import { summarizeText } from "@/lib/content";
 import { getCreatorDirectory } from "@/lib/creators/server";
 import type { CreatorRecord } from "@/lib/creators/types";
 import {
@@ -42,7 +41,7 @@ const API_VERSION = "2025-01";
 const HOUSE = {
   avatarUrl: SHIRTAT_DESIGNER_LOGO,
   bio: "Original designs from the Shirtat studio: Arabic calligraphy, poetry and wisdom, made to wear.",
-  bioAr: "تصاميم أصلية من استوديو شِرتات: خط عربي وشعر وحكمة، صُنعت لتُلبس.",
+  bioAr: "تصاميم أصلية من استوديو شِرتات: خط عربي وشعر وحكمة، صُنعت لتُلبس على القماش.",
   handle: SHIRTAT_DESIGNER.handle,
   initials: "S",
   name: SHIRTAT_DESIGNER.name,
@@ -179,14 +178,81 @@ async function getCachedPublicDesigner(handle: string): Promise<PublicDesigner |
   return readPublicDesigner(handle);
 }
 
+const DESIGNER_SEO: Record<
+  string,
+  { ar: { description: string; title: string }; en: { description: string; title: string } }
+> = {
+  bilall: {
+    ar: {
+      description:
+        "تصاميم بلال على شيرتات: قطع بخط عربي جاهزة للارتداء، مع السعر الحالي في صفحة كل منتج.",
+      title: "بلال العبار",
+    },
+    en: {
+      description:
+        "Original Arabic calligrams by Bilall Alabbar: single words drawn as the things they mean.",
+      title: "Bilall Alabbar",
+    },
+  },
+  fadi: {
+    ar: {
+      description:
+        "فادي عمروش يصمم لشيرتات قطعًا بخط عربي، منها عبارات ساخرة وخطوط فرشاة، وتُطبع بعد الطلب.",
+      title: "فادي عمروش",
+    },
+    en: {
+      description:
+        "Fadi Amroush designs Shirtat pieces in Arabic calligraphy, including brush-lettered lines, printed after you order.",
+      title: "Fadi Amroush",
+    },
+  },
+  momanga: {
+    ar: {
+      description:
+        "مومانغا مصممة مصرية ترسم لشيرتات خطًا عربيًا وأعمالًا رقمية ملوّنة، وتظهر القطع في صفحتها.",
+      title: "مومانغا",
+    },
+    en: {
+      description:
+        "Momanga is an Egyptian designer making Arabic calligraphy and playful digital artwork for Shirtat.",
+      title: "momanga",
+    },
+  },
+  nihad: {
+    ar: {
+      description:
+        "نهاد تيسير مديرة إبداعية ومصممة في دبي، ترسم لشيرتات خطًا عربيًا وأعمالًا رقمية تُلبس.",
+      title: "نهاد تيسير",
+    },
+    en: {
+      description:
+        "Nihad Taisir is a Dubai-based creative director drawing Arabic typography and wearable artwork for Shirtat.",
+      title: "Nihad Taisir",
+    },
+  },
+};
+
+function clipMeta(text: string, max = 155): string {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length <= max) return clean;
+  const slice = clean.slice(0, max + 1);
+  const breakAt = Math.max(slice.lastIndexOf(" "), slice.lastIndexOf("،"), slice.lastIndexOf(","));
+  return (breakAt >= 40 ? slice.slice(0, breakAt) : clean.slice(0, max)).trim();
+}
+
 export async function getDesignerMetadata(handle: string): Promise<Metadata> {
   const locale = await getLocale();
   const t = await getT();
   const designer = await getCachedPublicDesigner(handle).catch(() => null);
   const copy = designer ? designerCopy(designer, locale) : null;
-  const title = copy?.name ?? t("Designs by @{handle}", { handle });
-  const description =
-    summarizeText(copy?.bio ?? "") || t("Browse Shirtat designs by the designers who made them.");
+  const preset = DESIGNER_SEO[handle]?.[locale];
+  const title = preset?.title ?? copy?.name ?? t("Designs by @{handle}", { handle });
+  const fallback =
+    clipMeta(copy?.bio ?? "") ||
+    t(
+      "Browse Shirtat designs by the designers who made them, from calligraphy to ready-made pieces.",
+    );
+  const description = preset?.description ?? fallback;
   const url = `/designers/${handle}`;
   return {
     alternates: buildAlternates({ locale, pathname: url }),

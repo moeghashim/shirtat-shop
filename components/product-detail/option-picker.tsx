@@ -1,10 +1,11 @@
 import { cn } from "cn";
 import type { ComponentProps } from "react";
 
-import { Link } from "@/components/ui/link";
 import { type Locale, defaultLocale } from "@/lib/i18n";
 import { localizeOptionName, localizeOptionValue } from "@/lib/i18n/product";
 import type { OptionGroupState } from "@/lib/product/types";
+
+import { OptionControl } from "./option-control-client";
 
 interface OptionPickerProps extends ComponentProps<"div"> {
   compact?: boolean;
@@ -34,8 +35,8 @@ export function OptionPicker({
             !value.exists
               ? "font-normal border-dashed border-border text-muted-foreground/50 line-through cursor-not-allowed"
               : value.selected
-                ? "font-medium border-foreground bg-foreground text-background"
-                : "font-normal border-border text-muted-foreground hover:border-foreground hover:text-foreground",
+                ? "font-medium border-foreground bg-foreground text-background cursor-pointer"
+                : "font-normal border-border text-muted-foreground hover:border-foreground hover:text-foreground cursor-pointer",
             value.exists && !value.available && "border-dashed line-through",
           );
 
@@ -64,11 +65,11 @@ export function OptionPicker({
           }
 
           return (
-            <Link
+            <OptionControl
               key={value.name}
               href={value.href}
-              scroll={false}
-              prefetch={onSelectValue && !value.crossProduct ? false : undefined}
+              image={value.image}
+              crossProduct={value.crossProduct}
               className={classes}
               aria-current={value.selected ? "true" : undefined}
               aria-label={
@@ -76,26 +77,10 @@ export function OptionPicker({
                   ? undefined
                   : `${optionName}: ${valueName} (${locale === "ar" ? "نفدت الكمية" : "sold out"})`
               }
-              onClick={
-                onSelectValue && !value.crossProduct
-                  ? (event) => {
-                      if (
-                        event.metaKey ||
-                        event.ctrlKey ||
-                        event.shiftKey ||
-                        event.altKey ||
-                        event.button !== 0
-                      ) {
-                        return;
-                      }
-                      event.preventDefault();
-                      onSelectValue(option.name, value.name);
-                    }
-                  : undefined
-              }
+              onSelect={onSelectValue ? () => onSelectValue(option.name, value.name) : undefined}
             >
               {label}
-            </Link>
+            </OptionControl>
           );
         })}
       </div>

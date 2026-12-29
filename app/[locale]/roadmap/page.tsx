@@ -9,7 +9,8 @@ import type { RoadmapStatus } from "@/lib/roadmap";
 import { buildAlternates, buildOpenGraph } from "@/lib/seo";
 
 const TITLE = "Shirtat roadmap";
-const DESCRIPTION = "Where the Shirtat build is: what's done, what's in progress, and what's next.";
+const DESCRIPTION =
+  "Where the Shirtat build is: what's done, what's in progress, and what's next for the shop.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT();

@@ -15,6 +15,15 @@ function redirect(source: string, destination: string) {
   return { destination, permanent: true, source };
 }
 
+const POLICY_REDIRECTS = [
+  ["/policies/contact-information", "/contact"],
+  ["/policies/privacy-policy", "/privacy"],
+  ["/policies/refund-policy", "/refunds"],
+  ["/policies/shipping-policy", "/shipping"],
+  ["/policies/terms-of-sale", "/terms"],
+  ["/policies/terms-of-service", "/terms"],
+] as const;
+
 export function shirtatRedirects() {
   const catalog = "/collections/all";
   const catalogAr = "/ar/collections/all";
@@ -24,6 +33,12 @@ export function shirtatRedirects() {
   const ramadanAr = "/ar/ramadan-eid-gifts";
   return [
     redirect("/log", "/making-of"),
+    ...POLICY_REDIRECTS.flatMap(([source, destination]) => [
+      redirect(source, destination),
+      redirect(`${source}/`, destination),
+      redirect(`/ar${source}`, `/ar${destination}`),
+      redirect(`/ar${source}/`, `/ar${destination}`),
+    ]),
     redirect("/arabic-calligraphy-hoodie", hoodies),
     redirect("/arabic-calligraphy-hoodie/", hoodies),
     redirect("/ar/arabic-calligraphy-hoodie", hoodiesAr),
