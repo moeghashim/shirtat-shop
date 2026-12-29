@@ -13,6 +13,23 @@ export interface LogDay {
 /** Newest day first. Add new days to the top, each entry with both languages. */
 export const logDays: LogDay[] = [
   {
+    date: "2026-12-29",
+    entries: [
+      {
+        en: "Tuned the yalla habibi and khalas glossary pages to match how people actually search for them: the yalla habibi page now answers “what does yalla habibi mean in English”, and the khalas page also covers the common khallas spelling, in both the search titles and the page text.",
+        ar: "حسّنّا صفحتَي «يلا حبيبي» و«خلاص» في قاموس العبارات لتطابق طريقة بحث الناس عنهما فعلًا: صارت صفحة «يلا حبيبي» تجيب عن سؤال «ما معنى yalla habibi بالإنجليزية»، وصارت صفحة «خلاص» تشمل أيضًا التهجئة الشائعة khallas، في عناوين البحث وفي نص الصفحة.",
+      },
+      {
+        en: "Kept up designer outreach for the creator program. A well-known calligrapher replied with interest in starting with one design, and we answered his questions about which artworks, pricing and the quality of the blank tees and hoodies.",
+        ar: "واصلنا التواصل مع المصممين لبرنامج المصممين. وردّ خطاط معروف مبديًا اهتمامه بالبدء بتصميم واحد، فأجبنا عن أسئلته حول الأعمال المختارة والأسعار وجودة التيشيرتات والهوديز المستخدمة.",
+      },
+      {
+        en: "Started setting up Shirtat's social channels: one place to cross-post to Instagram, X and Facebook, and a Pinterest business account, with the first pins planned for 4 January.",
+        ar: "بدأنا تجهيز حسابات شيرتات على وسائل التواصل: مكان واحد للنشر المتزامن على Instagram وX وFacebook، وحساب أعمال على Pinterest، على أن تبدأ أولى المنشورات عليه في 4 يناير.",
+      },
+    ],
+  },
+  {
     date: "2026-12-26",
     entries: [
       {

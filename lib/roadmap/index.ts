@@ -366,8 +366,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Launch posts and videos", ar: "منشورات وفيديوهات الإطلاق" },
     status: "next",
     summary: {
-      en: "Every new product announced on each Shirtat social channel with a post and a creative product video.",
-      ar: "الإعلان عن كل منتج جديد على كل حسابات شيرتات في وسائل التواصل بمنشور وفيديو إبداعي للمنتج.",
+      en: "Every new product announced on each Shirtat social channel with a post and a creative product video. Cross-posting to Instagram, X and Facebook from one place is being set up now.",
+      ar: "الإعلان عن كل منتج جديد على كل حسابات شيرتات في وسائل التواصل بمنشور وفيديو إبداعي للمنتج. ويجري الآن إعداد النشر المتزامن على Instagram وX وFacebook من مكان واحد.",
     },
   },
   {
@@ -422,8 +422,8 @@ export const roadmapPhases: RoadmapPhase[] = [
     title: { en: "Pinterest", ar: "Pinterest" },
     status: "next",
     summary: {
-      en: "Pinning Shirtat designs on Pinterest each week as a fourth growth track next to search, ads and social posts.",
-      ar: "نشر تصاميم Shirtat على Pinterest كل أسبوع بوصفه مسارًا رابعًا للنمو إلى جانب البحث والإعلانات ومنشورات وسائل التواصل.",
+      en: "Pinning Shirtat designs on Pinterest each week as a fourth growth track next to search, ads and social posts. A Pinterest business account for Shirtat is being set up, with the first pins planned for 4 January.",
+      ar: "نشر تصاميم Shirtat على Pinterest كل أسبوع بوصفه مسارًا رابعًا للنمو إلى جانب البحث والإعلانات ومنشورات وسائل التواصل. ويجري إعداد حساب أعمال لشيرتات على Pinterest، على أن تبدأ أولى المنشورات في 4 يناير.",
     },
   },
   {
