@@ -415,11 +415,11 @@ export const PHRASE_GUIDES: Guide[] = [
     ],
     seoDescription: {
       ar: "يلا حبيبي تعني «هيّا يا عزيزي». المعنى والأصل والنطق، ثم اكتبها بالخط العربي على تيشيرت أو هودي من شيرتات.",
-      en: "Yalla habibi means “come on, my dear” in Arabic. Meaning, origin and pronunciation — then wear it in calligraphy on a Shirtat tee or hoodie.",
+      en: "Yalla habibi means “come on, my dear” or “let’s go, my friend”: a friendly Arabic nudge. How it’s used, pronounced, and worn on a Shirtat tee.",
     },
     seoTitle: {
       ar: "معنى يلا حبيبي: هيّا يا عزيزي | شيرتات",
-      en: "Yalla Habibi Meaning: “Come On, My Dear” | Shirtat",
+      en: "What Does Yalla Habibi Mean in English? | Shirtat",
     },
     shop: {
       heading: { ar: "البس العبارة أو ما يشبهها", en: "Wear the phrase, or something close" },
@@ -572,11 +572,11 @@ export const PHRASE_GUIDES: Guide[] = [
     intro: [
       {
         ar: "خلاص تعني «كفى» أو «انتهى» أو «تمّ الأمر». تُقال في العامية لإنهاء جدال («كفى»)، وللإعلان عن انتهاء شيء («انتهيت»)، وللحسم («اتفقنا»). وفي الفصحى الخلاص هو النجاة والتحرّر. وتُسمع كثيرًا في الشام ومصر والخليج. والمعنى في كل ذلك تحدده النبرة وسياق الجملة.",
-        en: "Khalas, خلاص, means “enough”, “it’s done” or “that’s it”. In everyday Arabic it can end an argument (“stop it”), announce that something is finished (“I’m done”) or settle a decision (“okay, agreed”). In formal Arabic, al-khalas means salvation or deliverance. Tone and context decide which meaning is meant.",
+        en: "Khalas (also spelled khallas), خلاص, means “enough”, “it’s done” or “that’s it”. In everyday Arabic it can end an argument (“stop it”), announce that something is finished (“I’m done”) or settle a decision (“okay, agreed”). In formal Arabic, al-khalas means salvation or deliverance. Tone and context decide which meaning is meant.",
       },
       {
-        ar: "النطق: خَلاص، والخاء صوت احتكاكي خشن كالـch في كلمة loch الاسكتلندية، وليست كافًا. وباللاتينية kha-LAAS، مع التشديد على المقطع الثاني الطويل. وتُكتب khalas أو khalass، وفي الدردشة 5alas حيث يقوم الرقم 5 مقام الخاء.",
-        en: "Pronunciation: kha-LAAS, with the stress on the long second syllable. The kh is the rough sound at the end of Scottish “loch”, not an English k. It is written khalas, khalass or khalaas, and in chat 5alas, where the 5 stands for the letter خ.",
+        ar: "النطق: خَلاص، والخاء صوت احتكاكي خشن كالـch في كلمة loch الاسكتلندية، وليست كافًا. وباللاتينية kha-LAAS، مع التشديد على المقطع الثاني الطويل. وتُكتب khalas أو khallas أو khalass، وفي الدردشة 5alas حيث يقوم الرقم 5 مقام الخاء.",
+        en: "Pronunciation: kha-LAAS, with the stress on the long second syllable. The kh is the rough sound at the end of Scottish “loch”, not an English k. It is written khalas, khallas, khalass or khalaas, and in chat 5alas, where the 5 stands for the letter خ.",
       },
     ],
     links: [
@@ -635,11 +635,11 @@ export const PHRASE_GUIDES: Guide[] = [
     ],
     seoDescription: {
       ar: "خلاص تعني كفى أو انتهى أو اتفقنا، وفي الفصحى النجاة. اعرف النطق، والمرادفات، وأمثلة، وكيف تفرّق النبرة بين المعاني.",
-      en: "Khalas means “enough”, “it’s done” or “okay, settled”; formally, deliverance. Pronunciation, synonyms, examples and how tone changes the meaning.",
+      en: "Khalas (also spelled khallas) means “enough”, “it’s done” or “okay, settled”. Pronunciation, synonyms, examples and how tone changes the meaning.",
     },
     seoTitle: {
       ar: "معنى كلمة خلاص ومرادفاتها | شيرتات",
-      en: "Khalas Meaning in Arabic: Enough, Done, Stop | Shirtat",
+      en: "Khalas (Khallas) Meaning in Arabic: Enough, Done | Shirtat",
     },
   },
   {
